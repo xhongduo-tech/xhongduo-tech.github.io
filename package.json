@@ -7,10 +7,12 @@
     "docs:build": "node scripts/check-content.mjs && vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "docs:check": "node scripts/check-content.mjs",
+    "note:new": "node scripts/new-note.mjs",
     "test": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "gray-matter": "^4.0.3",
+    "markdown-it-mathjax3": "^4.3.2",
     "vitepress": "^1.6.3"
   }
 }

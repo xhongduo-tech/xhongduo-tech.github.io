@@ -1,29 +1,37 @@
-# 徐鸿铎的个人联系页
+# 大模型研习录
 
-公开站点只包含一个首页，列出 GitHub、邮箱和电话，不再提供博客文章或其他栏目。
+一个大模型技术文章站点。首页包含文章索引、33 个有依赖关系的专题，以及右上角的 GitHub、邮箱和电话。没有项目、关于或其他展示栏目。
 
 线上地址：https://xhongduo-tech.github.io/
 
-## 本地运行
+## 内容结构
+
+- `docs/index.md`：唯一首页。
+- `docs/articles/`：经过核对的正式文章。
+- `docs/.vitepress/data/topics.mjs`：六条主线、33 个专题及其前置关系。
+- `drafts/`：Git 忽略的私有写作草稿，不进入站点。
+
+每个专题定义核心问题、机制、实现、验证和前置专题。每篇公开文章必须归属一个专题，并分别提供问题、机制、实现、验证、结论和参考资料。
+
+## 新建草稿
+
+```sh
+npm run note:new -- cache-equivalence --topic kv-cache-incremental-attention --title "缓存是否保持输出等价"
+```
+
+## 本地运行与检查
 
 ```sh
 npm ci
 npm run docs:dev
-```
-
-## 检查与构建
-
-```sh
 npm test
 npm run docs:check
 npm run docs:build
 npm run docs:preview
 ```
 
-`docs/index.md` 是唯一公开 Markdown 页面。`scripts/check-content.mjs` 会拒绝额外公开页面，并核对三个联系方式链接。构建输出位于 `docs/.vitepress/dist`。
+检查器核对公开页面范围、文章元数据、内部链接和前置依赖；专题测试同时检查深度字段、跨主线关联和无环性。自动检查不能代替技术审阅。
 
 ## 发布
 
-推送 `source` 分支后，GitHub Actions 运行测试和构建，通过官方 Pages artifact 流程部署，并将 `main` 替换为生成文件镜像。
-
-`drafts` 是 Git 忽略的本地私有目录，不属于公开站点，不要强制提交其中的文件。
+推送 `source` 后，GitHub Actions 运行测试和构建，通过 Pages artifact 部署，并将 `main` 替换为生成文件镜像。不要强制提交 `drafts` 中的私有文件。

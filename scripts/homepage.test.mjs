@@ -3,16 +3,23 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 
-test('the public homepage passes the single-page content check', () => {
+test('the article homepage and topic index pass content checks', () => {
   const result = spawnSync(process.execPath, ['scripts/check-content.mjs'], { encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
-  assert.match(result.stdout, /单页联系方式/)
+  assert.match(result.stdout, /33个有依赖关系的专题/)
 })
 
-test('all three contact methods use actionable links', async () => {
-  const source = await readFile('docs/index.md', 'utf8')
+test('the page header exposes all three contact methods', async () => {
+  const source = await readFile('docs/.vitepress/theme/Layout.vue', 'utf8')
   assert.match(source, /href="https:\/\/github\.com\/xhongduo-tech"/)
   assert.match(source, /href="mailto:xuhongduo_1999@qq\.com"/)
   assert.match(source, /href="tel:\+8615510602710"/)
-  assert.match(source, /<main class="contact-page">/)
+  assert.match(source, /class="site-contact"/)
+})
+
+test('the homepage retains articles without unrelated public sections', async () => {
+  const source = await readFile('docs/.vitepress/theme/BlogHome.vue', 'utf8')
+  assert.match(source, /id="articles-heading"/)
+  assert.match(source, /id="topics-heading"/)
+  assert.doesNotMatch(source, /项目|关于我|学习进度|GitHub 活动/)
 })

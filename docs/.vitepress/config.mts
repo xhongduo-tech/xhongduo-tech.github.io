@@ -2,11 +2,12 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
   lang: 'zh-CN',
-  title: '徐鸿铎',
+  title: '大模型研习录',
   titleTemplate: false,
-  description: '徐鸿铎的 GitHub、邮箱和电话联系方式。',
+  description: '围绕大模型机制、训练、推理系统与评测，发布经过源码和实验核对的文章。',
   cleanUrls: true,
   appearance: true,
+  markdown: { math: true },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['meta', { name: 'theme-color', content: '#ffffff' }],
