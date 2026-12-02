@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { topicTracks, topics } from '../data/topics.mjs'
 import { topicTags } from '../data/topic-tags.mjs'
@@ -30,9 +30,33 @@ const articlesByTopic = computed(() => {
   for (const article of articles) grouped.set(article.topicId, [...(grouped.get(article.topicId) || []), article])
   return grouped
 })
-function dependents(topicId: string) {
-  return topics.filter(topic => topic.prerequisites.includes(topicId))
+const dependentsById = new Map<string, typeof topics>()
+for (const topic of topics) {
+  for (const id of topic.prerequisites) {
+    dependentsById.set(id, [...(dependentsById.get(id) || []), topic])
+  }
 }
+const expandedTopics = ref(new Set<string>())
+function setExpanded(id: string, open: boolean) {
+  const next = new Set(expandedTopics.value)
+  if (open) next.add(id)
+  else next.delete(id)
+  expandedTopics.value = next
+}
+function toggleTopic(id: string, event: Event) {
+  setExpanded(id, (event.target as HTMLDetailsElement).open)
+}
+function openFromHash() {
+  const id = decodeURIComponent(window.location.hash.slice(1))
+  if (!byId.has(id)) return
+  setExpanded(id, true)
+  nextTick(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }))
+}
+onMounted(() => {
+  openFromHash()
+  window.addEventListener('hashchange', openFromHash)
+})
+onBeforeUnmount(() => window.removeEventListener('hashchange', openFromHash))
 </script>
 
 <template>
@@ -62,7 +86,7 @@ function dependents(topicId: string) {
         <p class="track-subtitle" lang="en">{{ trackEnglish[track.id] }}</p>
       </header>
       <div class="track-topics">
-        <details v-for="topic in track.topics" :id="topic.id" :key="topic.id" class="topic-item">
+        <details v-for="topic in track.topics" :id="topic.id" :key="topic.id" class="topic-item" :open="expandedTopics.has(topic.id)" @toggle="toggleTopic(topic.id, $event)">
           <summary>
             <span class="topic-summary-copy">
               <span class="topic-title">{{ topic.title }}</span>
@@ -71,7 +95,7 @@ function dependents(topicId: string) {
               </span>
             </span>
           </summary>
-          <div class="topic-body">
+          <div v-if="expandedTopics.has(topic.id)" class="topic-body">
             <p class="topic-question">{{ topic.question }}</p>
             <dl class="topic-depth">
               <div><dt>机制</dt><dd>{{ topic.mechanism }}</dd></div>
@@ -83,9 +107,9 @@ function dependents(topicId: string) {
                 <h3>前置专题</h3>
                 <a v-for="id in topic.prerequisites" :key="id" :href="`#${id}`">{{ byId.get(id)?.title }}</a>
               </div>
-              <div v-if="dependents(topic.id).length">
+              <div v-if="dependentsById.get(topic.id)?.length">
                 <h3>后续关联</h3>
-                <a v-for="dependent in dependents(topic.id)" :key="dependent.id" :href="`#${dependent.id}`">{{ dependent.title }}</a>
+                <a v-for="dependent in dependentsById.get(topic.id)" :key="dependent.id" :href="`#${dependent.id}`">{{ dependent.title }}</a>
               </div>
             </div>
             <div class="topic-publications">

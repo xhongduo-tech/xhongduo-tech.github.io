@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { Content, useData, withBase } from 'vitepress'
 import { topics } from '../data/topics.mjs'
 import ContactGate from './ContactGate.vue'
+import ThemeToggle from './ThemeToggle.vue'
 
 const { page, frontmatter } = useData()
 const home = computed(() => page.value.relativePath === 'index.md')
@@ -17,7 +18,10 @@ const date = computed(() => {
 <template>
   <div class="site-shell">
     <header class="site-header">
-      <a class="site-wordmark" :href="withBase('/')">xuhongduo's blog</a>
+      <div class="site-brand">
+        <a class="site-wordmark" :href="withBase('/')">xuhongduo's blog</a>
+        <ThemeToggle />
+      </div>
       <ContactGate />
     </header>
 
