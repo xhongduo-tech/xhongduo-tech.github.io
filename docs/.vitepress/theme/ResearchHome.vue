@@ -1,57 +1,96 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
-import ActivityHeatmap from './ActivityHeatmap.vue'
+import { domains } from '../data/domain-progress.mjs'
+import { topicNodes } from '../data/topic-topology.mjs'
+import { data as articles } from '../data/articles.data'
+import { data as projects } from '../data/projects.data'
 
-const { lang } = useData()
-const copy = computed(() => lang.value === 'en-US' ? {
-  title: 'LLM Field Notes',
-  activity: 'Activity log',
-  tags: ['Model fundamentals', 'Inference systems', 'Training & alignment', 'Evaluation & experiments'],
-  links: [
-    { title: 'Articles', url: '/en/articles/' },
-    { title: 'Projects', url: '/en/projects/' },
-    { title: 'About', url: '/en/about' },
-  ],
+const { lang, frontmatter } = useData()
+const english = computed(() => lang.value === 'en-US')
+const copy = computed(() => english.value ? {
+  latest: 'Latest publications',
+  research: 'Research areas',
+  index: 'Topic index',
+  article: 'Article',
+  project: 'Project report',
+  topics: 'topics',
 } : {
-  title: '大模型研习录',
-  activity: '更新记录',
-  tags: ['模型原理', '推理系统', '训练与后训练', '评测与实验'],
-  links: [
-    { title: '文章', url: '/articles/' },
-    { title: '项目', url: '/projects/' },
-    { title: '关于我', url: '/about' },
-  ],
+  latest: '最新发布',
+  research: '研究领域',
+  index: '主题索引',
+  article: '文章',
+  project: '项目报告',
+  topics: '个主题',
 })
+
+const domainIndex = computed(() => domains.map(domain => ({
+  ...domain,
+  topicCount: topicNodes.filter(node => node.domain === domain.id).length,
+})))
+
+function localized<T extends { url: string }>(items: T[]): T[] {
+  return items.filter(item => english.value ? item.url.startsWith('/en/') : !item.url.startsWith('/en/'))
+}
+
+const latest = computed(() => [
+  ...localized(articles).map(article => ({
+    ...article,
+    kindLabel: copy.value.article,
+    meta: article.topic,
+  })),
+  ...localized(projects).map(project => ({
+    ...project,
+    kindLabel: copy.value.project,
+    meta: '',
+  })),
+].sort((left, right) => right.date.localeCompare(left.date) || left.url.localeCompare(right.url)).slice(0, 4))
+
+function domainUrl(domain: string): string {
+  return `${english.value ? '/en/articles/' : '/articles/'}?domain=${domain}#topology-heading`
+}
 </script>
 
 <template>
   <div class="learning-home">
     <header class="learning-header">
-      <p class="learning-kicker" lang="en">LLM FIELD NOTES</p>
-      <h1>{{ copy.title }}</h1>
-      <ul class="learning-tags" :aria-label="lang === 'en-US' ? 'Topics' : '学习主题'">
-        <li v-for="(tag, index) in copy.tags" :key="tag">
-          <svg v-if="index === 0" viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="5" r="2" /><circle cx="15" cy="5" r="2" /><circle cx="10" cy="15" r="2" /><path d="m6.7 6.3 2.4 6.5m4.2-6.5-2.4 6.5M7 5h6" /></svg>
-          <svg v-else-if="index === 1" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 2 5 11h5l-1.5 7L15 8h-5l1.5-6Z" /></svg>
-          <svg v-else-if="index === 2" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2 7 4-7 4-7-4 7-4Zm-7 8 7 4 7-4M3 14l7 4 7-4" /></svg>
-          <svg v-else viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16V9m5 7V4m5 12v-5m4 5V7M2 18h16" /></svg>
-          <span>{{ tag }}</span>
-        </li>
-      </ul>
+      <h1>大模型研习录</h1>
+      <p class="learning-description">{{ frontmatter.description }}</p>
     </header>
 
-    <main class="home-activity">
-      <nav class="home-page-nav" :aria-label="lang === 'en-US' ? 'Browse pages' : '浏览页面'">
-        <p lang="en">INDEX</p>
-        <a v-for="(link, index) in copy.links" :key="link.url" :href="withBase(link.url)">
-          <span class="home-nav-number">0{{ index + 1 }}</span>
-          <span>{{ link.title }}</span>
-          <span class="home-nav-arrow" aria-hidden="true">↗</span>
-        </a>
-      </nav>
-      <section class="activity-archive" aria-labelledby="activity-title">
-        <ActivityHeatmap :title="copy.activity" />
+    <main>
+      <section v-if="latest.length" class="home-publications" aria-labelledby="home-latest-heading">
+        <div class="content-section-heading">
+          <h2 id="home-latest-heading">{{ copy.latest }}</h2>
+        </div>
+        <div class="publication-list">
+          <a v-for="item in latest" :key="item.url" class="article-entry" :href="withBase(item.url)">
+            <div class="article-entry-heading">
+              <h3>{{ item.title }}</h3>
+              <time v-if="item.date" :datetime="item.date">{{ item.date }}</time>
+            </div>
+            <p v-if="item.description">{{ item.description }}</p>
+            <div class="article-entry-meta"><span>{{ item.kindLabel }}</span><span v-if="item.meta">{{ item.meta }}</span></div>
+          </a>
+        </div>
+      </section>
+
+      <section class="research-index" aria-labelledby="research-index-heading">
+        <div class="content-section-heading research-index-heading">
+          <h2 id="research-index-heading">{{ copy.research }}</h2>
+          <a :href="withBase(`${english ? '/en/articles/' : '/articles/'}#topology-heading`)">{{ copy.index }}</a>
+        </div>
+        <div class="research-domain-list">
+          <a
+            v-for="domain in domainIndex"
+            :key="domain.id"
+            class="research-domain"
+            :href="withBase(domainUrl(domain.id))"
+          >
+            <h3>{{ english ? domain.titleEn : domain.title }}</h3>
+            <span>{{ domain.topicCount }} {{ copy.topics }}</span>
+          </a>
+        </div>
       </section>
     </main>
   </div>

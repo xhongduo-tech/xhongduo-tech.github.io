@@ -55,7 +55,15 @@ for (const page of pages) {
     if (data.status !== 'published') fail('未完成的私有项目任务不应放在公开docs')
     const projectDate = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(projectDate)) fail('公开项目需有YYYY-MM-DD日期')
+    if (!['foundations', 'inference', 'training', 'evaluation', 'applications'].includes(data.area)) fail('公开项目需有有效area')
     if (!data.results) fail('公开项目需有真实results记录')
+    if (data.resultSummary !== undefined && typeof data.resultSummary !== 'string') fail('resultSummary必须是简明文字，不能代替原始results')
+    const sections = data.contentLang === 'en'
+      ? ['Problem & objective', 'Findings', 'Implementation & environment', 'Baseline & controls', 'Reproduction', 'Raw observations', 'Limitations']
+      : ['问题与目标', '结论摘要', '实现与环境', '基线与对照', '复现步骤', '原始观察', '结论边界']
+    for (const section of sections) {
+      if (!content.split('\n').some(line => line.startsWith(`## ${section}`))) fail(`项目报告缺少${section}段落`)
+    }
   }
   if (data.translations !== undefined) {
     if (!data.translations || typeof data.translations !== 'object' || Array.isArray(data.translations)) fail('translations必须记录其他语言页面路径')

@@ -134,9 +134,10 @@ const visibleDomainLayouts = computed(() => {
 const selected = computed(() => byId.get(selectedId.value) || nodes[0])
 const selectedGroup = computed(() => groupById.get(selected.value?.group))
 const completedCount = computed(() => Object.values(domainProgress).filter(item => item.completed).length)
+const localizedArticles = computed(() => articles.filter(article => english.value ? article.url.startsWith('/en/') : !article.url.startsWith('/en/')))
 const articlesByTopic = computed(() => {
   const grouped = new Map<string, typeof articles>()
-  for (const article of articles) {
+  for (const article of localizedArticles.value) {
     if (!article.topicId) continue
     grouped.set(article.topicId, [...(grouped.get(article.topicId) || []), article])
   }
@@ -435,9 +436,16 @@ function onCanvasKeydown(event: KeyboardEvent) {
 
 onMounted(() => {
   if (!svg.value) return
+  const requestedDomain = new URLSearchParams(window.location.search).get('domain')
+  if (requestedDomain && domains.some(domain => domain.id === requestedDomain)) {
+    activeDomain.value = requestedDomain
+    prepareLayout(requestedDomain, true)
+    selectedId.value = nodes.find(node => node.domain === requestedDomain)?.id || selectedId.value
+    nextTick(() => selected.value && focusNode(selected.value, false))
+  }
   resizeObserver = new ResizeObserver(entries => {
     const rect = entries[0]?.contentRect
-    if (!rect) return
+    if (!rect?.width || !rect.height) return
     viewport.width = rect.width
     viewport.height = rect.height
     if (activeDomain.value && activeLayout.value.columns !== (rect.width >= 680 ? 2 : 1)) {
@@ -452,10 +460,10 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
 </script>
 
 <template>
-  <div class="topic-topology">
+  <div id="topology-heading" class="topic-topology">
     <div class="topic-learning-guide">
       <span class="topic-learning-guide-label"><TopicIcon name="path" :size="17" />{{ english ? 'LEARNING PATH' : '学习主线' }}</span>
-      <p>{{ english ? 'Follow the numbered topics and return to any missing prerequisite. Your daily tasks remain in Today’s plan.' : '按编号推进，前置不足时随时回跳；每天的具体任务以“今日 Todo”为准。' }}</p>
+      <p>{{ english ? 'Follow the numbered topics and return to any missing prerequisite. This is a public concept index, not a personal schedule or mastery record.' : '按编号推进，前置不足时随时回跳。这里是公共概念索引，不是个人日程或掌握记录。' }}</p>
     </div>
 
     <div class="topic-topology-summary">
@@ -477,12 +485,12 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
       <button
         v-for="layout in domainLayouts" :key="layout.domain.id" type="button"
         :aria-pressed="activeDomain === layout.domain.id"
-        :aria-label="`${english ? layout.domain.titleEn : layout.domain.title}，${layout.count} ${english ? 'topics' : '个主题'}`"
+        :aria-label="`${english ? layout.domain.titleEn : layout.domain.title}，${layout.count} ${english ? 'topics' : '个主题'}${domainProgress[layout.domain.id].completed ? (english ? '，accepted' : '，已验收') : ''}`"
         @click="focusDomain(layout.domain)"
       >
         <span class="topic-domain-jump-icon"><TopicIcon :name="layout.domain.id" :size="19" /></span>
         <span class="topic-domain-jump-copy"><strong>{{ english ? layout.domain.titleEn : layout.domain.title }}</strong><small>{{ layout.count }} {{ english ? 'topics' : '个主题' }}</small></span>
-        <i class="topic-domain-state" :class="{ complete: domainProgress[layout.domain.id].completed }" aria-hidden="true" />
+        <i v-if="domainProgress[layout.domain.id].completed" class="topic-domain-state complete" aria-hidden="true" />
       </button>
     </div>
 
@@ -657,6 +665,6 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
         <p v-else>{{ english ? 'No public article is linked yet. Pending status is not a mastery record.' : '尚无对应的公开文章；“待发布”不代表学习或掌握状态。' }}</p>
       </div>
     </section>
-    <p class="topic-topology-note">{{ english ? 'Numbers are a recommended order computed from public prerequisites, not a calendar or mastery record. Daily tasks come only from Today’s plan; domain acceptance still requires public evidence.' : '编号由公开前置关系计算，是推荐学习顺序，不是日程或掌握记录。每日任务仅来自“今日 Todo”；领域验收仍须公开证据。' }}</p>
+    <p class="topic-topology-note">{{ english ? 'Numbers are a recommended order computed from public prerequisites, not a calendar or mastery record. Domain acceptance requires public evidence.' : '编号由公开前置关系计算，是推荐学习顺序，不是日程或掌握记录；领域验收仍须公开证据。' }}</p>
   </div>
 </template>

@@ -97,6 +97,41 @@ test('public projects require results and language links require real pages', as
   })
 })
 
+test('a complete public project names its area and every evidence section', async () => {
+  await fixture(async (dir) => {
+    await mkdir(path.join(dir, 'docs/projects'), { recursive: true })
+    await writeFile(path.join(dir, 'docs/projects/demo.md'), `---
+title: KV 缓存对照实验
+description: 检查固定输入下的缓存行为
+kind: project
+status: published
+contentLang: zh
+area: inference
+date: 2026-11-23
+results: 原始结果记录
+resultSummary: 只概述同条件下观察到的差异
+---
+# KV 缓存对照实验
+## 问题与目标
+明确问题。
+## 结论摘要
+记录结论范围。
+## 实现与环境
+固定版本与环境。
+## 基线与对照
+说明对照。
+## 复现步骤
+给出命令。
+## 原始观察
+保留原始结果与失败样例。
+## 结论边界
+说明不可外推的条件。
+`)
+    const result = check(dir)
+    assert.equal(result.status, 0, result.stderr)
+  })
+})
+
 test('new-note writes a private draft, refuses overwrites and path traversal', async () => {
   await fixture(async (dir) => {
     execFileSync(process.execPath, [creator, 'retrieval-check', '--area', 'applications', '--title', '检索证据的一个问题'], { cwd: dir })

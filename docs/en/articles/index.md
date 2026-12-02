@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Articles
-description: 'Published LLM articles, a draggable topic topology and today’s study tasks.'
+description: 'Published LLM articles and a draggable topic topology.'
 kind: overview
 status: published
 contentLang: en

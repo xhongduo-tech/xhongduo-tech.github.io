@@ -5,6 +5,7 @@ import DefaultTheme from 'vitepress/theme-without-fonts'
 import ResearchHome from './ResearchHome.vue'
 import PageContext from './PageContext.vue'
 import InterfaceLanguage from './InterfaceLanguage.vue'
+import NotFound from './NotFound.vue'
 
 const { frontmatter } = useData()
 const isHome = computed(() => frontmatter.value.layout === 'home')
@@ -12,6 +13,9 @@ const isHome = computed(() => frontmatter.value.layout === 'home')
 
 <template>
   <DefaultTheme.Layout>
+    <template #not-found>
+      <NotFound />
+    </template>
     <template #home-hero-before>
       <ResearchHome v-if="isHome" />
     </template>

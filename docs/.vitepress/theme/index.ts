@@ -5,6 +5,7 @@ import ArticleIndex from './ArticleIndex.vue'
 import ArticlesHome from './ArticlesHome.vue'
 import DomainTopology from './DomainTopology.vue'
 import ProjectIndex from './ProjectIndex.vue'
+import ProjectsHome from './ProjectsHome.vue'
 import { LazyMermaid } from './mermaid'
 import './style.css'
 import './reading-media.css'
@@ -17,6 +18,7 @@ export default {
     app.component('ArticlesHome', ArticlesHome)
     app.component('DomainTopology', DomainTopology)
     app.component('ProjectIndex', ProjectIndex)
+    app.component('ProjectsHome', ProjectsHome)
     app.component('Mermaid', LazyMermaid)
   },
 } satisfies Theme

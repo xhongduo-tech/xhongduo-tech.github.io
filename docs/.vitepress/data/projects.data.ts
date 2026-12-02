@@ -5,12 +5,14 @@ export interface Project {
   description: string
   url: string
   date: string
+  area: string
+  resultSummary: string
 }
 
 declare const data: Project[]
 export { data }
 
-export default createContentLoader('projects/**/*.md', {
+export default createContentLoader(['projects/**/*.md', 'en/projects/**/*.md'], {
   transform(pages) {
     return pages
       .filter(({ frontmatter }) => frontmatter.kind === 'project' && frontmatter.status === 'published')
@@ -22,6 +24,8 @@ export default createContentLoader('projects/**/*.md', {
           description: String(frontmatter.description || ''),
           url,
           date: Number.isNaN(date.valueOf()) ? '' : date.toISOString().slice(0, 10),
+          area: String(frontmatter.area || ''),
+          resultSummary: String(frontmatter.resultSummary || ''),
         }
       })
       .sort((left, right) => right.date.localeCompare(left.date))

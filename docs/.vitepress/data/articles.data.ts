@@ -25,7 +25,7 @@ function normalizeRoute(value: unknown): string {
   return route || '/'
 }
 
-export default createContentLoader('articles/**/*.md', {
+export default createContentLoader(['articles/**/*.md', 'en/articles/**/*.md'], {
   transform(pages) {
     return pages
       .filter(({ frontmatter }) => frontmatter.kind === 'article' && frontmatter.status === 'published')

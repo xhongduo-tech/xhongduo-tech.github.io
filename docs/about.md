@@ -15,7 +15,6 @@ outline: false
 <div class="profile-page">
 
 <header class="profile-header">
-  <p class="profile-overline" lang="en">About</p>
 
 # 徐鸿铎 {#profile}
 
@@ -27,9 +26,7 @@ outline: false
 </header>
 
 <section class="profile-section" aria-labelledby="profile-interests">
-
-## 关注方向 {#profile-interests}
-
+  <h2 id="profile-interests">关注方向</h2>
   <ul class="profile-focus">
     <li>
       <h3>推理算法与服务系统</h3>
@@ -47,15 +44,15 @@ outline: false
 </section>
 
 <section class="profile-section" aria-labelledby="profile-notebook">
-
-## 关于这里 {#profile-notebook}
-
-  <p>这个博客用于回答具体的大模型问题。例如，同一个 token 为什么能在两条推理路径上算出相同结果，或微调后 loss 下降时怎样检查任务能力。正式文章会保留机制推导、必要的源码入口、可复算例子和结论边界。</p>
-  <p>学习地图与全年任务保留在私有工作区。项目只有在形成真实记录后才进入文章；实测会注明模型版本、输入、配置与环境，不把论文结果写成个人实测。</p>
-  <nav class="profile-links" aria-label="博客链接">
-    <a href="/articles/#topology-heading">查看领域拓扑 <span aria-hidden="true">→</span></a>
-    <a href="https://github.com/xhongduo-tech/xhongduo-tech.github.io" target="_blank" rel="noopener noreferrer">本站源码 <span aria-hidden="true">↗</span></a>
-  </nav>
+  <h2 id="profile-notebook">关于这里</h2>
+  <div class="profile-section-content">
+    <p>这个博客用于回答具体的大模型问题。例如，同一个 token 为什么能在两条推理路径上算出相同结果，或微调后 loss 下降时怎样检查任务能力。正式文章会保留机制推导、必要的源码入口、可复算例子和结论边界。</p>
+    <p>学习地图与全年任务保留在私有工作区。项目只有在形成真实记录后才进入文章；实测会注明模型版本、输入、配置与环境，不把论文结果写成个人实测。</p>
+    <nav class="profile-links" aria-label="博客链接">
+      <a href="/articles/#topology-heading">查看领域拓扑 <span aria-hidden="true">→</span></a>
+      <a href="https://github.com/xhongduo-tech/xhongduo-tech.github.io" target="_blank" rel="noopener noreferrer">本站源码 <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
 </section>
 
 </div>
