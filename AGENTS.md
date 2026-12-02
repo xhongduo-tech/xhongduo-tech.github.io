@@ -10,7 +10,7 @@
 
 ## 专题体系
 
-`docs/.vitepress/data/topics.mjs` 与 `topic-extensions.mjs` 维护八条主线和 62 个专题。专题必须围绕完整研究问题组织，既不能是“推理系统”这类过大的容器，也不能是“分页注意力”这类孤立名词。
+`docs/.vitepress/data/topics.mjs`、`topic-extensions.mjs` 和 `topic-expert-extensions.mjs` 维护八条主线和 86 个专题。专题必须围绕完整研究问题组织，既不能是“推理系统”这类过大的容器，也不能是“分页注意力”这类孤立名词。
 
 每个专题必须写清：
 - `question`：专题真正回答的问题。

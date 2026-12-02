@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 test('the article homepage and topic index pass content checks', () => {
   const result = spawnSync(process.execPath, ['scripts/check-content.mjs'], { encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
-  assert.match(result.stdout, /62个有依赖关系的专题/)
+  assert.match(result.stdout, /86个有依赖关系的专题/)
 })
 
 test('the page header exposes all three contact methods', async () => {

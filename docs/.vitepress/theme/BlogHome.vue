@@ -6,6 +6,16 @@ import { data as articles } from '../data/articles.data'
 
 const sortMode = ref<'latest' | 'topic'>('latest')
 const byId = new Map(topics.map(topic => [topic.id, topic]))
+const trackEnglish: Record<string, string> = {
+  'model-mechanics': 'model mechanics',
+  'training-systems': 'training systems',
+  'training-post-training': 'training & post-training',
+  'inference-systems': 'inference systems',
+  'reasoning-agents': 'reasoning & agents',
+  'application-engineering': 'applications & retrieval',
+  'evaluation-evidence': 'evaluation & evidence',
+  'reliability-understanding': 'reliability & understanding',
+}
 const topicOrder = new Map(topics.map((topic, index) => [topic.id, index]))
 const topicDepth = new Map<string, number>()
 function depth(topic: (typeof topics)[number]): number {
@@ -55,6 +65,7 @@ function dependents(topicId: string) {
     <section v-for="track in topicTracks" :key="track.id" class="topic-track" :aria-labelledby="`${track.id}-heading`">
       <header class="track-header">
         <h2 :id="`${track.id}-heading`">{{ track.title }}</h2>
+        <p class="track-subtitle" lang="en">{{ trackEnglish[track.id] }}</p>
       </header>
       <div class="track-topics">
         <details v-for="topic in track.topics" :id="topic.id" :key="topic.id" class="topic-item">

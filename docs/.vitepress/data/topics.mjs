@@ -1,4 +1,5 @@
 import { applicationEngineeringTrack, topicExtensions, trainingSystemsTrack } from './topic-extensions.mjs'
+import { expertTopicExtensions } from './topic-expert-extensions.mjs'
 
 const coreTopicTracks = [
   {
@@ -343,7 +344,7 @@ const coreTopicTracks = [
 ]
 
 function withExtensions(track) {
-  const combined = [...track.topics, ...(topicExtensions[track.id] || [])]
+  const combined = [...track.topics, ...(topicExtensions[track.id] || []), ...(expertTopicExtensions[track.id] || [])]
   const localTopics = new Map(combined.map(topic => [topic.id, topic]))
   const ordered = []
   const visiting = new Set()
@@ -365,9 +366,9 @@ function withExtensions(track) {
 
 export const topicTracks = [
   withExtensions(coreTopicTracks[0]),
-  trainingSystemsTrack,
+  withExtensions(trainingSystemsTrack),
   ...coreTopicTracks.slice(1, 4).map(withExtensions),
-  applicationEngineeringTrack,
+  withExtensions(applicationEngineeringTrack),
   ...coreTopicTracks.slice(4).map(withExtensions),
 ]
 

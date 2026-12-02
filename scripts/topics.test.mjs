@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { topicTracks, topics } from '../docs/.vitepress/data/topics.mjs'
 
-test('eight editorial tracks contain 62 substantial topics', () => {
+test('eight editorial tracks contain 86 substantial topics', () => {
   assert.equal(topicTracks.length, 8)
-  assert.equal(topics.length, 62)
+  assert.equal(topics.length, 86)
   for (const track of topicTracks) {
     assert.ok(track.title && track.description)
     assert.ok(track.topics.length >= 4)
