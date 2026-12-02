@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { topicTracks, topics } from '../data/topics.mjs'
+import { topicTags } from '../data/topic-tags.mjs'
 import { data as articles } from '../data/articles.data'
 import TrackIcon from './TrackIcon.vue'
 
@@ -18,17 +19,8 @@ const trackEnglish: Record<string, string> = {
   'reliability-understanding': 'reliability & understanding',
 }
 const topicOrder = new Map(topics.map((topic, index) => [topic.id, index]))
-const topicDepth = new Map<string, number>()
-function depth(topic: (typeof topics)[number]): number {
-  const cached = topicDepth.get(topic.id)
-  if (cached !== undefined) return cached
-  const value = topic.prerequisites.length ? Math.max(...topic.prerequisites.map(id => depth(byId.get(id)!))) + 1 : 0
-  topicDepth.set(topic.id, value)
-  return value
-}
-function levelLabel(topic: (typeof topics)[number]): string {
-  const value = depth(topic)
-  return value <= 1 ? '基础' : value <= 3 ? '进阶' : '深入'
+function keywords(topicId: string): string[] {
+  return topicTags[topicId] || []
 }
 const displayedArticles = computed(() => sortMode.value === 'latest'
   ? articles
@@ -74,9 +66,8 @@ function dependents(topicId: string) {
           <summary>
             <span class="topic-summary-copy">
               <span class="topic-title">{{ topic.title }}</span>
-              <span class="topic-tags" aria-label="专题分类">
-                <span>{{ track.title }}</span>
-                <span class="topic-level">{{ levelLabel(topic) }}</span>
+              <span class="topic-tags" aria-label="技术关键词">
+                <span v-for="keyword in keywords(topic.id)" :key="keyword">{{ keyword }}</span>
               </span>
             </span>
           </summary>

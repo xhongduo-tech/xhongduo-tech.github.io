@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { topicTracks, topics } from '../docs/.vitepress/data/topics.mjs'
+import { topicTags } from '../docs/.vitepress/data/topic-tags.mjs'
 
 test('eight editorial tracks contain 86 substantial topics', () => {
   assert.equal(topicTracks.length, 8)
@@ -61,6 +62,16 @@ test('topics within each track appear after their local prerequisites', () => {
       }
     }
   }
+})
+
+test('every topic has specific technical keywords instead of level tags', () => {
+  for (const topic of topics) {
+    const keywords = topicTags[topic.id]
+    assert.ok(Array.isArray(keywords) && keywords.length >= 3, `Missing keywords: ${topic.id}`)
+    assert.equal(new Set(keywords).size, keywords.length, `Duplicate keywords: ${topic.id}`)
+    assert.ok(keywords.every(keyword => keyword && !['基础', '进阶', '深入'].includes(keyword)))
+  }
+  assert.equal(Object.keys(topicTags).length, topics.length)
 })
 
 test('cross-track links preserve technical reasoning', () => {

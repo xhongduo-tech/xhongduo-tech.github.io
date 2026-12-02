@@ -111,8 +111,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--vp-c-brand-1);
 .topic-summary-copy { display: block; }
 .topic-title { display: block; }
 .topic-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
-.topic-tags > span { display: inline-flex; align-items: center; min-height: 23px; padding: 2px 8px; border-radius: 4px; background: var(--vp-c-bg-soft); color: var(--vp-c-text-2); font: 12px/1.5 var(--heading-font); }
-.topic-tags > .topic-level { background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }
+.topic-tags > span { display: inline-flex; align-items: center; min-height: 23px; padding: 2px 8px; border-radius: 4px; background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); font: 12px/1.5 var(--heading-font); }
 .topic-body { max-width: 780px; padding: 0 0 26px; }
 .topic-question { margin: 0 0 20px; color: var(--vp-c-text-1); font: 16px/1.85 var(--heading-font); text-wrap: pretty; }
 .topic-depth { margin: 0; border-top: 1px solid var(--vp-c-divider); }
