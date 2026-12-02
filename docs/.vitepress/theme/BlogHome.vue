@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { topicTracks, topics } from '../data/topics.mjs'
 import { data as articles } from '../data/articles.data'
+import TrackIcon from './TrackIcon.vue'
 
 const sortMode = ref<'latest' | 'topic'>('latest')
 const byId = new Map(topics.map(topic => [topic.id, topic]))
@@ -64,6 +65,7 @@ function dependents(topicId: string) {
   <section class="topics-section" :class="{ 'without-articles': !articles.length }" aria-label="专题体系">
     <section v-for="track in topicTracks" :key="track.id" class="topic-track" :aria-labelledby="`${track.id}-heading`">
       <header class="track-header">
+        <TrackIcon :name="track.id" />
         <h2 :id="`${track.id}-heading`">{{ track.title }}</h2>
         <p class="track-subtitle" lang="en">{{ trackEnglish[track.id] }}</p>
       </header>
