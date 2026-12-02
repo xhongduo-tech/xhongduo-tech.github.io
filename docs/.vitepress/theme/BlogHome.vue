@@ -7,6 +7,18 @@ import { data as articles } from '../data/articles.data'
 const sortMode = ref<'latest' | 'topic'>('latest')
 const byId = new Map(topics.map(topic => [topic.id, topic]))
 const topicOrder = new Map(topics.map((topic, index) => [topic.id, index]))
+const topicDepth = new Map<string, number>()
+function depth(topic: (typeof topics)[number]): number {
+  const cached = topicDepth.get(topic.id)
+  if (cached !== undefined) return cached
+  const value = topic.prerequisites.length ? Math.max(...topic.prerequisites.map(id => depth(byId.get(id)!))) + 1 : 0
+  topicDepth.set(topic.id, value)
+  return value
+}
+function levelLabel(topic: (typeof topics)[number]): string {
+  const value = depth(topic)
+  return value <= 1 ? '基础' : value <= 3 ? '进阶' : '深入'
+}
 const displayedArticles = computed(() => sortMode.value === 'latest'
   ? articles
   : [...articles].sort((left, right) => (topicOrder.get(left.topicId) ?? 0) - (topicOrder.get(right.topicId) ?? 0) || right.date.localeCompare(left.date)))
@@ -43,11 +55,18 @@ function dependents(topicId: string) {
     <section v-for="track in topicTracks" :key="track.id" class="topic-track" :aria-labelledby="`${track.id}-heading`">
       <header class="track-header">
         <h2 :id="`${track.id}-heading`">{{ track.title }}</h2>
-        <p>{{ track.description }}</p>
       </header>
       <div class="track-topics">
         <details v-for="topic in track.topics" :id="topic.id" :key="topic.id" class="topic-item">
-          <summary>{{ topic.title }}</summary>
+          <summary>
+            <span class="topic-summary-copy">
+              <span class="topic-title">{{ topic.title }}</span>
+              <span class="topic-tags" aria-label="专题分类">
+                <span>{{ track.title }}</span>
+                <span class="topic-level">{{ levelLabel(topic) }}</span>
+              </span>
+            </span>
+          </summary>
           <div class="topic-body">
             <p class="topic-question">{{ topic.question }}</p>
             <dl class="topic-depth">

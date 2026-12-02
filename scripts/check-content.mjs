@@ -27,6 +27,8 @@ const routes = new Set(pages.map(page => normalize(page.route)))
 const topicIds = new Set(topics.map(topic => topic.id))
 const home = pages.find(page => page.rel === 'index.md')
 const layout = await readFile(path.join(root, '.vitepress/theme/Layout.vue'), 'utf8')
+const contactGate = await readFile(path.join(root, '.vitepress/theme/ContactGate.vue'), 'utf8')
+const contactSource = layout + contactGate
 if (!home || home.data.layout !== 'home') errors.push('缺少独立文章首页')
 for (const page of pages) {
   if (page.rel !== 'index.md' && !page.rel.startsWith('articles/')) errors.push(`${page.rel}: 只允许首页和正式文章`)
@@ -37,7 +39,7 @@ if (home) {
     邮箱: 'mailto:xuhongduo_1999@qq.com',
     电话: 'tel:+8615510602710',
   })) {
-    if (!layout.includes(`href="${link}"`)) errors.push(`页首缺少${label}链接`)
+    if (!contactSource.includes(`href="${link}"`)) errors.push(`页首缺少${label}链接`)
   }
 }
 for (const page of pages.filter(page => page.rel.startsWith('articles/'))) {

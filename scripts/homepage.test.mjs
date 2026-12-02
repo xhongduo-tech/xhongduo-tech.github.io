@@ -10,7 +10,7 @@ test('the article homepage and topic index pass content checks', () => {
 })
 
 test('the page header exposes all three contact methods', async () => {
-  const source = await readFile('docs/.vitepress/theme/Layout.vue', 'utf8')
+  const source = await readFile('docs/.vitepress/theme/ContactGate.vue', 'utf8')
   assert.match(source, /href="https:\/\/github\.com\/xhongduo-tech"/)
   assert.match(source, /href="mailto:xuhongduo_1999@qq\.com"/)
   assert.match(source, /href="tel:\+8615510602710"/)

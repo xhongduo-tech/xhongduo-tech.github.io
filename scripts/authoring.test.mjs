@@ -38,7 +38,8 @@ async function fixture(run) {
     await mkdir(path.join(dir, 'docs/articles'), { recursive: true })
     await mkdir(path.join(dir, 'docs/.vitepress/theme'), { recursive: true })
     await writeFile(path.join(dir, 'docs/index.md'), '---\nlayout: home\n---\n')
-    await writeFile(path.join(dir, 'docs/.vitepress/theme/Layout.vue'), '<a href="https://github.com/xhongduo-tech">GitHub</a><a href="mailto:xuhongduo_1999@qq.com">Email</a><a href="tel:+8615510602710">Phone</a>')
+    await writeFile(path.join(dir, 'docs/.vitepress/theme/Layout.vue'), '<template />')
+    await writeFile(path.join(dir, 'docs/.vitepress/theme/ContactGate.vue'), '<a href="https://github.com/xhongduo-tech">GitHub</a><a href="mailto:xuhongduo_1999@qq.com">Email</a><a href="tel:+8615510602710">Phone</a>')
     await run(dir)
   } finally {
     await rm(dir, { recursive: true, force: true })
