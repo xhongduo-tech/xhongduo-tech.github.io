@@ -1,26 +1,13 @@
 # 私有工作区
 
-除本说明外，`drafts` 默认被 Git 忽略，不进入公开站点。文章草稿在这里保留；完成核对后移入 `docs/articles`，设置 `status: published`，声明有效 `topicId` 和真实 `prerequisites`。
+除本说明外，`drafts` 默认被 Git 忽略，不进入公开站点。文章草稿完成核对后移入 `docs/articles`，设置 `status: published`，声明有效 `topicId` 和真实 `prerequisites`。
 
 本仓库在 GitHub 上是公开的；不要通过强制添加文件把私有草稿提交到仓库，也不要把求职记录、单位内部资料、凭据或外部备份放在这里。
 
-## 全年计划
+## 一年学习计划
 
-本地 `year-plan.json` 是私有全年计划，结构为：
+- `year-plan.json`：52 周学习计划，工作日 14:00–17:00，共 780 小时；所有 62 个专题均映射到周次和可验证产出。
+- `learning-guide.md`：课程、书籍、学习顺序、复盘规则和笔记方法，资料链接使用官方来源。
+- `templates/research-note.md`：研究笔记模板，区分机制、实现、验证、失败和结论边界。
 
-```json
-{
-  "startDate": "YYYY-MM-DD",
-  "timeZone": "Asia/Shanghai",
-  "weeks": [
-    {
-      "topic": "本周主题",
-      "days": [
-        { "tasks": [{ "title": "当天任务", "minutes": 60 }] }
-      ]
-    }
-  ]
-}
-```
-
-`weeks` 按连续七天组织。该文件仅供本地规划，不进入公开站点、浏览器数据或部署工作流；不要提交该 JSON，也不要为它配置公开 Todo 或远程 Secret。
+计划仅供本地学习，不进入公开站点、浏览器数据或部署工作流。不要提交这些文件，也不要为其配置公开 Todo 或远程 Secret。每周五根据实际证据安排下一周细节，而不是机械完成资源清单。

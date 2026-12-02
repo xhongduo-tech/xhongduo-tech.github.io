@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { topicTracks, topics } from '../docs/.vitepress/data/topics.mjs'
 
-test('six editorial tracks contain 33 substantial topics', () => {
-  assert.equal(topicTracks.length, 6)
-  assert.equal(topics.length, 33)
+test('eight editorial tracks contain 62 substantial topics', () => {
+  assert.equal(topicTracks.length, 8)
+  assert.equal(topics.length, 62)
   for (const track of topicTracks) {
     assert.ok(track.title && track.description)
     assert.ok(track.topics.length >= 4)
@@ -50,6 +50,17 @@ test('topic prerequisites form a connected acyclic knowledge structure', () => {
   }
   topics.forEach(visit)
   assert.equal(visited.size, topics.length)
+})
+
+test('topics within each track appear after their local prerequisites', () => {
+  for (const track of topicTracks) {
+    const positions = new Map(track.topics.map((topic, index) => [topic.id, index]))
+    for (const topic of track.topics) {
+      for (const id of topic.prerequisites) {
+        if (positions.has(id)) assert.ok(positions.get(id) < positions.get(topic.id), `${topic.id} appears before ${id}`)
+      }
+    }
+  }
 })
 
 test('cross-track links preserve technical reasoning', () => {

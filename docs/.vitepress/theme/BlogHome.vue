@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { topicTracks, topics } from '../data/topics.mjs'
 import { data as articles } from '../data/articles.data'
 
+const sortMode = ref<'latest' | 'topic'>('latest')
 const byId = new Map(topics.map(topic => [topic.id, topic]))
+const topicOrder = new Map(topics.map((topic, index) => [topic.id, index]))
+const displayedArticles = computed(() => sortMode.value === 'latest'
+  ? articles
+  : [...articles].sort((left, right) => (topicOrder.get(left.topicId) ?? 0) - (topicOrder.get(right.topicId) ?? 0) || right.date.localeCompare(left.date)))
 const articlesByTopic = computed(() => {
   const grouped = new Map<string, typeof articles>()
   for (const article of articles) grouped.set(article.topicId, [...(grouped.get(article.topicId) || []), article])
@@ -16,39 +21,28 @@ function dependents(topicId: string) {
 </script>
 
 <template>
-  <header class="home-intro">
-    <h1>大模型研习录</h1>
-    <p>围绕大模型机制、训练、推理系统与评测，发布经过源码和实验核对的文章。</p>
-  </header>
-
-  <section class="articles-section" aria-labelledby="articles-heading">
-    <div class="section-heading">
-      <h2 id="articles-heading">文章</h2>
-      <span v-if="articles.length">{{ articles.length }} 篇</span>
+  <h1 class="sr-only">xuhongduo's blog</h1>
+  <section v-if="articles.length" class="articles-section" aria-label="文章">
+    <div v-if="articles.length > 1" class="content-sort" role="group" aria-label="文章排序">
+      <button type="button" :aria-pressed="sortMode === 'latest'" @click="sortMode = 'latest'">最新</button>
+      <button type="button" :aria-pressed="sortMode === 'topic'" @click="sortMode = 'topic'">专题顺序</button>
     </div>
-    <div v-if="articles.length" class="article-list">
-      <a v-for="article in articles" :key="article.url" :href="withBase(article.url)" class="article-entry">
-        <div class="article-entry-heading">
-          <h3>{{ article.title }}</h3>
-          <time :datetime="article.date">{{ article.date }}</time>
+    <div class="article-list">
+      <a v-for="article in displayedArticles" :key="article.url" :href="withBase(article.url)" class="article-entry">
+        <time :datetime="article.date">{{ article.date }}</time>
+        <div>
+          <h2>{{ article.title }}</h2>
+          <p>{{ article.description }}</p>
+          <span>{{ byId.get(article.topicId)?.title }}</span>
         </div>
-        <p>{{ article.description }}</p>
-        <span>{{ byId.get(article.topicId)?.title }}</span>
       </a>
     </div>
-    <p v-else class="articles-empty">文章将在机制、源码与实验核对后发布。</p>
   </section>
 
-  <section class="topics-section" aria-labelledby="topics-heading">
-    <div class="section-heading">
-      <h2 id="topics-heading">专题体系</h2>
-      <span>{{ topics.length }} 个专题</span>
-    </div>
-    <p class="topics-intro">专题按研究问题组织。展开后可以查看应深入的机制、实现和验证要求，以及它与其他专题的关系。</p>
-
+  <section class="topics-section" :class="{ 'without-articles': !articles.length }" aria-label="专题体系">
     <section v-for="track in topicTracks" :key="track.id" class="topic-track" :aria-labelledby="`${track.id}-heading`">
       <header class="track-header">
-        <h3 :id="`${track.id}-heading`">{{ track.title }}</h3>
+        <h2 :id="`${track.id}-heading`">{{ track.title }}</h2>
         <p>{{ track.description }}</p>
       </header>
       <div class="track-topics">
@@ -63,11 +57,11 @@ function dependents(topicId: string) {
             </dl>
             <div class="topic-relations">
               <div v-if="topic.prerequisites.length">
-                <h4>前置专题</h4>
+                <h3>前置专题</h3>
                 <a v-for="id in topic.prerequisites" :key="id" :href="`#${id}`">{{ byId.get(id)?.title }}</a>
               </div>
               <div v-if="dependents(topic.id).length">
-                <h4>后续关联</h4>
+                <h3>后续关联</h3>
                 <a v-for="dependent in dependents(topic.id)" :key="dependent.id" :href="`#${dependent.id}`">{{ dependent.title }}</a>
               </div>
             </div>

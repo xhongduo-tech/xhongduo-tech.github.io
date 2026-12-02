@@ -1,4 +1,6 @@
-export const topicTracks = [
+import { applicationEngineeringTrack, topicExtensions, trainingSystemsTrack } from './topic-extensions.mjs'
+
+const coreTopicTracks = [
   {
     id: 'model-mechanics',
     title: '模型机制',
@@ -8,7 +10,7 @@ export const topicTracks = [
         id: 'language-modeling',
         title: '语言建模：从概率分解到训练目标',
         question: '下一个 token 预测为什么能训练语言模型，又不能直接证明什么能力？',
-        prerequisites: [],
+        prerequisites: ['tokenization-and-representation'],
         mechanism: '推导联合概率的自回归分解、交叉熵与 KL 散度，区分分布拟合、记忆和任务能力。',
         implementation: '对应 tokenizer、logits、标签移位和损失归约，核对词表、掩码与批次维度的真实形状。',
         evidence: '用可控语料比较训练损失、独立样本和反例，避免把 loss 下降直接写成能力增强。',
@@ -78,7 +80,7 @@ export const topicTracks = [
         id: 'preference-optimization',
         title: '偏好学习：奖励模型与直接偏好优化',
         question: '偏好标签如何变成优化信号，DPO 与训练奖励模型有什么本质差别？',
-        prerequisites: ['instruction-tuning'],
+        prerequisites: ['reward-modeling-audit'],
         mechanism: '从 Bradley–Terry 模型推导奖励学习和 DPO，分析参考策略、隐式奖励与偏好假设。',
         implementation: '核对 chosen/rejected 模板、参考模型、log-prob 和损失项，避免数据路径错配。',
         evidence: '检查偏好准确率、长度偏差和分布外样本，用奖励作弊案例界定过度优化。',
@@ -96,7 +98,7 @@ export const topicTracks = [
         id: 'rlvr-reasoning',
         title: 'RLVR 与推理训练：GRPO、验证器和过程信号',
         question: '可验证奖励如何训练推理，验证器错误和过程奖励会带来什么偏差？',
-        prerequisites: ['rlhf-policy-constraint'],
+        prerequisites: ['rlhf-policy-constraint', 'post-training-systems'],
         mechanism: '推导组相对优势和 RLVR 目标，比较结果奖励、过程奖励与在线策略蒸馏。',
         implementation: '对应采样组、验证器、奖励归一化、权重同步及 off-policy 修正的真实路径。',
         evidence: '分别报告验证准确率、独立任务表现和推理成本，检查伪推理、奖励漏洞与退化。',
@@ -331,13 +333,42 @@ export const topicTracks = [
         id: 'multimodal-reasoning',
         title: '多模态模型：表示对齐、工具与推理',
         question: '视觉或音频信息进入语言模型后，能力来自表示、对齐、工具还是语言先验？',
-        prerequisites: ['transformer-computation', 'evaluation-statistics'],
+        prerequisites: ['multimodal-representation', 'evaluation-statistics'],
         mechanism: '分析模态编码、投影、统一词元和跨模态对齐，区分感知错误与推理错误。',
         implementation: '追踪预处理、特征形状、位置与生成配置，记录工具调用和图像分辨率。',
         evidence: '设计无图、扰动图和跨模态反例，分离语言捷径、感知失败与组合推理。',
       },
     ],
   },
+]
+
+function withExtensions(track) {
+  const combined = [...track.topics, ...(topicExtensions[track.id] || [])]
+  const localTopics = new Map(combined.map(topic => [topic.id, topic]))
+  const ordered = []
+  const visiting = new Set()
+  const visited = new Set()
+  function append(topic) {
+    if (visited.has(topic.id)) return
+    if (visiting.has(topic.id)) throw new Error(`Topic cycle: ${topic.id}`)
+    visiting.add(topic.id)
+    for (const id of topic.prerequisites) {
+      if (localTopics.has(id)) append(localTopics.get(id))
+    }
+    visiting.delete(topic.id)
+    visited.add(topic.id)
+    ordered.push(topic)
+  }
+  combined.forEach(append)
+  return { ...track, topics: ordered }
+}
+
+export const topicTracks = [
+  withExtensions(coreTopicTracks[0]),
+  trainingSystemsTrack,
+  ...coreTopicTracks.slice(1, 4).map(withExtensions),
+  applicationEngineeringTrack,
+  ...coreTopicTracks.slice(4).map(withExtensions),
 ]
 
 export const topics = topicTracks.flatMap(track => track.topics.map(topic => ({ ...topic, track: track.id })))
