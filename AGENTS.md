@@ -39,6 +39,6 @@
 
 ## 检查与发布
 
-修改后运行 `npm test`、`npm run docs:check` 和 `npm run docs:build`。检查器负责结构、链接和元数据，不能证明技术理解或实验正确。浏览器检查首页、文章详情、专题展开与关联跳转、联系方式和移动布局。
+修改后运行 `npm test`、`npm run docs:check` 和 `npm run docs:build`；初稿额外运行 `node drafts/check-quality.mjs`。检查器负责结构、链接和元数据，不能证明技术理解或实验正确。浏览器检查首页、文章详情、专题展开与关联跳转、联系方式和移动布局。
 
 源码分支为 `source`，GitHub Actions 测试和构建后通过 Pages artifact 部署，并替换 `main` 的生成文件镜像。构建产物不得包含 `drafts`、年度计划或其他私有内容。
