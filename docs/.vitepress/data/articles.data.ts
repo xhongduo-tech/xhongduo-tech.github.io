@@ -7,6 +7,7 @@ export interface Article {
   date: string
   topicId: string
   prerequisites: string[]
+  initial: boolean
 }
 
 declare const data: Article[]
@@ -23,13 +24,14 @@ function normalizeRoute(value: unknown): string {
 export default createContentLoader('articles/**/*.md', {
   transform(pages) {
     return pages
-      .filter(({ frontmatter }) => frontmatter.kind === 'article' && frontmatter.status === 'published')
+      .filter(({ frontmatter }) => frontmatter.kind === 'article' && ['published', 'reviewed'].includes(frontmatter.status))
       .map(({ url, frontmatter }) => ({
         title: String(frontmatter.title),
         description: String(frontmatter.description || ''),
         url: normalizeRoute(url),
         date: normalizeDate(frontmatter.date),
         topicId: String(frontmatter.topicId || ''),
+        initial: frontmatter.status === 'reviewed',
         prerequisites: Array.isArray(frontmatter.prerequisites) ? frontmatter.prerequisites.map(normalizeRoute) : [],
       }))
       .sort((left, right) => right.date.localeCompare(left.date) || left.url.localeCompare(right.url))

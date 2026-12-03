@@ -33,6 +33,7 @@ const date = computed(() => {
       <div class="article-meta">
         <a :href="withBase('/')">← 全部文章</a>
         <time v-if="date" :datetime="date">{{ date }}</time>
+        <span v-if="frontmatter.status === 'reviewed'" class="initial-badge">初稿</span>
         <a v-if="linkedTopic" :href="withBase(`/#${linkedTopic.id}`)">{{ linkedTopic.title }}</a>
       </div>
       <article class="vp-doc"><Content /></article>

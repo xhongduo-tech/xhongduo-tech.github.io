@@ -97,6 +97,9 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--vp-c-brand-1);
 .article-entry h2 { margin: 0; font: 500 23px/1.45 var(--heading-font); letter-spacing: -.015em; text-wrap: balance; }
 .article-entry p { max-width: 680px; margin: 9px 0 0; color: var(--vp-c-text-2); font-size: 15px; line-height: 1.8; }
 .article-entry div > span { display: block; margin-top: 9px; color: var(--vp-c-text-3); font-size: 12px; }
+.initial-badge { display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 4px; background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); font-size: 11px; }
+.load-more { display: block; min-width: 112px; min-height: 44px; margin: 18px auto 0; padding: 0 16px; border: 1px solid var(--vp-c-divider); border-radius: 6px; background: var(--vp-c-bg-elv); color: var(--vp-c-text-2); font: 13px var(--heading-font); cursor: pointer; }
+.load-more:hover { border-color: var(--vp-c-border); background: var(--vp-c-bg-soft); color: var(--vp-c-brand-1); }
 .article-entry:hover h2 { color: var(--vp-c-brand-1); }
 
 .topics-section { margin-top: 72px; }

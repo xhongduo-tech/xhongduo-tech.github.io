@@ -23,7 +23,7 @@
 
 ## 文章写作
 
-- 公开文章位于 `docs/articles`，使用 `kind: article`、`status: published`、`date`、有效 `topicId` 和 `prerequisites`。
+- 公开文章位于 `docs/articles`，使用 `kind: article`、`date`、有效 `topicId` 和 `prerequisites`。`status: published` 表示正式发布，`status: reviewed` 配合 `reviewStatus: initial` 表示公开初稿；初稿不得写成复现或实测完成。
 - 正文分别包含问题、机制、实现、验证、结论和参考资料。第一方资料必须直接支持主张，源码链接固定 commit。
 - 机制分析、源码阅读、CPU 模拟和真实硬件实测分别表述；论文结果不得写成个人实测。
 - 未完成内容放入 Git 忽略的 `drafts`，不得在公开页面保留 TODO 或虚构结果。

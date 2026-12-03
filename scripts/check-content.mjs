@@ -45,7 +45,8 @@ if (home) {
 for (const page of pages.filter(page => page.rel.startsWith('articles/'))) {
   const { rel, data, content } = page
   const fail = message => errors.push(`${rel}: ${message}`)
-  if (data.kind !== 'article' || data.status !== 'published') fail('公开文章必须使用kind: article和status: published')
+  if (data.kind !== 'article' || !['published', 'reviewed'].includes(data.status)) fail('公开文章必须使用kind: article，并标记published或reviewed状态')
+  if (data.status === 'reviewed' && data.reviewStatus !== 'initial') fail('初稿必须标记reviewStatus: initial')
   const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail('文章需有YYYY-MM-DD日期')
   if (!data.title || !data.description) fail('文章缺少title或description')
@@ -60,7 +61,9 @@ for (const page of pages.filter(page => page.rel.startsWith('articles/'))) {
   if (data.evidence === 'source' && !/\/(blob|tree)\/[a-f0-9]{40}\//.test(content)) fail('源码文章需固定commit入口')
   if (data.evidence === 'hardware' && (!data.model || !data.hardware || !data.results)) fail('硬件实测需有model、hardware和results')
   for (const match of content.replace(/```[\s\S]*?```/g, '').matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
-    const target = match[1].split('#')[0]
+    const rawTarget = match[1]
+    if (rawTarget.startsWith('#')) continue
+    const target = rawTarget.split('#')[0]
     if (!target || /^(https?:|mailto:|tel:)/.test(target)) continue
     const resolved = target.startsWith('/') ? normalize(target) : normalize(path.posix.join(path.posix.dirname('/' + page.rel), target).replace(/\.md$/, ''))
     if (!routes.has(resolved)) fail(`内部链接不存在: ${target}`)
@@ -78,6 +81,7 @@ if (errors.length) {
   process.stderr.write(errors.join('\n') + '\n')
   process.exitCode = 1
 } else {
-  const count = pages.filter(page => page.rel.startsWith('articles/')).length
-  process.stdout.write(`内容检查通过：${count}篇正式文章，${topics.length}个有依赖关系的专题。\n`)
+  const published = pages.filter(page => page.rel.startsWith('articles/') && page.data.status === 'published').length
+  const reviewed = pages.filter(page => page.rel.startsWith('articles/') && page.data.status === 'reviewed').length
+  process.stdout.write(`内容检查通过：${published}篇正式文章，${reviewed}篇初稿，${topics.length}个有依赖关系的专题。\n`)
 }

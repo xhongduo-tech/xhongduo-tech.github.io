@@ -32,6 +32,9 @@ function keywords(topicId: string): string[] {
 const displayedArticles = computed(() => sortMode.value === 'latest'
   ? articles
   : [...articles].sort((left, right) => (topicOrder.get(left.topicId) ?? 0) - (topicOrder.get(right.topicId) ?? 0) || right.date.localeCompare(left.date)))
+const visibleCount = ref(12)
+const visibleArticles = computed(() => displayedArticles.value.slice(0, visibleCount.value))
+const hasMore = computed(() => visibleCount.value < displayedArticles.value.length)
 const articlesByTopic = computed(() => {
   const grouped = new Map<string, typeof articles>()
   for (const article of articles) grouped.set(article.topicId, [...(grouped.get(article.topicId) || []), article])
@@ -74,15 +77,16 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', openFromHash))
       <button type="button" :aria-pressed="sortMode === 'topic'" @click="sortMode = 'topic'">专题顺序</button>
     </div>
     <div class="article-list">
-      <a v-for="article in displayedArticles" :key="article.url" :href="withBase(article.url)" class="article-entry">
+      <a v-for="article in visibleArticles" :key="article.url" :href="withBase(article.url)" class="article-entry">
         <time :datetime="article.date">{{ article.date }}</time>
         <div>
           <h2>{{ article.title }}</h2>
           <p>{{ article.description }}</p>
-          <span>{{ byId.get(article.topicId)?.title }}</span>
+          <span>{{ byId.get(article.topicId)?.title }}<span v-if="article.initial" class="initial-badge">初稿</span></span>
         </div>
       </a>
     </div>
+    <button v-if="hasMore" type="button" class="load-more" @click="visibleCount += 12">加载更多 <span aria-hidden="true">↓</span></button>
   </section>
 
   <section class="topics-section" :class="{ 'without-articles': !articles.length }" aria-label="专题体系">
