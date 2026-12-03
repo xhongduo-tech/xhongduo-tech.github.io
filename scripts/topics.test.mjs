@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { topicTracks, topics } from '../docs/.vitepress/data/topics.mjs'
 import { topicTags } from '../docs/.vitepress/data/topic-tags.mjs'
 
-test('eight editorial tracks contain 86 substantial topics', () => {
-  assert.equal(topicTracks.length, 8)
-  assert.equal(topics.length, 86)
+test('three content collections contain 221 substantial topics', () => {
+  assert.equal(topicTracks.length, 10)
+  assert.equal(topics.length, 221)
   for (const track of topicTracks) {
     assert.ok(track.title && track.description)
     assert.ok(track.topics.length >= 4)
@@ -18,7 +18,7 @@ test('every topic defines mechanism, implementation and verification depth', () 
   for (const topic of topics) {
     assert.ok(!ids.has(topic.id), `Duplicate topic: ${topic.id}`)
     ids.add(topic.id)
-    assert.match(topic.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    assert.match(topic.id, /^(?:paper-\d{4}\.\d{4,5}|[a-z0-9]+(?:-[a-z0-9]+)*$)/)
     assert.ok(topic.title && topic.question.length >= 18)
     for (const field of ['mechanism', 'implementation', 'evidence']) {
       assert.ok(topic[field].length >= 24, `${topic.id} lacks ${field} depth`)

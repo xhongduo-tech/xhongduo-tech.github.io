@@ -1,4 +1,17 @@
-export const topicTags = {
+import { paperTrack } from './paper-topics.mjs'
+import { foundationTrack } from './foundation-track.mjs'
+
+const paperTrackLabels = {
+  'model-mechanics': '模型架构',
+  'training-systems': '训练系统',
+  'training-post-training': '后训练',
+  'inference-systems': '推理系统',
+  'reasoning-agents': '推理与 Agent',
+  'reliability-understanding': '评测与可靠性',
+  'multimodal-understanding': '多模态',
+}
+
+const baseTopicTags = {
   'tokenization-and-representation': ['BPE', 'byte-level', '词表', '多语言', 'fertility'],
   'language-modeling': ['自回归', '交叉熵', 'KL 散度', '标签移位'],
   'transformer-computation': ['Transformer', 'MLP', '残差', '反向传播', '计算图'],
@@ -85,4 +98,16 @@ export const topicTags = {
   'privacy-memorization-extraction': ['训练数据提取', '成员推断', '差分隐私', '金丝雀样本'],
   'machine-unlearning': ['机器遗忘', '影响定位', '参数擦除', '删除请求'],
   'watermarking-and-content-provenance': ['统计水印', '内容凭证', '生成溯源', '检测误报'],
+}
+
+export const topicTags = {
+  ...baseTopicTags,
+  ...Object.fromEntries(foundationTrack.topics.map((topic, index) => [
+    topic.id,
+    ['基础训练', `第 ${index + 1} 周`, topic.title.split('：')[0]],
+  ])),
+  ...Object.fromEntries(paperTrack.topics.map(topic => [
+    topic.id,
+    ['论文研读', paperTrackLabels[topic.track], String(topic.year)],
+  ])),
 }

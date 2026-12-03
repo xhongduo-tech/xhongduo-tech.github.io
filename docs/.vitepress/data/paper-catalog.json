@@ -1,0 +1,835 @@
+[
+  {
+    "id": "1706.03762",
+    "title": "Attention Is All You Need",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1706.03762",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "1810.04805",
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "year": 2018,
+    "url": "https://arxiv.org/abs/1810.04805",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2005.14165",
+    "title": "Language Models are Few-Shot Learners",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2005.14165",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "1907.11692",
+    "title": "RoBERTa: A Robustly Optimized BERT Pretraining Approach",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1907.11692",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "1910.10683",
+    "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1910.10683",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2407.21783",
+    "title": "The Llama 3 Herd of Models",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2407.21783",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2302.13971",
+    "title": "LLaMA: Open and Efficient Foundation Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2302.13971",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2307.09288",
+    "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2307.09288",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "1910.13461",
+    "title": "BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/1910.13461",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2310.06825",
+    "title": "Mistral 7B",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2310.06825",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2312.00752",
+    "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2312.00752",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2101.03961",
+    "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2101.03961",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2401.04088",
+    "title": "Mixtral of Experts",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2401.04088",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2408.00118",
+    "title": "Gemma 2: Improving Open Language Models at a Practical Size",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2408.00118",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2403.08295",
+    "title": "Gemma: Open Models Based on Gemini Research and Technology",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2403.08295",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2405.04434",
+    "title": "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2405.04434",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2307.08621",
+    "title": "Retentive Network: A Successor to Transformer for Large Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2307.08621",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2402.00838",
+    "title": "OLMo: Accelerating the Science of Language Models",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2402.00838",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2305.13048",
+    "title": "RWKV: Reinventing RNNs for the Transformer Era",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.13048",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2403.19887",
+    "title": "Jamba: A Hybrid Transformer-Mamba Language Model",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2403.19887",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2501.12948",
+    "title": "DeepSeek-R1 incentivizes reasoning in LLMs through reinforcement learning",
+    "year": 2025,
+    "url": "https://arxiv.org/abs/2501.12948",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2402.03300",
+    "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2402.03300",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2412.19437",
+    "title": "DeepSeek-V3 Technical Report",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2412.19437",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "2306.11644",
+    "title": "Textbooks Are All You Need",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2306.11644",
+    "track": "model-mechanics"
+  },
+  {
+    "id": "1412.6980",
+    "title": "Adam: A Method for Stochastic Optimization",
+    "year": 2014,
+    "url": "https://arxiv.org/abs/1412.6980",
+    "track": "training-systems"
+  },
+  {
+    "id": "1711.05101",
+    "title": "Decoupled Weight Decay Regularization",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1711.05101",
+    "track": "training-systems"
+  },
+  {
+    "id": "1607.06450",
+    "title": "Layer Normalization",
+    "year": 2016,
+    "url": "https://arxiv.org/abs/1607.06450",
+    "track": "training-systems"
+  },
+  {
+    "id": "2001.08361",
+    "title": "Scaling Laws for Neural Language Models",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2001.08361",
+    "track": "training-systems"
+  },
+  {
+    "id": "1508.07909",
+    "title": "Neural Machine Translation of Rare Words with Subword Units",
+    "year": 2016,
+    "url": "https://arxiv.org/abs/1508.07909",
+    "track": "training-systems"
+  },
+  {
+    "id": "2203.15556",
+    "title": "Training Compute-Optimal Large Language Models",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2203.15556",
+    "track": "training-systems"
+  },
+  {
+    "id": "1710.03740",
+    "title": "Mixed Precision Training",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1710.03740",
+    "track": "training-systems"
+  },
+  {
+    "id": "1910.07467",
+    "title": "Root Mean Square Layer Normalization",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1910.07467",
+    "track": "training-systems"
+  },
+  {
+    "id": "1904.00962",
+    "title": "Large Batch Optimization for Deep Learning: Training BERT in 76 minutes",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/1904.00962",
+    "track": "training-systems"
+  },
+  {
+    "id": "2302.06675",
+    "title": "[2302.06675] Symbolic Discovery of Optimization Algorithms",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2302.06675",
+    "track": "training-systems"
+  },
+  {
+    "id": "1909.08053",
+    "title": "Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1909.08053",
+    "track": "training-systems"
+  },
+  {
+    "id": "1910.02054",
+    "title": "ZeRO: Memory optimizations Toward Training Trillion Parameter Models",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/1910.02054",
+    "track": "training-systems"
+  },
+  {
+    "id": "2305.06161",
+    "title": "StarCoder: may the source be with you!",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.06161",
+    "track": "training-systems"
+  },
+  {
+    "id": "1811.06965",
+    "title": "GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism",
+    "year": 2019,
+    "url": "https://arxiv.org/abs/1811.06965",
+    "track": "training-systems"
+  },
+  {
+    "id": "1604.06174",
+    "title": "Training Deep Nets with Sublinear Memory Cost",
+    "year": 2016,
+    "url": "https://arxiv.org/abs/1604.06174",
+    "track": "training-systems"
+  },
+  {
+    "id": "2201.12023",
+    "title": "Alpa: Automating Inter- and Intra-Operator Parallelism for Distributed Deep Learning",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2201.12023",
+    "track": "training-systems"
+  },
+  {
+    "id": "2211.15533",
+    "title": "The Stack: 3 TB of permissively licensed source code",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2211.15533",
+    "track": "training-systems"
+  },
+  {
+    "id": "2107.06499",
+    "title": "Deduplicating Training Data Makes Language Models Better",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2107.06499",
+    "track": "training-systems"
+  },
+  {
+    "id": "1806.03377",
+    "title": "PipeDream: Fast and Efficient Pipeline Parallel DNN Training",
+    "year": 2018,
+    "url": "https://arxiv.org/abs/1806.03377",
+    "track": "training-systems"
+  },
+  {
+    "id": "2105.04663",
+    "title": "GSPMD: General and Scalable Parallelization for ML Computation Graphs",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2105.04663",
+    "track": "training-systems"
+  },
+  {
+    "id": "1707.06347",
+    "title": "Proximal Policy Optimization Algorithms",
+    "year": 2017,
+    "url": "https://arxiv.org/abs/1707.06347",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2305.18290",
+    "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.18290",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2203.02155",
+    "title": "Training language models to follow instructions with human feedback",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2203.02155",
+    "track": "training-post-training"
+  },
+  {
+    "id": "1502.05477",
+    "title": "Trust Region Policy Optimization",
+    "year": 2015,
+    "url": "https://arxiv.org/abs/1502.05477",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2212.08073",
+    "title": "Constitutional AI: Harmlessness from AI Feedback",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2212.08073",
+    "track": "training-post-training"
+  },
+  {
+    "id": "1506.02438",
+    "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+    "year": 2015,
+    "url": "https://arxiv.org/abs/1506.02438",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2305.20050",
+    "title": "Let's Verify Step by Step",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2305.20050",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2403.13787",
+    "title": "RewardBench: Evaluating Reward Models for Language Modeling",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2403.13787",
+    "track": "training-post-training"
+  },
+  {
+    "id": "1709.10149",
+    "title": "Signal yields of keV electronic recoils and their discrimination from nuclear recoils in liquid xenon",
+    "year": 2018,
+    "url": "https://arxiv.org/abs/1709.10149",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2405.11143",
+    "title": "[2405.11143] OpenRLHF: An Easy-to-use, Scalable and High-performance RLHF Framework",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2405.11143",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2106.09685",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2106.09685",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2305.14314",
+    "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.14314",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2212.04089",
+    "title": "Editing Models with Task Arithmetic",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2212.04089",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2402.09353",
+    "title": "DoRA: Weight-Decomposed Low-Rank Adaptation",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2402.09353",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2405.14734",
+    "title": "SimPO: Simple Preference Optimization with a Reference-Free Reward",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2405.14734",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2402.01306",
+    "title": "KTO: Model Alignment as Prospect Theoretic Optimization",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2402.01306",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2403.07691",
+    "title": "ORPO: Monolithic Preference Optimization without Reference Model",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2403.07691",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2310.12036",
+    "title": "A General Theoretical Paradigm to Understand Learning from Human Preferences",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2310.12036",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2306.08543",
+    "title": "MiniLLM: On-Policy Distillation of Large Language Models",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2306.08543",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2304.09674",
+    "title": "Band-center metal-insulator transition in bond-disordered graphene",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2304.09674",
+    "track": "training-post-training"
+  },
+  {
+    "id": "2309.06180",
+    "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2309.06180",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2205.14135",
+    "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2205.14135",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2307.08691",
+    "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2307.08691",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2210.17323",
+    "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2210.17323",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2208.07339",
+    "title": "LLM.int8(): 8-Bit Matrix Multiplication for Transformers at Scale",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2208.07339",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2211.10438",
+    "title": "SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2211.10438",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2211.17192",
+    "title": "Fast Inference from Transformers via Speculative Decoding",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2211.17192",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2306.00978",
+    "title": "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2306.00978",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2401.10774",
+    "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2401.10774",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2205.13723",
+    "title": "DLTTA: Dynamic Learning Rate for Test-Time Adaptation on Cross-Domain Medical Images",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2205.13723",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2309.17453",
+    "title": "Efficient Streaming Language Models with Attention Sinks",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2309.17453",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2402.13753",
+    "title": "LongRoPE: Extending LLM Context Window Beyond 2 Million Tokens",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2402.13753",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2311.03285",
+    "title": "S-LoRA: Serving Thousands of Concurrent LoRA Adapters",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2311.03285",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2203.08913",
+    "title": "Memorizing Transformers",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2203.08913",
+    "track": "inference-systems"
+  },
+  {
+    "id": "2210.03629",
+    "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2210.03629",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2303.11366",
+    "title": "Reflexion: language agents with verbal reinforcement learning",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2303.11366",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2005.11401",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2005.11401",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2004.04906",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2004.04906",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2302.04761",
+    "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2302.04761",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2310.11511",
+    "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2310.11511",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2112.04426",
+    "title": "Improving language models by retrieving from trillions of tokens",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2112.04426",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2002.08909",
+    "title": "REALM: Retrieval-Augmented Language Model Pre-Training",
+    "year": 2020,
+    "url": "https://arxiv.org/abs/2002.08909",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2212.10496",
+    "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2212.10496",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2401.15884",
+    "title": "Corrective Retrieval Augmented Generation",
+    "year": 2026,
+    "url": "https://arxiv.org/abs/2401.15884",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2203.11171",
+    "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2203.11171",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2305.10601",
+    "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.10601",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2304.03442",
+    "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2304.03442",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2308.08155",
+    "title": "AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2308.08155",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2308.03688",
+    "title": "AgentBench: Evaluating LLMs as Agents",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2308.03688",
+    "track": "reasoning-agents"
+  },
+  {
+    "id": "2107.03374",
+    "title": "Evaluating Large Language Models Trained on Code",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2107.03374",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2306.05685",
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2306.05685",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2110.14168",
+    "title": "Socratic guiding questions in synthetic arithmetic data: matched LoRA runs (revision v2)",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2110.14168",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2103.03874",
+    "title": "Measuring Mathematical Problem Solving With the MATH Dataset",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2103.03874",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2108.07732",
+    "title": "Program Synthesis with Large Language Models",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2108.07732",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2211.09110",
+    "title": "Holistic Evaluation of Language Models",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2211.09110",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2310.06770",
+    "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2310.06770",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2206.04615",
+    "title": "Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2206.04615",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2105.09938",
+    "title": "Measuring Coding Challenge Competence With APPS",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2105.09938",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2210.09261",
+    "title": "Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2210.09261",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2305.04388",
+    "title": "Language Models Don't Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.04388",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2402.04249",
+    "title": "HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2402.04249",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2309.08600",
+    "title": "Sparse Autoencoders Find Highly Interpretable Features in Language Models",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2309.08600",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2306.05499",
+    "title": "Prompt Injection attack against LLM-integrated Applications",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2306.05499",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2404.02814",
+    "title": "Anyonic quantum multipartite maskers in the Kitaev model",
+    "year": 2024,
+    "url": "https://arxiv.org/abs/2404.02814",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2203.00080",
+    "title": "Deep Camera Pose Regression Using Pseudo-LiDAR",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2203.00080",
+    "track": "reliability-understanding"
+  },
+  {
+    "id": "2103.00020",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2103.00020",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2301.12597",
+    "title": "BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2301.12597",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2212.04356",
+    "title": "Robust Speech Recognition via Large-Scale Weak Supervision",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2212.04356",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2303.03378",
+    "title": "PaLM-E: An Embodied Multimodal Language Model",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2303.03378",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2304.08485",
+    "title": "Visual Instruction Tuning",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2304.08485",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2307.15818",
+    "title": "RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2307.15818",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2204.14198",
+    "title": "Flamingo: a Visual Language Model for Few-Shot Learning",
+    "year": 2022,
+    "url": "https://arxiv.org/abs/2204.14198",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2305.06500",
+    "title": "InstructBLIP: Towards General-purpose Vision-Language Models with Instruction Tuning",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.06500",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2305.05665",
+    "title": "ImageBind One Embedding Space to Bind Them All",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2305.05665",
+    "track": "multimodal-understanding"
+  },
+  {
+    "id": "2209.06794",
+    "title": "PaLI: A Jointly-Scaled Multilingual Language-Image Model",
+    "year": 2023,
+    "url": "https://arxiv.org/abs/2209.06794",
+    "track": "multimodal-understanding"
+  }
+]

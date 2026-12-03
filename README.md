@@ -1,6 +1,6 @@
 # 大模型研习录
 
-一个大模型技术文章站点。首页直接呈现文章和 86 个有依赖关系的专题，右上角是带图标的 GitHub、邮箱和电话。没有主标题、介绍、项目、关于或其他展示栏目。
+一个大模型技术文章站点。首页直接呈现文章和 221 个有依赖关系的专题，右上角是带图标的 GitHub、邮箱和电话。没有主标题、介绍、项目、关于或其他展示栏目。
 
 线上地址：https://xhongduo-tech.github.io/
 
@@ -8,7 +8,9 @@
 
 - `docs/index.md`：唯一首页。
 - `docs/articles/`：经过核对的正式文章。
-- `docs/.vitepress/data/topics.mjs`：八条主线、86 个专题及其前置关系，扩展内容位于 `topic-extensions.mjs` 和 `topic-expert-extensions.mjs`。
+- `docs/.vitepress/data/topics.mjs`：86 个理论研究专题及其前置关系，扩展内容位于 `topic-extensions.mjs` 和 `topic-expert-extensions.mjs`。
+- `docs/.vitepress/data/foundation-track.mjs`：16 个基础训练模块。
+- `docs/.vitepress/data/paper-topics.mjs`：119 篇论文研读专题，元数据位于 `paper-catalog.json`。
 - `drafts/`：Git 忽略的私有写作草稿，不进入站点。
 
 每个专题定义核心问题、机制、实现、验证和前置专题。每篇公开文章必须归属一个专题，并分别提供问题、机制、实现、验证、结论和参考资料。

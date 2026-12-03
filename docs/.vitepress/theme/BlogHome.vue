@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 import { topicTracks, topics } from '../data/topics.mjs'
+import { contentCollections } from '../data/content-collections.mjs'
 import { topicTags } from '../data/topic-tags.mjs'
 import { data as articles } from '../data/articles.data'
 import TrackIcon from './TrackIcon.vue'
@@ -17,7 +18,13 @@ const trackEnglish: Record<string, string> = {
   'application-engineering': 'applications & retrieval',
   'evaluation-evidence': 'evaluation & evidence',
   'reliability-understanding': 'reliability & understanding',
+  'foundation-training': 'foundation training',
+  'paper-reading': 'paper reading',
 }
+const collections = contentCollections.map(collection => ({
+  ...collection,
+  tracks: topicTracks.filter(track => collection.trackIds.includes(track.id)),
+}))
 const topicOrder = new Map(topics.map((topic, index) => [topic.id, index]))
 function keywords(topicId: string): string[] {
   return topicTags[topicId] || []
@@ -79,8 +86,14 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', openFromHash))
   </section>
 
   <section class="topics-section" :class="{ 'without-articles': !articles.length }" aria-label="专题体系">
-    <section v-for="track in topicTracks" :key="track.id" class="topic-track" :aria-labelledby="`${track.id}-heading`">
-      <header class="track-header">
+    <section v-for="collection in collections" :key="collection.id" class="content-collection" :aria-labelledby="`${collection.id}-collection-heading`">
+      <header class="collection-header">
+        <TrackIcon :name="collection.id" />
+        <h2 :id="`${collection.id}-collection-heading`">{{ collection.title }}</h2>
+        <p class="track-subtitle" lang="en">{{ collection.titleEn }}</p>
+      </header>
+      <section v-for="track in collection.tracks" :key="track.id" class="topic-track" :aria-labelledby="`${track.id}-heading`">
+        <header v-if="!['foundation-training', 'paper-reading'].includes(track.id)" class="track-header">
         <TrackIcon :name="track.id" />
         <h2 :id="`${track.id}-heading`">{{ track.title }}</h2>
         <p class="track-subtitle" lang="en">{{ trackEnglish[track.id] }}</p>
@@ -113,14 +126,16 @@ onBeforeUnmount(() => window.removeEventListener('hashchange', openFromHash))
               </div>
             </div>
             <div class="topic-publications">
+              <a v-if="topic.url" :href="topic.url" target="_blank" rel="noopener noreferrer">阅读原论文 <span aria-hidden="true">↗</span></a>
               <template v-if="articlesByTopic.get(topic.id)?.length">
                 <a v-for="article in articlesByTopic.get(topic.id)" :key="article.url" :href="withBase(article.url)">{{ article.title }} <span aria-hidden="true">→</span></a>
               </template>
-              <span v-else>尚无公开文章</span>
+              <span v-else-if="!topic.url">尚无公开文章</span>
             </div>
           </div>
         </details>
       </div>
+      </section>
     </section>
   </section>
 </template>

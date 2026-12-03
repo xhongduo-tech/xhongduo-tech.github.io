@@ -1,5 +1,7 @@
 import { applicationEngineeringTrack, topicExtensions, trainingSystemsTrack } from './topic-extensions.mjs'
 import { expertTopicExtensions } from './topic-expert-extensions.mjs'
+import { foundationTrack } from './foundation-track.mjs'
+import { paperTrack } from './paper-topics.mjs'
 
 const coreTopicTracks = [
   {
@@ -365,11 +367,13 @@ function withExtensions(track) {
 }
 
 export const topicTracks = [
+  foundationTrack,
   withExtensions(coreTopicTracks[0]),
   withExtensions(trainingSystemsTrack),
   ...coreTopicTracks.slice(1, 4).map(withExtensions),
   withExtensions(applicationEngineeringTrack),
   ...coreTopicTracks.slice(4).map(withExtensions),
+  paperTrack,
 ]
 
 export const topics = topicTracks.flatMap(track => track.topics.map(topic => ({ ...topic, track: track.id })))

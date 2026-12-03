@@ -26,6 +26,15 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 21 })
     <template v-else-if="name === 'evaluation-evidence'">
       <path d="M4 3h16v18H4zM8 16v-3M12 16V9M16 16V6" /><path d="m8 6 1.5 1.5L12 5" />
     </template>
+    <template v-else-if="name === 'foundation'">
+      <path d="M4 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2V4Z" /><path d="M6 4a2 2 0 0 0-2 2v14M8 8h6M8 12h6M8 16h4" />
+    </template>
+    <template v-else-if="name === 'research'">
+      <circle cx="12" cy="12" r="2" /><ellipse cx="12" cy="12" rx="9" ry="4" /><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)" /><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)" />
+    </template>
+    <template v-else-if="name === 'papers'">
+      <path d="M6 3h9l3 3v15H6z" /><path d="M15 3v4h4M9 11h6M9 15h6M9 19h4" />
+    </template>
     <template v-else>
       <path d="M12 3 20 6v5c0 5-3.5 8.2-8 10-4.5-1.8-8-5-8-10V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" />
     </template>
