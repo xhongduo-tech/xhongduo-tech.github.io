@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" role="img" aria-labelledby="title desc">
+  <title id="title">三种温度下的输出概率分布</title>
+  <desc id="desc">固定 logits 为 2.0、1.0、0.1、负 1.0。温度 0.7 时 A 到 D 的概率依次为 75.78、18.16、5.02、1.04%；温度 1.0 时为 63.81、23.47、9.54、3.18%；温度 2.0 时为 45.12、27.37、17.45、10.07%。</desc>
+  <style>
+    .text { fill: #242824; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 14px; text-anchor: middle; }
+    .title { font-size: 18px; font-weight: 600; } .small { fill: #535b54; font-size: 12px; }
+    .bar { fill: #527c68; } .bar2 { fill: #7b9585; } .axis { stroke: #c8d0c8; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) { .text { fill: #e5e8e4; } .small { fill: #bcc4bd; } .bar { fill: #8eb49b; } .bar2 { fill: #64806e; } .axis { stroke: #4a534c; } }
+  </style>
+  <text class="text small" x="480" y="25">相同 logits：[2.0, 1.0, 0.1, −1.0]　·　纵轴：抽样概率</text>
+  <g transform="translate(30 48)">
+    <text class="text title" x="130" y="0">T = 0.7</text><text class="text small" x="130" y="23">分布更集中</text>
+    <line class="axis" x1="12" y1="250" x2="278" y2="250"/>
+    <rect class="bar" x="25" y="41.6" width="42" height="208.4" rx="3"/><rect class="bar2" x="88" y="200.1" width="42" height="49.9" rx="3"/><rect class="bar2" x="151" y="236.2" width="42" height="13.8" rx="3"/><rect class="bar2" x="214" y="247.1" width="42" height="2.9" rx="3"/>
+    <text class="text small" x="46" y="32">75.78%</text><text class="text small" x="109" y="191">18.16%</text><text class="text small" x="172" y="227">5.02%</text><text class="text small" x="235" y="238">1.04%</text>
+    <text class="text" x="46" y="275">A</text><text class="text" x="109" y="275">B</text><text class="text" x="172" y="275">C</text><text class="text" x="235" y="275">D</text>
+  </g>
+  <g transform="translate(335 48)">
+    <text class="text title" x="130" y="0">T = 1.0</text><text class="text small" x="130" y="23">原始分布</text>
+    <line class="axis" x1="12" y1="250" x2="278" y2="250"/>
+    <rect class="bar" x="25" y="74.5" width="42" height="175.5" rx="3"/><rect class="bar2" x="88" y="185.4" width="42" height="64.6" rx="3"/><rect class="bar2" x="151" y="223.7" width="42" height="26.3" rx="3"/><rect class="bar2" x="214" y="241.3" width="42" height="8.7" rx="3"/>
+    <text class="text small" x="46" y="65">63.81%</text><text class="text small" x="109" y="176">23.47%</text><text class="text small" x="172" y="214">9.54%</text><text class="text small" x="235" y="232">3.18%</text>
+    <text class="text" x="46" y="275">A</text><text class="text" x="109" y="275">B</text><text class="text" x="172" y="275">C</text><text class="text" x="235" y="275">D</text>
+  </g>
+  <g transform="translate(640 48)">
+    <text class="text title" x="130" y="0">T = 2.0</text><text class="text small" x="130" y="23">分布更平坦</text>
+    <line class="axis" x1="12" y1="250" x2="278" y2="250"/>
+    <rect class="bar" x="25" y="125.9" width="42" height="124.1" rx="3"/><rect class="bar2" x="88" y="174.7" width="42" height="75.3" rx="3"/><rect class="bar2" x="151" y="202" width="42" height="48" rx="3"/><rect class="bar2" x="214" y="222.3" width="42" height="27.7" rx="3"/>
+    <text class="text small" x="46" y="116">45.12%</text><text class="text small" x="109" y="165">27.37%</text><text class="text small" x="172" y="193">17.45%</text><text class="text small" x="235" y="213">10.07%</text>
+    <text class="text" x="46" y="275">A</text><text class="text" x="109" y="275">B</text><text class="text" x="172" y="275">C</text><text class="text" x="235" y="275">D</text>
+  </g>
+  <text class="text small" x="480" y="367">温度改变概率间距，但不改变 A &gt; B &gt; C &gt; D 的 logits 名次</text>
+</svg>

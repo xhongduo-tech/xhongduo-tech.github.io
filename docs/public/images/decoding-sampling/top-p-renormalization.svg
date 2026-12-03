@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+  <title id="title">Top-p 截断与重新归一化</title>
+  <desc id="desc">温度为 1、Top-p 为 0.9 时，保留 A、B、C，删除 D。A、B、C 的原始概率之和为 96.82%，归一化后分别为 65.90%、24.24%、9.86%。</desc>
+  <style>
+    .text { fill: #242824; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 14px; text-anchor: middle; }
+    .title { font-size: 18px; font-weight: 600; } .small { fill: #535b54; font-size: 12px; }
+    .keep { fill: #527c68; } .keep2 { fill: #7b9585; } .drop { fill: #d5d9d4; stroke: #a9b0a9; stroke-dasharray: 4 3; }
+    .axis { stroke: #c8d0c8; } .arrow { fill: none; stroke: #527c68; stroke-width: 2; marker-end: url(#arrow); }
+    @media (prefers-color-scheme: dark) { .text { fill: #e5e8e4; } .small { fill: #bcc4bd; } .keep { fill: #8eb49b; } .keep2 { fill: #64806e; } .drop { fill: #353b36; stroke: #707970; } .axis { stroke: #4a534c; } .arrow { stroke: #aac8b3; } }
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#527c68"/></marker></defs>
+  <g transform="translate(34 62)">
+    <text class="text title" x="180" y="0">截断前：按概率降序</text>
+    <text class="text small" x="180" y="27">T = 1.0，累计质量依次增加</text>
+    <line class="axis" x1="10" y1="240" x2="370" y2="240"/>
+    <rect class="keep" x="22" y="64.2" width="55" height="175.8" rx="3"/><rect class="keep2" x="112" y="175.4" width="55" height="64.6" rx="3"/><rect class="keep2" x="202" y="213.7" width="55" height="26.3" rx="3"/><rect class="drop" x="292" y="231.3" width="55" height="8.7" rx="3"/>
+    <text class="text small" x="49" y="53">63.81%</text><text class="text small" x="139" y="164">23.47%</text><text class="text small" x="229" y="202">9.54%</text><text class="text small" x="319" y="220">3.18%</text>
+    <text class="text" x="49" y="266">A</text><text class="text" x="139" y="266">B</text><text class="text" x="229" y="266">C</text><text class="text" x="319" y="266">D</text>
+    <text class="text small" x="49" y="290">累计 63.81%</text><text class="text small" x="139" y="290">累计 87.28%</text><text class="text small" x="229" y="290">累计 96.82%</text><text class="text small" x="319" y="290">删除</text>
+  </g>
+  <path class="arrow" d="M425 205 H520"/><text class="text" x="472" y="183">p = 0.9</text><text class="text small" x="472" y="230">保留并归一化</text>
+  <g transform="translate(550 62)">
+    <text class="text title" x="180" y="0">截断后：实际抽样分布</text>
+    <text class="text small" x="180" y="27">保留项除以 96.82%，总和恢复为 100%</text>
+    <line class="axis" x1="10" y1="240" x2="370" y2="240"/>
+    <rect class="keep" x="35" y="58.4" width="65" height="181.6" rx="3"/><rect class="keep2" x="152" y="173.2" width="65" height="66.8" rx="3"/><rect class="keep2" x="269" y="212.9" width="65" height="27.1" rx="3"/>
+    <text class="text small" x="67" y="47">65.90%</text><text class="text small" x="184" y="162">24.24%</text><text class="text small" x="301" y="201">9.86%</text>
+    <text class="text" x="67" y="266">A</text><text class="text" x="184" y="266">B</text><text class="text" x="301" y="266">C</text>
+    <text class="text small" x="184" y="290">D 的理论概率 = 0</text>
+  </g>
+  <text class="text small" x="480" y="382">达到阈值的 C 必须保留；Top-p 的 0.9 不是单 token 概率门槛</text>
+</svg>
