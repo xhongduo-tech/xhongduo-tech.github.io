@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" role="img" aria-labelledby="title desc">
+  <title id="title">自回归解码的单步数据流</title>
+  <desc id="desc">上下文经过模型产生 logits，再经过温度和 Top-p 变换，由随机数生成器采样 token；停止条件决定结束还是接回上下文。</desc>
+  <style>
+    .text { fill: #242824; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; font-size: 16px; text-anchor: middle; }
+    .small { fill: #535b54; font-size: 13px; }
+    .box { fill: #f5f6f4; stroke: #9eaaa0; stroke-width: 1.4; }
+    .accent { fill: #edf3ef; stroke: #527c68; }
+    .line { fill: none; stroke: #527c68; stroke-width: 1.7; marker-end: url(#arrow); }
+    .dash { stroke-dasharray: 5 5; }
+    @media (prefers-color-scheme: dark) {
+      .text { fill: #e5e8e4; } .small { fill: #bcc4bd; }
+      .box { fill: #242824; stroke: #7f8d82; } .accent { fill: #25332a; stroke: #aac8b3; }
+      .line { stroke: #aac8b3; }
+    }
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#527c68"/></marker></defs>
+  <rect class="box" x="24" y="74" width="130" height="72" rx="7"/>
+  <text class="text" x="89" y="104">上下文 cₜ</text><text class="text small" x="89" y="127">已生成 tokens</text>
+  <rect class="box" x="202" y="74" width="130" height="72" rx="7"/>
+  <text class="text" x="267" y="104">语言模型</text><text class="text small" x="267" y="127">forward</text>
+  <rect class="box" x="380" y="74" width="130" height="72" rx="7"/>
+  <text class="text" x="445" y="104">logits zₜ</text><text class="text small" x="445" y="127">词表上的实数</text>
+  <rect class="box accent" x="558" y="74" width="154" height="72" rx="7"/>
+  <text class="text" x="635" y="104">温度 → Top-p</text><text class="text small" x="635" y="127">变换并归一化</text>
+  <rect class="box accent" x="784" y="74" width="150" height="72" rx="7"/>
+  <text class="text" x="859" y="104">随机采样</text><text class="text small" x="859" y="127">RNG + seed</text>
+  <path class="line" d="M154 110 H202"/><path class="line" d="M332 110 H380"/><path class="line" d="M510 110 H558"/><path class="line" d="M712 110 H784"/>
+  <rect class="box" x="784" y="224" width="150" height="66" rx="7"/>
+  <text class="text" x="859" y="253">选中 token xₜ</text><text class="text small" x="859" y="275">一个离散样本</text>
+  <path class="line" d="M859 146 V224"/>
+  <rect class="box" x="550" y="224" width="170" height="66" rx="7"/>
+  <text class="text" x="635" y="253">停止条件？</text><text class="text small" x="635" y="275">EOS / 长度 / 其他</text>
+  <path class="line" d="M784 257 H720"/>
+  <path class="line dash" d="M635 290 V337 H89 V146"/>
+  <text class="text small" x="362" y="327">否：append token，进入下一步</text>
+  <path class="line" d="M720 245 H748 V195 H936 V195"/>
+  <text class="text small" x="826" y="184">是：输出轨迹</text>
+  <text class="text small" x="480" y="34">每一步只选择一个 token；下一步的分布依赖新的上下文</text>
+</svg>
