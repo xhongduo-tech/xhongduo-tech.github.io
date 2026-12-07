@@ -7,6 +7,9 @@
   const KEY = 'xhd.progress.v1';
   const START = 'xhd.start';
 
+  const pad2 = n => String(n).padStart(2, '0');
+  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+
   /* ── 存储 ── */
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   let done = load();
@@ -28,6 +31,7 @@
   function initChapter() {
     const root = $('.layout[data-chapter]');
     if (!root) return;
+    localStorage.setItem('xhd.last', JSON.stringify({ slug: root.dataset.chapter, t: document.title.split(' · ')[0], at: Date.now() }));
     const boxes = $$('input[data-pid]');
     const update = () => {
       const n = boxes.filter(b => b.checked).length;
@@ -41,13 +45,13 @@
     boxes.forEach(b => {
       b.checked = !!done[b.dataset.pid];
       b.addEventListener('change', () => {
-        b.checked ? (done[b.dataset.pid] = 1) : delete done[b.dataset.pid];
+        b.checked ? (done[b.dataset.pid] = todayISO()) : delete done[b.dataset.pid];
         save(); update();
       });
     });
     $('#check-all')?.addEventListener('click', () => {
       if (!confirm('把本章所有知识点标记为已完成？')) return;
-      boxes.forEach(b => { b.checked = true; done[b.dataset.pid] = 1; }); save(); update();
+      boxes.forEach(b => { b.checked = true; if (!done[b.dataset.pid]) done[b.dataset.pid] = todayISO(); }); save(); update();
     });
     $('#uncheck-all')?.addEventListener('click', () => {
       if (!confirm('清除本章的全部进度？')) return;
@@ -80,30 +84,24 @@
     const p = pct(all);
     const bar = $('#overall-bar'), txt = $('#overall-text');
     if (bar) bar.style.width = p + '%';
-    if (txt) txt.textContent = `总进度 ${p}%（${all.filter(i => done[i]).length} / ${all.length}）· 进度保存在本机浏览器，可在「计划」页导出备份。`;
+    if (txt) txt.textContent = `总进度 ${p}%（${all.filter(i => done[i]).length} / ${all.length}）· 进度保存在本机浏览器，可在 About 的打卡面板导出备份。`;
   }
   async function initAggregates() {
     const kind = document.body.dataset.page;
-    if (!['home', 'book', 'plan'].includes(kind)) return;
+    if (!['home', 'book'].includes(kind)) return;
     const s = await structure();
     setOverall(s);
     if (kind === 'book') {
+      try {
+        const last = JSON.parse(localStorage.getItem('xhd.last'));
+        const a = $('#continue');
+        if (last && a) { a.href = `${BASE}/book/${last.slug}/`; a.textContent = `继续阅读 · ${last.t}`; a.hidden = false; }
+      } catch { /* ignore */ }
       Object.entries(s.chapters).forEach(([slug, ids]) => {
         const p = pct(ids);
-        const t = $(`[data-pct-for="${slug}"]`), b = $(`[data-bar-for="${slug}"]`);
-        if (t) t.textContent = p + '%'; if (b) b.style.width = p + '%';
+        const m = $(`[data-mk-for="${slug}"]`);
+        if (m) { m.textContent = p === 0 ? '○' : p === 100 ? '●' : '◐'; m.closest('li').classList.toggle('read', p === 100); m.closest('a').title = p + '%'; }
       });
-    }
-    if (kind === 'plan') {
-      s.days.forEach((ids, i) => {
-        const p = pct(ids), el = $(`[data-day-pct="${i + 1}"]`);
-        if (el) el.textContent = p + '%';
-        $(`#d${i + 1}`)?.classList.toggle('done', p === 100);
-      });
-      for (let w = 0; w * 5 < s.days.length; w++) {
-        const ids = s.days.slice(w * 5, w * 5 + 5).flat();
-        const el = $(`[data-week-pct="${w + 1}"]`); if (el) el.textContent = pct(ids) + '%';
-      }
     }
     return s;
   }
@@ -119,63 +117,69 @@
 
   async function initToday(s) {
     const start = localStorage.getItem(START);
+    if (!start) return;
+    const wd = new Date().getDay(), weekend = wd === 0 || wd === 6;
+    s = s || await structure();
+    const n = Math.min(dayNumber(start), s.days.length);
+    if (n < 1) return;
+    const p = pct(s.days[n - 1]);
+    // 导航栏小圆点：今天（工作日）的任务还没打完
+    const dot = $('#nav-dot'); if (dot && !weekend && p < 100) dot.hidden = false;
     if (document.body.dataset.page === 'home') {
-      if (!start || !s) return;
-      const n = Math.min(dayNumber(start), s.days.length);
       const sec = $('#today'), body = $('#today-body');
-      if (!sec || n < 1) return;
-      const wd = new Date().getDay(), weekend = wd === 0 || wd === 6;
-      const p = pct(s.days[n - 1]);
+      if (!sec) return;
       sec.hidden = false;
       body.innerHTML = `<p><b>Day ${n}</b> · Week ${Math.ceil(n / 5)} · 完成 <b>${p}%</b>${weekend ? ' · 今天是周末，休息 :)' : ''}</p>
-        <p><a class="btn" href="${BASE}/plan/#d${n}">打开今日任务 →</a></p>`;
-    }
-    if (document.body.dataset.page === 'plan') {
-      const input = $('#start-date'), info = $('#start-info');
-      if (start) input.value = start;
-      const mark = () => {
-        $$('.day.today').forEach(e => e.classList.remove('today'));
-        const st = localStorage.getItem(START);
-        if (!st) return;
-        const n = dayNumber(st);
-        const el = $(`#d${n}`);
-        if (el) { el.classList.add('today'); el.closest('details')?.setAttribute('open', ''); info.textContent = `今天是 Day ${n}（Week ${Math.ceil(n / 5)}）。`; }
-        else info.textContent = n < 1 ? `开始日期在未来。` : `已超过计划的最后一天，恭喜！`;
-      };
-      $('#save-start').addEventListener('click', () => { if (input.value) { localStorage.setItem(START, input.value); mark(); } });
-      $('#clear-start').addEventListener('click', () => { localStorage.removeItem(START); input.value = ''; mark(); info.textContent = '已清除。'; });
-      mark();
-      if (location.hash) document.getElementById(location.hash.slice(1))?.closest('details')?.setAttribute('open', '');
-      $('#export').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ v: 1, start: localStorage.getItem(START), done }, null, 1)], { type: 'application/json' });
-        const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `llm-book-progress-${new Date().toISOString().slice(0, 10)}.json` });
-        a.click(); URL.revokeObjectURL(a.href);
-      });
-      $('#import').addEventListener('change', async e => {
-        try {
-          const data = JSON.parse(await e.target.files[0].text());
-          if (!data.done) throw 0;
-          done = { ...done, ...data.done }; save();
-          if (data.start) localStorage.setItem(START, data.start);
-          location.reload();
-        } catch { alert('文件格式不正确'); }
-      });
-      $('#reset').addEventListener('click', () => {
-        if (confirm('确定清空全部进度？此操作不可撤销（建议先导出）。')) { localStorage.removeItem(KEY); location.reload(); }
-      });
+        <p><a class="btn" href="${BASE}/about/#day-${n}">打开今日任务 →</a></p>`;
     }
   }
 
-  /* ── 文章标签过滤 ── */
-  function initTags() {
-    const bar = $('#tag-filter'); if (!bar) return;
-    bar.addEventListener('click', e => {
-      const b = e.target.closest('.tag'); if (!b) return;
-      $$('.tag', bar).forEach(x => x.classList.toggle('on', x === b));
-      $$('#post-list li[data-tags]').forEach(li => {
-        li.hidden = b.dataset.tag && !li.dataset.tags.split(',').includes(b.dataset.tag);
+  /* ── 文章列表：grep 过滤 + j/k 导航 ── */
+  function initPosts() {
+    const list = $('#post-list'); if (!list) return;
+    const q = $('#post-q'), bar = $('#tag-filter'), total = $('#post-total');
+    const rows = $$('li[data-tags]', list);
+    let tag = '', cur = 0;
+    const visible = () => rows.filter(r => !r.hidden);
+    const mark = () => { const v = visible(); rows.forEach(r => r.classList.remove('sel')); v[Math.min(cur, v.length - 1)]?.classList.add('sel'); };
+    const apply = () => {
+      const k = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      rows.forEach(r => {
+        r.hidden = (tag && !r.dataset.tags.split(',').includes(tag)) || !k.every(w => r.dataset.q.includes(w));
       });
+      const n = visible().length;
+      total.textContent = n === +total.dataset.total ? `total ${n}` : `${n} of ${total.dataset.total} match`;
+      cur = 0; mark();
+    };
+    q.addEventListener('input', apply);
+    bar?.addEventListener('click', e => {
+      const b = e.target.closest('.tag'); if (!b) return;
+      tag = b.dataset.tag; $$('.tag', bar).forEach(x => x.classList.toggle('on', x === b)); apply();
     });
+    document.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+      if (typing) { if (e.key === 'Escape') { q.value = ''; apply(); q.blur(); } if (e.key === 'Enter' && document.activeElement === q) $('.sel a', list)?.click(); return; }
+      const n = visible().length;
+      if (e.key === 'j') { cur = Math.min(cur + 1, n - 1); mark(); $('.sel', list)?.scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'k') { cur = Math.max(cur - 1, 0); mark(); $('.sel', list)?.scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter') $('.sel a', list)?.click();
+      else if (e.key === 'f') { e.preventDefault(); q.focus(); }
+    });
+    mark();
+  }
+
+  /* ── 文章页：阅读进度 ── */
+  function initReading() {
+    const bar = $('#read-bar i'), pct = $('#read-pct'), art = $('.article .prose');
+    if (!bar || !art) return;
+    const tick = () => {
+      const r = art.getBoundingClientRect(), h = r.height - innerHeight * .6;
+      const p = Math.max(0, Math.min(1, -r.top / Math.max(h, 1)));
+      bar.style.width = (p * 100).toFixed(1) + '%';
+      if (pct) pct.textContent = Math.round(p * 100) + '%';
+    };
+    addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
   }
 
   /* ── 代码复制 ── */
@@ -240,6 +244,6 @@
   });
 
   /* ── boot ── */
-  initChapter(); initArticleToc(); initTags(); initCopy();
+  initChapter(); initArticleToc(); initPosts(); initReading(); initCopy();
   initAggregates().then(initToday);
 })();

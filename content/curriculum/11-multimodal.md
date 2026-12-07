@@ -116,7 +116,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 时空注意力：分解式与全注意力
 - 视频 DiT 与长度扩展
 - 数据：视频描述、镜头切分、质量与运动过滤
-- 代表模型：Sora、Veo、Kling、Runway、HunyuanVideo、Wan
+- 代表模型：Veo、Seedance、Kling、Runway、HunyuanVideo、Wan、LTX（Sora 已停止服务，仅作历史参照）
 - 时序一致性与物理合理性
 - 图生视频、视频编辑、可控生成（相机运动）
 - 长视频：自回归扩展与 Self-Forcing

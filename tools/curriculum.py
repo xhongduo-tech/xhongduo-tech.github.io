@@ -32,7 +32,7 @@ CHAPTER_RE = re.compile(r"^##\s+(\S+)\s+(.*?)\s*(?:\{([^}]*)\})?\s*$")
 SECTION_RE = re.compile(r"^###\s+(.*?)\s*$")
 POINT_RE = re.compile(r"^[-*]\s+(.*?)\s*$")
 MINUTES_RE = re.compile(r"\s*~(\d+)$")
-QUOTE_RE = re.compile(r"^>\s*(goal|lab)\s*[:：]\s*(.*)$", re.I)
+QUOTE_RE = re.compile(r"^>\s*(goal|lab|src|verified)\s*[:：]\s*(.*)$", re.I)
 
 
 @dataclass
@@ -64,6 +64,8 @@ class Chapter:
     part: "Part" = field(repr=False, default=None)
     goal: str = ""
     lab: str = ""
+    src: str = ""        # Markdown 链接列表：本章内容依据的资料
+    verified: str = ""   # 最近一次核对日期（YYYY-MM-DD）
     sections: list = field(default_factory=list)
 
     @property
@@ -146,7 +148,10 @@ def load_parts(directory: Path) -> list[Part]:
     seen_ids: set[str] = set()
     for path in sorted(directory.glob("*.md")):
         meta, body = _split_front_matter(path.read_text(encoding="utf-8"))
-        part = Part(no=int(meta["part"]), title=meta["title"], subtitle=meta.get("subtitle", ""))
+        no = int(meta["part"])
+        existing = next((p for p in parts if p.no == no), None)
+        # 同一 Part 可拆成多个文件（如 05-*.md + 05b-*.md），按文件名顺序合并章节
+        part = existing or Part(no=no, title=meta["title"], subtitle=meta.get("subtitle", ""))
         chapter: Chapter | None = None
         section: Section | None = None
         for lineno, line in enumerate(body.splitlines(), 1):
@@ -189,7 +194,8 @@ def load_parts(directory: Path) -> list[Part]:
                 section.points.append(Point(id=pid, text=text, minutes=minutes, chapter=chapter, section=section))
                 continue
             raise ValueError(f"{path.name}:{lineno} 无法解析: {line!r}")
-        parts.append(part)
+        if not existing:
+            parts.append(part)
     parts.sort(key=lambda p: p.no)
 
     ids = [p.id for part in parts for p in part.points]

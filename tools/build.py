@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
 import re
@@ -76,6 +77,50 @@ def split_front_matter(text: str) -> tuple[dict, str]:
     return {}, text
 
 
+def count_words(text: str) -> int:
+    return len(re.findall(r"[\u4e00-\u9fff]", text)) + len(re.findall(r"[A-Za-z0-9_]+", text))
+
+
+ROMAN = [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+
+
+def roman(n: int) -> str:
+    if n == 0:
+        return "序"
+    out = ""
+    for v, r in ROMAN:
+        while n >= v:
+            out += r
+            n -= v
+    return out
+
+
+LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+
+
+def parse_sources(raw: str) -> list[dict]:
+    """`> src:` 行 -> [{text, url?}]；条目以 ` · ` 分隔，可写成 Markdown 链接。"""
+    items = []
+    for part in [x.strip() for x in raw.split(" · ") if x.strip()]:
+        m = LINK_RE.fullmatch(part)
+        items.append({"text": m.group(1), "url": m.group(2)} if m else {"text": part, "url": None})
+    return items
+
+
+FENCE_LANG_RE = re.compile(r"^```[ \t]*([\w+#.-]*)", re.M)
+
+
+def annotate_code(body_md: str, html_out: str) -> str:
+    """给 codehilite 代码块加 data-lang（按出现顺序与 Markdown 围栏对应）。"""
+    langs, inside = [], False
+    for m in re.finditer(r"^```[ \t]*([\w+#.-]*)[^\n]*$", body_md, re.M):
+        if not inside:
+            langs.append(m.group(1) or "text")
+        inside = not inside
+    it = iter(langs)
+    return re.sub(r'<div class="codehilite">', lambda _: f'<div class="codehilite" data-lang="{next(it, "text")}">', html_out)
+
+
 def reading_minutes(text: str) -> int:
     cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
     words = len(re.findall(r"[A-Za-z0-9_]+", text))
@@ -83,6 +128,12 @@ def reading_minutes(text: str) -> int:
 
 
 # ───────────────────────── build ─────────────────────────
+
+REDIRECT = """<!doctype html><meta charset="utf-8"><title>moved</title>
+<meta http-equiv="refresh" content="0; url={base}/about/#checkin">
+<script>location.replace("{base}/about/" + (location.hash.replace(/^#d(\\d+)$/, "#day-$1") || "#checkin"))</script>
+<p>学习计划已并入 <a href="{base}/about/#checkin">About 的每日打卡</a>。</p>
+"""
 
 class Site:
     def __init__(self, check_only: bool = False):
@@ -93,6 +144,7 @@ class Site:
         self.chapters = [c for p in self.parts for c in p.chapters]
         self.points = [pt for c in self.chapters for pt in c.points]
         self.days = schedule(self.parts, self.bk["study_minutes"])
+        self.assign_pages()
         self.weeks = max(1, (len(self.days) + 4) // 5)
         self.check_only = check_only
         self.env = Environment(
@@ -101,6 +153,7 @@ class Site:
             trim_blocks=True, lstrip_blocks=True,
         )
         self.env.filters["hours"] = lambda m: f"{m / 60:.1f}"
+        self.env.filters["roman"] = roman
         self.env.globals.update(
             site=self.cfg, base=self.base, book=self.bk, parts=self.parts,
             now=dt.datetime.now(dt.timezone.utc), build_year=dt.date.today().year,
@@ -108,6 +161,20 @@ class Site:
         self.posts = self.load_posts()
 
     # ---- helpers
+    POINTS_PER_PAGE = 6  # 折合页码：每 6 个知识点约一页
+
+    def assign_pages(self) -> None:
+        n = 0
+        for part in self.parts:
+            part.pstart = n // self.POINTS_PER_PAGE + 1
+            for ch in part.chapters:
+                ch.pstart = n // self.POINTS_PER_PAGE + 1
+                n += len(ch.points)
+                ch.pend = max(ch.pstart, (n - 1) // self.POINTS_PER_PAGE + 1)
+                ch.sources = parse_sources(ch.src) if ch.src else []
+            part.pend = n and (n - 1) // self.POINTS_PER_PAGE + 1
+        self.total_pages = (n - 1) // self.POINTS_PER_PAGE + 1
+
     def url(self, path: str) -> str:
         return f"{self.base}{path}"
 
@@ -133,8 +200,12 @@ class Site:
             if isinstance(date, str):
                 date = dt.date.fromisoformat(date)
             html_body, toc = render_markdown(body)
+            html_body = annotate_code(body, html_body)
             posts.append({
                 "slug": slug, "title": meta["title"], "date": date,
+                "chapters": [str(c) for c in meta.get("chapters", [])],
+                "sha": hashlib.sha1(f"{slug}|{date}".encode()).hexdigest()[:7],
+                "words": count_words(body), "kb": round(len(body.encode()) / 1024, 1),
                 "tags": meta.get("tags", []), "summary": meta.get("summary", ""),
                 "math": bool(meta.get("math")), "mermaid": bool(meta.get("mermaid")),
                 "html": html_body, "toc": toc, "minutes": reading_minutes(body),
@@ -171,6 +242,7 @@ class Site:
 
         st = self.stats()
         self.env.globals["stats"] = st
+        self.env.globals["total_pages"] = self.total_pages
 
         # 首页
         self.page("index.html", "home.html", posts=self.posts[:5], path="/")
@@ -188,18 +260,11 @@ class Site:
                 next=self.chapters[i + 1] if i + 1 < len(self.chapters) else None,
                 path=f"/book/{ch.slug}/",
                 days=sorted({p.day for p in ch.points}),
+                related=[p for p in self.posts if ch.id in p["chapters"]],
             )
 
-        # 计划
-        weeks = [self.days[i:i + 5] for i in range(0, len(self.days), 5)]
-        week_titles = []
-        for wk in weeks:
-            cids = list(dict.fromkeys(c.id for d in wk for c in d.chapters))
-            part = wk[0].chapters[0].part
-            span = cids[0] if len(cids) == 1 else f"{cids[0]} – {cids[-1]}"
-            week_titles.append(f"{part.title} · {span}")
-        self.page("plan/index.html", "plan.html", title="学习计划", weeks=weeks,
-                  week_titles=week_titles, path="/plan/")
+        # 旧的 /plan/ 已并入 About 的打卡面板：保留一个跳转页，避免旧链接 404
+        self.write("plan/index.html", REDIRECT.format(base=self.base))
 
         # 博客
         self.page("posts/index.html", "posts.html", title="文章", all_posts=self.posts, path="/posts/")
@@ -209,18 +274,23 @@ class Site:
                 prev=self.posts[i + 1] if i + 1 < len(self.posts) else None,
                 next=self.posts[i - 1] if i else None,
                 path=f"/posts/{p['slug']}/",
+                related=[c for c in self.chapters if c.id in p["chapters"]],
             )
 
         # 独立页面
         for path in (CONTENT / "pages").glob("*.md"):
             meta, body = split_front_matter(path.read_text(encoding="utf-8"))
-            body_html, toc = render_markdown(body)
-            self.page(f"{path.stem}/index.html", "page.html", title=meta["title"],
-                      body=body_html, toc=toc, path=f"/{path.stem}/")
+            layout = meta.get("layout", "page")
+            intro_md, _, outro_md = body.partition("<!--checkin-->")
+            body_html, toc = render_markdown(intro_md)
+            outro_html, _ = render_markdown(outro_md) if outro_md.strip() else ("", [])
+            self.page(f"{path.stem}/index.html", f"{layout}.html", title=meta["title"],
+                      body=body_html, outro=outro_html, toc=toc, path=f"/{path.stem}/")
         self.page("404.html", "404.html", title="404", path="/404.html")
 
         # 机器可读产物
         self.write("search.json", json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":")))
+        self.write("plan.json", json.dumps(self.plan(), ensure_ascii=False, separators=(",", ":")))
         self.write("structure.json", json.dumps(self.structure(), separators=(",", ":")))
         self.write("feed.xml", self.feed())
         self.write("sitemap.xml", self.sitemap())
@@ -232,6 +302,33 @@ class Site:
         light = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
         dark = HtmlFormatter(style="github-dark").get_style_defs('[data-theme="dark"] .codehilite')
         return f"/* generated */\n{light}\n{dark}\n"
+
+    def plan(self) -> dict:
+        """About 页打卡面板的数据：目录结构 + 每天要完成的知识点（与大纲逐点对应）。"""
+        weeks = [self.days[i:i + 5] for i in range(0, len(self.days), 5)]
+        wk_titles = []
+        for wk in weeks:
+            cids = list(dict.fromkeys(c.id for d in wk for c in d.chapters))
+            wk_titles.append(f"{wk[0].chapters[0].part.title} · " + (cids[0] if len(cids) == 1 else f"{cids[0]}–{cids[-1]}"))
+        return {
+            "total": len(self.points), "version": self.bk.get("edition", ""),
+            "weeks": wk_titles,
+            "parts": [{
+                "no": pt.no, "title": pt.title,
+                "chapters": [{"id": c.id, "slug": c.slug, "title": c.title, "new": bool(c.verified),
+                              "pts": [p.id for p in c.points]} for c in pt.chapters],
+            } for pt in self.parts],
+            "days": [{
+                "m": d.minutes,
+                "pn": d.chapters[0].part.no,
+                "items": [{
+                    "c": it.chapter.id, "s": it.chapter.slug, "t": it.chapter.title,
+                    "si": it.section.index, "st": it.section.title,
+                    "p": [[p.id, p.text, p.minutes] for p in it.points],
+                } for it in d.items],
+                "labs": [[c.id, lab] for c, lab in d.labs],
+            } for d in self.days],
+        }
 
     def structure(self) -> dict:
         return {
@@ -271,7 +368,7 @@ class Site:
 
     def sitemap(self) -> str:
         base = self.cfg["url"]
-        urls = ["/", "/book/", "/plan/", "/posts/"]
+        urls = ["/", "/book/", "/posts/"]
         urls += [f"/book/{c.slug}/" for c in self.chapters]
         urls += [f"/posts/{p['slug']}/" for p in self.posts]
         urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md")]

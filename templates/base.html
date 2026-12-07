@@ -20,6 +20,7 @@
   })();
 </script>
 <link rel="stylesheet" href="{{ base }}/static/css/main.css">
+<link rel="stylesheet" href="{{ base }}/static/css/book.css">
 <link rel="stylesheet" href="{{ base }}/static/css/syntax.css">
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>
@@ -31,9 +32,8 @@
   </a>
   <nav class="nav" aria-label="主导航">
     <a href="{{ base }}/book/" {% if path.startswith('/book') %}aria-current="page"{% endif %}>book</a>
-    <a href="{{ base }}/plan/" {% if path.startswith('/plan') %}aria-current="page"{% endif %}>plan</a>
     <a href="{{ base }}/posts/" {% if path.startswith('/posts') %}aria-current="page"{% endif %}>posts</a>
-    <a href="{{ base }}/about/" {% if path.startswith('/about') %}aria-current="page"{% endif %}>about</a>
+    <a href="{{ base }}/about/" {% if path.startswith('/about') %}aria-current="page"{% endif %}>about<span class="nav-dot" id="nav-dot" hidden title="今天还有任务未打卡"></span></a>
   </nav>
   <div class="tools">
     <button class="btn-ghost" id="open-search" type="button" aria-label="搜索 (按 / 或 Ctrl+K)">
@@ -50,7 +50,7 @@
 <footer class="footer">
   <div class="wrap-wide footer-in">
     <span>© {{ build_year }} {{ site.author }} · 用 <code>tools/build.py</code> 构建</span>
-    <span><a href="{{ site.repo }}">source</a> · <a href="{{ base }}/feed.xml">rss</a> · <a href="{{ base }}/plan/#backup">backup progress</a></span>
+    <span><a href="{{ site.repo }}">source</a> · <a href="{{ base }}/feed.xml">rss</a> · <a href="{{ base }}/about/#backup">backup progress</a></span>
   </div>
 </footer>
 
@@ -77,5 +77,6 @@
 </script>
 {% endif %}
 <script src="{{ base }}/static/js/app.js" defer></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

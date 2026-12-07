@@ -1,25 +1,75 @@
 {% extends "base.html" %}
 {% set page_kind = "book" %}
 {% block main %}
-<h1 class="h-mono">目录 <span class="muted">/ {{ stats.points }} points</span></h1>
-<p class="lead">从简到深，一路读下去即可。每个知识点都有稳定 ID，打勾即保存进度。</p>
-{% for part in parts %}
-<section class="part" id="part-{{ part.no }}">
-  <header class="part-head">
-    <span class="idx">Part {{ '%02d' % part.no }}</span>
-    <h2>{{ part.title }}</h2>
-    <span class="meta">{{ part.points|length }} 点 · {{ part.minutes|hours }}h</span>
-  </header>
-  <p class="muted">{{ part.subtitle }}</p>
-  <ul class="toc-list">
-    {% for ch in part.chapters %}
-    <li data-chapter="{{ ch.slug }}">
-      <a href="{{ base }}/book/{{ ch.slug }}/"><span class="cid">{{ ch.id }}</span> {{ ch.title }}</a>
-      <span class="meta"><span class="pct" data-pct-for="{{ ch.slug }}">0%</span> · {{ ch.points|length }} 点 · {{ ch.minutes|hours }}h</span>
-      <div class="progress thin"><i data-bar-for="{{ ch.slug }}"></i></div>
-    </li>
-    {% endfor %}
-  </ul>
+{% set fresh = [] %}
+{% for part in parts %}{% for ch in part.chapters %}{% if ch.verified %}{% if fresh.append(ch) %}{% endif %}{% endif %}{% endfor %}{% endfor %}
+
+<section class="cover-wrap" aria-label="封面">
+  <div class="book3d">
+    <div class="book-cover">
+      <div class="cover-in">
+        <div class="cv-top">{{ book.edition_short }}</div>
+        <div class="cv-mark" aria-hidden="true">&gt;_</div>
+        <h1 class="cv-title">{{ book.title }}</h1>
+        <div class="cv-sub">{{ book.subtitle }}</div>
+        <div class="cv-rule"></div>
+        <div class="cv-meta">从数学基础到 2026 年前沿<br>{{ stats.points }} 个知识点 · {{ stats.chapters }} 章 · {{ stats.parts }} 部分<br>折合约 {{ total_pages }} 页</div>
+        <div class="cv-author">{{ site.author }} <span>著</span></div>
+        <div class="cv-pub">{{ book.publisher }}</div>
+      </div>
+    </div>
+    <div class="book-pages" aria-hidden="true"></div>
+  </div>
+
+  <div class="cover-side">
+    <h2 class="cs-title">版本信息</h2>
+    <dl class="colophon">
+      <dt>版次</dt><dd>{{ book.edition }}</dd>
+      <dt>核对</dt><dd>2026 章节最近核对于 {{ book.verified }}</dd>
+      <dt>体量</dt><dd>{{ stats.points }} 点 · {{ stats.hours }} 小时 · {{ stats.days }} 个学习日（{{ stats.weeks }} 周）</dd>
+      <dt>页码</dt><dd>折合页码：每 {{ 6 }} 个知识点约一页，仅用于定位</dd>
+    </dl>
+    <div class="progress overall"><i id="overall-bar"></i></div>
+    <p class="muted small" id="overall-text">进度保存在本机浏览器。</p>
+    <div class="cta">
+      <a class="btn" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/" id="open-book">翻开第一章 →</a>
+      <a class="btn btn-alt" id="continue" href="#" hidden>继续阅读</a>
+      <a class="btn btn-alt" href="{{ base }}/about/#checkin">每日打卡</a>
+    </div>
+    {% if fresh %}
+    <details class="newbox">
+      <summary>本版新增 / 重写 · {{ fresh|length }} 章（核对于 {{ book.verified }}）</summary>
+      <ul>
+        {% for ch in fresh %}<li><a href="{{ base }}/book/{{ ch.slug }}/"><span class="cid">{{ ch.id }}</span> {{ ch.title }}</a></li>{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </div>
 </section>
-{% endfor %}
+
+<section class="spread" id="toc" aria-label="目录">
+  <header class="toc-title"><span>目 录</span><em>CONTENTS</em></header>
+  <div class="spread-cols">
+    {% for part in parts %}
+    <div class="toc-part" id="part-{{ part.no }}">
+      <h2><span class="rn">{{ part.no|roman }}</span><span class="pn">{{ part.title }}</span><span class="pg">{{ part.pstart }}</span></h2>
+      <p class="sub">{{ part.subtitle }}</p>
+      <ol>
+        {% for ch in part.chapters %}
+        <li data-chapter="{{ ch.slug }}">
+          <a href="{{ base }}/book/{{ ch.slug }}/">
+            <span class="mk" data-mk-for="{{ ch.slug }}" aria-hidden="true">○</span>
+            <span class="cn">{{ ch.id }}</span>
+            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}</span>
+            <span class="lead-dots" aria-hidden="true"></span>
+            <span class="pg">{{ ch.pstart }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+    {% endfor %}
+  </div>
+  <footer class="toc-foot">○ 未读 · ◐ 在读 · ● 读完　|　页码为折合页码　|　<sup class="tag-new">2026</sup> 本版新增或重写</footer>
+</section>
 {% endblock %}

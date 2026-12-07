@@ -13,3 +13,7 @@ book:
   study_minutes: 240   # 每天用于「学知识点」的分钟数
   lab_minutes: 60      # 每天用于「动手/复盘」的分钟数（合计 5 小时）
   days_per_week: 5
+  edition: 2026 年 12 月 · 第二版
+  edition_short: VOLUME I · 2026.12 · 2ND ED.
+  verified: 2026-12-07   # 「2026」章节最近一次核对日期
+  publisher: xhongduo 出版社（自印）

@@ -4,20 +4,36 @@
 {% set mermaid = post.mermaid %}
 {% set description = post.summary %}
 {% block body %}
+<div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout no-sidebar">
   <main id="main" class="article">
-    <nav class="crumbs"><a href="{{ base }}/posts/">posts</a> /</nav>
-    <h1>{{ post.title }}</h1>
-    <p class="byline muted"><time datetime="{{ post.date }}">{{ post.date }}</time> · {{ post.minutes }} min read{% for t in post.tags %} · #{{ t }}{% endfor %}</p>
+    <nav class="crumbs"><a href="{{ base }}/posts/">~/posts</a> / <span>{{ post.slug }}.md</span></nav>
+    <pre class="gitlog" aria-label="文章元信息"><span class="y">commit {{ post.sha }}</span> <span class="g">(HEAD -&gt; main)</span>
+<b>Author:</b> {{ site.author }}
+<b>Date:  </b> {{ post.date }}
+<b>Stat:  </b> {{ post.kb }} KB · {{ post.words }} words · {{ post.minutes }} min read
+<b>Tags:  </b> {% for t in post.tags %}<span class="tg">#{{ t }}</span> {% endfor %}</pre>
+    <h1 class="post-title">{{ post.title }}</h1>
+    {% if post.summary %}<p class="tldr"><b>TL;DR</b>{{ post.summary }}</p>{% endif %}
     <article class="prose">{{ post.html|safe }}</article>
-    <nav class="pager">
-      {% if prev %}<a href="{{ base }}/posts/{{ prev.slug }}/" rel="prev">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next %}<a href="{{ base }}/posts/{{ next.slug }}/" rel="next">{{ next.title }} →</a>{% endif %}
+
+    {% if related %}
+    <section class="seealso">
+      <h2>see also <span class="muted">/ 书中相关章节</span></h2>
+      <ul>
+        {% for c in related %}<li><a href="{{ base }}/book/{{ c.slug }}/"><span class="cid">{{ c.id }}</span> {{ c.title }}</a> <span class="muted small">p.{{ c.pstart }}</span></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <nav class="pager" aria-label="上下篇">
+      {% if prev %}<a href="{{ base }}/posts/{{ prev.slug }}/" rel="prev"><small>← parent {{ prev.sha }}</small>{{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a href="{{ base }}/posts/{{ next.slug }}/" rel="next"><small>child {{ next.sha }} →</small>{{ next.title }}</a>{% endif %}
     </nav>
   </main>
   <aside class="rail" aria-label="文章目录">
     <div class="rail-in">
-      <div class="rail-title">目录</div>
+      <div class="rail-title">目录 <span id="read-pct" class="muted">0%</span></div>
       <ul>
         {% for h in post.toc %}
         <li><a href="#{{ h.id }}">{{ h.name }}</a>

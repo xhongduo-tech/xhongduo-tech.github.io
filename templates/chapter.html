@@ -24,54 +24,85 @@
   </aside>
 
   <main id="main" class="chapter">
-    <nav class="crumbs" aria-label="面包屑">
-      <a href="{{ base }}/book/">book</a> / <a href="{{ base }}/book/#part-{{ chapter.part.no }}">Part {{ '%02d' % chapter.part.no }} {{ chapter.part.title }}</a>
-    </nav>
-    <h1><span class="cid big">{{ chapter.id }}</span> {{ chapter.title }}</h1>
-    <ul class="facts">
-      <li><b>{{ chapter.points|length }}</b> 知识点</li>
-      <li><b>{{ chapter.minutes|hours }}h</b> 预计</li>
-      <li>计划 <a href="{{ base }}/plan/#d{{ days[0] }}">Day {{ days[0] }}</a>{% if days|length > 1 %} – <a href="{{ base }}/plan/#d{{ days[-1] }}">{{ days[-1] }}</a>{% endif %}</li>
-      <li class="chapter-pct"><span id="chapter-pct">0%</span> 完成</li>
-    </ul>
-    <div class="progress"><i id="chapter-bar"></i></div>
-
-    {% if chapter.goal %}<div class="callout goal"><b>学完能做到</b>{{ chapter.goal }}</div>{% endif %}
-    {% if chapter.lab %}<div class="callout lab"><b>动手实验</b>{{ chapter.lab }}</div>{% endif %}
-
-    <div class="toolbar">
-      <button type="button" class="btn-ghost" id="check-all">全部标记完成</button>
-      <button type="button" class="btn-ghost" id="uncheck-all">清除本章进度</button>
+    <div class="runhead" aria-hidden="true">
+      <span>{{ book.title }}</span>
+      <span>第 {{ chapter.part.no|roman }} 部分 · {{ chapter.part.title }}</span>
     </div>
+    <article class="page">
+      <nav class="crumbs" aria-label="面包屑">
+        <a href="{{ base }}/book/">目录</a> / <a href="{{ base }}/book/#part-{{ chapter.part.no }}">{{ chapter.part.title }}</a>
+      </nav>
+      <header class="ch-open">
+        <div class="ch-label">第 {{ chapter.id }} 章{% if chapter.verified %}<span class="stamp" title="本章内容于 {{ chapter.verified }} 对照资料核对">2026 · 核对 {{ chapter.verified }}</span>{% endif %}</div>
+        <h1>{{ chapter.title }}</h1>
+        <ul class="facts">
+          <li>p.{{ chapter.pstart }}{% if chapter.pend > chapter.pstart %}–{{ chapter.pend }}{% endif %}</li>
+          <li><b>{{ chapter.points|length }}</b> 知识点</li>
+          <li><b>{{ chapter.minutes|hours }}h</b> 预计</li>
+          <li>打卡 <a href="{{ base }}/about/#day-{{ days[0] }}">Day {{ days[0] }}</a>{% if days|length > 1 %} – <a href="{{ base }}/about/#day-{{ days[-1] }}">{{ days[-1] }}</a>{% endif %}</li>
+          <li class="chapter-pct"><span id="chapter-pct">0%</span> 完成</li>
+        </ul>
+        <div class="progress"><i id="chapter-bar"></i></div>
+      </header>
 
-    {% for sec in chapter.sections %}
-    <section class="sec" id="s-{{ sec.index }}" data-section>
-      <h2><a class="anchor" href="#s-{{ sec.index }}">#</a> {{ chapter.id }}.{{ sec.index }} {{ sec.title }}
-        <span class="meta"><span data-sec-count>0</span>/{{ sec.points|length }}</span></h2>
-      <ul class="points">
-        {% for p in sec.points %}
-        <li id="p-{{ p.id }}">
-          <label>
-            <input type="checkbox" data-pid="{{ p.id }}">
-            <span class="pt"><span class="n">{{ '%02d' % loop.index }}</span>{{ p.text }}</span>
-          </label>
-          <span class="min">{{ p.minutes }}m</span>
-        </li>
-        {% endfor %}
-      </ul>
-    </section>
-    {% endfor %}
+      {% if chapter.goal %}<blockquote class="epigraph"><b>学完能做到</b>{{ chapter.goal }}</blockquote>{% endif %}
+      {% if chapter.lab %}<div class="callout lab"><b>动手实验</b>{{ chapter.lab }}</div>{% endif %}
 
-    {% if note %}
-    <section class="notes prose" id="notes">
-      <h2 class="notes-title">笔记 <span class="muted">/ notes</span></h2>
-      {{ note.html|safe }}
-    </section>
-    {% endif %}
+      <div class="toolbar">
+        <button type="button" class="btn-ghost" id="check-all">全部标记完成</button>
+        <button type="button" class="btn-ghost" id="uncheck-all">清除本章进度</button>
+      </div>
+
+      {% for sec in chapter.sections %}
+      <section class="sec" id="s-{{ sec.index }}" data-section>
+        <h2><a class="anchor" href="#s-{{ sec.index }}">§</a> <span class="sn">{{ chapter.id }}.{{ sec.index }}</span> {{ sec.title }}
+          <span class="meta"><span data-sec-count>0</span>/{{ sec.points|length }}</span></h2>
+        <ul class="points">
+          {% for p in sec.points %}
+          <li id="p-{{ p.id }}">
+            <label>
+              <input type="checkbox" data-pid="{{ p.id }}">
+              <span class="pt"><span class="n">{{ '%02d' % loop.index }}</span>{{ p.text }}</span>
+            </label>
+            <span class="min">{{ p.minutes }}m</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+
+      {% if note %}
+      <section class="notes prose" id="notes">
+        <h2 class="notes-title">笔记</h2>
+        {{ note.html|safe }}
+      </section>
+      {% endif %}
+
+      {% if chapter.sources %}
+      <section class="refs" id="refs">
+        <h2>参考资料 <span class="muted">/ references</span></h2>
+        <ol>
+          {% for s in chapter.sources %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}</li>{% endfor %}
+        </ol>
+        <p class="muted small">本章内容于 {{ chapter.verified }} 对照以上资料整理。部分条目为二手综述或第三方汇总，引用具体数字前请回到一手来源（论文、模型卡、官方文档）核对。</p>
+      </section>
+      {% endif %}
+
+      {% if related %}
+      <section class="refs" id="related">
+        <h2>延伸阅读 <span class="muted">/ posts</span></h2>
+        <ul class="postlist">
+          {% for p in related %}<li><time datetime="{{ p.date }}">{{ p.date }}</time><a href="{{ base }}/posts/{{ p.slug }}/">{{ p.title }}</a></li>{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <div class="folio" aria-hidden="true">— {{ chapter.pstart }} —</div>
+    </article>
 
     <nav class="pager" aria-label="上下章">
-      {% if prev %}<a href="{{ base }}/book/{{ prev.slug }}/" rel="prev">← {{ prev.id }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next %}<a href="{{ base }}/book/{{ next.slug }}/" rel="next">{{ next.id }} {{ next.title }} →</a>{% endif %}
+      {% if prev %}<a href="{{ base }}/book/{{ prev.slug }}/" rel="prev"><small>← 上一章 · p.{{ prev.pstart }}</small>{{ prev.id }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a href="{{ base }}/book/{{ next.slug }}/" rel="next"><small>下一章 · p.{{ next.pstart }} →</small>{{ next.id }} {{ next.title }}</a>{% endif %}
     </nav>
   </main>
 
@@ -83,6 +114,7 @@
         <li><a href="#s-{{ sec.index }}">{{ sec.title }}</a></li>
         {% endfor %}
         {% if note %}<li><a href="#notes">笔记</a></li>{% endif %}
+        {% if chapter.sources %}<li><a href="#refs">参考资料</a></li>{% endif %}
       </ul>
     </div>
   </aside>
