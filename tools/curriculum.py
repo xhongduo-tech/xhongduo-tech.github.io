@@ -51,7 +51,7 @@ class Section:
     index: int
     points: list = field(default_factory=list)
     chapter: "Chapter" = field(repr=False, default=None)
-    note: dict | None = field(repr=False, default=None)   # 小节笔记（build.py 填充）
+    note: dict | None = field(repr=False, default=None)   # 这一节的正文（build.py 填充；None = 待撰写）
 
     @property
     def label(self) -> str:

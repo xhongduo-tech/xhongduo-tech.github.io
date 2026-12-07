@@ -382,3 +382,97 @@ a.clabel:hover { text-decoration: none; color: var(--fg); }
   .fig svg { min-width: 600px; }
   .fig figcaption { position: sticky; left: 0; }
 }
+
+/* ========== 目录里的点：整行是链接，勾选框单独 ========== */
+.points a.pt { flex: 1; color: var(--ink); line-height: 1.55; }
+.points a.pt:hover { color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
+.points input:checked + a.pt { color: var(--ink-dim); text-decoration: none; opacity: .75; }
+.page .points input:checked + a.pt { color: var(--ink-dim); }
+.dp-item .points a.pt { color: var(--fg); }
+.done-box { float: right; display: inline-flex; align-items: center; gap: .35rem; margin-top: .45rem; font: 700 .72rem var(--mono); color: var(--ink-dim); cursor: pointer; letter-spacing: .04em; }
+.done-box input { appearance: none; width: 1rem; height: 1rem; margin: 0; border: 1.5px solid var(--ink-dim); border-radius: 3px; display: grid; place-content: center; cursor: pointer; }
+.done-box input:checked { background: var(--acc); border-color: var(--acc); }
+.done-box input:checked::after { content: ""; width: .28rem; height: .55rem; border: solid var(--paper); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px); }
+.done-box:has(input:checked) { color: var(--acc); }
+
+/* ========== 交互组件 ========== */
+.fig.widget { text-align: left; }
+.w-body { display: flex; flex-wrap: wrap; gap: 1rem 1.4rem; align-items: flex-start; }
+.w-plot { flex: 1 1 330px; min-width: 0; }
+.w-plot svg { max-width: 460px; touch-action: manipulation; }
+.w-side { flex: 1 1 230px; min-width: 0; font: .86rem/1.7 var(--serif); }
+.w-side.wide { flex-basis: 100%; }
+.w-row { display: flex; align-items: center; gap: .7rem; margin: .25rem 0; }
+.w-lab { min-width: 5.5rem; font: 700 .8rem var(--mono); color: var(--ink-dim); }
+.w-row input[type=range] { flex: 1; accent-color: var(--acc); min-width: 0; }
+.w-row input[type=text], .w-row select { flex: 1; font: .95rem var(--mono); padding: .3rem .6rem; background: var(--paper); color: var(--ink); border: 1px solid var(--ink-line); border-radius: 3px; }
+.w-row input[type=text]:focus { outline: 2px solid var(--acc); outline-offset: 1px; }
+.wbtn { font: 700 .78rem var(--mono); padding: .25rem .7rem; margin: .15rem .3rem .15rem 0; color: var(--ink); background: transparent; border: 1px solid var(--ink-line); border-radius: 3px; cursor: pointer; }
+.wbtn:hover { border-color: var(--acc); color: var(--acc); }
+.w-presets { margin: .6rem 0; }
+.w-read { margin-top: .7rem; padding: .6rem .8rem; border-left: 3px solid var(--acc); background: color-mix(in srgb, var(--ink) 4%, transparent); font: .82rem/1.8 var(--mono); color: var(--ink); }
+.w-read b { color: var(--acc); font-weight: 700; margin-right: .4rem; }
+.w-read em { font-style: normal; font-weight: 700; color: var(--acc); }
+.w-read .mono { font-family: var(--mono); }
+.w-read .muted, .muted { color: var(--ink-dim); font-family: var(--serif); font-size: .8rem; }
+.mtx { border-collapse: separate; border-spacing: 4px; margin: 0 0 .3rem; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); border-radius: 6px; padding: 0 4px; }
+.mtx td { min-width: 3.4rem; text-align: center; font: 700 1rem var(--mono); padding: .2rem .4rem; background: color-mix(in srgb, var(--ink) 6%, transparent); border-radius: 3px; }
+.mtx-note { font: .8rem/1.7 var(--mono); color: var(--ink-dim); margin-bottom: .4rem; }
+.wsvg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.fig svg .gl { stroke: var(--ink-line); stroke-width: 1; opacity: .7; }
+.fig svg .tg { stroke: var(--acc); stroke-width: 1; opacity: .35; }
+.fig svg .tg0 { opacity: .8; stroke-width: 1.5; }
+.fig svg .sq0 { fill: none; stroke: var(--ink-dim); stroke-dasharray: 4 3; }
+.fig svg .sq { opacity: .55; }
+.fig svg .tw { fill: var(--warn); font-weight: 700; }
+.fig svg .handle { fill: color-mix(in srgb, var(--acc) 30%, var(--paper)); stroke: var(--acc); stroke-width: 2.5; cursor: grab; }
+.fig svg .handle:hover, .fig svg .handle:focus { fill: color-mix(in srgb, var(--acc) 55%, var(--paper)); outline: none; }
+.fig svg .handle.drag { cursor: grabbing; }
+.fig svg .tcell { transition: transform .8s cubic-bezier(.6, .05, .25, 1); }
+.fig svg .tcell.hl rect { stroke: var(--ink); stroke-width: 2.5; }
+.bc-in { max-width: 28rem; }
+.bct { border-collapse: collapse; margin: .2rem 0 .6rem; font: .9rem var(--mono); }
+.bct th, .bct td { border: 1px solid var(--ink-line); padding: .3rem .8rem; text-align: center; background: transparent; }
+.bct th { color: var(--ink-dim); font-weight: 700; background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.bct th.ax { font-size: .72rem; }
+.bct td.why { font: .72rem var(--serif); color: var(--ink-dim); max-width: 8rem; }
+.bct td.r { font-weight: 700; }
+.bct .ok { color: var(--acc); } .bct .str { color: var(--warn); } .bct .bad { color: var(--danger); } .bct .pad { color: var(--blue); }
+.w-read .good { color: var(--acc); font-weight: 700; } .w-read .bad { color: var(--danger); font-weight: 700; }
+.shp { margin: .4rem 0 .7rem; font: .82rem/1.6 var(--mono); } .shp > span { display: inline-block; min-width: 5.5rem; font-weight: 700; color: var(--ink-dim); }
+.shp b { color: var(--acc); }
+.bar { height: 10px; background: color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 3px; margin-top: .25rem; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--acc); transition: width .5s ease; }
+.bar.hot i { background: var(--danger); }
+
+/* ========== 公式逐步高亮 ========== */
+.sec-page .fx { margin: 1.4rem 0; padding: .4rem 1rem .8rem; border: 1px solid var(--ink-line); border-radius: 3px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.sec-page .fx p { margin: .4rem 0; }
+.fx .katex { transition: color .35s; }
+.fx.fx-active .katex { color: var(--ink-dim); }
+.fx .katex [class*="x"].fx-on, .fx .fx-on { color: var(--acc) !important; background: var(--acc-bg); border-radius: 4px; box-shadow: 0 0 0 3px var(--acc-bg); transition: color .35s, background .35s; }
+.fx .fx-on * { color: var(--acc) !important; }
+.fx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; padding-top: .5rem; border-top: 1px dashed var(--ink-line); }
+.fx-cap { flex: 1 1 14rem; margin-left: .6rem; font: .86rem/1.6 var(--serif); color: var(--ink); min-height: 1.4em; }
+.fx-cap b { color: var(--acc); font-family: var(--mono); }
+
+/* ========== SVG 动画：进入视口时依次出现 ========== */
+.fig .st { transform-box: fill-box; transform-origin: center; }
+.fig.armed:not(.playing) .st { opacity: 0; }
+.fig.armed.playing .st { animation: stIn .55s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+@keyframes stIn { from { opacity: 0; transform: translateY(8px) scale(.85); } to { opacity: 1; transform: none; } }
+.fig.armed.playing .pulse { animation: pulse 1.8s ease-in-out 1.2s infinite; }
+@keyframes pulse { 50% { opacity: .45; } }
+.fig { position: relative; }
+.fig .replay { position: absolute; right: .6rem; top: .5rem; font: 700 .68rem var(--mono); color: var(--ink-dim); background: transparent; border: 1px dashed var(--ink-line); border-radius: 3px; padding: .1rem .5rem; cursor: pointer; }
+.fig .replay:hover { color: var(--acc); border-color: var(--acc); }
+@media (prefers-reduced-motion: reduce) { .fig.armed:not(.playing) .st { opacity: 1; } .fig.armed.playing .st, .fig.armed.playing .pulse { animation: none; } }
+
+.fig svg .cr { fill: color-mix(in srgb, var(--danger) 34%, transparent); stroke: var(--danger); stroke-width: 1; }
+.fig svg .px { fill: var(--ink); stroke: var(--ink-line); stroke-width: .6; }
+.fig svg .tdg { fill: var(--danger); font-weight: 700; }
+.fig svg .thin { stroke-width: 2; }
+.fig svg .dotc { fill: var(--acc); stroke: var(--paper); stroke-width: 1.5; }
+
+/* 小实验在窄屏上跟随容器缩放，不要沿用静态图的 min-width */
+.fig.widget svg, .fig.widget .wsvg { min-width: 0; }

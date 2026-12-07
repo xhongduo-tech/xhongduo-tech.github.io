@@ -27,7 +27,7 @@
       <dt>版次</dt><dd>{{ book.edition }}</dd>
       <dt>核对</dt><dd>2026 章节最近核对于 {{ book.verified }}</dd>
       <dt>体量</dt><dd>{{ stats.points }} 点 · {{ stats.hours }} 小时 · {{ stats.days }} 个学习日（{{ stats.weeks }} 周）</dd>
-      <dt>笔记</dt><dd>已撰写 <b>{{ stats.written }}</b> / {{ stats.sections }} 节（其余为大纲，逐步补全）</dd>
+      <dt>进度</dt><dd>已写成正文 <b>{{ stats.written }}</b> / {{ stats.sections }} 节；其余小节先给大纲，逐步补全</dd>
       <dt>页码</dt><dd>折合页码：每 {{ 6 }} 个知识点约一页，仅用于定位</dd>
     </dl>
     <div class="progress overall"><i id="overall-bar"></i></div>
@@ -61,7 +61,7 @@
           <a href="{{ base }}/book/{{ ch.slug }}/">
             <span class="mk" data-mk-for="{{ ch.slug }}" aria-hidden="true">○</span>
             <span class="cn">{{ ch.id }}</span>
-            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节笔记">✎{{ w }}/{{ ch.sections|length }}</sup>{% endif %}</span>
+            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">✎{{ w }}/{{ ch.sections|length }}</sup>{% endif %}</span>
             <span class="lead-dots" aria-hidden="true"></span>
             <span class="pg">{{ ch.pstart }}</span>
           </a>
@@ -71,6 +71,6 @@
     </div>
     {% endfor %}
   </div>
-  <footer class="toc-foot">○ 未读 · ◐ 在读 · ● 读完　|　页码为折合页码　|　<sup class="tag-new">2026</sup> 本版新增或重写　|　<sup class="tag-wr">✎</sup> 已有详细笔记的小节数</footer>
+  <footer class="toc-foot">○ 未读 · ◐ 在读 · ● 读完　|　页码为折合页码　|　<sup class="tag-new">2026</sup> 本版新增或重写　|　<sup class="tag-wr">✎</sup> 已写成正文的小节数</footer>
 </section>
 {% endblock %}

@@ -40,13 +40,13 @@
   });
 
   function init(plan) {
-    const wr = new Set(plan.parts.flatMap(p => p.chapters.flatMap(c => c.w || [])));   // 已有笔记的知识点
+    const wr = new Set(plan.parts.flatMap(p => p.chapters.flatMap(c => c.w || [])));   // 已写成正文的知识点
     const st = $('#ck-status');
-    let mig = null; try { mig = JSON.parse(localStorage.getItem('xhd.mig.notes-v1')); } catch { /* ignore */ }
+    let mig = null; try { mig = JSON.parse(localStorage.getItem('xhd.mig.notes-v2')); } catch { /* ignore */ }
     if (mig && mig.removed && !localStorage.getItem('xhd.mig.notice-dismissed')) {
       st.className = 'ck-notice';
-      st.innerHTML = `<b>已按实际情况调整</b> 把 <b>${mig.removed}</b> 个「还没有笔记」的知识点恢复成了未完成（${mig.kept} 个已有笔记的保留）。
-        点阵里<i class="dot wr"></i>浅色格子 = 已有笔记，可以放心打卡；其余随笔记补全再打卡。
+      st.innerHTML = `<b>已按实际情况调整</b> 把 <b>${mig.removed}</b> 个「还没写正文」的知识点恢复成了未完成（${mig.kept} 个已有正文的保留）。
+        点阵里<i class="dot wr"></i>浅色格子 = 已写成正文，可以放心阅读打卡；其余等正文写好再打卡。
         <button class="btn-ghost" id="mig-undo" type="button">撤销恢复</button><button class="btn-ghost" id="mig-ok" type="button">知道了</button>`;
       $('#mig-ok').onclick = () => { localStorage.setItem('xhd.mig.notice-dismissed', '1'); st.remove(); };
       $('#mig-undo').onclick = () => {
@@ -217,16 +217,17 @@
         <div class="progress"><i style="width:${p * 100}%"></i></div>
         ${d.items.map(it => `
           <section class="dp-item">
-            <h4><a class="chip" href="${BASE}/book/${it.w ? `${it.s}/s${it.si}/` : `${it.s}/#s-${it.si}`}" title="${it.w ? '阅读本节笔记' : '本节笔记待撰写，查看大纲'}">${it.c}.${it.si}${it.w ? ' ✎' : ''}</a> ${esc(it.t)} <span class="muted">› ${esc(it.st)}</span></h4>
-            <ul class="points">${it.p.map(([id, t, m], i) => `
-              <li><label><input type="checkbox" data-id="${id}" ${isDone(id) ? 'checked' : ''}>
-                <span class="pt"><span class="n">${pad(i + 1)}</span>${esc(t)}</span></label>
+            <h4><a class="chip" href="${BASE}/book/${it.w ? `${it.s}/s${it.si}/` : `${it.s}/#s-${it.si}`}" title="${it.w ? '阅读本节' : '本节正文待撰写，查看大纲'}">${it.c}.${it.si}${it.w ? ' ✎' : ''}</a> ${esc(it.t)} <span class="muted">› ${esc(it.st)}</span></h4>
+            <ul class="points">${it.p.map(([id, t, m, k], i) => `
+              <li>${it.w
+                ? `<input type="checkbox" data-id="${id}" ${isDone(id) ? 'checked' : ''} aria-label="标记完成"><a class="pt" href="${BASE}/book/${it.s}/s${it.si}/#n${pad(k)}"><span class="n">${pad(k)}</span>${esc(t)}</a>`
+                : `<label><input type="checkbox" data-id="${id}" ${isDone(id) ? 'checked' : ''}><span class="pt"><span class="n">${pad(k)}</span>${esc(t)}</span></label>`}
                 <span class="min">${typeof done[id] === 'string' ? done[id].slice(5) + ' · ' : ''}${m}m</span></li>`).join('')}
             </ul>
           </section>`).join('')}
         ${d.labs.length ? `<section class="dp-item lab"><h4><span class="chip alt">LAB</span> ${plan.days[sel - 1].labs.length > 1 ? '本日实验' : '动手实验'}</h4>
           ${d.labs.map(([c, t]) => `<p><b>${c}</b> ${esc(t)}</p>`).join('')}</section>` : `<section class="dp-item lab"><h4><span class="chip alt">LAB</span> 复盘</h4>
-          <p class="muted">60 分钟：用自己的话写 3 条笔记；把卡住的概念用代码或推导验证一遍。</p></section>`}`;
+          <p class="muted">60 分钟：用自己的话写 3 条小结；把卡住的概念用代码或推导验证一遍。</p></section>`}`;
     }
 
     function setDone(ids, on) {

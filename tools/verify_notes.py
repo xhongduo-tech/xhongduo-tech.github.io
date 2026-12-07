@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""验证小节笔记里的代码：每个 ```python 块都会被真正运行，
+"""验证书中文章里的代码：每个 ```python 块都会被真正运行，
 其后紧跟的 ```output 块必须与实际输出逐字一致。
 
     python tools/verify_notes.py                 # 校验全部（需要 numpy；输出不一致则退出码 1）
     python tools/verify_notes.py --write         # 用真实输出覆盖 ```output 块（首次撰写时用）
-    python tools/verify_notes.py content/notes/1-1/1.md
+    python tools/verify_notes.py content/book/1-1/1.md
 
-这是「写作标准」的硬性一条：笔记里展示的输出，必须是真的跑出来的。
+这是「写作标准」的硬性一条：文章里展示的输出，必须是真的跑出来的。
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ def process(path: Path, write: bool) -> int:
                     new = "".join(f"{ind}{ln}\n" if ln else "\n" for ln in actual.split("\n"))
                     edits.append((nxt.start("body"), nxt.end("body"), new))
                 else:
-                    print(f"✗ {path.name}:{text[:nxt.start()].count(chr(10)) + 2} 输出不一致\n--- 笔记里写的\n{expected}\n--- 实际输出\n{actual}")
+                    print(f"✗ {path.name}:{text[:nxt.start()].count(chr(10)) + 2} 输出不一致\n--- 文章里写的\n{expected}\n--- 实际输出\n{actual}")
                     bad += 1
         elif not write:
             print(f"· {path.name}:{text[:b.start()].count(chr(10)) + 2} 代码块没有 ```output（仅检查可运行）")
@@ -74,7 +74,7 @@ def main() -> None:
     ap.add_argument("files", nargs="*")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
-    files = [Path(f).resolve() for f in a.files] or sorted((ROOT / "content" / "notes").rglob("*.md"))
+    files = [Path(f).resolve() for f in a.files] or sorted((ROOT / "content" / "book").rglob("*.md"))
     sys.exit(1 if sum(process(f, a.write) for f in files) else 0)
 
 

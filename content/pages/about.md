@@ -19,7 +19,7 @@ layout: about
 
 ```text
 content/curriculum/*.md   # 全书大纲（单一事实来源；同一 Part 可拆成多个文件）
-content/notes/<章节>.md    # 可选：给某一章附上长篇笔记
+content/book/<章>/<序号>.md  # 书的正文：每个小节一篇文章
 content/posts/*.md        # 博客文章
 tools/build.py            # 静态站点生成器（Python）
 .github/workflows/        # push 到 main 后自动构建并发布到 GitHub Pages

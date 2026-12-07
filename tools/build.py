@@ -37,20 +37,21 @@ CODE_RE = re.compile(r"(^```.*?^```|^~~~.*?^~~~|`[^`\n]+`)", re.S | re.M)
 MATH_RE = re.compile(r"(\$\$.+?\$\$|(?<![\\$A-Za-z0-9_])\$(?![\s$])[^$\n]+?(?<![\s\\])\$(?![A-Za-z0-9_$]))", re.S)  # 汉字紧贴 $ 也算公式
 
 
-FIG_RE = re.compile(r"^\{\{fig:([\w-]+)\s*\|\s*(.+?)\}\}\s*$", re.M)
+FIG_RE = re.compile(r"^\{\{(fig|widget):([\w-]+)\s*\|\s*(.+?)\}\}\s*$", re.M)
 
 
 def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[dict]]:
     """渲染 Markdown；保护 $...$ / $$...$$ 公式不被 Markdown 破坏，交给 KaTeX。
 
-    额外语法（小节笔记用）：
-      {{fig:名字|图注}}   把 figdir/名字.svg 内联为 <figure class="fig">（颜色走 CSS 变量，明暗主题自动适配）
+    额外语法（正文用）：
+      {{fig:名字|图注}}      把 figdir/名字.svg 内联为 <figure class="fig">（颜色走 CSS 变量，明暗主题自动适配；SVG 带 data-anim 则进入视口时播放动画）
+      {{widget:名字|图注}}   交互组件，由 static/js/widgets.js 里同名的组件渲染
       <details class="deep" markdown="1"> …… </details>   折叠的「深入」块（md_in_html）
     """
-    figs: list[tuple[str, str]] = []
+    figs: list[tuple[str, str, str]] = []
 
     def take_fig(m: re.Match) -> str:
-        figs.append((m.group(1), m.group(2)))
+        figs.append((m.group(1), m.group(2), m.group(3)))
         return f"\nXFIGPH{len(figs) - 1}XFIGPH\n"
 
     text = FIG_RE.sub(take_fig, text)
@@ -82,13 +83,20 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
         return f'<span class="{cls}">{raw}</span>'
 
     def fig_html(m: re.Match) -> str:
-        name, cap = figs[int(m.group(1))]
+        kind, name, cap = figs[int(m.group(1))]
+        n = int(m.group(1)) + 1
+        cap_html = f'<figcaption><b>图 {n}</b>　{html.escape(cap)}</figcaption>'
+        if kind == "widget":
+            return (f'<figure class="fig widget" id="fig-{n}" data-widget="{name}"><div class="w-mount">'
+                    f'<noscript>这是一个交互组件，需要启用 JavaScript。</noscript></div>{cap_html}</figure>')
         f = (figdir / f"{name}.svg") if figdir else None
         if not f or not f.exists():
             raise FileNotFoundError(f"找不到插图 {name}.svg（目录 {figdir}）")
-        n = int(m.group(1)) + 1
-        return (f'<figure class="fig" id="fig-{n}">{f.read_text(encoding="utf-8").strip()}'
-                f'<figcaption><b>图 {n}</b>　{html.escape(cap)}</figcaption></figure>')
+        svg = f.read_text(encoding="utf-8").strip()
+        anim = ' data-anim="1"' if "data-anim" in svg else ""
+        return f'<figure class="fig" id="fig-{n}"{anim}>{svg}{cap_html}</figure>'
+
+    
 
     out = re.sub(r"<p>XFIGPH(\d+)XFIGPH</p>", fig_html, out)
     out = re.sub(r"XMATHPH(\d+)XMATHPH", restore, out)
@@ -186,7 +194,7 @@ class Site:
         self.posts = self.load_posts()
         self.sections = [s for c in self.chapters for s in c.sections]
         for sec in self.sections:
-            sec.note = self.load_section_note(sec)
+            sec.note = self.load_article(sec)
 
     # ---- helpers
     POINTS_PER_PAGE = 6  # 折合页码：每 6 个知识点约一页
@@ -242,18 +250,14 @@ class Site:
         posts.sort(key=lambda p: p["date"], reverse=True)
         return posts
 
-    def load_note(self, slug: str):
-        path = CONTENT / "notes" / f"{slug}.md"
-        if not path.exists():
-            return None
-        meta, body = split_front_matter(path.read_text(encoding="utf-8"))
-        html_body, toc = render_markdown(body)
-        return {"html": html_body, "toc": toc, "meta": meta, "text": re.sub(r"\s+", " ", body)[:4000]}
+    DONE_BOX = ('<label class="done-box" title="学完这一点后打勾，进度会同步到打卡面板">'
+                '<input type="checkbox" data-pid="{pid}"><span>学完</span></label>')
 
-    def load_section_note(self, sec) -> dict | None:
-        """content/notes/<章 slug>/<小节序号>.md → 小节笔记。笔记里每个知识点对应一个 `## NN 标题 {#nNN}`。"""
+    def load_article(self, sec) -> dict | None:
+        """content/book/<章 slug>/<小节序号>.md → 这一节的正文。每个知识点对应一个 `## NN 标题 {#nNN}`。
+        这就是全书唯一的一套内容：目录、章节页、打卡面板都链接到这里。"""
         ch = sec.chapter
-        path = CONTENT / "notes" / ch.slug / f"{sec.index}.md"
+        path = CONTENT / "book" / ch.slug / f"{sec.index}.md"
         if not path.exists():
             return None
         meta, body = split_front_matter(path.read_text(encoding="utf-8"))
@@ -263,23 +267,25 @@ class Site:
         html_body = annotate_code(body, html_body)
         marks = [t for t in toc if re.fullmatch(r"n\d\d", t["id"])]
         if len(marks) != len(sec.points):
-            print(f"  ⚠ {sec.label} 笔记有 {len(marks)} 个知识点标题 (## NN … {{#nNN}})，大纲里有 {len(sec.points)} 个", file=sys.stderr)
+            print(f"  ⚠ {sec.label} 正文有 {len(marks)} 个知识点标题 (## NN … {{#nNN}})，大纲里有 {len(sec.points)} 个", file=sys.stderr)
+
+        def add_box(m: re.Match) -> str:  # 每个知识点标题右侧加一个「学完」打勾框
+            i = int(m.group(2)) - 1
+            if i >= len(sec.points):
+                return m.group(0)
+            return f'{m.group(1)}{self.DONE_BOX.format(pid=sec.points[i].id)}</h2>'
+
+        html_body = re.sub(r'(<h2 id="n(\d\d)">.*?)</h2>', add_box, html_body, flags=re.S)
         return {"html": html_body, "toc": toc, "meta": meta, "words": count_words(body),
-                "minutes": reading_minutes(body), "text": re.sub(r"\s+", " ", body)[:4000]}
+                "minutes": max(reading_minutes(body), 1), "text": re.sub(r"\s+", " ", body)[:4000]}
 
     def sec_url(self, sec) -> str:
         """已撰写 → 小节页；未撰写 → 章节页里该小节的位置。"""
         return self.url(f"/book/{sec.slug}/" if sec.note else f"/book/{sec.chapter.slug}/#s-{sec.index}")
 
     def written_ids(self, ch=None) -> list[str]:
-        """已有笔记的知识点 id：小节笔记覆盖其下所有知识点；章级笔记（content/notes/<章>.md）覆盖整章。"""
-        out = []
-        for c in ([ch] if ch else self.chapters):
-            chapter_note = (CONTENT / "notes" / f"{c.slug}.md").exists()
-            for s in c.sections:
-                if chapter_note or s.note:
-                    out += [p.id for p in s.points]
-        return out
+        """已经有正文的知识点 id。"""
+        return [p.id for c in ([ch] if ch else self.chapters) for s in c.sections if s.note for p in s.points]
 
     # ---- stats
     def stats(self) -> dict:
@@ -309,13 +315,10 @@ class Site:
 
         # 书：目录 + 章节
         self.page("book/index.html", "book_index.html", title="目录", path="/book/")
-        notes_count = 0
         for i, ch in enumerate(self.chapters):
-            note = self.load_note(ch.slug)
-            notes_count += bool(note)
             self.page(
                 f"book/{ch.slug}/index.html", "chapter.html",
-                title=f"{ch.id} {ch.title}", chapter=ch, note=note,
+                title=f"{ch.id} {ch.title}", chapter=ch,
                 prev=self.chapters[i - 1] if i else None,
                 next=self.chapters[i + 1] if i + 1 < len(self.chapters) else None,
                 path=f"/book/{ch.slug}/",
@@ -323,7 +326,7 @@ class Site:
                 related=[p for p in self.posts if ch.id in p["chapters"]],
             )
 
-        # 小节笔记页
+        # 小节正文页
         for i, sec in enumerate(self.sections):
             if not sec.note:
                 continue
@@ -370,7 +373,7 @@ class Site:
         self.write("sitemap.xml", self.sitemap())
         self.write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {self.cfg['url']}/sitemap.xml\n")
         self.write(".nojekyll", "")
-        print(f"built → {DIST}  | {st} | posts={len(self.posts)} notes={notes_count} sections={st['written']}/{st['sections']}")
+        print(f"built → {DIST}  | {st} | posts={len(self.posts)} written={st['written']}/{st['sections']} sections")
 
     def syntax_css(self) -> str:
         light = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
@@ -398,7 +401,7 @@ class Site:
                 "items": [{
                     "c": it.chapter.id, "s": it.chapter.slug, "t": it.chapter.title,
                     "si": it.section.index, "st": it.section.title, "w": 1 if it.section.note else 0,
-                    "p": [[p.id, p.text, p.minutes] for p in it.points],
+                    "p": [[p.id, p.text, p.minutes, it.section.points.index(p) + 1] for p in it.points],
                 } for it in d.items],
                 "labs": [[c.id, lab] for c, lab in d.labs],
             } for d in self.days],
@@ -421,7 +424,9 @@ class Site:
                     idx.append({"t": f"{s.label} {s.title}", "u": self.url(f"/book/{s.slug}/"), "k": "节",
                                 "s": f"{c.id} {c.title}", "x": s.note["text"][:160]})
                 for p in s.points:
-                    idx.append({"t": p.text, "u": self.url(f"/book/{c.slug}/#p-{p.id}"), "k": "点",
+                    n = s.points.index(p) + 1
+                    u = f"/book/{s.slug}/#n{n:02d}" if s.note else f"/book/{c.slug}/#p-{p.id}"
+                    idx.append({"t": p.text, "u": self.url(u), "k": "点",
                                 "s": f"{c.id} {c.title} › {s.title}"})
         for p in self.posts:
             idx.append({"t": p["title"], "u": self.url(f"/posts/{p['slug']}/"), "k": "文",

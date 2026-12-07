@@ -27,7 +27,7 @@
   const structure = () => (structPromise ||= fetch(`${BASE}/structure.json`).then(r => r.json()));
 
   /* ── 一次性迁移：没有写笔记的知识点，打卡记录恢复为「未完成」（原记录备份在本机，可撤销） ── */
-  const MIG = 'xhd.mig.notes-v1', BACKUP = 'xhd.progress.backup-pre-notes';
+  const MIG = 'xhd.mig.notes-v2', BACKUP = 'xhd.progress.backup-pre-notes';
   window.xhdReady = (async () => {
     if (localStorage.getItem(MIG)) return;
     try {
@@ -36,7 +36,11 @@
       const removed = {};
       Object.keys(done).forEach(id => { if (!w.has(id)) { removed[id] = done[id]; delete done[id]; } });
       const n = Object.keys(removed).length;
-      if (n) { localStorage.setItem(BACKUP, JSON.stringify(removed)); save(); }
+      if (n) {
+        let old = {}; try { old = JSON.parse(localStorage.getItem(BACKUP)) || {}; } catch { /* ignore */ }
+        localStorage.setItem(BACKUP, JSON.stringify({ ...old, ...removed })); save();
+        localStorage.removeItem('xhd.mig.notice-dismissed');
+      }
       localStorage.setItem(MIG, JSON.stringify({ at: todayISO(), removed: n, kept: Object.keys(done).length }));
     } catch { /* 网络失败：下次再迁移 */ }
   })();
@@ -49,8 +53,9 @@
     localStorage.setItem('xhd.last', JSON.stringify({ slug: root.dataset.chapter, t: document.title.split(' · ')[0], at: Date.now() }));
     const boxes = $$('input[data-pid]');
     const update = () => {
-      const n = boxes.filter(b => b.checked).length;
-      const p = boxes.length ? Math.round(n * 100 / boxes.length) : 0;
+      const pids = [...new Set(boxes.map(b => b.dataset.pid))];   // 同一个点可能有多个勾选框（目录 + 标题旁）
+      const n = pids.filter(id => done[id]).length;
+      const p = pids.length ? Math.round(n * 100 / pids.length) : 0;
       $('#chapter-pct').textContent = p + '%';
       $('#chapter-bar').style.width = p + '%';
       $$('[data-section]').forEach(s => {
@@ -61,6 +66,7 @@
       b.checked = !!done[b.dataset.pid];
       b.addEventListener('change', () => {
         b.checked ? (done[b.dataset.pid] = todayISO()) : delete done[b.dataset.pid];
+        boxes.forEach(o => { if (o.dataset.pid === b.dataset.pid) o.checked = b.checked; });
         save(); update();
       });
     });

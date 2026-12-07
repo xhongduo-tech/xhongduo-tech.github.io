@@ -11,7 +11,7 @@
 - **每日打卡**：About 页的三张点阵图——学习日矩阵（218 天）、真实日期热力图、知识点点阵（逐点对应目录）；当天任务面板可逐点勾选或一键打卡；纯前端 `localStorage`，支持导出 / 导入 JSON；设置开始日期后可对账「落后 / 领先」（周末自动跳过）。旧的 `/plan/` 会跳转到这里。
 - **全站搜索**：`/` 或 `Ctrl/⌘+K`，客户端检索全部知识点、章节与文章。
 - **博客（终端风）**：`/posts/` 是 `ls -lt | grep` 风格的列表（j/k 移动、f 过滤）；文章页带 git-log 式元信息、阅读进度、代码语言标签、TL;DR 与相关章节反链（front matter 里写 `chapters: ["5.10"]`）。
-- **笔记**：`content/notes/<章节>.md` 给任意章节追加长篇笔记（KaTeX 公式、Mermaid、代码高亮）。
+- **一套内容**：大纲里的每一小节就是书里的一篇文章，写在 `content/book/<章>/<序号>.md`；目录、章节页、打卡面板里的知识点都是链接，直达文章对应位置。文章支持 KaTeX 公式、内联 SVG 图（可逐步动画）、可拖动的小实验、公式分步高亮、可折叠的「深入」块，代码由 `tools/verify_notes.py` 实跑校验。写作规范见 `docs/WRITING_STANDARD.md`。
 - **零运行时依赖**：无框架、无打包器、无第三方统计；明暗主题；RSS、sitemap、404。
 - **构建与发布**：Python 静态生成器 + GitHub Actions → GitHub Pages。
 
@@ -21,7 +21,8 @@
 .
 ├── content/
 │   ├── curriculum/    # 全书大纲（00-meta.md … 15b-projects-2026.md）
-│   ├── notes/         # 章节笔记，文件名 = 章节 slug，例如 5-2.md 对应 5.2
+│   ├── book/          # 书的正文：<章 slug>/<小节序号>.md + figs/*.svg（1-1/1.md = 1.1.1）
+│   ├── drafts/        # 暂不发布的草稿
 │   ├── posts/         # 博客文章 YYYY-MM-DD-slug.md
 │   └── pages/         # 独立页面（about …）
 ├── templates/         # Jinja2 模板
@@ -67,7 +68,7 @@ subtitle: 一句话
 ## 写作
 
 - 新文章：`content/posts/2026-01-01-title.md`，front matter 含 `title / date / tags / summary`，需要公式加 `math: true`，需要流程图加 `mermaid: true`，`chapters: ["5.10"]` 关联书中章节。
-- 章节笔记：`content/notes/<id 用 - 连接>.md`，例如第 `10.3` 章 → `10-3.md`。
+- 书的正文：`content/book/<章 id 用 - 连接>/<小节序号>.md`，例如 1.1.1 → `content/book/1-1/1.md`；每个知识点对应一个 `## NN 标题 {#nNN}`，写完后运行 `python tools/verify_notes.py --write` 填充真实输出。
 - 节奏参数在 `site.yml` 的 `book:` 下修改，重新构建后计划自动重排。
 
 ## 部署
