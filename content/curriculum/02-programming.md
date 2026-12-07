@@ -1,0 +1,280 @@
+---
+part: 2
+title: 编程与计算机系统基础
+subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章的代码都建立在这里
+---
+## 2.1 Python 核心与进阶 {pace=9}
+> goal: 写出清晰、可测试、性能合理的 Python，并读懂开源 LLM 代码库的惯用法。
+> lab: 写一个带类型注解、有单元测试的命令行工具：统计文本文件的词频并输出 Top-K。
+### 语言基础
+- 变量、对象与引用语义
+- 数值、字符串、布尔与 None
+- 列表、元组、字典、集合及其复杂度
+- 切片与索引的细节
+- 条件、循环、推导式与生成器表达式
+- 函数：参数默认值陷阱、*args / **kwargs、关键字限定参数
+- 作用域与闭包：LEGB 规则
+- 异常处理：try / except / finally 与自定义异常
+- 上下文管理器与 with 语句
+- 模块与包：import 机制、__init__.py、相对导入
+- 文件 I/O、pathlib 与编码（UTF-8）
+- 字符串格式化：f-string 与格式规范
+### 面向对象与协议
+- 类、实例、类属性与实例属性
+- 继承、多重继承与 MRO
+- 特殊方法：__init__ / __repr__ / __getitem__ / __call__ 等
+- 属性：property 与描述符
+- dataclass 与 attrs / pydantic 的角色
+- 抽象基类 abc 与 Protocol 结构化类型
+- 枚举 Enum
+- __slots__ 与内存
+### 函数式与元编程
+- 迭代器协议与可迭代对象
+- 生成器、yield 与惰性求值
+- 装饰器：原理与带参装饰器
+- functools：partial、lru_cache、wraps
+- itertools：chain、islice、groupby、product
+- 类型注解：typing、泛型、TypeVar、Literal、Optional
+- 运行时类型检查与 mypy 静态检查
+- 元类与 __init_subclass__（了解）
+- 魔法：__getattr__、动态属性、monkey patch 的风险
+- 反射：inspect、getattr、hasattr
+### 性能与并发
+- 时间与空间复杂度的 Python 实测：timeit、cProfile、line_profiler
+- GIL 的含义与影响
+- 多线程、多进程与 asyncio 的选择
+- asyncio：事件循环、协程、await、gather ~15
+- concurrent.futures 与 multiprocessing
+- 内存管理：引用计数与垃圾回收
+- 内存分析：tracemalloc、memray
+- Cython / numba / C 扩展的定位
+- 序列化：pickle、json、msgpack、Arrow
+### 工程实践
+- 项目结构与 pyproject.toml
+- 单元测试：pytest、fixture、parametrize
+- 日志：logging 配置与结构化日志
+- 命令行：argparse / click / typer
+- 配置：环境变量、dotenv、pydantic-settings
+- 文档字符串与类型注解约定
+- 代码风格：PEP 8 与 ruff
+- 打包与发布（wheel、PyPI）基础
+
+## 2.2 Linux、Shell 与系统基础 {pace=10}
+> goal: 能在服务器上独立排查进程、内存、磁盘与网络问题。
+> lab: 在远程机器上用 top / nvidia-smi / iostat / ss 定位一个故意制造的资源瓶颈。
+### Linux 使用
+- 文件系统层级：/ /usr /etc /var /proc /dev
+- 权限模型：用户、组、chmod、chown、umask
+- 进程管理：ps、top / htop、kill、信号
+- 前后台作业：&、nohup、jobs、systemd 服务
+- 软件安装：apt / yum / 源码编译
+- 环境变量与 PATH、shell 启动文件
+- 定时任务：cron
+- 日志：journalctl、/var/log
+- 压缩与归档：tar、gzip、zstd
+### Shell 脚本
+- 变量、引号与展开
+- 条件、循环与函数
+- 退出码与 set -euo pipefail
+- 管道、here-doc、进程替换
+- 文本三剑客：grep / sed / awk
+- jq 处理 JSON
+- 脚本里的并行：xargs -P、GNU parallel
+- Makefile 与 just：任务编排
+### 操作系统概念
+- 进程与线程
+- 虚拟内存、页表与缺页
+- 页缓存与 mmap
+- 内存分配：malloc、碎片、OOM Killer
+- 文件描述符与 I/O 模型：阻塞、非阻塞、多路复用（epoll）
+- 系统调用与用户态 / 内核态
+- 调度器与 CPU 亲和性
+- NUMA 架构与跨 socket 访问代价
+- 大页（HugePages）
+- 容器基础：cgroups 与 namespace
+### 硬件与存储
+- CPU 缓存层级：L1 / L2 / L3 与缓存行
+- 内存带宽与延迟
+- SSD / NVMe / 分布式文件系统（Lustre、GPFS、JuiceFS）
+- 数据加载的 I/O 瓶颈
+- PCIe 带宽与拓扑
+- 机器拓扑查看：lscpu、numactl、nvidia-smi topo
+
+## 2.3 网络与分布式系统基础 {pace=10}
+> goal: 理解服务通信与集群作业的基本概念，为后面的分布式训练与服务化铺路。
+> lab: 用 FastAPI 写一个带流式输出（SSE）的接口，并用 curl 与 wrk 测试延迟与吞吐。
+### 网络基础
+- OSI 与 TCP/IP 分层
+- IP、端口、DNS
+- TCP：三次握手、拥塞控制、重传
+- UDP 与 QUIC
+- HTTP/1.1、HTTP/2、HTTP/3
+- HTTPS 与 TLS 基础
+- RESTful API 设计
+- WebSocket 与 Server-Sent Events（流式输出的基础）
+- gRPC 与 Protobuf
+- 反向代理与负载均衡：Nginx、Envoy
+- 网络延迟、带宽与 BDP
+- RDMA、InfiniBand 与 RoCE（预览）
+### 分布式系统
+- 分布式系统的八大谬误
+- CAP 与一致性模型
+- 共识：Paxos / Raft 直觉
+- 分布式锁与租约
+- 消息队列：Kafka、RabbitMQ、Redis Stream
+- 缓存：Redis、缓存穿透 / 击穿 / 雪崩
+- 数据库：关系型、KV、文档、列式
+- 对象存储：S3 语义
+- 幂等性、重试与超时
+- 限流、熔断与降级
+- 可观测性：日志、指标、追踪（OpenTelemetry）
+### 集群与调度
+- Slurm：作业提交、分区、资源请求
+- Kubernetes 核心对象：Pod、Deployment、Service、Job
+- GPU 调度与设备插件
+- Ray：任务、Actor 与分布式并行 ~15
+- 作业队列、抢占与优先级
+- 多租户与配额
+- CI/CD 基础：GitHub Actions
+
+## 2.4 数据结构与算法（面向 LLM 工程） {pace=10}
+> goal: 掌握大模型系统中反复出现的数据结构与算法，并能分析其复杂度。
+> lab: 实现 BPE 训练的朴素版本与基于优先队列的优化版本，对比在 100MB 文本上的耗时。
+### 基础结构
+- 数组、链表、栈、队列、双端队列
+- 哈希表与冲突处理
+- 堆与优先队列
+- 平衡树、跳表
+- Trie（前缀树）与其在分词和约束解码中的应用 ~15
+- 图的表示：邻接表 / 邻接矩阵
+- 并查集
+- 布隆过滤器与 MinHash（去重用） ~15
+- 位图与位运算技巧
+### 算法
+- 大 O 分析与均摊分析
+- 排序：快排、归并、堆排序与 top-k 选择
+- 二分查找与应用
+- 双指针与滑动窗口
+- 动态规划：背包、编辑距离、Viterbi ~15
+- 贪心与分治
+- 图遍历：BFS / DFS、拓扑排序
+- 最短路：Dijkstra
+- 字符串匹配：KMP、Aho–Corasick、后缀数组 ~15
+- 近似最近邻：LSH、HNSW 的算法直觉 ~20
+- 局部敏感哈希与相似性搜索
+- 采样算法：水塘抽样、别名法（alias method）
+- 内存局部性与缓存友好的算法设计
+
+## 2.5 NumPy 与科学计算 {pace=9}
+> goal: 用向量化思维写数值代码，熟练使用 shape 与广播，不写显式循环。
+> lab: 仅用 NumPy 实现 k-means 与线性回归，并用向量化把速度提升 50 倍以上。
+### ndarray
+- ndarray 的内存布局：连续、步长（strides）、行主序 / 列主序
+- dtype 与类型转换
+- 创建数组：zeros、arange、linspace、random
+- 索引：基本、布尔、花式索引
+- 视图（view）与副本（copy）
+- reshape、transpose、swapaxes、squeeze / unsqueeze
+- 拼接与拆分：concatenate、stack、split
+- 广播规则逐步推演 ~12
+- 通用函数 ufunc 与向量化
+- 归约操作与 axis 参数、keepdims
+### 线性代数与随机
+- np.dot / matmul / @ 的区别
+- einsum：写出任意张量收缩 ~15
+- np.linalg：solve、inv、eig、svd、qr
+- 随机数：Generator、种子与可复现
+- 排序、argsort、argmax、partition
+- 原地操作与内存节省
+- 数值精度：float32 与 float64 的取舍
+### 数据处理生态
+- pandas：Series、DataFrame、groupby、merge
+- 缺失值与类型处理
+- Parquet / Arrow 与大数据文件
+- matplotlib / seaborn 基础绘图
+- 画训练曲线、热力图、嵌入降维图
+- scikit-learn 的 API 约定：fit / predict / transform
+- 大数据：Polars、DuckDB、Dask 简介
+- 内存映射：np.memmap
+
+## 2.6 PyTorch 核心 {pace=11}
+> goal: 能用 PyTorch 从零写出完整的训练循环，并理解 autograd 与张量内存的工作方式。
+> lab: 不用 nn.Linear，只用 torch.Tensor 与 autograd 实现一个两层 MLP 并在 MNIST 上训练到 97%。
+### 张量与自动求导
+- Tensor 的创建、dtype、device
+- 与 NumPy 互转与内存共享
+- 张量运算与原地操作的陷阱
+- requires_grad、计算图与 grad_fn
+- backward()：梯度累积与清零
+- torch.no_grad / inference_mode
+- detach 与梯度截断
+- 自定义 autograd.Function ~15
+- 高阶导数与 torch.func（grad、vmap、jacrev）
+- hook：forward / backward hook
+- 梯度检查点 torch.utils.checkpoint
+- 张量的存储：storage、stride、contiguous
+### nn.Module 与训练
+- nn.Module：参数、缓冲区、子模块注册
+- 常用层：Linear、Embedding、Conv、LayerNorm、Dropout
+- 初始化：nn.init 与默认初始化
+- state_dict 与模型保存加载
+- 损失函数：CrossEntropyLoss、BCEWithLogits、MSE
+- 优化器与学习率调度器
+- 训练循环的标准结构与常见错误
+- train() / eval() 与 Dropout、BN 行为差异
+- 梯度裁剪与梯度累积的实现
+- 混合精度：autocast 与 GradScaler ~15
+- Dataset、DataLoader、collate_fn 与多进程加载
+- 动态 padding 与按长度分桶
+### 性能与调试
+- torch.compile 的基本使用与限制 ~15
+- profiler：torch.profiler 与 chrome trace
+- 内存分析：memory_summary、snapshot、OOM 排查 ~15
+- 异步执行与 cuda.synchronize
+- pin_memory 与数据传输重叠
+- 可复现性：确定性算子
+- 自定义算子：C++/CUDA extension、torch.library
+- TorchScript、ONNX 与导出
+- 单元测试 PyTorch 代码：梯度检验与形状断言
+- 常见 bug 清单：shape 错位、广播误用、忘记 eval()、数据泄漏
+### 生态
+- Hugging Face Transformers 的 API：AutoModel / AutoTokenizer
+- Datasets 与 streaming
+- Accelerate 与 Trainer
+- safetensors 格式与为何优于 pickle
+- PyTorch Lightning 与 JAX 的对比定位
+- JAX 基础：jit、grad、vmap、pmap（了解）
+
+## 2.7 GPU 与 CUDA 入门 {pace=12}
+> goal: 理解 GPU 为什么适合深度学习，并能读懂简单的 CUDA / Triton 内核。
+> lab: 用 Triton 写一个向量加法与一个融合 softmax 内核，与 PyTorch 原生实现对比带宽利用率。
+### GPU 架构
+- CPU 与 GPU 设计哲学：延迟优化 vs 吞吐优化
+- SM、warp、线程块、线程层级 ~15
+- 内存层级：寄存器、共享内存、L2、HBM
+- 内存带宽与算术强度：Roofline 模型 ~20
+- Tensor Core 与矩阵乘加单元
+- 主流 GPU：V100 / A100 / H100 / H200 / B200 与 AMD MI300 的对比
+- 国产加速器：昇腾、寒武纪等的生态概览
+- TPU 与 Systolic Array
+- 显存容量规划：权重、梯度、优化器状态、激活
+- nvidia-smi 与 DCGM 监控指标
+### CUDA 编程
+- 内核函数、grid / block 配置
+- 线程索引计算与边界处理
+- 全局内存合并访问
+- 共享内存与 bank conflict
+- 同步：__syncthreads 与原子操作
+- 规约（reduction）的经典优化
+- 矩阵乘法的分块优化路径 ~20
+- Stream 与异步拷贝
+- CUDA Graph
+- Occupancy 与资源限制
+- Nsight Systems / Nsight Compute 基础
+### 高层内核语言
+- Triton：块编程模型 ~15
+- CUTLASS 与 CuTe
+- ThunderKittens / TileLang 等新兴 DSL（了解）
+- 算子融合的收益与实现
+- cuDNN、cuBLAS、cuBLASLt 与 NCCL 的角色
+- ROCm 与 HIP 简介

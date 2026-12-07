@@ -1,0 +1,307 @@
+---
+part: 5
+title: Transformer 架构精讲
+subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 —— 到能手写一个 GPT 为止
+---
+## 5.1 整体架构 {pace=12}
+> goal: 画出完整的 Transformer 数据流图，标出每一步的张量形状与参数量。
+> lab: 不看资料，在白板上画出 decoder-only Transformer 的结构并写出每层参数量公式，再与 GPT-2 small 的 124M 对账。
+### 论文与背景
+- 《Attention Is All You Need》的问题设定：机器翻译
+- 为什么抛弃循环：并行性与长程依赖路径长度
+- 编码器–解码器架构总览
+- 编码器层：自注意力 + FFN
+- 解码器层：掩码自注意力 + 交叉注意力 + FFN
+- 三种使用方式：Encoder-only、Decoder-only、Encoder-Decoder
+- 为什么今天几乎所有 LLM 是 Decoder-only ~15
+- 数据流：token → embedding → N × Block → 输出头 → logits
+- 张量形状速记：[B, T, D]、[B, H, T, d_h]
+### 组成部件总览
+- 嵌入层与词表矩阵
+- 位置信息的注入
+- 多头自注意力
+- 逐位置前馈网络
+- 残差连接
+- 层归一化
+- 输出投影与 softmax
+- 权重共享（tied embeddings） ~12
+- 超参数一览：d_model、n_layers、n_heads、d_ff、vocab、ctx
+### 参数量与计算量
+- 注意力层参数量：4·d² ~12
+- FFN 参数量：2·d·d_ff（或 3·d·d_ff）
+- 每层参数量 ≈ 12·d²（标准结构）~12
+- 嵌入层参数量 V·d
+- 总参数量公式与对 GPT-2 / LLaMA 的核对 ~15
+- 前向 FLOPs ≈ 2·N·tokens ~15
+- 训练 FLOPs ≈ 6·N·D 的推导 ~15
+- 激活值显存估算
+- 注意力计算量 O(T²·d) 与序列长度的关系 ~12
+
+## 5.2 自注意力机制 {pace=14}
+> goal: 把 Scaled Dot-Product Attention 吃透：直觉、公式、实现、反向与变体。
+> lab: 用 PyTorch 手写 multi-head causal self-attention（不使用 nn.MultiheadAttention），与 F.scaled_dot_product_attention 数值对齐。
+### 直觉与公式
+- 查询（Q）、键（K）、值（V）的检索类比
+- 为什么要三套投影矩阵 W_Q / W_K / W_V ~12
+- 注意力公式 softmax(QK^T / √d_k)V 逐项拆解 ~15
+- 缩放因子 √d_k 的方差推导 ~20
+- softmax 作为软寻址：行归一化的含义
+- 注意力矩阵的形状与含义 [T, T]
+- 注意力输出是 V 的凸组合
+- 自注意力与交叉注意力的区别
+- 注意力是内容寻址的集合运算（置换等变）
+### 因果与掩码
+- 因果掩码（causal mask）：下三角
+- 填充掩码（padding mask）
+- 掩码加到 logits 上的做法：-inf
+- 全 -inf 行引发 NaN 的坑
+- 前缀 LM 掩码（prefix-LM）
+- 块稀疏与自定义掩码
+- 训练时的并行性与「teacher forcing」
+- 文档边界掩码（packing 时防止跨文档注意）~12
+### 多头注意力
+- 多头的动机：多个子空间同时关注不同关系
+- 头维度 d_h = d_model / n_heads
+- 拼接与输出投影 W_O
+- reshape / transpose 的实现细节 ~12
+- 不同头学到的模式：位置头、语法头、归纳头 ~15
+- 头的冗余与剪枝研究
+- 头数的选择与效果
+- 多头注意力的 einsum 实现
+### 实现与验证
+- 单头注意力的朴素实现
+- 批量化多头因果注意力的完整实现 ~25
+- F.scaled_dot_product_attention 与后端选择
+- 注意力的数值稳定：softmax 在 fp16 / bf16 下的问题
+- 注意力 logits 过大与 QK-Norm
+- 注意力的反向传播推导 ~25
+- 注意力熵与注意力 sink 现象 ~15
+- 注意力可视化工具
+- 与 RNN / CNN 的对比：路径长度、复杂度、并行性
+
+## 5.3 位置编码 {pace=13}
+> goal: 理解为何需要位置编码，并掌握从绝对到 RoPE 再到长度外推的完整脉络。
+> lab: 实现 RoPE，并验证 q_m·k_n 只依赖相对位置 m−n；再实现 ALiBi 做对比。
+### 为什么需要
+- 自注意力的置换不变性
+- 位置信息的必要性
+- 绝对位置 vs 相对位置
+- 位置编码的评价标准：外推性、相对性、可学习性
+### 经典方案
+- 正弦余弦位置编码的公式与直觉 ~15
+- 正弦编码与相对位移的线性关系
+- 可学习的绝对位置嵌入（BERT / GPT-2）
+- 相对位置表示：Shaw et al.
+- Transformer-XL 的相对位置与段循环
+- T5 相对位置偏置（bucket）
+- ALiBi：线性距离偏置 ~15
+- NoPE：没有位置编码也能因果学习 ~12
+### 旋转位置编码 RoPE
+- 复数视角：把向量按二维切成对做旋转 ~20
+- RoPE 的推导：使内积只依赖相对位置 ~25
+- 旋转矩阵的分块对角形式
+- 频率设置 θ_i = base^(-2i/d) ~12
+- 高低频维度的含义：局部 vs 全局信息
+- RoPE 在 Q、K 上而非 V 上的原因
+- 两种实现：交错对（interleaved）与前后半（half-split）~12
+- 预计算 cos / sin 缓存
+- RoPE 与 KV cache 的配合
+- 部分旋转（partial rotary）
+### 长度外推
+- 为什么训练长度之外会崩
+- 位置插值 PI ~15
+- NTK-aware 缩放 ~15
+- YaRN ~15
+- Dynamic NTK 与 LongRoPE
+- 修改 base（如 θ=1e6）的长上下文持续训练 ~12
+- 多模态 RoPE：2D RoPE、M-RoPE
+- 位置编码的可视化与分析
+- 长上下文中的「迷失在中间」与位置偏置（预览）
+
+## 5.4 前馈网络与激活 {pace=12}
+> goal: 理解 FFN 占据的参数比例与它作为「知识存储」的角色，并掌握 GLU 变体。
+> lab: 实现标准 FFN 与 SwiGLU FFN，并在参数量匹配的前提下比较小模型的验证 loss。
+### FFN 结构
+- 两层 MLP：升维—激活—降维
+- d_ff = 4·d_model 的经验设定
+- FFN 占 Transformer 约三分之二参数
+- 逐位置（position-wise）独立计算
+- FFN 作为键值记忆：Geva et al. ~15
+- 神经元的可解释性：事实回忆发生在 FFN 的证据（预览）
+- 偏置项的有无：现代 LLM 常去除 bias
+### 激活与门控
+- ReLU → GELU → SiLU 的演变
+- GLU：门控线性单元
+- SwiGLU：Swish 门控 ~15
+- GeGLU 与 ReGLU
+- SwiGLU 下 d_ff 取 8/3·d 以保持参数量 ~12
+- 为何门控有效：乘性交互与稀疏激活的假说
+- 激活稀疏性与 ReLU² 等
+- 稀疏化 FFN 与 MoE 的联系（预览）
+### 进阶
+- FFN 中的异常值维度与大激活（massive activations）
+- FFN 的 Kronecker / 低秩压缩
+- 激活函数对量化的影响
+- 动态激活稀疏与推理加速（Deja Vu 等）
+
+## 5.5 归一化与残差结构 {pace=12}
+> goal: 理解残差流视角与 Pre-LN / RMSNorm 的工程原因，并能分析深层训练稳定性。
+> lab: 对比 Post-LN 与 Pre-LN 在 24 层小模型上的梯度范数随层变化，并复现 Pre-LN 允许去掉 warmup 的现象。
+### 残差流视角
+- 残差连接：x + f(x)
+- 残差流（residual stream）是模型的「通信总线」~15
+- 每个子层读取并写入残差流
+- 层间的近似恒等映射与「层是可交换的」现象
+- 逐层 logit lens 与调谐透镜（预览）
+- 残差范数随层增长
+### 归一化位置
+- Post-LN：原始 Transformer 的设计
+- Pre-LN：GPT-2 之后的主流 ~15
+- Pre-LN 梯度更稳、但表示塌缩（后几层贡献小）~15
+- Sandwich-LN / Peri-LN
+- 最终层归一化（final norm）
+- DeepNorm 与千层 Transformer
+- RMSNorm：去均值、省计算 ~12
+- QK-Norm、V-Norm 的使用
+- nGPT：超球面归一化（了解）
+### 初始化与缩放
+- 残差分支输出投影的 1/√(2L) 缩放 ~12
+- μP 下各部分的缩放规则 ~20
+- 嵌入缩放（乘以 √d）与输出温度
+- 初始化标准差 0.02 的由来
+- 深度与宽度缩放的取舍
+- 层数 vs 宽度的最佳比例（长宽比）~12
+
+## 5.6 输入输出层与解码 {pace=11}
+> goal: 理解 Embedding、输出头和各种解码策略如何决定生成质量。
+> lab: 实现 temperature / top-k / top-p / min-p / 重复惩罚采样，观察它们对同一提示的输出分布影响。
+### 嵌入与输出
+- Token Embedding 查表等价于 one-hot 乘矩阵
+- 输入输出嵌入共享（weight tying）~12
+- 词表大小对 softmax 成本的影响
+- 输出 logits 与 softmax：从分数到概率
+- 大词表 softmax 的显存与分块计算（chunked cross-entropy）~12
+- logit 软上限（soft-capping）
+- 多 token 预测头（MTP）预览
+- Embedding 的各向异性与范数
+### 采样与解码
+- 贪心解码
+- Beam Search 与其在 LLM 中少用的原因
+- 温度采样的数学：logits / T ~12
+- Top-k 采样
+- Top-p（核采样）~12
+- Min-p 与 η 采样、典型采样
+- 重复惩罚、频率惩罚、存在惩罚
+- 长度归一化与 EOS 处理
+- 对比解码与 DoLa
+- 约束解码：正则 / 语法 / JSON schema ~15
+- Logit bias 与 logit processor
+- 自一致性（self-consistency）采样（预览）
+- 采样的随机性与可复现：seed、batch 不变性
+### 生成过程
+- 自回归生成的循环：prefill 与 decode 两阶段 ~15
+- 停止条件：EOS、最大长度、stop 序列
+- 生成时的并行度：序列内串行、批间并行
+- 流式输出的实现
+- 解码策略对幻觉、多样性与质量的影响
+
+## 5.7 注意力变体与高效注意力 {pace=13}
+> goal: 理解 MQA / GQA / MLA 等变体为何出现，以及稀疏与线性注意力的取舍。
+> lab: 为同一个模型实现 MHA、MQA、GQA，统计 KV cache 大小与解码速度，并比较质量损失。
+### KV 共享族
+- MHA 的 KV cache 瓶颈：显存与带宽 ~12
+- Multi-Query Attention（MQA）~15
+- Grouped-Query Attention（GQA）~15
+- 从 MHA 到 GQA 的 uptraining
+- MLA：低秩压缩 KV（DeepSeek）~25
+- MLA 的矩阵吸收技巧与解耦 RoPE ~20
+- KV cache 大小对比公式
+- 交叉层 KV 共享（CLA）
+### 稀疏与局部注意力
+- 滑动窗口注意力（Longformer、Mistral）~12
+- 全局 token 与扩展注意力
+- 块稀疏：BigBird、Sparse Transformer
+- 条带 / 空洞模式
+- 注意力 sink 与 StreamingLLM ~15
+- 动态稀疏：Reformer（LSH）、Routing Transformer
+- 原生稀疏注意力：NSA、MoBA ~20
+- 局部—全局混合层（如每 N 层一个全局层）~12
+### 线性与状态空间注意力
+- 线性注意力：核特征映射 ~15
+- 因果线性注意力的 RNN 形式
+- Performer、Linformer
+- RetNet、GLA、DeltaNet ~20
+- 为什么线性注意力在召回任务上较弱
+- 与 SSM / Mamba 的关系（见前沿章节）
+- 混合架构：线性层 + 少量全注意力层
+### 内核与精确加速
+- 标准注意力的 HBM 读写瓶颈
+- FlashAttention：分块与在线 softmax ~25
+- FlashAttention-2 / 3 的改进
+- 在线 softmax 的数学推导 ~20
+- Ring Attention 与分布式注意力（预览）
+- 注意力后端选择：flash / mem-efficient / math
+
+## 5.8 手写 Transformer：从零到 GPT {pace=14}
+> goal: 亲手实现并训练一个能生成连贯文本的 GPT，所有细节心中有数。
+> lab: 复现 nanoGPT：在 TinyShakespeare 与 OpenWebText 子集上训练，达到可对比的验证 loss。
+### 实现路线
+- 数据准备：tokenize、划分、二进制化、memmap
+- 构造 batch：随机切窗口与 (x, y) 错位
+- 实现 Embedding + 位置编码
+- 实现因果自注意力 ~15
+- 实现 MLP 与 Block
+- 组装 GPT 类与前向 ~15
+- 实现 loss 与 ignore_index
+- 实现 generate：循环、采样、KV cache 优化 ~20
+- 权重初始化与权重共享
+- 参数分组与 weight decay 的应用范围
+### 训练工程
+- 训练循环：梯度累积、混合精度、梯度裁剪 ~15
+- 学习率调度：warmup + cosine
+- 评估循环与 checkpoint
+- 日志与 W&B
+- torch.compile 的收益
+- 多 GPU：DDP 的最小改动
+- 吞吐指标：tokens/s 与 MFU 的计算 ~15
+- 扩大到 1B 的调参要点
+### 现代化改造
+- 把 LayerNorm 换成 RMSNorm
+- 把学习位置嵌入换成 RoPE
+- 把 GELU MLP 换成 SwiGLU
+- 把 MHA 换成 GQA
+- 去除 bias
+- 加入 QK-Norm
+- 与 LLaMA 架构逐项对齐 ~20
+- 参考实现：nanoGPT、minGPT、llm.c、LitGPT、torchtitan
+### 调试与验证
+- 先过拟合单 batch
+- 初始 loss 应约等于 ln(V)
+- 用小模型验证缩放行为
+- 因果性测试：改变未来 token 不应影响过去输出 ~12
+- 与 HF 官方实现的逐层数值对齐
+- 常见 bug：掩码方向、位置错位、dropout 忘关、softmax 维度
+
+## 5.9 经典架构变体速览 {pace=11}
+> goal: 对 BERT / GPT / T5 / LLaMA 等代表结构的差异形成「一张表」的认知。
+> lab: 做一张对比表：BERT、GPT-2、T5、LLaMA-3、Qwen2.5、DeepSeek-V3 的架构超参与设计选择。
+### 三大范式
+- BERT：双向编码器与掩码语言模型 ~12
+- BERT 的 NSP 与 RoBERTa 的修正
+- ALBERT、DistilBERT、ELECTRA
+- DeBERTa：解耦注意力
+- GPT 系列：因果语言模型
+- T5：Text-to-Text 统一框架 ~12
+- BART：去噪自编码
+- UL2：混合去噪目标
+- 为什么 decoder-only + 大规模赢者通吃
+### 现代 Decoder-only 配方
+- LLaMA 1 / 2 / 3 的架构选择 ~15
+- Mistral：滑窗 + GQA
+- Qwen 系列的架构特点
+- DeepSeek-V2 / V3：MLA + MoE
+- Gemma 的特点：局部—全局交替、soft-cap
+- Phi 系列：数据驱动的小模型
+- OLMo：全开放的训练配方
+- 现代配方清单：Pre-RMSNorm + RoPE + SwiGLU + GQA + 无 bias ~12
+- 词表与上下文长度的演进趋势

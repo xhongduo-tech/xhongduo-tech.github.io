@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% set page_kind = "plan" %}
+{% block main %}
+<h1 class="h-mono">学习计划 <span class="muted">/ {{ stats.weeks }} weeks · {{ stats.days }} days</span></h1>
+<p class="lead">每天 <b>5 小时</b> = {{ book.study_minutes // 60 }} 小时学知识点 + {{ book.lab_minutes }} 分钟动手/复盘；每周 <b>5 天</b>。计划由大纲自动排布，修改大纲后重新构建即可。</p>
+
+<section class="panel" id="start">
+  <h2 class="h-mono">开始日期</h2>
+  <div class="row">
+    <label for="start-date">从哪天开始（周一最佳）</label>
+    <input id="start-date" type="date">
+    <button class="btn" id="save-start" type="button">保存</button>
+    <button class="btn-ghost" id="clear-start" type="button">清除</button>
+  </div>
+  <p class="muted small" id="start-info">设置后，首页会显示「今天该学什么」。周末不计入学习日。</p>
+</section>
+
+<section class="panel" id="backup">
+  <h2 class="h-mono">进度备份</h2>
+  <p class="muted small">进度只保存在当前浏览器的 localStorage。换设备/清缓存前请导出。</p>
+  <div class="row">
+    <button class="btn" id="export" type="button">导出 JSON</button>
+    <label class="btn btn-alt" for="import">导入 JSON</label><input id="import" type="file" accept="application/json" hidden>
+    <button class="btn-ghost danger" id="reset" type="button">清空全部进度</button>
+  </div>
+</section>
+
+<div class="progress overall"><i id="overall-bar"></i></div>
+<p class="muted small" id="overall-text"></p>
+
+<div class="weeks">
+{% for wk in weeks %}
+{% set w = loop.index %}
+<details class="week" id="w{{ w }}" {% if w <= 1 %}open{% endif %}>
+  <summary>
+    <span class="idx">W{{ '%02d' % w }}</span>
+    <span class="wk-title">{{ week_titles[w - 1] }}</span>
+    <span class="meta"><span class="pct" data-week-pct="{{ w }}">0%</span></span>
+  </summary>
+  <div class="days">
+    {% for d in wk %}
+    <article class="day" id="d{{ d.no }}" data-day="{{ d.no }}">
+      <header>
+        <h3>Day {{ d.no }} <span class="muted">· W{{ w }}-{{ loop.index }}</span></h3>
+        <span class="meta"><span class="pct" data-day-pct="{{ d.no }}">0%</span> · {{ d.points|length }} 点 · {{ d.minutes }}min</span>
+      </header>
+      {% for it in d.items %}
+      <div class="item">
+        <a class="chip" href="{{ base }}/book/{{ it.chapter.slug }}/#s-{{ it.section.index }}">{{ it.chapter.id }}.{{ it.section.index }}</a>
+        <div>
+          <div class="item-title">{{ it.chapter.title }} › {{ it.section.title }}</div>
+          <div class="muted small">{{ it.points|length }} 点：{{ it.points[0].text }}{% if it.points|length > 1 %} … {{ it.points[-1].text }}{% endif %}</div>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="item lab">
+        <span class="chip alt">LAB</span>
+        <div>
+          {% if d.labs %}
+          {% for ch, lab in d.labs %}<div>{{ ch.id }} · {{ lab }}</div>{% endfor %}
+          {% else %}
+          <div class="muted">{{ book.lab_minutes }} 分钟：复盘今天的知识点，用自己的话写 3 条笔记；把卡住的概念用代码或推导验证一遍。</div>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</details>
+{% endfor %}
+</div>
+{% endblock %}

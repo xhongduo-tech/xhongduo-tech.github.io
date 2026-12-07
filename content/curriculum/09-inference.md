@@ -1,0 +1,254 @@
+---
+part: 9
+title: 推理优化与模型部署
+subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —— 让模型又快又便宜地跑起来
+---
+## 9.1 自回归推理原理 {pace=12}
+> goal: 清楚解释 prefill 与 decode 的性能特征，并能计算延迟、吞吐的理论上限。
+> lab: 用 roofline 估算 7B 模型在 A100 / H100 上的 decode 理论 tokens/s，再与 HF 与 vLLM 实测对比。
+### 两阶段与性能模型
+- prefill：并行处理 prompt，计算密集 ~15
+- decode：逐 token 生成，访存密集 ~15
+- 首 token 延迟 TTFT 与 token 间延迟 TPOT / ITL ~12
+- 吞吐、延迟与并发的关系
+- decode 为什么是 memory-bound：每步读取全部权重 ~15
+- 算术强度与 batch size：增大 batch 提升利用率 ~15
+- 解码速度上限 ≈ 显存带宽 / 模型字节数 ~15
+- 推理 FLOPs：2 × 激活参数 / token
+- 长上下文对 decode 的影响：KV 读取
+- 端到端延迟拆解：排队、prefill、decode、网络
+### 指标
+- TTFT、TPOT、E2E 延迟、吞吐（tokens/s）~12
+- Goodput 与 SLO 满足率
+- P50 / P95 / P99 延迟
+- 成本指标：每百万 token 价格
+- 请求到达模型：泊松到达与突发
+- 基准工具：vLLM benchmark、GenAI-Perf、guidellm
+- 负载特征：输入输出长度分布
+### 朴素实现的问题
+- 每步重新计算全部上下文的浪费
+- 静态 batch 与 padding 浪费
+- 长短请求混合的队首阻塞
+- 显存碎片与预留浪费
+- 同步等待最长序列
+
+## 9.2 KV Cache 与显存管理 {pace=13}
+> goal: 透彻理解 KV Cache 的大小、布局与管理，掌握 PagedAttention 与前缀缓存。
+> lab: 实现一个简化的 PagedAttention 块分配器（block table、copy-on-write），并演示共享前缀的内存节省。
+### KV Cache
+- 缓存 K、V 避免重复计算 ~15
+- KV cache 大小公式：2·L·n_kv·d_h·T·B·bytes ~15
+- 以 LLaMA-3 70B 为例的 KV 占用估算 ~12
+- MQA / GQA / MLA 对 KV cache 的压缩 ~12
+- KV cache 的内存布局与访问模式
+- prefill 阶段 KV 的写入与 decode 阶段的追加
+- 长上下文下 KV cache 成为主要瓶颈
+### PagedAttention 与前缀复用
+- 连续分配的碎片与浪费 ~12
+- PagedAttention：块表与非连续存储 ~25
+- 块大小的选择与内部碎片
+- Copy-on-write 与并行采样 / beam 的共享
+- 前缀缓存（Prefix Caching）：Hash 块匹配 ~15
+- RadixAttention：基数树管理前缀（SGLang）~20
+- 系统提示词与多轮对话的缓存收益
+- 缓存淘汰策略：LRU 与引用计数
+- 跨请求 KV 共享与隐私风险
+### KV 压缩与卸载
+- KV cache 量化：INT8 / FP8 / INT4 ~15
+- KV 淘汰：H2O、SnapKV、StreamingLLM ~15
+- Token 稀疏选择与检索式注意力（Quest）
+- KV 卸载到 CPU / SSD / 远端（LMCache、Mooncake）~15
+- 分层 KV 存储与预取
+- 跨层 KV 共享
+- 压缩对长上下文质量的影响与评测
+
+## 9.3 量化 {pace=13}
+> goal: 掌握权重、激活、KV 的量化原理，能够选择并评估 GPTQ / AWQ / FP8 等方案。
+> lab: 对一个 7B 模型实现 round-to-nearest 的 INT4 分组量化，再用 AWQ 与 GPTQ 对比困惑度与 MMLU 的损失。
+### 基础
+- 为什么量化：显存、带宽、算力 ~12
+- 线性量化：scale 与 zero-point ~15
+- 对称 vs 非对称量化
+- 量化粒度：per-tensor / per-channel / per-group / per-token ~15
+- 动态量化与静态量化
+- 量化误差与离群值问题 ~15
+- 量化的评估：困惑度、下游任务、生成质量
+- 量化与反量化的计算开销
+- 权重量化 vs 权重–激活量化（W4A16 / W8A8 / W4A8）~12
+### 训练后量化 PTQ
+- LLM.int8()：离群维度混合精度分解 ~15
+- GPTQ：基于二阶信息的逐层逼近 ~25
+- AWQ：保护显著权重通道 ~20
+- SmoothQuant：把激活难度迁移到权重 ~20
+- QuIP / QuIP#、AQLM：向量量化与更低比特 ~15
+- SpQR、OWQ 等离群感知方法
+- 旋转类方法：QuaRot、SpinQuant ~20
+- HQQ 等免校准量化
+- GGUF / llama.cpp 的 K-quants（Q4_K_M 等）~15
+- 校准集的选择与影响
+### 低精度浮点与量化训练
+- FP8 推理：E4M3 权重与激活 ~12
+- FP4 / NVFP4 / MXFP4 推理 ~15
+- QAT：量化感知训练与 STE ~15
+- BitNet 与三值权重
+- 量化后的 LoRA 微调与合并（QLoRA）
+- 量化后的性能：内核支持是关键（Marlin、Machete）~15
+- 量化对长上下文、推理能力与安全的影响
+- 量化选型决策表
+
+## 9.4 推理引擎 {pace=12}
+> goal: 熟悉 vLLM / SGLang / TensorRT-LLM / llama.cpp 的架构与特点，能够选型与调优。
+> lab: 用 vLLM 与 SGLang 部署同一模型，对同一负载做压测并比较吞吐、TTFT、P99 延迟。
+### 核心机制
+- Continuous Batching（迭代级调度）~20
+- 为何连续批处理比静态批处理吞吐高数倍
+- 调度器：等待队列、运行队列、抢占与换出 ~15
+- 分块预填充（Chunked Prefill）~15
+- 混合 prefill 与 decode 的批
+- CUDA Graph 在 decode 中的使用 ~12
+- 采样模块与 logits 处理的批量化
+- 内存预算与 gpu_memory_utilization
+- 输出流式返回
+### 主流引擎
+- vLLM 架构：Scheduler、Worker、BlockManager、V1 引擎 ~15
+- SGLang：RadixAttention 与结构化生成的前端语言 ~15
+- TensorRT-LLM：编译式优化与 in-flight batching ~15
+- llama.cpp / GGUF / Ollama：CPU 与端侧 ~12
+- LMDeploy（TurboMind）、MLC-LLM、ONNX Runtime GenAI
+- TGI（Text Generation Inference）
+- DeepSpeed-MII / FastGen
+- Dynamo、llm-d、AIBrix：分布式推理编排
+- 引擎对比：特性、性能、生态、上手难度
+### 运维调优
+- 关键参数：max_num_seqs、max_num_batched_tokens、tensor_parallel_size
+- 显存不足的诊断与处理
+- 长上下文请求的资源规划
+- 前缀缓存命中率的优化
+- 性能剖析：Nsight、vLLM profiler
+- 常见线上问题：OOM、尾延迟抖动、队列堆积
+- 多 LoRA 与多模型服务
+- 兼容 OpenAI API 的接口与扩展
+
+## 9.5 加速解码 {pace=13}
+> goal: 理解投机解码等「用更多算力换更低延迟」的方法及其理论保证。
+> lab: 实现标准投机解码（draft + verify + 拒绝采样），并验证输出分布与目标模型严格一致，统计接受率与加速比。
+### 投机解码
+- 核心思想：小模型起草、大模型并行验证 ~20
+- 接受 / 拒绝采样保证分布无损 ~25
+- 加速比与接受率、草稿长度 γ 的关系 ~15
+- 草稿模型的选择：同系列小模型
+- Medusa：多头并行预测 ~15
+- EAGLE / EAGLE-2 / EAGLE-3：特征级起草 ~20
+- 树形投机与树注意力掩码 ~15
+- Prompt Lookup / n-gram 投机（无需草稿模型）~12
+- Lookahead Decoding 与 Jacobi 迭代
+- 自投机：层跳过（Self-Speculative）
+- MTP 头用于投机解码（DeepSeek-V3）
+- 大批量场景下投机解码收益减弱 ~12
+### 其他加速
+- 非自回归解码与并行生成
+- 扩散式 LLM 并行解码（预览）
+- 约束解码的加速与 jump-forward ~12
+- 动态早退（early exit）与层跳过
+- 动态稀疏激活：Deja Vu、PowerInfer
+- 蒸馏出更快的架构
+- 提示压缩：LLMLingua ~12
+- 上下文缓存与结果缓存、语义缓存
+
+## 9.6 分离式与分布式推理 {pace=13}
+> goal: 理解 prefill / decode 分离、专家并行推理与大规模服务的系统设计。
+> lab: 使用两张卡分别承担 prefill 与 decode，实现 KV 传输并比较与合并部署在 TTFT / TPOT 上的差异。
+### 并行推理
+- 推理中的张量并行：延迟优化 ~15
+- 流水线并行用于推理的吞吐与 bubble
+- 数据并行副本与负载均衡
+- 专家并行推理：MoE 的 All-to-All ~20
+- 大规模 EP 部署（DeepSeek 推理系统）~25
+- 长上下文并行：Context Parallel / Ring Attention 推理 ~15
+- 多节点推理的网络需求
+### PD 分离
+- prefill 与 decode 资源需求的差异 ~12
+- 分离式架构：Splitwise、DistServe、Mooncake ~25
+- KV 在节点间传输：RDMA、NVLink、传输调度 ~15
+- 比例调节：P / D 实例数配比
+- 调度与 SLO 保证
+- 混合与分离的取舍
+### 服务架构
+- 请求路由：前缀感知路由、负载感知 ~15
+- 自动扩缩容与冷启动：权重加载加速 ~15
+- 多租户隔离与配额
+- 优先级与抢占
+- 模型版本、灰度发布与回滚
+- 异构硬件调度
+- 全局 KV 池化与缓存感知调度
+
+## 9.7 模型压缩与结构化加速 {pace=12}
+> goal: 理解剪枝、蒸馏、低秩与结构变换等压缩方法的收益与风险。
+> lab: 用结构化剪枝（层 / 头 / 通道）压缩一个 7B 模型 30%，再用少量数据恢复训练，评估性能保留比例。
+### 剪枝
+- 非结构化剪枝与稀疏度
+- 结构化剪枝：层、头、通道、专家 ~12
+- SparseGPT 与 Wanda：一次性剪枝 ~20
+- 2:4 结构化稀疏与 Tensor Core 支持 ~15
+- 层剪枝与 ShortGPT：相邻层冗余
+- LLM-Pruner、Sheared-LLaMA 的剪枝 + 恢复训练
+- 剪枝后的恢复：蒸馏 + 继续训练 ~15
+### 低秩与其他
+- 权重低秩分解：SVD-LLM、ASVD
+- 嵌入层 / 输出层压缩
+- 词表裁剪
+- 权重共享与参数复用
+- 模型合并与上采样
+- 稀疏 MoE 的专家合并与剪枝 ~12
+- 压缩方法的组合：剪枝 + 量化 + 蒸馏
+- 评估压缩模型：能力保留、校准、鲁棒性
+
+## 9.8 服务化、成本与可靠性 {pace=11}
+> goal: 能把一个模型做成稳定、可观测、成本可控的在线服务。
+> lab: 为一个自部署的 7B 服务设计容量规划表：QPS、并发、GPU 数量、成本，并做压测验证。
+### API 与协议
+- OpenAI 兼容 API 的字段与语义
+- 流式响应：SSE 的格式与断线重连
+- 并发连接、超时与取消请求
+- 结构化输出与函数调用的服务端支持
+- 批量推理接口与离线批处理
+- 异步任务队列
+### 容量与成本
+- 容量规划：从目标 QPS 与 SLO 反推 GPU 数 ~15
+- GPU 利用率与成本曲线
+- 自建 vs 调用 API 的盈亏平衡点 ~15
+- 按需 / 预留 / 竞价实例的混合
+- Token 价格结构：输入 / 输出 / 缓存折扣
+- 批处理折扣与错峰
+- 模型路由：大小模型级联 ~12
+- 缓存带来的成本下降
+### 可靠性与观测
+- 指标：QPS、延迟分位、队列长度、GPU 利用率、KV 使用率
+- 日志与链路追踪
+- 健康检查与重启策略
+- 限流、熔断与降级 ~12
+- 容灾与多地域
+- 安全：认证、鉴权、输入过滤、速率限制
+- 数据隐私：日志脱敏、不落盘
+- 模型与服务的灰度和回归测试
+
+## 9.9 端侧与边缘部署 {pace=11}
+> goal: 理解手机 / PC / 嵌入式设备上运行 LLM 的约束与方案。
+> lab: 用 llama.cpp 在笔记本上运行 4-bit 量化的 7B / 3B 模型，测量不同量化与线程数下的 tokens/s 与内存。
+### 约束与方案
+- 端侧的约束：内存容量、带宽、功耗、散热 ~12
+- 适合端侧的模型：0.5B–8B、Phi、Gemma、Qwen-Mini
+- llama.cpp：GGUF、Metal / CUDA / Vulkan 后端 ~15
+- MLX：Apple Silicon 的统一内存 ~12
+- MLC-LLM、ExecuTorch、ONNX Runtime
+- 手机 NPU：高通、联发科、苹果 ANE 的支持现状
+- 浏览器内推理：WebGPU、WebLLM
+- 投机解码与小模型协作（云端协同）
+### 优化
+- 端侧量化选择：Q4_K_M / Q5 / IQ 系列 ~12
+- 内存映射加载与启动速度
+- KV cache 在端侧的压缩
+- 功耗与电量管理
+- 小模型任务路由与云端回退
+- 端侧隐私与离线能力
+- 端侧微调（LoRA on-device）的可能性

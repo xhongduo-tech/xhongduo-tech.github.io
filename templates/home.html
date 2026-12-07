@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set page_kind = "home" %}
+{% block main %}
+<section class="hero">
+  <pre class="term" aria-label="终端风格简介"><span class="c-dim">$</span> cat README.md
+<span class="c-hl">{{ book.title }} — {{ book.subtitle }}</span>
+
+把博客当作一本书。<br>
+{{ stats.points }} 个知识点 · {{ stats.chapters }} 章 · {{ stats.parts }} 部分
+每天 5 小时 × 每周 5 天  →  约 <span class="c-hl">{{ stats.weeks }} 周</span> 学完大模型全栈
+<span class="c-dim">$</span> <span class="cursor">_</span></pre>
+  <div class="cta">
+    <a class="btn" href="{{ base }}/book/">打开目录 →</a>
+    <a class="btn btn-alt" href="{{ base }}/plan/">学习计划</a>
+  </div>
+</section>
+
+<section class="grid-stats" aria-label="统计">
+  <div class="stat"><b>{{ stats.points }}</b><span>知识点</span></div>
+  <div class="stat"><b>{{ stats.chapters }}</b><span>章</span></div>
+  <div class="stat"><b>{{ stats.hours }}h</b><span>预计学习时长</span></div>
+  <div class="stat"><b>{{ stats.days }}</b><span>学习日 / {{ stats.weeks }} 周</span></div>
+</section>
+
+<section id="today" class="panel" hidden>
+  <h2 class="h-mono">今日任务</h2>
+  <div id="today-body"></div>
+</section>
+
+<section class="panel">
+  <h2 class="h-mono">路线 <span class="muted">/ 从简到深</span></h2>
+  <div class="progress overall"><i id="overall-bar"></i></div>
+  <p class="muted small" id="overall-text">进度保存在本机浏览器；可在「计划」页导出备份。</p>
+  <ol class="roadmap">
+    {% for part in parts %}
+    <li>
+      <span class="idx">{{ '%02d' % part.no }}</span>
+      <div>
+        <a href="{{ base }}/book/#part-{{ part.no }}">{{ part.title }}</a>
+        <div class="muted small">{{ part.subtitle }}</div>
+      </div>
+      <span class="meta">{{ part.points|length }} 点 · {{ part.minutes|hours }}h</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if posts %}
+<section class="panel">
+  <h2 class="h-mono">最近文章</h2>
+  <ul class="postlist">
+    {% for p in posts %}
+    <li><time datetime="{{ p.date }}">{{ p.date }}</time><a href="{{ base }}/posts/{{ p.slug }}/">{{ p.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set page_kind = "posts" %}
+{% block main %}
+<h1 class="h-mono">文章 <span class="muted">/ posts</span></h1>
+{% set tags = {} %}
+{% for p in all_posts %}{% for t in p.tags %}{% if tags.update({t: tags.get(t, 0) + 1}) %}{% endif %}{% endfor %}{% endfor %}
+{% if tags %}
+<div class="tags" id="tag-filter">
+  <button type="button" class="tag on" data-tag="">all</button>
+  {% for t, n in tags.items()|sort %}<button type="button" class="tag" data-tag="{{ t }}">{{ t }} <i>{{ n }}</i></button>{% endfor %}
+</div>
+{% endif %}
+<ul class="postlist big" id="post-list">
+  {% for p in all_posts %}
+  <li data-tags="{{ p.tags|join(',') }}">
+    <time datetime="{{ p.date }}">{{ p.date }}</time>
+    <div>
+      <a href="{{ base }}/posts/{{ p.slug }}/">{{ p.title }}</a>
+      <div class="muted small">{{ p.summary }}</div>
+      <div class="muted small">{% for t in p.tags %}#{{ t }} {% endfor %}· {{ p.minutes }} min</div>
+    </div>
+  </li>
+  {% else %}
+  <li class="muted">还没有文章。</li>
+  {% endfor %}
+</ul>
+{% endblock %}

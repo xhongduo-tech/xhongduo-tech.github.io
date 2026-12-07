@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% set page_kind = "book" %}
+{% block main %}
+<h1 class="h-mono">目录 <span class="muted">/ {{ stats.points }} points</span></h1>
+<p class="lead">从简到深，一路读下去即可。每个知识点都有稳定 ID，打勾即保存进度。</p>
+{% for part in parts %}
+<section class="part" id="part-{{ part.no }}">
+  <header class="part-head">
+    <span class="idx">Part {{ '%02d' % part.no }}</span>
+    <h2>{{ part.title }}</h2>
+    <span class="meta">{{ part.points|length }} 点 · {{ part.minutes|hours }}h</span>
+  </header>
+  <p class="muted">{{ part.subtitle }}</p>
+  <ul class="toc-list">
+    {% for ch in part.chapters %}
+    <li data-chapter="{{ ch.slug }}">
+      <a href="{{ base }}/book/{{ ch.slug }}/"><span class="cid">{{ ch.id }}</span> {{ ch.title }}</a>
+      <span class="meta"><span class="pct" data-pct-for="{{ ch.slug }}">0%</span> · {{ ch.points|length }} 点 · {{ ch.minutes|hours }}h</span>
+      <div class="progress thin"><i data-bar-for="{{ ch.slug }}"></i></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set page_kind = "post" %}
+{% set math = post.math %}
+{% set mermaid = post.mermaid %}
+{% set description = post.summary %}
+{% block body %}
+<div class="layout no-sidebar">
+  <main id="main" class="article">
+    <nav class="crumbs"><a href="{{ base }}/posts/">posts</a> /</nav>
+    <h1>{{ post.title }}</h1>
+    <p class="byline muted"><time datetime="{{ post.date }}">{{ post.date }}</time> · {{ post.minutes }} min read{% for t in post.tags %} · #{{ t }}{% endfor %}</p>
+    <article class="prose">{{ post.html|safe }}</article>
+    <nav class="pager">
+      {% if prev %}<a href="{{ base }}/posts/{{ prev.slug }}/" rel="prev">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a href="{{ base }}/posts/{{ next.slug }}/" rel="next">{{ next.title }} →</a>{% endif %}
+    </nav>
+  </main>
+  <aside class="rail" aria-label="文章目录">
+    <div class="rail-in">
+      <div class="rail-title">目录</div>
+      <ul>
+        {% for h in post.toc %}
+        <li><a href="#{{ h.id }}">{{ h.name }}</a>
+          {% if h.children %}<ul>{% for c in h.children %}<li><a href="#{{ c.id }}">{{ c.name }}</a></li>{% endfor %}</ul>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

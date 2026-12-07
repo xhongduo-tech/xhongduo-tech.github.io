@@ -1,0 +1,137 @@
+---
+part: 12
+title: 评测科学
+subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污染、统计与评测工程
+---
+## 12.1 评测基础 {pace=10}
+> goal: 建立评测思维：目标、指标、数据、协议与统计可靠性。
+> lab: 为一个自选任务设计评测方案：任务定义、数据集规模、指标、判分方式、置信区间，并写成 1 页文档。
+### 原则
+- 评测的目的：选型、迭代、回归、对外宣传 ~12
+- 好评测的性质：有效性、可靠性、区分度、可复现 ~12
+- 能力评测 vs 行为评测 vs 安全评测
+- 内部评测与公开评测的角色
+- 评测集的构造：覆盖、难度梯度、长尾
+- 评测的生命周期：饱和、污染、淘汰
+- Goodhart 定律与基准过拟合 ~12
+- 评测协议的敏感性：提示格式、shot 数、解码参数 ~15
+- 评测的不确定性：置信区间与显著性 ~15
+### 评测方法
+- 对数似然式评测（多选题的 logprob 比较）~15
+- 生成式评测与答案抽取
+- 精确匹配、归一化与等价性判断
+- 执行式评测：代码单测、数学符号验证
+- 人类评估：成对比较与 Elo
+- 模型评审（LLM-as-judge）
+- 红队与对抗评测
+- 在线 A/B 与真实用户指标
+- 评测的 pass@k、avg@k、maj@k ~12
+- 温度与采样次数对评测稳定性的影响
+
+## 12.2 基准全景 {pace=9}
+> goal: 熟悉各类主流基准的内容、局限与饱和状态，能为不同场景选出合适的组合。
+> lab: 建立一张基准速查表：名称、考查能力、规模、指标、是否饱和、已知问题、推荐用途。
+### 通用知识与推理
+- MMLU、MMLU-Pro、MMLU-Redux ~10
+- GPQA / GPQA Diamond：研究生级问答
+- ARC、HellaSwag、WinoGrande、PIQA、BoolQ
+- BIG-Bench / BBH
+- Humanity's Last Exam
+- SimpleQA 与事实性评测
+- C-Eval、CMMLU、GAOKAO 等中文基准
+- 多语言：MGSM、XNLI、Global-MMLU
+### 数学与科学
+- GSM8K、MATH、MATH-500
+- AIME / AMC / HMMT 竞赛
+- Olympiad：OlympiadBench、IMO 题
+- FrontierMath、MiniF2F、ProofNet（形式化）
+- 科学：SciBench、SuperGPQA
+### 代码
+- HumanEval / MBPP 与 EvalPlus
+- LiveCodeBench：抗污染的持续更新
+- SWE-bench / Verified / Multimodal
+- BigCodeBench、CRUXEval、Aider Polyglot
+- Codeforces / IOI 评级
+- Terminal-Bench
+### 指令、对话与长上下文
+- IFEval：可验证指令跟随
+- MT-Bench、AlpacaEval 2、Arena-Hard ~10
+- Chatbot Arena / LMArena：众包 Elo 与其偏差 ~12
+- 长上下文：Needle-in-a-Haystack、RULER、LongBench、∞Bench ~12
+- Writing / Creative 评测
+- 角色扮演评测
+### Agent 与工具
+- BFCL：函数调用
+- τ-bench、ToolBench
+- WebArena、OSWorld、GAIA、BrowseComp
+- AgentBench、MLE-bench、PaperBench
+- RE-Bench：研究工程任务
+### 多模态
+- MMMU、MMBench、SEED、MathVista
+- DocVQA、ChartQA、OCRBench
+- Video-MME、MVBench
+- 生成：GenEval、VBench
+
+## 12.3 LLM-as-Judge 与人类评估 {pace=11}
+> goal: 理解用模型做评审的优势与偏差，并能设计可信的评判流程。
+> lab: 用两个评审模型对 200 个回答对做成对比较，测量与人工标注的一致率，并量化位置偏差与长度偏差。
+### LLM 评审
+- 成对比较 / 单点打分 / 参考答案对照 ~12
+- 评审提示词设计：评分细则（rubric）~12
+- 位置偏差与交换位置重复评测 ~12
+- 长度偏差与冗长偏好
+- 自我偏好：模型偏爱自己的输出 ~12
+- 评审模型的校准与一致性
+- 思维链评审与多评审团（panel）
+- 微调评审模型：Prometheus、JudgeLM、Skywork-Critic
+- 评审的对抗攻击（对评审注入）
+- 评审可信度的度量：与人类的 Cohen's κ ~12
+### 人类评估
+- 标注指南与培训
+- 标注员一致性与质量控制
+- 成对比较的 Bradley–Terry / Elo 聚合 ~15
+- Chatbot Arena 的方法：风格控制 ~12
+- 众包 vs 专家标注
+- 成本与规模
+- 评测污染下的私有评测集与「活」基准
+- 用户行为信号作为隐式评测
+
+## 12.4 污染、可复现与评测工程 {pace=11}
+> goal: 识别并缓解污染，搭建可复现、可追踪的评测基础设施。
+> lab: 用 lm-evaluation-harness 评测同一模型在 5 个基准上的结果，并记录所有影响结果的配置项，复现一份公开榜单数字并解释差异。
+### 污染
+- 数据污染的类型：直接泄漏、改写、间接泄漏 ~12
+- 检测方法：n-gram 重叠、困惑度异常、成员推断 ~15
+- 时间切分：使用训练截止日期后的新题
+- 动态基准：LiveBench、LiveCodeBench ~12
+- 私有保留集与评测服务
+- 污染对分数的影响：量化研究
+- 训练时的去污染实践
+### 工程
+- lm-evaluation-harness、OpenCompass、HELM、lighteval、Inspect ~15
+- 评测的缓存与并行
+- 提示格式与 chat template 对结果的影响 ~12
+- 答案抽取的鲁棒性
+- 评测结果的版本化与追溯
+- 同一模型不同实现下的数字差异（vLLM vs HF）
+- 评测集合的构成与权重
+- 报告规范：配置、种子、采样次数、误差条
+- 从评测到决策：看趋势而非单点
+
+## 12.5 能力与风险评估 {pace=11}
+> goal: 了解前沿能力评估（危险能力、自主性）和科学评估的做法。
+> lab: 阅读一份前沿模型的系统卡（System Card），整理其能力评估与风险缓解部分的结构化摘要。
+### 前沿能力
+- 危险能力评估：CBRN、网络攻击、自我复制 ~12
+- 自主性评估：长任务 time horizon（METR）~15
+- AI 研发能力评估：RE-Bench、MLE-bench、PaperBench
+- 说服力与操纵评估
+- 欺骗与对齐伪装评估
+- 沙袋（sandbagging）与评测意识 ~12
+- 前沿安全框架：Preparedness Framework、RSP
+### 系统卡与报告
+- System Card 的典型结构
+- 红队测试的组织方式
+- 第三方评估机构：UK AISI、US CAISI、METR、Apollo
+- 评测的局限与不确定性披露
+- 模型发布前的评估流程

@@ -1,0 +1,329 @@
+---
+part: 8
+title: 后训练：SFT、对齐与强化学习
+subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、DPO、GRPO、RLVR 与合成数据
+---
+## 8.1 监督微调 SFT {pace=12}
+> goal: 理解 SFT 的数据、损失与超参，并能独立微调一个开源模型成为可用的指令模型。
+> lab: 用 5k 条高质量指令数据对 Qwen / LLaMA 7B 做全参数 SFT，并用 chat template 与 loss mask 验证只在回答部分计算损失。
+### 基本概念
+- 基座模型到指令模型：行为的塑造 ~12
+- SFT 的目标：条件语言建模 p(y | x)
+- 指令微调的历史：FLAN、T0、Self-Instruct、Alpaca ~12
+- 表层对齐假说（LIMA）：少而精的数据 ~15
+- SFT 学到的是格式与风格，还是新知识？争论
+- SFT 与预训练的损失一致，差别在数据与掩码
+### 数据
+- 指令数据的格式：instruction / input / output
+- 多轮对话数据格式：ShareGPT、OpenAI messages
+- 聊天模板（chat template）与 special token ~15
+- 只对 assistant 回复计算损失（loss masking）~15
+- 数据来源：人工标注、Self-Instruct、Evol-Instruct、蒸馏
+- 数据质量 > 数据数量：质量打分与过滤
+- 多样性：任务、领域、长度、难度、语言覆盖
+- 去重与去污染
+- 拒绝采样构造 SFT 数据（best-of-n）~12
+- 包含思维链的数据：推理轨迹
+- 工具调用与结构化输出的数据
+- 安全数据：拒答与边界
+- 系统提示词数据与指令层级
+### 训练
+- 学习率：通常比预训练低 10–100 倍 ~12
+- epoch 数：1–3，过多过拟合
+- 序列打包与 padding 的取舍
+- 全参数微调 vs PEFT
+- 灾难性遗忘与缓解：混入通用数据、低学习率 ~12
+- 评估：MT-Bench、AlpacaEval、Arena-Hard、内部评测
+- 常见失败：重复、过度冗长、风格漂移、拒答过度
+- 数据混合与课程：先通用后专精
+- 工具：TRL SFTTrainer、LLaMA-Factory、Axolotl、torchtune ~12
+
+## 8.2 参数高效微调 PEFT {pace=12}
+> goal: 掌握 LoRA / QLoRA 等方法的数学与工程细节，并能在单卡上微调大模型。
+> lab: 手写 LoRA 层（不用 peft 库），在 7B 模型上用 QLoRA 微调并比较与全参微调的质量与显存。
+### 动机与分类
+- 全参微调的成本：显存与存储 ~12
+- PEFT 的分类：加性、选择性、重参数化
+- 参数量与效果的权衡
+### LoRA 家族
+- LoRA：W + BA 低秩更新 ~20
+- 秩 r、缩放 α 与初始化（A 高斯、B 零）~15
+- 应用到哪些矩阵：qkv / o / FFN ~12
+- 合并权重：推理零额外开销
+- 多 LoRA 适配器切换与服务（S-LoRA、vLLM LoRA）~12
+- QLoRA：NF4 量化 + 双重量化 + 分页优化器 ~20
+- LoRA+ 、DoRA、rsLoRA、PiSSA、LoRA-GA ~15
+- AdaLoRA 与秩的自适应分配
+- LoRA 学得少、忘得少（LoRA Learns Less and Forgets Less）~12
+- LoRA 的适用边界：知识注入 vs 风格
+### 其他方法
+- Adapter：串联小瓶颈层
+- Prefix-Tuning、Prompt Tuning、P-Tuning v2 ~12
+- BitFit 与选择性微调
+- IA³
+- 稀疏微调与 Delta tuning
+- 表示微调 ReFT
+- 模型合并：Task Arithmetic、TIES、DARE、SLERP ~15
+- 多任务 LoRA 组合与 MoE-LoRA
+### 实践
+- peft 库的使用
+- 超参建议：lr 1e-4 ~ 2e-4，r 8–64
+- LoRA 的显存估算
+- 梯度检查点 + LoRA
+- 长序列 QLoRA 微调的内存管理
+- 微调后评估与回归测试
+- Unsloth 等加速方案
+
+## 8.3 RLHF 全流程 {pace=13}
+> goal: 理解 InstructGPT 式 RLHF 的三阶段，并掌握奖励模型、KL 约束与 PPO 在语言模型上的特殊性。
+> lab: 在小模型上完整跑通 SFT → 奖励模型 → PPO，记录奖励、KL、响应长度随训练的变化并分析 reward hacking。
+### 流程总览
+- 为什么需要 RLHF：人类偏好难以写成损失函数 ~12
+- 三阶段：SFT → 奖励模型 → RL 优化 ~15
+- 偏好数据：成对比较（chosen / rejected）
+- 偏好数据的收集：标注指南、标注员一致性
+- Bradley–Terry 模型：由偏好到标量奖励 ~20
+- 奖励模型的结构：LLM + 标量头 ~12
+- 奖励模型的训练：成对排序损失
+- 奖励模型的评估：准确率、RewardBench
+### RL 优化
+- 语言生成作为 MDP：状态、动作、奖励 ~15
+- 整句奖励 vs 逐 token 奖励
+- KL 惩罚：对参考模型的约束 ~15
+- 目标：max E[r(x,y)] − β·KL(π||π_ref) ~15
+- PPO 的四个模型：actor、critic、reward、reference ~15
+- 价值函数（critic）与 GAE 在 LLM 上的使用
+- 裁剪与 mini-batch 更新
+- 采样（rollout）阶段与训练阶段的切换
+- 显存与系统挑战：四模型共存 ~15
+- 常用超参：KL 系数、clip、batch、学习率
+### 问题与分析
+- 奖励过优化（Goodhart）与 Gao et al. 的缩放曲线 ~20
+- Reward hacking：长度偏好、谄媚、格式利用
+- 奖励模型的分布外失效
+- 模式坍缩与多样性下降
+- 对齐税（alignment tax）
+- RLHF 的不稳定性与调参难度
+- 在线 vs 离线偏好数据
+- 人类偏好的噪声与不一致性
+- 谄媚（sycophancy）的成因与缓解
+
+## 8.4 直接偏好优化 DPO 及变体 {pace=13}
+> goal: 理解 DPO 如何绕过显式奖励模型，推导其目标并掌握 IPO / KTO / SimPO 等变体的差异。
+> lab: 手推 DPO 损失并实现，在偏好数据上训练 7B 模型，监控 chosen / rejected 的对数概率变化。
+### DPO
+- 从 RLHF 目标的闭式最优策略出发 ~25
+- 奖励与策略的重参数化：r = β log π/π_ref + C ~20
+- DPO 损失的推导 ~25
+- DPO 梯度的直观：提升 chosen、压低 rejected，按隐式奖励误差加权 ~15
+- β 的作用
+- 参考模型的作用与显存（预计算 ref log-prob）~12
+- DPO 的训练超参与常见现象
+- chosen 概率下降问题 ~15
+- 长度偏好与长度归一化
+### 变体
+- IPO：避免过拟合的平方损失 ~12
+- KTO：基于前景理论，只需二元信号 ~15
+- ORPO：把偏好并入 SFT，无参考模型 ~12
+- SimPO：长度归一化的无参考奖励 ~15
+- CPO、RRHF、SLiC
+- cDPO / rDPO：标签噪声鲁棒
+- 在线 DPO、迭代 DPO、Self-Rewarding ~15
+- RPO、DPOP / Smaug：解决 chosen 降概率
+- 偏好优化的统一视角：损失函数族比较 ~15
+### 数据与实践
+- 偏好数据构造：多个模型采样 + 打分 ~12
+- On-policy 偏好数据的重要性 ~15
+- 用 LLM 评审（RLAIF）构造偏好
+- UltraFeedback、HelpSteer、HH-RLHF 等数据集
+- Constitutional AI：用原则替代人类标注 ~15
+- DPO vs PPO：何时选择哪一个 ~12
+- TRL DPOTrainer 与调参经验
+- 偏好优化后的评估：胜率、长度控制胜率
+
+## 8.5 强化学习算法在 LLM 中的应用 {pace=13}
+> goal: 掌握 PPO、REINFORCE++、RLOO、GRPO、DAPO 等算法的目标函数、差异与适用场景。
+> lab: 从零实现 GRPO：组采样、组内归一化优势、裁剪目标与 KL 项，并在 GSM8K 上训练小模型观察准确率提升。
+### 算法
+- 策略梯度在 token 级的写法 ~15
+- REINFORCE 与基线
+- PPO 在 LLM 上的目标与裁剪 ~15
+- RLOO：留一法基线 ~15
+- GRPO：用组内相对奖励取代 critic ~25
+- GRPO 优势估计：(r − mean) / std ~15
+- GRPO 的 KL 项与参考模型
+- 长度偏置：样本级与 token 级归一化的差异 ~15
+- Dr. GRPO：去除长度与标准差偏置 ~15
+- DAPO：Clip-Higher、动态采样、token 级损失、过长惩罚 ~25
+- GSPO：序列级重要性比 ~20
+- REINFORCE++、VAPO、ReMax
+- CISPO 等裁剪重要性权重的变体
+- off-policy 数据与重要性采样修正
+### 稳定性与细节
+- 熵坍缩与探索不足 ~15
+- 重要性采样比与训练–推理不一致（vLLM vs FSDP）~15
+- 异步 RL 与 off-policy 程度
+- 动态采样：过滤全对 / 全错的组
+- 奖励标准化与方差
+- 学习率与 KL 系数
+- 长序列与截断处理
+- MoE 的 RL 稳定性（路由回放）~15
+- 优势与价值模型：何时仍需要 critic
+- 样本复用与 epoch 数
+### 系统
+- RL 训练的系统流程：rollout → reward → train → weight sync ~15
+- 推理引擎集成：vLLM / SGLang 作为 rollout 引擎 ~15
+- 训练–推理权重同步
+- 共置 vs 分离部署
+- 长尾生成与资源利用率
+- 部分 rollout 与流式 RL
+- 开源框架：TRL、verl、OpenRLHF、Slime、AReaL、ROLL ~15
+- 多轮 / 工具使用的 RL 系统
+
+## 8.6 推理模型与 RLVR {pace=14}
+> goal: 理解 o1 / R1 类推理模型的训练配方：可验证奖励、长思维链、冷启动与测试时扩展。
+> lab: 用可验证奖励（答案匹配）对小模型做 GRPO，记录思维链长度与准确率同步增长的曲线，并观察「顿悟」类行为是否出现。
+### 核心思想
+- 可验证奖励 RLVR：数学、代码、逻辑 ~20
+- 结果奖励（ORM）vs 过程奖励（PRM）~15
+- 为什么 RL 能让模型学会「思考」 ~15
+- 测试时计算扩展：思考越久越准 ~15
+- 思维链（CoT）的长度与质量
+- 自我验证、回溯、反思行为的涌现
+- 「Aha moment」与 DeepSeek-R1-Zero ~20
+- RL 到底是提升能力还是只是采样效率？争论（pass@k 分析）~20
+### DeepSeek-R1 配方
+- R1-Zero：纯 RL，无 SFT ~20
+- 规则奖励：准确率奖励 + 格式奖励
+- 冷启动数据与可读性问题
+- 多阶段：冷启动 SFT → 推理 RL → 拒绝采样 SFT → 全场景 RL ~25
+- 语言混杂问题与语言一致性奖励
+- 蒸馏到小模型 vs 直接在小模型上 RL ~15
+- 失败的尝试：PRM、MCTS 的教训 ~15
+- 同期工作：Kimi k1.5、QwQ、o1、Gemini Thinking
+### 实践要点
+- 数据：可验证、难度适中、去污染 ~15
+- 题目难度筛选与课程
+- 奖励设计：避免黑客（如格式漏洞、测试用例硬编码）~15
+- 代码执行沙箱作为奖励环境 ~15
+- 数学答案验证：符号等价判断
+- 长思维链的上下文长度扩展
+- 控制思考长度：预算强制、Length 惩罚 ~15
+- 过度思考（overthinking）与自适应推理
+- 混合思考模式（Thinking / Non-thinking）~12
+- 推理能力的迁移：到非可验证任务
+- 开放问题：可验证域之外如何给奖励
+
+## 8.7 奖励模型与过程监督 {pace=12}
+> goal: 理解各类奖励模型的构建、评估与局限，并掌握生成式验证器的新进展。
+> lab: 训练一个数学 PRM（用 MC rollout 自动标注步骤正确性），并用它做 best-of-n 重排，对比 ORM。
+### 奖励模型
+- 标量奖励模型的结构与训练 ~12
+- 奖励模型的缩放与数据质量
+- 多维奖励：有用性、无害性、真实性
+- 奖励模型集成与不确定性估计
+- RewardBench 与 RM 评测 ~12
+- 生成式奖励模型：用 LLM 做判官并生成理由 ~15
+- 奖励模型的偏差：长度、格式、风格
+- 规则奖励 vs 模型奖励
+- 稀疏奖励与密集奖励
+### 过程监督
+- Let's Verify Step by Step：PRM800K ~15
+- 过程 vs 结果监督的对比
+- 自动过程标注：Math-Shepherd 的 MC 估计 ~20
+- 隐式 PRM
+- 步骤切分的粒度
+- PRM 在 best-of-n 与树搜索中的使用
+- 生成式 PRM 与「先思考再判分」
+- PRM 的局限：标注成本与 reward hacking
+### 验证器与自检
+- 可验证性的分层：硬验证、软验证
+- LLM-as-a-verifier
+- 自我批评与自我修正（self-refine）的局限 ~12
+- 单元测试 / 形式化证明器作为强验证器 ~15
+- 一致性（多数投票）作为弱监督信号
+- 无监督 RL：用自一致性 / 熵作奖励（TTRL）~12
+
+## 8.8 合成数据与蒸馏 {pace=12}
+> goal: 理解如何用强模型生成高质量训练数据，以及合成数据的风险（模型坍缩）。
+> lab: 设计一条 Self-Instruct + 拒绝采样 + 过滤的合成数据流水线，生成 10k 条并评估对下游微调的增益。
+### 合成数据方法
+- Self-Instruct：从种子任务扩展 ~12
+- Evol-Instruct：深度 / 广度演化 ~12
+- 从文档反向生成问答（backtranslation）
+- 角色驱动与 persona 多样性（PersonaHub）~12
+- 教科书式数据：Phi 路线
+- 代码合成：OSS-Instruct、Magicoder
+- 数学合成：MetaMath、NuminaMath、DeepSeek-Prover
+- 思维链蒸馏：从 R1 / o1 蒸馏推理轨迹 ~15
+- 拒绝采样与 best-of-n 过滤 ~12
+- 自我博弈与自我改进：STaR、ReST、Self-Play ~15
+- 多智能体合成对话
+- 工具使用 / Agent 轨迹合成
+### 质量与风险
+- 多样性与覆盖的度量
+- 合成数据的去重与去污染
+- 教师模型的偏见与错误传递
+- 模型坍缩（model collapse）：递归训练的退化 ~15
+- 混入真实数据的比例
+- 许可证问题：用商业模型输出训练的条款
+- 评估合成数据价值：消融
+### 蒸馏
+- 黑盒蒸馏：只用文本输出 SFT
+- 白盒蒸馏：logits 与 KL
+- 在线策略蒸馏（On-policy Distillation）~15
+- 偏好蒸馏
+- 推理蒸馏的数据规模与效果（s1、LIMO、OpenThoughts）~15
+- 蒸馏的天花板：学生能否超越老师
+
+## 8.9 能力定向后训练 {pace=12}
+> goal: 了解让模型获得对话、工具使用、长上下文、代码、多语言等具体能力的后训练方法。
+> lab: 为一个小模型构造函数调用数据并微调，评估在 BFCL 上的调用准确率。
+### 对话与风格
+- 系统提示词与指令层级 ~12
+- 角色扮演与人设一致性
+- 拒答策略与过度拒答（over-refusal）
+- 多轮对话上下文管理
+- 多语言后训练与跨语言迁移
+- 简洁 vs 详尽：长度控制
+- 诚实性：承认不知道 ~12
+### 工具与 Agent
+- 函数调用数据格式与训练 ~15
+- ReAct 轨迹数据
+- 多步工具使用与错误恢复
+- 代码解释器与执行反馈训练
+- 浏览 / 搜索 Agent 的 RL ~15
+- 计算机使用（Computer Use）与 GUI Agent 训练
+- 工具使用的评测：BFCL、τ-bench
+- 多轮 Agentic RL 与信用分配 ~15
+### 长上下文与专项
+- 长上下文后训练数据：长文问答、多文档
+- 指令跟随与格式约束（IFEval）训练 ~12
+- 代码后训练：SWE-bench 风格轨迹、单测反馈
+- 数学与科学后训练
+- 医疗 / 法律 / 金融等领域适配与风险
+- 翻译与摘要等经典任务的后训练
+
+## 8.10 后训练工程与评估闭环 {pace=11}
+> goal: 把后训练作为一个有评估闭环的工程流程，而不是一次性的炼丹。
+> lab: 建立一个后训练实验追踪表：每次实验记录数据版本、超参、评测结果与结论，并复盘一次失败。
+### 流程
+- 后训练 pipeline 的标准阶段与产出物
+- 数据版本管理与血缘
+- 评测集的选择：能力、安全、回归 ~12
+- 内部 vs 公开评测的权衡
+- 迭代节奏：数据飞轮
+- 人类反馈收集与标注平台
+- 在线 A/B 与用户反馈信号
+### 排错
+- SFT 后能力下降：数据冲突 / 学习率 / 遗忘
+- RL 后输出变长、变啰嗦
+- 奖励上升但真实质量下降
+- 格式崩坏与重复生成
+- 安全回归与过度拒答
+- 训练–推理模板不一致
+### 对比与取舍
+- SFT / DPO / RL 的成本与收益矩阵 ~12
+- 小团队的最优后训练预算分配
+- 开源后训练配方：Tülu 3、OLMo-2 Instruct、Zephyr ~15
+- 后训练的研究前沿清单

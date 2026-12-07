@@ -1,0 +1,15 @@
+title: xhongduo
+tagline: 把博客写成一本书 —— 大模型，从零到前沿
+description: xhongduo 的技术博客：一本按「每天 5 小时 × 每周 5 天」排布的大模型全景学习手册，以及配套的技术笔记。
+url: https://xhongduo-tech.github.io
+base_path: ""          # 用户站点部署在根路径；本地预览时保持为空即可
+author: Hongduo
+lang: zh-CN
+repo: https://github.com/xhongduo-tech/xhongduo-tech.github.io
+
+book:
+  title: LLM 全书
+  subtitle: From Zero to Frontier
+  study_minutes: 240   # 每天用于「学知识点」的分钟数
+  lab_minutes: 60      # 每天用于「动手/复盘」的分钟数（合计 5 小时）
+  days_per_week: 5
