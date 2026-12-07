@@ -1,0 +1,19 @@
+  <aside class="sidebar" aria-label="全书目录">
+    <div class="sidebar-in">
+      {% for part in parts %}
+      <details {% if part is sameas chapter.part %}open{% endif %}>
+        <summary><span class="idx">{{ '%02d' % part.no }}</span> {{ part.title }}</summary>
+        <ul>
+          {% for ch in part.chapters %}
+          <li>
+            <a href="{{ base }}/book/{{ ch.slug }}/" {% if ch is sameas chapter %}aria-current="page"{% endif %}>
+              <span class="cid">{{ ch.id }}</span> {{ ch.title }}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %} <span class="wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节">✎{{ w }}</span>{% endif %}
+            </a>
+            {% if ch is sameas chapter %}{% for s2 in ch.sections if s2.note %}<a class="sub-s" href="{{ base }}/book/{{ s2.slug }}/" {% if s2 is sameas sec %}aria-current="page"{% endif %}>{{ s2.label }} {{ s2.title }}</a>{% endfor %}{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+    </div>
+  </aside>

@@ -34,11 +34,26 @@ DIST = ROOT / "dist"
 # ───────────────────────── markdown ─────────────────────────
 
 CODE_RE = re.compile(r"(^```.*?^```|^~~~.*?^~~~|`[^`\n]+`)", re.S | re.M)
-MATH_RE = re.compile(r"(\$\$.+?\$\$|(?<![\\$\w])\$(?![\s$])[^$\n]+?(?<![\s\\])\$(?![\w$]))", re.S)
+MATH_RE = re.compile(r"(\$\$.+?\$\$|(?<![\\$A-Za-z0-9_])\$(?![\s$])[^$\n]+?(?<![\s\\])\$(?![A-Za-z0-9_$]))", re.S)  # 汉字紧贴 $ 也算公式
 
 
-def render_markdown(text: str) -> tuple[str, list[dict]]:
-    """渲染 Markdown；保护 $...$ / $$...$$ 公式不被 Markdown 破坏，交给 KaTeX。"""
+FIG_RE = re.compile(r"^\{\{fig:([\w-]+)\s*\|\s*(.+?)\}\}\s*$", re.M)
+
+
+def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[dict]]:
+    """渲染 Markdown；保护 $...$ / $$...$$ 公式不被 Markdown 破坏，交给 KaTeX。
+
+    额外语法（小节笔记用）：
+      {{fig:名字|图注}}   把 figdir/名字.svg 内联为 <figure class="fig">（颜色走 CSS 变量，明暗主题自动适配）
+      <details class="deep" markdown="1"> …… </details>   折叠的「深入」块（md_in_html）
+    """
+    figs: list[tuple[str, str]] = []
+
+    def take_fig(m: re.Match) -> str:
+        figs.append((m.group(1), m.group(2)))
+        return f"\nXFIGPH{len(figs) - 1}XFIGPH\n"
+
+    text = FIG_RE.sub(take_fig, text)
     stash: list[str] = []
 
     def hide(m: re.Match) -> str:
@@ -52,7 +67,7 @@ def render_markdown(text: str) -> tuple[str, list[dict]]:
 
     md = markdown.Markdown(
         extensions=["fenced_code", "codehilite", "tables", "toc", "attr_list",
-                    "footnotes", "admonition", "sane_lists", "def_list"],
+                    "footnotes", "admonition", "sane_lists", "def_list", "md_in_html"],
         extension_configs={
             "codehilite": {"css_class": "codehilite", "guess_lang": False},
             "toc": {"permalink": "#", "toc_depth": "2-3"},
@@ -66,6 +81,16 @@ def render_markdown(text: str) -> tuple[str, list[dict]]:
         cls = "math-display" if raw.startswith("$$") else "math-inline"
         return f'<span class="{cls}">{raw}</span>'
 
+    def fig_html(m: re.Match) -> str:
+        name, cap = figs[int(m.group(1))]
+        f = (figdir / f"{name}.svg") if figdir else None
+        if not f or not f.exists():
+            raise FileNotFoundError(f"找不到插图 {name}.svg（目录 {figdir}）")
+        n = int(m.group(1)) + 1
+        return (f'<figure class="fig" id="fig-{n}">{f.read_text(encoding="utf-8").strip()}'
+                f'<figcaption><b>图 {n}</b>　{html.escape(cap)}</figcaption></figure>')
+
+    out = re.sub(r"<p>XFIGPH(\d+)XFIGPH</p>", fig_html, out)
     out = re.sub(r"XMATHPH(\d+)XMATHPH", restore, out)
     return out, md.toc_tokens
 
@@ -159,6 +184,9 @@ class Site:
             now=dt.datetime.now(dt.timezone.utc), build_year=dt.date.today().year,
         )
         self.posts = self.load_posts()
+        self.sections = [s for c in self.chapters for s in c.sections]
+        for sec in self.sections:
+            sec.note = self.load_section_note(sec)
 
     # ---- helpers
     POINTS_PER_PAGE = 6  # 折合页码：每 6 个知识点约一页
@@ -222,12 +250,43 @@ class Site:
         html_body, toc = render_markdown(body)
         return {"html": html_body, "toc": toc, "meta": meta, "text": re.sub(r"\s+", " ", body)[:4000]}
 
+    def load_section_note(self, sec) -> dict | None:
+        """content/notes/<章 slug>/<小节序号>.md → 小节笔记。笔记里每个知识点对应一个 `## NN 标题 {#nNN}`。"""
+        ch = sec.chapter
+        path = CONTENT / "notes" / ch.slug / f"{sec.index}.md"
+        if not path.exists():
+            return None
+        meta, body = split_front_matter(path.read_text(encoding="utf-8"))
+        if meta.get("draft"):
+            return None
+        html_body, toc = render_markdown(body, figdir=path.parent / "figs")
+        html_body = annotate_code(body, html_body)
+        marks = [t for t in toc if re.fullmatch(r"n\d\d", t["id"])]
+        if len(marks) != len(sec.points):
+            print(f"  ⚠ {sec.label} 笔记有 {len(marks)} 个知识点标题 (## NN … {{#nNN}})，大纲里有 {len(sec.points)} 个", file=sys.stderr)
+        return {"html": html_body, "toc": toc, "meta": meta, "words": count_words(body),
+                "minutes": reading_minutes(body), "text": re.sub(r"\s+", " ", body)[:4000]}
+
+    def sec_url(self, sec) -> str:
+        """已撰写 → 小节页；未撰写 → 章节页里该小节的位置。"""
+        return self.url(f"/book/{sec.slug}/" if sec.note else f"/book/{sec.chapter.slug}/#s-{sec.index}")
+
+    def written_ids(self, ch=None) -> list[str]:
+        """已有笔记的知识点 id：小节笔记覆盖其下所有知识点；章级笔记（content/notes/<章>.md）覆盖整章。"""
+        out = []
+        for c in ([ch] if ch else self.chapters):
+            chapter_note = (CONTENT / "notes" / f"{c.slug}.md").exists()
+            for s in c.sections:
+                if chapter_note or s.note:
+                    out += [p.id for p in s.points]
+        return out
+
     # ---- stats
     def stats(self) -> dict:
         total_min = sum(p.minutes for p in self.points)
         return {
             "parts": len(self.parts), "chapters": len(self.chapters),
-            "sections": sum(len(c.sections) for c in self.chapters),
+            "sections": len(self.sections), "written": sum(1 for s in self.sections if s.note),
             "points": len(self.points), "hours": round(total_min / 60),
             "days": len(self.days), "weeks": self.weeks,
         }
@@ -243,6 +302,7 @@ class Site:
         st = self.stats()
         self.env.globals["stats"] = st
         self.env.globals["total_pages"] = self.total_pages
+        self.env.globals["sec_url"] = self.sec_url
 
         # 首页
         self.page("index.html", "home.html", posts=self.posts[:5], path="/")
@@ -261,6 +321,20 @@ class Site:
                 path=f"/book/{ch.slug}/",
                 days=sorted({p.day for p in ch.points}),
                 related=[p for p in self.posts if ch.id in p["chapters"]],
+            )
+
+        # 小节笔记页
+        for i, sec in enumerate(self.sections):
+            if not sec.note:
+                continue
+            ch = sec.chapter
+            self.page(
+                f"book/{sec.slug}/index.html", "section.html",
+                title=f"{sec.label} {sec.title}", chapter=ch, sec=sec, note=sec.note,
+                prev_s=self.sections[i - 1] if i else None,
+                next_s=self.sections[i + 1] if i + 1 < len(self.sections) else None,
+                path=f"/book/{sec.slug}/",
+                day=sec.points[0].day if sec.points else 0,
             )
 
         # 旧的 /plan/ 已并入 About 的打卡面板：保留一个跳转页，避免旧链接 404
@@ -296,7 +370,7 @@ class Site:
         self.write("sitemap.xml", self.sitemap())
         self.write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {self.cfg['url']}/sitemap.xml\n")
         self.write(".nojekyll", "")
-        print(f"built → {DIST}  | {st} | posts={len(self.posts)} notes={notes_count}")
+        print(f"built → {DIST}  | {st} | posts={len(self.posts)} notes={notes_count} sections={st['written']}/{st['sections']}")
 
     def syntax_css(self) -> str:
         light = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
@@ -316,14 +390,14 @@ class Site:
             "parts": [{
                 "no": pt.no, "title": pt.title,
                 "chapters": [{"id": c.id, "slug": c.slug, "title": c.title, "new": bool(c.verified),
-                              "pts": [p.id for p in c.points]} for c in pt.chapters],
+                              "w": self.written_ids(c), "pts": [p.id for p in c.points]} for c in pt.chapters],
             } for pt in self.parts],
             "days": [{
                 "m": d.minutes,
                 "pn": d.chapters[0].part.no,
                 "items": [{
                     "c": it.chapter.id, "s": it.chapter.slug, "t": it.chapter.title,
-                    "si": it.section.index, "st": it.section.title,
+                    "si": it.section.index, "st": it.section.title, "w": 1 if it.section.note else 0,
                     "p": [[p.id, p.text, p.minutes] for p in it.points],
                 } for it in d.items],
                 "labs": [[c.id, lab] for c, lab in d.labs],
@@ -335,6 +409,7 @@ class Site:
             "chapters": {c.slug: [p.id for p in c.points] for c in self.chapters},
             "days": [[p.id for p in d.points] for d in self.days],
             "total": len(self.points),
+            "written": self.written_ids(),
         }
 
     def search_index(self) -> list[dict]:
@@ -342,6 +417,9 @@ class Site:
         for c in self.chapters:
             idx.append({"t": f"{c.id} {c.title}", "u": self.url(f"/book/{c.slug}/"), "k": "章", "s": c.part.title})
             for s in c.sections:
+                if s.note:
+                    idx.append({"t": f"{s.label} {s.title}", "u": self.url(f"/book/{s.slug}/"), "k": "节",
+                                "s": f"{c.id} {c.title}", "x": s.note["text"][:160]})
                 for p in s.points:
                     idx.append({"t": p.text, "u": self.url(f"/book/{c.slug}/#p-{p.id}"), "k": "点",
                                 "s": f"{c.id} {c.title} › {s.title}"})
@@ -370,6 +448,7 @@ class Site:
         base = self.cfg["url"]
         urls = ["/", "/book/", "/posts/"]
         urls += [f"/book/{c.slug}/" for c in self.chapters]
+        urls += [f"/book/{s.slug}/" for s in self.sections if s.note]
         urls += [f"/posts/{p['slug']}/" for p in self.posts]
         urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md")]
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)

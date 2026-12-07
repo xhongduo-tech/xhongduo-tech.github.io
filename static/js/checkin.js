@@ -35,12 +35,25 @@
     while (true) { if (!isWeekend(d) && ++k === n) return d; d.setDate(d.getDate() + 1); }
   };
 
-  fetch(`${BASE}/plan.json`).then(r => r.json()).then(init).catch(() => {
+  (window.xhdReady || Promise.resolve()).then(() => { done = load(); return fetch(`${BASE}/plan.json`); }).then(r => r.json()).then(init).catch(() => {
     $('#ck-status').textContent = '无法加载 plan.json，请刷新重试。';
   });
 
   function init(plan) {
-    $('#ck-status').remove();
+    const wr = new Set(plan.parts.flatMap(p => p.chapters.flatMap(c => c.w || [])));   // 已有笔记的知识点
+    const st = $('#ck-status');
+    let mig = null; try { mig = JSON.parse(localStorage.getItem('xhd.mig.notes-v1')); } catch { /* ignore */ }
+    if (mig && mig.removed && !localStorage.getItem('xhd.mig.notice-dismissed')) {
+      st.className = 'ck-notice';
+      st.innerHTML = `<b>已按实际情况调整</b> 把 <b>${mig.removed}</b> 个「还没有笔记」的知识点恢复成了未完成（${mig.kept} 个已有笔记的保留）。
+        点阵里<i class="dot wr"></i>浅色格子 = 已有笔记，可以放心打卡；其余随笔记补全再打卡。
+        <button class="btn-ghost" id="mig-undo" type="button">撤销恢复</button><button class="btn-ghost" id="mig-ok" type="button">知道了</button>`;
+      $('#mig-ok').onclick = () => { localStorage.setItem('xhd.mig.notice-dismissed', '1'); st.remove(); };
+      $('#mig-undo').onclick = () => {
+        try { done = { ...JSON.parse(localStorage.getItem('xhd.progress.backup-pre-notes') || '{}'), ...load() }; save(); } catch { /* ignore */ }
+        localStorage.setItem('xhd.mig.notice-dismissed', '1'); location.reload();
+      };
+    } else st.remove();
     $$('[data-ck-body]').forEach(e => (e.hidden = false));
 
     /* ── 索引：知识点 id -> 位置信息 ── */
@@ -104,7 +117,7 @@
           <span class="pbar"><i></i></span><span class="meta" data-pcount></span></summary>
         <div class="crow-list">${p.chapters.map(c => `
           <div class="crow"><a class="clabel${c.new ? ' new' : ''}" href="${BASE}/book/${c.slug}/" title="${esc(c.title)}">${c.id}</a>
-            <div class="dots">${c.pts.map(id => `<i class="dot" data-id="${id}"></i>`).join('')}</div></div>`).join('')}
+            <div class="dots">${c.pts.map(id => `<i class="dot${wr.has(id) ? ' wr' : ''}" data-id="${id}"></i>`).join('')}</div></div>`).join('')}
         </div>
       </details>`).join('');
 
@@ -204,7 +217,7 @@
         <div class="progress"><i style="width:${p * 100}%"></i></div>
         ${d.items.map(it => `
           <section class="dp-item">
-            <h4><a class="chip" href="${BASE}/book/${it.s}/#s-${it.si}">${it.c}.${it.si}</a> ${esc(it.t)} <span class="muted">› ${esc(it.st)}</span></h4>
+            <h4><a class="chip" href="${BASE}/book/${it.w ? `${it.s}/s${it.si}/` : `${it.s}/#s-${it.si}`}" title="${it.w ? '阅读本节笔记' : '本节笔记待撰写，查看大纲'}">${it.c}.${it.si}${it.w ? ' ✎' : ''}</a> ${esc(it.t)} <span class="muted">› ${esc(it.st)}</span></h4>
             <ul class="points">${it.p.map(([id, t, m], i) => `
               <li><label><input type="checkbox" data-id="${id}" ${isDone(id) ? 'checked' : ''}>
                 <span class="pt"><span class="n">${pad(i + 1)}</span>${esc(t)}</span></label>

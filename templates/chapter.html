@@ -4,24 +4,7 @@
 {% set mermaid = note is not none and note.meta.get('mermaid', false) %}
 {% block body %}
 <div class="layout" data-chapter="{{ chapter.slug }}">
-  <aside class="sidebar" aria-label="全书目录">
-    <div class="sidebar-in">
-      {% for part in parts %}
-      <details {% if part is sameas chapter.part %}open{% endif %}>
-        <summary><span class="idx">{{ '%02d' % part.no }}</span> {{ part.title }}</summary>
-        <ul>
-          {% for ch in part.chapters %}
-          <li>
-            <a href="{{ base }}/book/{{ ch.slug }}/" {% if ch is sameas chapter %}aria-current="page"{% endif %}>
-              <span class="cid">{{ ch.id }}</span> {{ ch.title }}
-            </a>
-          </li>
-          {% endfor %}
-        </ul>
-      </details>
-      {% endfor %}
-    </div>
-  </aside>
+  {% include "_sidebar.html" %}
 
   <main id="main" class="chapter">
     <div class="runhead" aria-hidden="true">
@@ -38,6 +21,7 @@
         <ul class="facts">
           <li>p.{{ chapter.pstart }}{% if chapter.pend > chapter.pstart %}–{{ chapter.pend }}{% endif %}</li>
           <li><b>{{ chapter.points|length }}</b> 知识点</li>
+          <li>笔记 <b>{{ chapter.sections|selectattr('note')|list|length }}</b>/{{ chapter.sections|length }} 节</li>
           <li><b>{{ chapter.minutes|hours }}h</b> 预计</li>
           <li>打卡 <a href="{{ base }}/about/#day-{{ days[0] }}">Day {{ days[0] }}</a>{% if days|length > 1 %} – <a href="{{ base }}/about/#day-{{ days[-1] }}">{{ days[-1] }}</a>{% endif %}</li>
           <li class="chapter-pct"><span id="chapter-pct">0%</span> 完成</li>
@@ -56,7 +40,8 @@
       {% for sec in chapter.sections %}
       <section class="sec" id="s-{{ sec.index }}" data-section>
         <h2><a class="anchor" href="#s-{{ sec.index }}">§</a> <span class="sn">{{ chapter.id }}.{{ sec.index }}</span> {{ sec.title }}
-          <span class="meta"><span data-sec-count>0</span>/{{ sec.points|length }}</span></h2>
+          <span class="meta"><span data-sec-count>0</span>/{{ sec.points|length }}</span>
+          {% if sec.note %}<a class="note-link" href="{{ base }}/book/{{ sec.slug }}/">阅读笔记 →</a>{% else %}<span class="note-todo" title="这一节的详细笔记还没有写">待撰写</span>{% endif %}</h2>
         <ul class="points">
           {% for p in sec.points %}
           <li id="p-{{ p.id }}">
@@ -64,6 +49,7 @@
               <input type="checkbox" data-pid="{{ p.id }}">
               <span class="pt"><span class="n">{{ '%02d' % loop.index }}</span>{{ p.text }}</span>
             </label>
+            {% if sec.note %}<a class="go" href="{{ base }}/book/{{ sec.slug }}/#n{{ '%02d' % loop.index }}" title="阅读这个知识点的笔记">→</a>{% endif %}
             <span class="min">{{ p.minutes }}m</span>
           </li>
           {% endfor %}

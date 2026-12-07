@@ -25,6 +25,21 @@
   /* ── 结构数据（章节/天 -> 知识点 id） ── */
   let structPromise;
   const structure = () => (structPromise ||= fetch(`${BASE}/structure.json`).then(r => r.json()));
+
+  /* ── 一次性迁移：没有写笔记的知识点，打卡记录恢复为「未完成」（原记录备份在本机，可撤销） ── */
+  const MIG = 'xhd.mig.notes-v1', BACKUP = 'xhd.progress.backup-pre-notes';
+  window.xhdReady = (async () => {
+    if (localStorage.getItem(MIG)) return;
+    try {
+      const w = new Set((await structure()).written || []);
+      done = load();
+      const removed = {};
+      Object.keys(done).forEach(id => { if (!w.has(id)) { removed[id] = done[id]; delete done[id]; } });
+      const n = Object.keys(removed).length;
+      if (n) { localStorage.setItem(BACKUP, JSON.stringify(removed)); save(); }
+      localStorage.setItem(MIG, JSON.stringify({ at: todayISO(), removed: n, kept: Object.keys(done).length }));
+    } catch { /* 网络失败：下次再迁移 */ }
+  })();
   const pct = (ids) => ids.length ? Math.round(ids.filter(i => done[i]).length * 100 / ids.length) : 0;
 
   /* ── 章节页：勾选 ── */

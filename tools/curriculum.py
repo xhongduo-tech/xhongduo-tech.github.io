@@ -50,6 +50,16 @@ class Section:
     title: str
     index: int
     points: list = field(default_factory=list)
+    chapter: "Chapter" = field(repr=False, default=None)
+    note: dict | None = field(repr=False, default=None)   # 小节笔记（build.py 填充）
+
+    @property
+    def label(self) -> str:
+        return f"{self.chapter.id}.{self.index}"
+
+    @property
+    def slug(self) -> str:
+        return f"{self.chapter.slug}/s{self.index}"
 
     @property
     def minutes(self) -> int:
@@ -173,7 +183,7 @@ def load_parts(directory: Path) -> list[Part]:
                 continue
             m = SECTION_RE.match(line)
             if m and chapter:
-                section = Section(title=m.group(1), index=len(chapter.sections) + 1)
+                section = Section(title=m.group(1), index=len(chapter.sections) + 1, chapter=chapter)
                 chapter.sections.append(section)
                 continue
             m = QUOTE_RE.match(line)
@@ -183,7 +193,7 @@ def load_parts(directory: Path) -> list[Part]:
             m = POINT_RE.match(line)
             if m and chapter:
                 if section is None:  # 允许章节下直接写知识点
-                    section = Section(title="要点", index=len(chapter.sections) + 1)
+                    section = Section(title="要点", index=len(chapter.sections) + 1, chapter=chapter)
                     chapter.sections.append(section)
                 text, minutes = m.group(1), chapter.pace
                 mm = MINUTES_RE.search(text)
