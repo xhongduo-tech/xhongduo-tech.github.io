@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% set page_kind = "article" %}
+{% block main %}
+{% set tags = {} %}
+{% for p in items %}{% for t in p.tags %}{% if tags.update({t: tags.get(t, 0) + 1}) %}{% endif %}{% endfor %}{% endfor %}
+<header class="sect-head">
+  <h1 class="h-mono">article <span class="muted">/ 读论文</span></h1>
+  <p class="lead">一篇论文一篇笔记：它要解决什么问题、核心做法、关键数字，以及能不能用代码复现。每篇都关联书中对应的章节。</p>
+</header>
+<section class="shell" aria-label="论文笔记列表">
+  <div class="shell-bar"><i></i><i></i><i></i><span>hongduo@blog — ~/article — zsh</span></div>
+  <div class="shell-body">
+    <div class="pl"><span class="u">hongduo@blog</span><span class="c-faint">:</span><span class="d">~/article</span><span class="c-faint">$</span>
+      ls -lt <span class="c-faint">|</span> grep -i
+      <input id="post-q" type="search" placeholder="filter: title / tag / text" autocomplete="off" spellcheck="false" aria-label="过滤论文笔记">
+    </div>
+    {% if tags %}
+    <div class="tags" id="tag-filter" aria-label="按标签过滤">
+      <button type="button" class="tag on" data-tag="">all <i>{{ items|length }}</i></button>
+      {% for t, n in tags.items()|sort %}<button type="button" class="tag" data-tag="{{ t }}">#{{ t }} <i>{{ n }}</i></button>{% endfor %}
+    </div>
+    {% endif %}
+    <div class="ls-head" aria-hidden="true"><span>mode</span><span>commit</span><span>date</span><span class="r">size</span><span class="r">read</span><span>name</span></div>
+    <ul class="ls" id="post-list">
+      {% for p in items %}
+      <li data-tags="{{ p.tags|join(',') }}" data-q="{{ (p.title ~ ' ' ~ p.summary ~ ' ' ~ p.tags|join(' '))|lower }}">
+        <a href="{{ base }}/article/{{ p.slug }}/">
+          <span class="mode">-rw-r--r--</span><span class="sha">{{ p.sha }}</span>
+          <time datetime="{{ p.date }}">{{ p.date }}</time>
+          <span class="r">{{ p.kb }}K</span><span class="r">{{ p.minutes }}m</span>
+          <span class="ttl">{{ p.title }}</span>
+        </a>
+        <div class="sum">{{ p.summary }}{% for t in p.tags %} <span class="tg">#{{ t }}</span>{% endfor %}</div>
+        {% if p.papers %}<div class="sum pp">{% for pp in p.papers %}<span>📄 {{ pp.authors }} · {{ pp.venue }}</span>{% endfor %}</div>{% endif %}
+      </li>
+      {% else %}
+      <li class="muted">still empty.</li>
+      {% endfor %}
+    </ul>
+    <div class="ls-foot" id="post-total" data-total="{{ items|length }}">total {{ items|length }}</div>
+    <div class="kbd-hint"><kbd>j</kbd><kbd>k</kbd> 移动 · <kbd>Enter</kbd> 打开 · <kbd>f</kbd> 过滤 · <kbd>Esc</kbd> 清除</div>
+  </div>
+</section>
+<section class="panel howto">
+  <h2 class="h-mono">一篇论文笔记怎么写</h2>
+  <ol class="small">
+    <li><b>一句话</b>：这篇论文解决了什么问题？（放进 front matter 的 <code>summary</code>）</li>
+    <li><b>论文卡片</b>：标题、作者、会议/年份、链接（front matter 的 <code>papers</code>，页面顶部自动生成）。</li>
+    <li><b>核心做法</b>：用自己的话和一张图讲清，公式配 shape。</li>
+    <li><b>关键数字</b>：实验里最该记住的 3 个数；能复算的用代码复算。</li>
+    <li><b>局限与后续</b>：它没解决什么？后来的工作怎么改的？并用 <code>chapters</code> 关联书中章节。</li>
+  </ol>
+</section>
+{% endblock %}

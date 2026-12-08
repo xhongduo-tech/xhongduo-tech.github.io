@@ -46,40 +46,11 @@
   })();
   const pct = (ids) => ids.length ? Math.round(ids.filter(i => done[i]).length * 100 / ids.length) : 0;
 
-  /* ── 章节页：勾选 ── */
+  /* ── 书页：记住读到哪里（书签）+ 右侧目录滚动高亮。读书页里没有任何打勾——打卡只在首页 ── */
   function initChapter() {
     const root = $('.layout[data-chapter]');
     if (!root) return;
-    localStorage.setItem('xhd.last', JSON.stringify({ slug: root.dataset.chapter, t: document.title.split(' · ')[0], at: Date.now() }));
-    const boxes = $$('input[data-pid]');
-    const update = () => {
-      const pids = [...new Set(boxes.map(b => b.dataset.pid))];   // 同一个点可能有多个勾选框（目录 + 标题旁）
-      const n = pids.filter(id => done[id]).length;
-      const p = pids.length ? Math.round(n * 100 / pids.length) : 0;
-      $('#chapter-pct').textContent = p + '%';
-      $('#chapter-bar').style.width = p + '%';
-      $$('[data-section]').forEach(s => {
-        s.querySelector('[data-sec-count]').textContent = $$('input:checked', s).length;
-      });
-    };
-    boxes.forEach(b => {
-      b.checked = !!done[b.dataset.pid];
-      b.addEventListener('change', () => {
-        b.checked ? (done[b.dataset.pid] = todayISO()) : delete done[b.dataset.pid];
-        boxes.forEach(o => { if (o.dataset.pid === b.dataset.pid) o.checked = b.checked; });
-        save(); update();
-      });
-    });
-    $('#check-all')?.addEventListener('click', () => {
-      if (!confirm('把本章所有知识点标记为已完成？')) return;
-      boxes.forEach(b => { b.checked = true; if (!done[b.dataset.pid]) done[b.dataset.pid] = todayISO(); }); save(); update();
-    });
-    $('#uncheck-all')?.addEventListener('click', () => {
-      if (!confirm('清除本章的全部进度？')) return;
-      boxes.forEach(b => { b.checked = false; delete done[b.dataset.pid]; }); save(); update();
-    });
-    update();
-    // 目录滚动高亮
+    localStorage.setItem('xhd.last', JSON.stringify({ slug: root.dataset.chapter, t: root.dataset.title || document.title.split(' · ')[0], at: Date.now() }));
     const links = $$('.rail a[href^="#"]');
     const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -99,32 +70,14 @@
     map.forEach((_, id) => { const el = document.getElementById(id); el && io.observe(el); });
   }
 
-  /* ── 聚合进度（目录 / 首页 / 计划） ── */
-  function setOverall(s) {
-    const all = Object.values(s.chapters).flat();
-    const p = pct(all);
-    const bar = $('#overall-bar'), txt = $('#overall-text');
-    if (bar) bar.style.width = p + '%';
-    if (txt) txt.textContent = `总进度 ${p}%（${all.filter(i => done[i]).length} / ${all.length}）· 进度保存在本机浏览器，可在 About 的打卡面板导出备份。`;
-  }
-  async function initAggregates() {
-    const kind = document.body.dataset.page;
-    if (!['home', 'book'].includes(kind)) return;
-    const s = await structure();
-    setOverall(s);
-    if (kind === 'book') {
-      try {
-        const last = JSON.parse(localStorage.getItem('xhd.last'));
-        const a = $('#continue');
-        if (last && a) { a.href = `${BASE}/book/${last.slug}/`; a.textContent = `继续阅读 · ${last.t}`; a.hidden = false; }
-      } catch { /* ignore */ }
-      Object.entries(s.chapters).forEach(([slug, ids]) => {
-        const p = pct(ids);
-        const m = $(`[data-mk-for="${slug}"]`);
-        if (m) { m.textContent = p === 0 ? '○' : p === 100 ? '●' : '◐'; m.closest('li').classList.toggle('read', p === 100); m.closest('a').title = p + '%'; }
-      });
-    }
-    return s;
+  /* ── 目录页：继续阅读（书签） ── */
+  function initBookmark() {
+    if (document.body.dataset.page !== 'book') return;
+    try {
+      const last = JSON.parse(localStorage.getItem('xhd.last'));
+      const a = $('#continue');
+      if (last && a) { a.href = `${BASE}/book/${last.slug}/`; a.textContent = `继续阅读 · ${last.t}`; a.hidden = false; }
+    } catch { /* ignore */ }
   }
 
   /* ── 学习日历：起始日 -> 今天是第几个学习日 ── */
@@ -136,23 +89,15 @@
     return n; // 周末返回的是已过去的学习日数（不新增）
   };
 
-  async function initToday(s) {
+  async function initToday() {
     const start = localStorage.getItem(START);
     if (!start) return;
     const wd = new Date().getDay(), weekend = wd === 0 || wd === 6;
-    s = s || await structure();
+    const s = await structure();
     const n = Math.min(dayNumber(start), s.days.length);
     if (n < 1) return;
-    const p = pct(s.days[n - 1]);
-    // 导航栏小圆点：今天（工作日）的任务还没打完
-    const dot = $('#nav-dot'); if (dot && !weekend && p < 100) dot.hidden = false;
-    if (document.body.dataset.page === 'home') {
-      const sec = $('#today'), body = $('#today-body');
-      if (!sec) return;
-      sec.hidden = false;
-      body.innerHTML = `<p><b>Day ${n}</b> · Week ${Math.ceil(n / 5)} · 完成 <b>${p}%</b>${weekend ? ' · 今天是周末，休息 :)' : ''}</p>
-        <p><a class="btn" href="${BASE}/about/#day-${n}">打开今日任务 →</a></p>`;
-    }
+    // 左上角品牌旁的小圆点：今天（工作日）的任务还没打完
+    const dot = $('#nav-dot'); if (dot && !weekend && pct(s.days[n - 1]) < 100) dot.hidden = false;
   }
 
   /* ── 文章列表：grep 过滤 + j/k 导航 ── */
@@ -265,6 +210,6 @@
   });
 
   /* ── boot ── */
-  initChapter(); initArticleToc(); initPosts(); initReading(); initCopy();
-  initAggregates().then(initToday);
+  initChapter(); initArticleToc(); initPosts(); initReading(); initCopy(); initBookmark();
+  (window.xhdReady || Promise.resolve()).then(initToday);
 })();

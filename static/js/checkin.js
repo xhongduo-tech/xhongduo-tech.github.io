@@ -217,11 +217,9 @@
         <div class="progress"><i style="width:${p * 100}%"></i></div>
         ${d.items.map(it => `
           <section class="dp-item">
-            <h4><a class="chip" href="${BASE}/book/${it.w ? `${it.s}/s${it.si}/` : `${it.s}/#s-${it.si}`}" title="${it.w ? '阅读本节' : '本节正文待撰写，查看大纲'}">${it.c}.${it.si}${it.w ? ' ✎' : ''}</a> ${esc(it.t)} <span class="muted">› ${esc(it.st)}</span></h4>
+            <h4><a class="chip" href="${BASE}/book/${it.s}/s${it.si}/" title="${it.w ? '阅读本节' : '本节正文待撰写，查看大纲'}">${it.c}.${it.si}${it.w ? ' ✎' : ''}</a> ${esc(it.t)} <span class="muted">› ${esc(it.st)}</span></h4>
             <ul class="points">${it.p.map(([id, t, m, k], i) => `
-              <li>${it.w
-                ? `<input type="checkbox" data-id="${id}" ${isDone(id) ? 'checked' : ''} aria-label="标记完成"><a class="pt" href="${BASE}/book/${it.s}/s${it.si}/#n${pad(k)}"><span class="n">${pad(k)}</span>${esc(t)}</a>`
-                : `<label><input type="checkbox" data-id="${id}" ${isDone(id) ? 'checked' : ''}><span class="pt"><span class="n">${pad(k)}</span>${esc(t)}</span></label>`}
+              <li><input type="checkbox" data-id="${id}" ${isDone(id) ? 'checked' : ''} aria-label="标记完成"><a class="pt" href="${BASE}/book/${it.s}/s${it.si}/#n${pad(k)}" title="${it.w ? '阅读' : '正文待撰写，查看大纲'}"><span class="n">${pad(k)}</span>${esc(t)}</a>
                 <span class="min">${typeof done[id] === 'string' ? done[id].slice(5) + ' · ' : ''}${m}m</span></li>`).join('')}
             </ul>
           </section>`).join('')}

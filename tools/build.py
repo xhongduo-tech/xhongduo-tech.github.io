@@ -163,10 +163,11 @@ def reading_minutes(text: str) -> int:
 # ───────────────────────── build ─────────────────────────
 
 REDIRECT = """<!doctype html><meta charset="utf-8"><title>moved</title>
-<meta http-equiv="refresh" content="0; url={base}/about/#checkin">
-<script>location.replace("{base}/about/" + (location.hash.replace(/^#d(\\d+)$/, "#day-$1") || "#checkin"))</script>
-<p>学习计划已并入 <a href="{base}/about/#checkin">About 的每日打卡</a>。</p>
+<meta http-equiv="refresh" content="0; url={base}{to}">
+<script>var h=location.hash.replace(/^#d(\\d+)$/, "#day-$1");location.replace("{base}{path}"+(h||"{frag}"))</script>
+<p>此页面已移动到 <a href="{base}{to}">{to}</a>。</p>
 """
+
 
 class Site:
     def __init__(self, check_only: bool = False):
@@ -191,10 +192,12 @@ class Site:
             site=self.cfg, base=self.base, book=self.bk, parts=self.parts,
             now=dt.datetime.now(dt.timezone.utc), build_year=dt.date.today().year,
         )
-        self.posts = self.load_posts()
+        self.articles = self.load_essays("articles")
+        self.projects = self.load_essays("projects")
         self.sections = [s for c in self.chapters for s in c.sections]
         for sec in self.sections:
-            sec.note = self.load_article(sec)
+            sec.note = self.load_section(sec)
+        self.home = self.load_home()
 
     # ---- helpers
     POINTS_PER_PAGE = 6  # 折合页码：每 6 个知识点约一页
@@ -205,7 +208,9 @@ class Site:
             part.pstart = n // self.POINTS_PER_PAGE + 1
             for ch in part.chapters:
                 ch.pstart = n // self.POINTS_PER_PAGE + 1
-                n += len(ch.points)
+                for sec in ch.sections:
+                    sec.pstart = n // self.POINTS_PER_PAGE + 1
+                    n += len(sec.points)
                 ch.pend = max(ch.pstart, (n - 1) // self.POINTS_PER_PAGE + 1)
                 ch.sources = parse_sources(ch.src) if ch.src else []
             part.pend = n and (n - 1) // self.POINTS_PER_PAGE + 1
@@ -225,9 +230,11 @@ class Site:
         self.write(rel, self.env.get_template(template).render(**ctx))
 
     # ---- content loaders
-    def load_posts(self) -> list[dict]:
-        posts = []
-        for path in sorted((CONTENT / "posts").glob("*.md")):
+    def load_essays(self, kind: str) -> list[dict]:
+        """content/articles（读论文）与 content/projects（做项目）：同一种 Markdown + front matter。"""
+        items = []
+        d = CONTENT / kind
+        for path in sorted(d.glob("*.md")) if d.exists() else []:
             meta, body = split_front_matter(path.read_text(encoding="utf-8"))
             if meta.get("draft"):
                 continue
@@ -237,7 +244,7 @@ class Site:
                 date = dt.date.fromisoformat(date)
             html_body, toc = render_markdown(body)
             html_body = annotate_code(body, html_body)
-            posts.append({
+            items.append({
                 "slug": slug, "title": meta["title"], "date": date,
                 "chapters": [str(c) for c in meta.get("chapters", [])],
                 "sha": hashlib.sha1(f"{slug}|{date}".encode()).hexdigest()[:7],
@@ -246,14 +253,35 @@ class Site:
                 "math": bool(meta.get("math")), "mermaid": bool(meta.get("mermaid")),
                 "html": html_body, "toc": toc, "minutes": reading_minutes(body),
                 "text": re.sub(r"\s+", " ", body)[:4000],
+                # 读论文：相关论文卡片
+                "papers": meta.get("papers", []),
+                # 做项目：状态 / 技术栈 / 仓库
+                "status": meta.get("status", "doing"), "stack": meta.get("stack", []), "repo": meta.get("repo", ""),
             })
-        posts.sort(key=lambda p: p["date"], reverse=True)
-        return posts
+        items.sort(key=lambda p: p["date"], reverse=True)
+        return items
 
-    DONE_BOX = ('<label class="done-box" title="学完这一点后打勾，进度会同步到打卡面板">'
-                '<input type="checkbox" data-pid="{pid}"><span>学完</span></label>')
+    def load_home(self) -> dict:
+        """content/pages/home.md：首页上的介绍（<!--checkin--> 之前）与说明（之后）。"""
+        path = CONTENT / "pages" / "home.md"
+        meta, body = split_front_matter(path.read_text(encoding="utf-8"))
+        intro_md, _, outro_md = body.partition("<!--checkin-->")
+        return {"intro": render_markdown(intro_md)[0], "outro": render_markdown(outro_md)[0] if outro_md.strip() else ""}
 
-    def load_article(self, sec) -> dict | None:
+    def capstones(self) -> list[dict]:
+        """书里 15.4 / 15.5 两章的每个「项目 N」小节 = 一个毕业项目。"""
+        out = []
+        for ch in self.chapters:
+            if ch.id in ("15.4", "15.5"):
+                for sec in ch.sections:
+                    out.append({"key": sec.label, "title": sec.title, "sec": sec, "chapter": ch,
+                                "goal": next((p.text for p in sec.points if p.text.startswith("目标")), "")})
+        return out
+
+    def labs_by_part(self) -> list[dict]:
+        return [{"part": pt, "labs": [c for c in pt.chapters if c.lab]} for pt in self.parts]
+
+    def load_section(self, sec) -> dict | None:
         """content/book/<章 slug>/<小节序号>.md → 这一节的正文。每个知识点对应一个 `## NN 标题 {#nNN}`。
         这就是全书唯一的一套内容：目录、章节页、打卡面板都链接到这里。"""
         ch = sec.chapter
@@ -269,19 +297,12 @@ class Site:
         if len(marks) != len(sec.points):
             print(f"  ⚠ {sec.label} 正文有 {len(marks)} 个知识点标题 (## NN … {{#nNN}})，大纲里有 {len(sec.points)} 个", file=sys.stderr)
 
-        def add_box(m: re.Match) -> str:  # 每个知识点标题右侧加一个「学完」打勾框
-            i = int(m.group(2)) - 1
-            if i >= len(sec.points):
-                return m.group(0)
-            return f'{m.group(1)}{self.DONE_BOX.format(pid=sec.points[i].id)}</h2>'
-
-        html_body = re.sub(r'(<h2 id="n(\d\d)">.*?)</h2>', add_box, html_body, flags=re.S)
         return {"html": html_body, "toc": toc, "meta": meta, "words": count_words(body),
                 "minutes": max(reading_minutes(body), 1), "text": re.sub(r"\s+", " ", body)[:4000]}
 
     def sec_url(self, sec) -> str:
-        """已撰写 → 小节页；未撰写 → 章节页里该小节的位置。"""
-        return self.url(f"/book/{sec.slug}/" if sec.note else f"/book/{sec.chapter.slug}/#s-{sec.index}")
+        """每一小节都有自己的页面：已撰写是正文，未撰写是大纲占位页。"""
+        return self.url(f"/book/{sec.slug}/")
 
     def written_ids(self, ch=None) -> list[str]:
         """已经有正文的知识点 id。"""
@@ -310,10 +331,10 @@ class Site:
         self.env.globals["total_pages"] = self.total_pages
         self.env.globals["sec_url"] = self.sec_url
 
-        # 首页
-        self.page("index.html", "home.html", posts=self.posts[:5], path="/")
+        # 首页：介绍 + 每日打卡（原 About 已并入这里）
+        self.page("index.html", "home.html", articles=self.articles[:4], projects=self.projects[:4], home=self.home, path="/")
 
-        # 书：目录 + 章节
+        # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
         self.page("book/index.html", "book_index.html", title="目录", path="/book/")
         for i, ch in enumerate(self.chapters):
             self.page(
@@ -323,46 +344,58 @@ class Site:
                 next=self.chapters[i + 1] if i + 1 < len(self.chapters) else None,
                 path=f"/book/{ch.slug}/",
                 days=sorted({p.day for p in ch.points}),
-                related=[p for p in self.posts if ch.id in p["chapters"]],
+                related=[p for p in self.articles if ch.id in p["chapters"]],
             )
-
-        # 小节正文页
         for i, sec in enumerate(self.sections):
-            if not sec.note:
-                continue
             ch = sec.chapter
+            note = sec.note
             self.page(
                 f"book/{sec.slug}/index.html", "section.html",
-                title=f"{sec.label} {sec.title}", chapter=ch, sec=sec, note=sec.note,
+                title=f"{sec.label} {sec.title}", chapter=ch, sec=sec, note=note,
                 prev_s=self.sections[i - 1] if i else None,
                 next_s=self.sections[i + 1] if i + 1 < len(self.sections) else None,
                 path=f"/book/{sec.slug}/",
                 day=sec.points[0].day if sec.points else 0,
+                math=bool(note and note["meta"].get("math", True)),
+                mermaid=bool(note and note["meta"].get("mermaid", False)),
+                noindex=note is None,
             )
 
-        # 旧的 /plan/ 已并入 About 的打卡面板：保留一个跳转页，避免旧链接 404
-        self.write("plan/index.html", REDIRECT.format(base=self.base))
+        # 旧地址保留跳转，避免旧链接 404：/plan/ /about/ → 首页打卡；/posts/ → /article/
+        for old, to, frag in (("plan", "/", "#checkin"), ("about", "/", "#checkin"), ("posts", "/article/", "")):
+            self.write(f"{old}/index.html", REDIRECT.format(base=self.base, to=to + frag, path=to, frag=frag))
+        for p in self.articles:
+            to = f"/article/{p['slug']}/"
+            self.write(f"posts/{p['slug']}/index.html", REDIRECT.format(base=self.base, to=to, path=to, frag=""))
 
-        # 博客
-        self.page("posts/index.html", "posts.html", title="文章", all_posts=self.posts, path="/posts/")
-        for i, p in enumerate(self.posts):
+        # 读论文
+        self.page("article/index.html", "articles.html", title="读论文", items=self.articles, path="/article/")
+        for i, p in enumerate(self.articles):
             self.page(
-                f"posts/{p['slug']}/index.html", "post.html", title=p["title"], post=p,
-                prev=self.posts[i + 1] if i + 1 < len(self.posts) else None,
-                next=self.posts[i - 1] if i else None,
-                path=f"/posts/{p['slug']}/",
+                f"article/{p['slug']}/index.html", "article.html", title=p["title"], post=p,
+                prev=self.articles[i + 1] if i + 1 < len(self.articles) else None,
+                next=self.articles[i - 1] if i else None,
+                path=f"/article/{p['slug']}/",
                 related=[c for c in self.chapters if c.id in p["chapters"]],
             )
 
-        # 独立页面
+        # 做项目：我的项目 + 毕业项目（取自书中 15.4/15.5）+ 章末实验
+        self.page("project/index.html", "projects.html", title="做项目", items=self.projects,
+                  capstones=self.capstones(), labs=self.labs_by_part(), path="/project/")
+        for i, p in enumerate(self.projects):
+            self.page(
+                f"project/{p['slug']}/index.html", "project.html", title=p["title"], post=p,
+                path=f"/project/{p['slug']}/",
+                related=[c for c in self.chapters if c.id in p["chapters"]],
+            )
+
+        # 其他独立页面（home.md 已用于首页）
         for path in (CONTENT / "pages").glob("*.md"):
+            if path.stem == "home":
+                continue
             meta, body = split_front_matter(path.read_text(encoding="utf-8"))
-            layout = meta.get("layout", "page")
-            intro_md, _, outro_md = body.partition("<!--checkin-->")
-            body_html, toc = render_markdown(intro_md)
-            outro_html, _ = render_markdown(outro_md) if outro_md.strip() else ("", [])
-            self.page(f"{path.stem}/index.html", f"{layout}.html", title=meta["title"],
-                      body=body_html, outro=outro_html, toc=toc, path=f"/{path.stem}/")
+            body_html, toc = render_markdown(body)
+            self.page(f"{path.stem}/index.html", "page.html", title=meta["title"], body=body_html, toc=toc, path=f"/{path.stem}/")
         self.page("404.html", "404.html", title="404", path="/404.html")
 
         # 机器可读产物
@@ -373,7 +406,7 @@ class Site:
         self.write("sitemap.xml", self.sitemap())
         self.write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {self.cfg['url']}/sitemap.xml\n")
         self.write(".nojekyll", "")
-        print(f"built → {DIST}  | {st} | posts={len(self.posts)} written={st['written']}/{st['sections']} sections")
+        print(f"built → {DIST}  | {st} | articles={len(self.articles)} projects={len(self.projects)} written={st['written']}/{st['sections']} sections")
 
     def syntax_css(self) -> str:
         light = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
@@ -381,7 +414,7 @@ class Site:
         return f"/* generated */\n{light}\n{dark}\n"
 
     def plan(self) -> dict:
-        """About 页打卡面板的数据：目录结构 + 每天要完成的知识点（与大纲逐点对应）。"""
+        """首页打卡面板的数据：目录结构 + 每天要完成的知识点（与大纲逐点对应）。"""
         weeks = [self.days[i:i + 5] for i in range(0, len(self.days), 5)]
         wk_titles = []
         for wk in weeks:
@@ -420,23 +453,23 @@ class Site:
         for c in self.chapters:
             idx.append({"t": f"{c.id} {c.title}", "u": self.url(f"/book/{c.slug}/"), "k": "章", "s": c.part.title})
             for s in c.sections:
-                if s.note:
-                    idx.append({"t": f"{s.label} {s.title}", "u": self.url(f"/book/{s.slug}/"), "k": "节",
-                                "s": f"{c.id} {c.title}", "x": s.note["text"][:160]})
-                for p in s.points:
-                    n = s.points.index(p) + 1
-                    u = f"/book/{s.slug}/#n{n:02d}" if s.note else f"/book/{c.slug}/#p-{p.id}"
-                    idx.append({"t": p.text, "u": self.url(u), "k": "点",
+                idx.append({"t": f"{s.label} {s.title}", "u": self.url(f"/book/{s.slug}/"), "k": "节",
+                            "s": f"{c.id} {c.title}" + ("" if s.note else " · 待撰写"), "x": s.note["text"][:160] if s.note else ""})
+                for n, p in enumerate(s.points, 1):
+                    idx.append({"t": p.text, "u": self.url(f"/book/{s.slug}/#n{n:02d}"), "k": "点",
                                 "s": f"{c.id} {c.title} › {s.title}"})
-        for p in self.posts:
-            idx.append({"t": p["title"], "u": self.url(f"/posts/{p['slug']}/"), "k": "文",
+        for p in self.articles:
+            idx.append({"t": p["title"], "u": self.url(f"/article/{p['slug']}/"), "k": "论文",
                         "s": " ".join(p["tags"]), "x": p["summary"]})
+        for p in self.projects:
+            idx.append({"t": p["title"], "u": self.url(f"/project/{p['slug']}/"), "k": "项目",
+                        "s": " ".join(p["tags"] + p["stack"]), "x": p["summary"]})
         return idx
 
     def feed(self) -> str:
         items = []
-        for p in self.posts[:20]:
-            link = f"{self.cfg['url']}/posts/{p['slug']}/"
+        for p in self.articles[:20]:
+            link = f"{self.cfg['url']}/article/{p['slug']}/"
             pub = format_datetime(dt.datetime.combine(p["date"], dt.time(), tzinfo=dt.timezone.utc))
             items.append(
                 f"<item><title>{html.escape(p['title'])}</title><link>{link}</link><guid>{link}</guid>"
@@ -451,11 +484,12 @@ class Site:
 
     def sitemap(self) -> str:
         base = self.cfg["url"]
-        urls = ["/", "/book/", "/posts/"]
+        urls = ["/", "/book/", "/article/", "/project/"]
         urls += [f"/book/{c.slug}/" for c in self.chapters]
         urls += [f"/book/{s.slug}/" for s in self.sections if s.note]
-        urls += [f"/posts/{p['slug']}/" for p in self.posts]
-        urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md")]
+        urls += [f"/article/{p['slug']}/" for p in self.articles]
+        urls += [f"/project/{p['slug']}/" for p in self.projects]
+        urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md") if p.stem != "home"]
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
         return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 

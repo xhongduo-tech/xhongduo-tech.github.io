@@ -5,6 +5,15 @@ tags: [inference, attention, math]
 summary: 一个不到 40 行的 Python 脚本，把「上下文变长到底贵在哪」变成可以对账的数字：同样 128K 上下文，KV 可以从 40 GiB 一路降到个位数。
 math: true
 chapters: ["5.10", "9.10"]
+papers:
+  - title: "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints"
+    authors: Ainslie et al.
+    venue: EMNLP 2023
+    url: https://arxiv.org/abs/2305.13245
+  - title: "DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model"
+    authors: DeepSeek-AI
+    venue: arXiv 2024
+    url: https://arxiv.org/abs/2405.04434
 ---
 长上下文推理的第一堵墙不是算力，是 **KV cache 占的显存**。2026 年的前沿开源模型几乎都在这一件事上做文章：稀疏、压缩、线性混合、滑窗……每一种路线省的是同一个量。本文把这个量算清楚。
 

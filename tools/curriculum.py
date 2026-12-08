@@ -52,6 +52,7 @@ class Section:
     points: list = field(default_factory=list)
     chapter: "Chapter" = field(repr=False, default=None)
     note: dict | None = field(repr=False, default=None)   # 这一节的正文（build.py 填充；None = 待撰写）
+    pstart: int = 0      # 折合页码（build.py 填充）
 
     @property
     def label(self) -> str:

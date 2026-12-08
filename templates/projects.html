@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set page_kind = "project" %}
+{% block main %}
+<header class="sect-head">
+  <h1 class="h-mono">project <span class="muted">/ 做项目</span></h1>
+  <p class="lead">书读完一章，就动手做一个实验；读完整本，再用毕业项目把所有知识串起来。进度保存在本机浏览器。</p>
+</header>
+
+<section class="panel" id="mine">
+  <h2 class="h-mono">我的项目 <span class="muted">/ 做过的、在做的</span></h2>
+  {% if items %}
+  <ul class="pcards">
+    {% for p in items %}
+    <li class="pcard">
+      <a href="{{ base }}/project/{{ p.slug }}/"><b>{{ p.title }}</b></a>
+      <span class="status s-{{ p.status }}">{{ {'idea': '想法', 'doing': '进行中', 'done': '已完成'}.get(p.status, p.status) }}</span>
+      <p class="small">{{ p.summary }}</p>
+      <div class="stack">{% for t in p.stack %}<span class="tg">{{ t }}</span>{% endfor %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">还没有记录。做完下面任意一个毕业项目或章末实验，在 <code>content/projects/&lt;名字&gt;.md</code> 里写一页复盘（目标、设计、结果、失败案例、下一步），它就会出现在这里。</p>
+  {% endif %}
+</section>
+
+<section class="panel" id="capstones">
+  <h2 class="h-mono">毕业项目 <span class="muted">/ 来自书中第 15.4、15.5 节 · <span id="cap-count">0</span>/{{ capstones|length }} 已完成</span></h2>
+  <ul class="pcards" id="cap-list">
+    {% for c in capstones %}
+    <li class="pcard" data-cap="{{ c.key }}">
+      <div class="phead"><span class="cid">{{ c.key }}</span>
+        <a href="{{ base }}/book/{{ c.sec.slug }}/"><b>{{ c.title }}</b></a>
+        <button type="button" class="status s-todo" data-status-btn title="点击切换：未开始 → 进行中 → 已完成">未开始</button></div>
+      {% if c.goal %}<p class="small">{{ c.goal }}</p>{% endif %}
+      <ul class="steps small">{% for p in c.sec.points if not p.text.startswith('目标') %}<li>{{ p.text }}</li>{% endfor %}</ul>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="panel" id="labs">
+  <h2 class="h-mono">章末实验 <span class="muted">/ 每章一个，约 60 分钟 · <span id="lab-count">0</span>/{{ labs|map(attribute='labs')|map('length')|sum }} 已完成</span></h2>
+  {% for g in labs %}
+  {% if g.labs %}
+  <details class="labgroup" {% if loop.first %}open{% endif %}>
+    <summary><span class="idx">{{ '%02d' % g.part.no }}</span> {{ g.part.title }} <span class="muted small">({{ g.labs|length }})</span></summary>
+    <ul class="labs">
+      {% for ch in g.labs %}
+      <li><label><input type="checkbox" data-lab="{{ ch.id }}" aria-label="标记完成"><span class="lab-t"><a class="cid" href="{{ base }}/book/{{ ch.slug }}/">{{ ch.id }}</a> {{ ch.lab }}</span></label></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ base }}/static/js/projects.js" defer></script>{% endblock %}

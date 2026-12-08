@@ -6,11 +6,13 @@
 ## 特性
 
 - **大纲即数据**：`content/curriculum/*.md` 是唯一事实来源（同一 Part 可拆成 `05-*.md` + `05b-*.md` 多个文件，按文件名合并）。每个 `- 知识点` 自动生成章节页复选框、搜索索引条目、打卡点阵中的一个点和学习计划中的时间块。
-- **真正的书**：`/book/` 是封面 + 印刷风目录（罗马数字部分号、点线引导、折合页码）；章节页是带页眉页脚的书页，带「2026」标记的章写明核对日期与参考资料。
+- **真正的书**：`/book/` 是封面 + 印刷风目录（罗马数字部分号、点线引导、折合页码）；点进一章是**章首页**（章名、学完能做到、带页码的小节目录），点进一节是**书页**（页眉、页脚、页码、上一节/下一节）。读书时**没有任何打勾、进度条**，纯阅读；还没写的小节也有页面，显示大纲和“待撰写”。
 - **自动排期**：按章节 `pace`（分钟/点）与单点 `~N` 覆盖，把知识点顺序装入「天」（每天 4h 学 + 1h 动手），每 5 天一周。
-- **每日打卡**：About 页的三张点阵图——学习日矩阵（218 天）、真实日期热力图、知识点点阵（逐点对应目录）；当天任务面板可逐点勾选或一键打卡；纯前端 `localStorage`，支持导出 / 导入 JSON；设置开始日期后可对账「落后 / 领先」（周末自动跳过）。旧的 `/plan/` 会跳转到这里。
-- **全站搜索**：`/` 或 `Ctrl/⌘+K`，客户端检索全部知识点、章节与文章。
-- **博客（终端风）**：`/posts/` 是 `ls -lt | grep` 风格的列表（j/k 移动、f 过滤）；文章页带 git-log 式元信息、阅读进度、代码语言标签、TL;DR 与相关章节反链（front matter 里写 `chapters: ["5.10"]`）。
+- **每日打卡**：首页（原 About 已并入）的三张点阵图——学习日矩阵（218 天）、真实日期热力图、知识点点阵（逐点对应目录）；当天任务面板可逐点勾选或一键打卡；纯前端 `localStorage`，支持导出 / 导入 JSON；设置开始日期后可对账「落后 / 领先」（周末自动跳过）。旧的 `/plan/`、`/about/` 会跳转到首页。
+- **全站搜索**：`/` 或 `Ctrl/⌘+K`，客户端检索全部知识点、章节、论文笔记与项目。
+- **三个入口**：`book`（读书）、`article`（读论文）、`project`（做项目），首页 `/` 同时承担介绍与每日打卡。
+- **读论文**：`/article/` 是 `ls -lt | grep` 风格的列表（j/k 移动、f 过滤）；笔记页带 git-log 式元信息、**论文卡片**（front matter 的 `papers`）、阅读进度、TL;DR 与相关章节反链（`chapters: ["5.10"]`）。
+- **做项目**：`/project/` 汇总三类东西——你自己的项目记录（`content/projects/*.md`，带状态/技术栈/仓库）、书中 15.4/15.5 的毕业项目（可标记 未开始/进行中/已完成）、142 个章末实验（可勾选）。这些状态存在本机浏览器。
 - **一套内容**：大纲里的每一小节就是书里的一篇文章，写在 `content/book/<章>/<序号>.md`；目录、章节页、打卡面板里的知识点都是链接，直达文章对应位置。文章支持 KaTeX 公式、内联 SVG 图（可逐步动画）、可拖动的小实验、公式分步高亮、可折叠的「深入」块，代码由 `tools/verify_notes.py` 实跑校验。写作规范见 `docs/WRITING_STANDARD.md`。
 - **零运行时依赖**：无框架、无打包器、无第三方统计；明暗主题；RSS、sitemap、404。
 - **构建与发布**：Python 静态生成器 + GitHub Actions → GitHub Pages。
@@ -22,9 +24,10 @@
 ├── content/
 │   ├── curriculum/    # 全书大纲（00-meta.md … 15b-projects-2026.md）
 │   ├── book/          # 书的正文：<章 slug>/<小节序号>.md + figs/*.svg（1-1/1.md = 1.1.1）
+│   ├── articles/      # 读论文：论文笔记 YYYY-MM-DD-slug.md
+│   ├── projects/      # 做项目：项目记录 <slug>.md
 │   ├── drafts/        # 暂不发布的草稿
-│   ├── posts/         # 博客文章 YYYY-MM-DD-slug.md
-│   └── pages/         # 独立页面（about …）
+│   └── pages/         # home.md = 首页上的介绍与说明
 ├── templates/         # Jinja2 模板
 ├── static/            # CSS / JS
 ├── tools/
@@ -67,7 +70,8 @@ subtitle: 一句话
 
 ## 写作
 
-- 新文章：`content/posts/2026-01-01-title.md`，front matter 含 `title / date / tags / summary`，需要公式加 `math: true`，需要流程图加 `mermaid: true`，`chapters: ["5.10"]` 关联书中章节。
+- 论文笔记：`content/articles/2026-01-01-title.md`，front matter 含 `title / date / tags / summary / papers`（`title / authors / venue / url`），需要公式加 `math: true`，需要流程图加 `mermaid: true`，`chapters: ["5.10"]` 关联书中章节。
+- 项目记录：`content/projects/<slug>.md`，front matter 含 `title / date / status（idea|doing|done）/ summary / stack / repo / chapters`。
 - 书的正文：`content/book/<章 id 用 - 连接>/<小节序号>.md`，例如 1.1.1 → `content/book/1-1/1.md`；每个知识点对应一个 `## NN 标题 {#nNN}`，写完后运行 `python tools/verify_notes.py --write` 填充真实输出。
 - 节奏参数在 `site.yml` 的 `book:` 下修改，重新构建后计划自动重排。
 

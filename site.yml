@@ -1,6 +1,6 @@
 title: xhongduo
-tagline: 把博客写成一本书 —— 大模型，从零到前沿
-description: xhongduo 的技术博客：一本按「每天 5 小时 × 每周 5 天」排布的大模型全景学习手册，正文与大纲是同一套内容，另有独立的技术随笔。
+tagline: 读书 · 读论文 · 做项目 —— 大模型，从零到前沿
+description: xhongduo：读书、读论文、做项目——一本按「每天 5 小时 × 每周 5 天」排布的大模型全景学习手册，配套论文笔记与项目实践。
 url: https://xhongduo-tech.github.io
 base_path: ""          # 用户站点部署在根路径；本地预览时保持为空即可
 author: Hongduo

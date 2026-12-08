@@ -1,9 +1,7 @@
 {% extends "base.html" %}
 {% set page_kind = "chapter" %}
-{% set math = note.meta.get('math', true) %}
-{% set mermaid = note.meta.get('mermaid', false) %}
 {% block body %}
-<div class="layout" data-chapter="{{ chapter.slug }}">
+<div class="layout" data-chapter="{{ sec.slug }}" data-title="{{ sec.label }} {{ sec.title }}">
   {% include "_sidebar.html" %}
 
   <main id="main" class="chapter">
@@ -15,44 +13,43 @@
       <nav class="crumbs" aria-label="面包屑">
         <a href="{{ base }}/book/">目录</a> / <a href="{{ base }}/book/{{ chapter.slug }}/">{{ chapter.id }} {{ chapter.title }}</a>
       </nav>
-      <header class="ch-open">
-        <div class="ch-label">第 {{ sec.label }} 节{% if note.meta.get('ran') %}<span class="stamp" title="文中全部代码均已实际运行，输出为真实输出">代码已实跑</span>{% endif %}</div>
+      <header class="ch-open book-open">
+        <div class="ch-label">第 {{ sec.label }} 节{% if note and note.meta.get('ran') %}<span class="stamp" title="文中全部代码均已实际运行，输出为真实输出">代码已实跑</span>{% endif %}{% if not note %}<span class="stamp todo" title="这一节还在写作中，目前只有大纲">待撰写</span>{% endif %}</div>
         <h1>{{ sec.title }}</h1>
+        <div class="orn" aria-hidden="true">❦</div>
         <ul class="facts">
-          <li><b>{{ sec.points|length }}</b> 知识点</li>
-          <li>阅读约 <b>{{ note.minutes }}</b> 分钟</li>
-          <li>计划 <b>{{ sec.minutes }}</b> 分钟</li>
-          <li>打卡 <a href="{{ base }}/about/#day-{{ day }}">Day {{ day }}</a></li>
-          {% if note.meta.get('ran') %}<li>环境 {{ note.meta.ran }}</li>{% endif %}
-          <li class="chapter-pct"><span id="chapter-pct">0%</span> 完成</li>
+          <li>p.{{ sec.pstart }}</li>
+          <li>{{ sec.points|length }} 个知识点</li>
+          {% if note %}<li>阅读约 {{ note.minutes }} 分钟</li>{% endif %}
+          {% if note and note.meta.get('ran') %}<li>{{ note.meta.ran }}</li>{% endif %}
         </ul>
-        <div class="progress"><i id="chapter-bar"></i></div>
       </header>
 
+      {% if note %}
       {% if note.meta.get('prereq') %}<p class="prereq"><b>先修</b>{{ note.meta.prereq }}</p>{% endif %}
-
-      <section class="sec checklist" data-section>
-        <h2>本节目录 <span class="meta"><span data-sec-count>0</span>/{{ sec.points|length }}</span></h2>
-        <ul class="points">
-          {% for p in sec.points %}
-          <li id="p-{{ p.id }}">
-            <input type="checkbox" id="c-{{ p.id }}" data-pid="{{ p.id }}" aria-label="标记完成">
-            <a class="pt" href="#n{{ '%02d' % loop.index }}"><span class="n">{{ '%02d' % loop.index }}</span>{{ p.text }}</a>
-            <span class="min">{{ p.minutes }}m</span>
-          </li>
-          {% endfor %}
-        </ul>
-        <div class="toolbar">
-          <button type="button" class="btn-ghost" id="check-all">全部读完，一键打卡</button>
-          <button type="button" class="btn-ghost" id="uncheck-all">清除本节进度</button>
-        </div>
-      </section>
-
+      <nav class="sec-summary" aria-label="本节要点">
+        <b>本节要点</b>
+        <ol>{% for p in sec.points %}<li><a href="#n{{ '%02d' % loop.index }}">{{ p.text }}</a></li>{% endfor %}</ol>
+      </nav>
       <section class="notes prose" id="notes">
         {{ note.html|safe }}
       </section>
+      {% else %}
+      <section class="notes prose todo-page" id="notes">
+        <p class="todo-note"><b>这一节还在写作中。</b>下面是它的大纲：写成正文时，每个要点会展开为一个小节，配图、可交互的小实验和实跑的代码。</p>
+        <ol class="outline">
+          {% for p in sec.points %}<li id="n{{ '%02d' % loop.index }}">{{ p.text }}</li>{% endfor %}
+        </ol>
+        <p class="muted small">章目录：<a href="{{ base }}/book/{{ chapter.slug }}/">{{ chapter.id }} {{ chapter.title }}</a>。</p>
+      </section>
+      {% endif %}
 
-      <div class="folio" aria-hidden="true">— {{ sec.label }} —</div>
+      <aside class="endcheck">
+        <span>读完这一节，去首页给 <b>Day {{ day }}</b> 的任务打卡。</span>
+        <a class="btn btn-alt" href="{{ base }}/#day-{{ day }}">去打卡 →</a>
+      </aside>
+
+      <div class="folio" aria-hidden="true">— {{ sec.pstart }} —</div>
     </article>
 
     <nav class="pager" aria-label="上下节">
@@ -65,12 +62,16 @@
     <div class="rail-in">
       <div class="rail-title">本节</div>
       <ul>
+        {% if note %}
         {% for t in note.toc %}
         <li><a href="#{{ t.id }}">{{ t.name }}</a></li>
         {% endfor %}
+        {% else %}
+        {% for p in sec.points %}<li><a href="#n{{ '%02d' % loop.index }}">{{ p.text }}</a></li>{% endfor %}
+        {% endif %}
       </ul>
     </div>
   </aside>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ base }}/static/js/widgets.js" defer></script>{% endblock %}
+{% block scripts %}{% if note %}<script src="{{ base }}/static/js/widgets.js" defer></script>{% endif %}{% endblock %}

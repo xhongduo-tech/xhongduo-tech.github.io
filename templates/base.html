@@ -6,6 +6,7 @@
 <title>{% if title %}{{ title }} · {% endif %}{{ site.title }}</title>
 <meta name="description" content="{{ description or site.description }}">
 <meta name="color-scheme" content="dark light">
+{% if noindex %}<meta name="robots" content="noindex">{% endif %}
 <link rel="canonical" href="{{ site.url }}{{ path }}">
 <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ base }}/feed.xml">
 <meta property="og:title" content="{{ title or site.title }}">
@@ -28,12 +29,12 @@
 <a class="skip" href="#main">跳到正文</a>
 <header class="topbar">
   <a class="brand" href="{{ base }}/" aria-label="{{ site.title }} 首页">
-    <span class="prompt">~/</span><span class="brand-name">{{ site.title }}</span><span class="cursor" aria-hidden="true">_</span>
+    <span class="prompt">~/</span><span class="brand-name">{{ site.title }}</span><span class="cursor" aria-hidden="true">_</span><span class="nav-dot" id="nav-dot" hidden title="今天还有任务未打卡"></span>
   </a>
   <nav class="nav" aria-label="主导航">
     <a href="{{ base }}/book/" {% if path.startswith('/book') %}aria-current="page"{% endif %}>book</a>
-    <a href="{{ base }}/posts/" {% if path.startswith('/posts') %}aria-current="page"{% endif %}>posts</a>
-    <a href="{{ base }}/about/" {% if path.startswith('/about') %}aria-current="page"{% endif %}>about<span class="nav-dot" id="nav-dot" hidden title="今天还有任务未打卡"></span></a>
+    <a href="{{ base }}/article/" {% if path.startswith('/article') %}aria-current="page"{% endif %}>article</a>
+    <a href="{{ base }}/project/" {% if path.startswith('/project') %}aria-current="page"{% endif %}>project</a>
   </nav>
   <div class="tools">
     <button class="btn-ghost" id="open-search" type="button" aria-label="搜索 (按 / 或 Ctrl+K)">
@@ -50,13 +51,13 @@
 <footer class="footer">
   <div class="wrap-wide footer-in">
     <span>© {{ build_year }} {{ site.author }} · 用 <code>tools/build.py</code> 构建</span>
-    <span><a href="{{ site.repo }}">source</a> · <a href="{{ base }}/feed.xml">rss</a> · <a href="{{ base }}/about/#backup">backup progress</a></span>
+    <span><a href="{{ site.repo }}">source</a> · <a href="{{ base }}/feed.xml">rss</a> · <a href="{{ base }}/#backup">backup progress</a></span>
   </div>
 </footer>
 
 <div id="search" class="search" hidden role="dialog" aria-modal="true" aria-label="搜索">
   <div class="search-box">
-    <input id="search-input" type="search" placeholder="搜索 {{ stats.points }} 个知识点 / 章节 / 文章…" autocomplete="off" spellcheck="false">
+    <input id="search-input" type="search" placeholder="搜索 {{ stats.points }} 个知识点 / 章节 / 论文 / 项目…" autocomplete="off" spellcheck="false">
     <ul id="search-results" role="listbox"></ul>
     <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭</div>
   </div>

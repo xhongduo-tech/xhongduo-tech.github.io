@@ -30,12 +30,10 @@
       <dt>进度</dt><dd>已写成正文 <b>{{ stats.written }}</b> / {{ stats.sections }} 节；其余小节先给大纲，逐步补全</dd>
       <dt>页码</dt><dd>折合页码：每 {{ 6 }} 个知识点约一页，仅用于定位</dd>
     </dl>
-    <div class="progress overall"><i id="overall-bar"></i></div>
-    <p class="muted small" id="overall-text">进度保存在本机浏览器。</p>
     <div class="cta">
       <a class="btn" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/" id="open-book">翻开第一章 →</a>
       <a class="btn btn-alt" id="continue" href="#" hidden>继续阅读</a>
-      <a class="btn btn-alt" href="{{ base }}/about/#checkin">每日打卡</a>
+      <a class="btn btn-alt" href="{{ base }}/#checkin">每日打卡</a>
     </div>
     {% if fresh %}
     <details class="newbox">
@@ -59,7 +57,6 @@
         {% for ch in part.chapters %}
         <li data-chapter="{{ ch.slug }}">
           <a href="{{ base }}/book/{{ ch.slug }}/">
-            <span class="mk" data-mk-for="{{ ch.slug }}" aria-hidden="true">○</span>
             <span class="cn">{{ ch.id }}</span>
             <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">✎{{ w }}/{{ ch.sections|length }}</sup>{% endif %}</span>
             <span class="lead-dots" aria-hidden="true"></span>
@@ -71,6 +68,6 @@
     </div>
     {% endfor %}
   </div>
-  <footer class="toc-foot">○ 未读 · ◐ 在读 · ● 读完　|　页码为折合页码　|　<sup class="tag-new">2026</sup> 本版新增或重写　|　<sup class="tag-wr">✎</sup> 已写成正文的小节数</footer>
+  <footer class="toc-foot">页码为折合页码　|　<sup class="tag-new">2026</sup> 本版新增或重写　|　<sup class="tag-wr">✎</sup> 已写成正文的小节数</footer>
 </section>
 {% endblock %}

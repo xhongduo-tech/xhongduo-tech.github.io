@@ -5,55 +5,96 @@
   <pre class="term" aria-label="终端风格简介"><span class="c-dim">$</span> cat README.md
 <span class="c-hl">{{ book.title }} — {{ book.subtitle }}</span>
 
-把博客当作一本书。<br>
-{{ stats.points }} 个知识点 · {{ stats.chapters }} 章 · {{ stats.parts }} 部分
-每天 5 小时 × 每周 5 天  →  约 <span class="c-hl">{{ stats.weeks }} 周</span> 学完大模型全栈
+读书、读论文、做项目：三件事，一个循环。
+{{ stats.points }} 个知识点 · {{ stats.chapters }} 章 · 每天 5 小时 × 每周 5 天  →  约 <span class="c-hl">{{ stats.weeks }} 周</span>
 <span class="c-dim">$</span> <span class="cursor">_</span></pre>
-  <div class="cta">
-    <a class="btn" href="{{ base }}/book/">翻开这本书 →</a>
-    <a class="btn btn-alt" href="{{ base }}/about/#checkin">每日打卡</a>
-    <a class="btn btn-alt" href="{{ base }}/posts/">文章</a>
+  <div class="trio">
+    <a class="trio-card" href="{{ base }}/book/"><b>book</b><span>读书</span><em>按目录从简到深，一章一章读下去</em></a>
+    <a class="trio-card" href="{{ base }}/article/"><b>article</b><span>读论文</span><em>把关键论文读透，写成笔记</em></a>
+    <a class="trio-card" href="{{ base }}/project/"><b>project</b><span>做项目</span><em>每章一个实验，最后六个毕业项目</em></a>
+  </div>
+  <div class="about-intro prose">{{ home.intro|safe }}</div>
+</section>
+
+<section id="checkin" class="checkin">
+  <h2 class="h-mono">每日打卡 <span class="muted">/ check-in</span></h2>
+  <p class="lead">每个点代表目录里的一个知识点——全书共 <b>{{ stats.points }}</b> 个，一点不多、一点不少，与 <a href="{{ base }}/book/">目录</a> 逐点对应。勾选即打卡，进度保存在本机浏览器。</p>
+  <p class="muted" id="ck-status">加载打卡数据…</p>
+  <noscript><p class="muted">打卡面板需要 JavaScript。</p></noscript>
+
+  <div data-ck-body hidden>
+    <div class="grid-stats" id="ck-stats" aria-live="polite"></div>
+
+    <figure class="mx">
+      <figcaption><b>学习日矩阵</b> <span class="muted">· {{ stats.days }} 天，每列一周、每行一个工作日 · 点击查看当天任务</span></figcaption>
+      <div class="mx-scroll">
+        <div class="mx-axis" id="ck-days-axis" aria-hidden="true"></div>
+        <div class="mx-body">
+          <div class="mx-rows" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span></div>
+          <div class="mx-grid days" id="ck-days"></div>
+        </div>
+      </div>
+      <div class="legend"><span>少</span><i class="cell l0"></i><i class="cell l1"></i><i class="cell l2"></i><i class="cell l3"></i><i class="cell l4"></i><span>多</span>
+        <i class="cell today legend-mark"></i><span>今天</span><i class="cell late legend-mark"></i><span>落下的</span></div>
+    </figure>
+
+    <section id="day-panel" class="panel day-panel"><div id="ck-panel"></div></section>
+
+    <figure class="mx">
+      <figcaption><b>打卡日历</b> <span class="muted">· 最近 53 周，每格是当天勾选的知识点数</span></figcaption>
+      <div class="mx-scroll">
+        <div class="mx-axis months" id="ck-cal-months" aria-hidden="true"></div>
+        <div class="mx-body">
+          <div class="mx-rows cal" aria-hidden="true"><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div>
+          <div class="mx-grid cal" id="ck-cal"></div>
+        </div>
+      </div>
+    </figure>
+
+    <figure class="mx">
+      <figcaption><b>知识点点阵</b> <span class="muted">· {{ stats.points }} 个点，一行一章，按目录顺序 · 悬停看原文，点击跳到当天</span>
+        <button type="button" class="btn-ghost" id="expand-all">全部展开</button></figcaption>
+      <div id="ck-points" class="pmx"></div>
+      <div class="legend"><i class="dot on"></i><span>已完成</span><i class="dot"></i><span>未完成</span><i class="dot wr"></i><span>已写成正文</span><i class="dot late"></i><span>应已完成</span><i class="dot cur"></i><span>所选日</span><span class="clabel new" style="margin-left:.6rem">2026</span><span>= 本版新增 / 重写的章</span></div>
+    </figure>
+    <div id="ck-tip" class="tip" hidden></div>
+
+    <section class="panel" id="start">
+      <h2 class="h-mono">开始日期</h2>
+      <div class="row">
+        <label for="start-date">从哪天开始（周一最佳）</label>
+        <input id="start-date" type="date">
+        <button class="btn" id="save-start" type="button">保存</button>
+        <button class="btn-ghost" id="clear-start" type="button">清除</button>
+      </div>
+      <p class="muted small" id="start-info"></p>
+    </section>
+
+    <section class="panel" id="backup">
+      <h2 class="h-mono">进度备份</h2>
+      <p class="muted small">进度只保存在当前浏览器的 localStorage。换设备或清缓存前请导出。</p>
+      <div class="row">
+        <button class="btn" id="export" type="button">导出 JSON</button>
+        <label class="btn btn-alt" for="import">导入 JSON</label><input id="import" type="file" accept="application/json" hidden>
+        <button class="btn-ghost danger" id="reset" type="button">清空全部进度</button>
+      </div>
+      <p class="small" id="ck-orphans" hidden><span class="muted">有 <b id="ck-orphans-n">0</b> 条历史记录对应的知识点已从目录中移除（大纲修订造成）。</span>
+        <button class="btn-ghost" id="ck-orphans-clear" type="button">清理</button></p>
+    </section>
   </div>
 </section>
 
-<section class="grid-stats" aria-label="统计">
-  <div class="stat"><b>{{ stats.points }}</b><span>知识点</span></div>
-  <div class="stat"><b>{{ stats.chapters }}</b><span>章</span></div>
-  <div class="stat"><b>{{ stats.hours }}h</b><span>预计学习时长</span></div>
-  <div class="stat"><b>{{ stats.days }}</b><span>学习日 / {{ stats.weeks }} 周</span></div>
-</section>
 
-<section id="today" class="panel" hidden>
-  <h2 class="h-mono">今日任务</h2>
-  <div id="today-body"></div>
-</section>
-
-<section class="panel">
-  <h2 class="h-mono">路线 <span class="muted">/ 从简到深</span></h2>
-  <div class="progress overall"><i id="overall-bar"></i></div>
-  <p class="muted small" id="overall-text">进度保存在本机浏览器；可在 About 的打卡面板导出备份。</p>
-  <ol class="roadmap">
-    {% for part in parts %}
-    <li>
-      <span class="idx">{{ '%02d' % part.no }}</span>
-      <div>
-        <a href="{{ base }}/book/#part-{{ part.no }}">{{ part.title }}</a>
-        <div class="muted small">{{ part.subtitle }}</div>
-      </div>
-      <span class="meta">{{ part.points|length }} 点 · {{ part.minutes|hours }}h</span>
-    </li>
-    {% endfor %}
-  </ol>
-</section>
-
-{% if posts %}
-<section class="panel">
-  <h2 class="h-mono">最近文章</h2>
+{% if articles or projects %}
+<section class="panel latest">
+  <h2 class="h-mono">最近更新</h2>
   <ul class="postlist">
-    {% for p in posts %}
-    <li><time datetime="{{ p.date }}">{{ p.date }}</time><a href="{{ base }}/posts/{{ p.slug }}/">{{ p.title }}</a></li>
-    {% endfor %}
+    {% for p in articles %}<li><time datetime="{{ p.date }}">{{ p.date }}</time><span class="kind">论文</span><a href="{{ base }}/article/{{ p.slug }}/">{{ p.title }}</a></li>{% endfor %}
+    {% for p in projects %}<li><time datetime="{{ p.date }}">{{ p.date }}</time><span class="kind">项目</span><a href="{{ base }}/project/{{ p.slug }}/">{{ p.title }}</a></li>{% endfor %}
   </ul>
 </section>
 {% endif %}
+
+{% if home.outro %}<article class="prose about-outro">{{ home.outro|safe }}</article>{% endif %}
 {% endblock %}
+{% block scripts %}<script src="{{ base }}/static/js/checkin.js" defer></script>{% endblock %}
