@@ -575,3 +575,20 @@ button.status { cursor: pointer; }
 .outline li::before { content: counter(o, decimal-leading-zero); position: absolute; left: .3rem; font: .78rem var(--mono); color: var(--ink-dim); top: .62rem; }
 .outline li:target { background: var(--acc-bg); }
 .sidebar .sub-s.todo { opacity: .65; }
+
+/* ========== 全屏阅读 / PDF 入口 ========== */
+.crumbrow { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
+.rd-tools { display: flex; align-items: center; gap: .5rem; font: .74rem var(--mono); }
+.rd-open, .pdfm > summary { cursor: pointer; font: 700 .74rem var(--mono); color: var(--acc); background: transparent; border: 1px solid var(--acc); border-radius: 3px; padding: .18rem .65rem; list-style: none; white-space: nowrap; }
+.rd-open:hover, .pdfm > summary:hover { background: var(--acc-bg); }
+.pdfm > summary::-webkit-details-marker { display: none; }
+.pdfm { position: relative; display: inline-block; }
+.pdfm > summary.btn { font: 700 .86rem var(--mono); padding: .5rem 1rem; border-radius: var(--r); }
+.pdfm-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 9rem; padding: .3rem; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+.pdfm-cta .pdfm-menu { left: 0; right: auto; min-width: 16rem; }
+.pdfm-menu a { display: block; padding: .38rem .7rem; font: .8rem var(--mono); color: var(--fg); border-radius: 3px; white-space: nowrap; }
+.pdfm-menu a:hover { background: var(--acc-bg); color: var(--acc); text-decoration: none; }
+.book3d[data-rd-open] { cursor: pointer; }
+.book3d[data-rd-open]:focus-visible { outline: 2px solid var(--acc); outline-offset: 6px; }
+.cta { flex-wrap: wrap; align-items: center; }
+@media print { .crumbrow, .rd-tools { display: none; } }

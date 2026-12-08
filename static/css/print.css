@@ -1,0 +1,72 @@
+/* PDF 导出页（/book/pdf/）：屏幕上是一张白纸预览，打印时变成 A4 书页 */
+.pdf-page { max-width: 58rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+.pdf-ui { border: 1px solid var(--line-2); border-radius: var(--r); padding: .9rem 1.2rem 1rem; margin-bottom: 1.6rem; background: var(--bg-2); }
+.pdf-ui h1 { font: 700 1.05rem var(--mono); margin: 0 0 .8rem; color: var(--acc); }
+.pdf-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.pdf-row label { font: .82rem var(--mono); color: var(--dim); }
+.pdf-row select { max-width: 22rem; font: .85rem var(--mono); background: var(--bg); color: var(--fg); border: 1px solid var(--line-2); border-radius: var(--r); padding: .3rem .5rem; }
+.pdf-chk { display: inline-flex; align-items: center; gap: .3rem; }
+.pdf-status { margin: .7rem 0 .3rem; font: .85rem var(--mono); color: var(--fg); }
+
+.pdf-doc {
+  --paper: #fff; --ink: #1b1a16; --ink-dim: #5b574b; --ink-line: #cfcbbd; --acc: #0b6b2d; --link: #0b5a4a; --bg-2: #f6f5ef; --bg-3: #ecebe3; --fg: #1b1a16;
+  background: #fff; color: #1b1a16; font-family: var(--serif); padding: 2.2rem 2.6rem; border: 1px solid #ddd; box-shadow: 0 10px 40px rgba(0, 0, 0, .12);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.pdf-doc .page { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+.pdf-doc .sec-page .notes { font-size: 1rem; line-height: 1.85; }
+.pdf-doc .sec-page .notes h2 { margin-top: 2rem; }
+.pdf-doc .codehilite pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }
+.pdf-doc .fig svg, .pdf-doc img { max-width: 100%; height: auto; }
+.pdf-doc .fig .w-mount:empty::before, .pdf-doc .fig .w-mount:not(:has(*))::before { content: "（交互组件，请在网页版中体验）"; display: block; padding: .9rem; font: .82rem var(--mono); color: var(--ink-dim); text-align: center; border: 1px dashed var(--ink-line); }
+.pdf-doc .fig .replay, .pdf-doc .copy { display: none; }
+.pdf-doc .sec-toc .pg, .pdf-doc .sec-toc .lead-dots { display: none; }
+.pdf-doc a { color: inherit; text-decoration: none; }
+.pdf-doc .notes a, .pdf-doc .sec-summary a { color: var(--link); }
+.pdf-doc details.deep > summary::after { content: "深入"; }
+.pdf-doc .pdf-unit { margin-bottom: 2.2rem; }
+
+/* 封面与目录 */
+.pdf-cover { page: cover; min-height: 24cm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 0; }
+.pdf-cover[hidden], .pdf-toc[hidden] { display: none; }
+.pc-top { font: .8rem var(--mono); letter-spacing: .3em; color: var(--ink-dim); }
+.pc-mark { font: 700 3.4rem var(--mono); color: var(--acc); margin: 2.4rem 0 .4rem; }
+.pdf-cover h1 { font: 700 3rem var(--serif); letter-spacing: .12em; margin: 0; border: 0; }
+.pc-sub { font: .95rem var(--mono); letter-spacing: .2em; color: var(--acc); margin-top: .8rem; }
+.pc-rule { width: 6rem; border-top: 2px solid var(--acc); margin: 2.4rem 0; }
+.pc-meta { font-size: 1.05rem; line-height: 2; color: var(--ink-dim); }
+.pc-author { margin-top: 5rem; font: 700 1.4rem var(--serif); letter-spacing: .2em; }
+.pc-author span { font-weight: 400; font-size: 1rem; }
+.pc-pub { margin-top: .6rem; font: .8rem/1.8 var(--mono); color: var(--ink-dim); }
+.pdf-toc h2 { text-align: center; font: 700 1.7rem var(--serif); letter-spacing: .6em; border: 0; margin: 1rem 0 1.6rem; }
+.pdf-toc h2::before { content: none; }
+.pt-body { columns: 2; column-gap: 2.4rem; }
+.pt-part { break-inside: avoid; margin-bottom: 1rem; }
+.pt-ph { font: 700 .95rem var(--serif); border-bottom: 1.5px solid var(--ink); padding-bottom: .15rem; margin-bottom: .25rem; }
+.pt-ph span { display: inline-block; min-width: 1.8rem; color: var(--ink-dim); font-variant: small-caps; }
+.pt-part ol { list-style: none; margin: 0; padding: 0; font-size: .9rem; line-height: 1.7; }
+.pt-part li b { display: inline-block; min-width: 2.2rem; font: .78rem var(--mono); color: var(--ink-dim); font-weight: 400; }
+
+@page {
+  size: A4; margin: 17mm 15mm 19mm;
+  @bottom-center { content: counter(page); font: 9pt "Songti SC", "Noto Serif CJK SC", Georgia, serif; color: #666; }
+  @top-center { content: "LLM 全书"; font: 8pt "Songti SC", "Noto Serif CJK SC", Georgia, serif; letter-spacing: .3em; color: #999; }
+}
+@page cover { @top-center { content: none; } @bottom-center { content: none; } }
+@media print {
+  html, body { background: #fff !important; }
+  .topbar, .footer, .pdf-ui, .skip, #search, .nav-dot { display: none !important; }
+  .pdf-page { max-width: none; padding: 0; margin: 0; }
+  .pdf-doc { border: 0; box-shadow: none; padding: 0; font-size: 10.5pt; }
+  .pdf-cover { min-height: 255mm; break-after: page; }
+  .pdf-toc { break-after: page; }
+  .pdf-unit { margin-bottom: 0; }
+  .pdf-unit.k-c { break-before: page; }
+  .pdf-unit.k-s.w-1 { break-before: page; }
+  .pdf-unit.k-s:not(.w-1) { margin-top: 1.4rem; }
+  .pdf-doc h1, .pdf-doc h2, .pdf-doc h3 { break-after: avoid; }
+  .pdf-doc .fig, .pdf-doc .admonition, .pdf-doc .fx, .pdf-doc table, .pdf-doc blockquote, .pdf-doc .sec-summary, .pdf-doc .callout { break-inside: avoid; }
+  .pdf-doc .fig svg { max-height: 150mm; }
+  .pdf-doc .codehilite { break-inside: auto; }
+  .pdf-doc .sec-page .notes h2 { margin-top: 1.4rem; }
+}

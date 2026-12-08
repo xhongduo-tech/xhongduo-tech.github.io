@@ -10,9 +10,12 @@
       <span>第 {{ chapter.part.no|roman }} 部分 · {{ chapter.part.title }} · {{ chapter.id }} {{ chapter.title }}</span>
     </div>
     <article class="page sec-page">
-      <nav class="crumbs" aria-label="面包屑">
-        <a href="{{ base }}/book/">目录</a> / <a href="{{ base }}/book/{{ chapter.slug }}/">{{ chapter.id }} {{ chapter.title }}</a>
-      </nav>
+      <div class="crumbrow">
+        <nav class="crumbs" aria-label="面包屑">
+          <a href="{{ base }}/book/">目录</a> / <a href="{{ base }}/book/{{ chapter.slug }}/">{{ chapter.id }} {{ chapter.title }}</a>
+        </nav>
+        {% set read_path = "/book/" ~ sec.slug ~ "/" %}{% include "_readtools.html" %}
+      </div>
       <header class="ch-open book-open">
         <div class="ch-label">第 {{ sec.label }} 节{% if note and note.meta.get('ran') %}<span class="stamp" title="文中全部代码均已实际运行，输出为真实输出">代码已实跑</span>{% endif %}{% if not note %}<span class="stamp todo" title="这一节还在写作中，目前只有大纲">待撰写</span>{% endif %}</div>
         <h1>{{ sec.title }}</h1>

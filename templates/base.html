@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="{{ base }}/static/css/main.css">
 <link rel="stylesheet" href="{{ base }}/static/css/book.css">
 <link rel="stylesheet" href="{{ base }}/static/css/syntax.css">
+{% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reader.css">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
@@ -78,6 +79,7 @@
 </script>
 {% endif %}
 <script src="{{ base }}/static/js/app.js" defer></script>
+{% if page_kind in ("book", "chapter") %}<script src="{{ base }}/static/js/reader.js" defer></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

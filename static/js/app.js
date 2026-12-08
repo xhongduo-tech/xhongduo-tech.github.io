@@ -149,8 +149,9 @@
   }
 
   /* ── 代码复制 ── */
-  function initCopy() {
-    $$('.prose .codehilite').forEach(box => {
+  function initCopy(root = document) {
+    $$('.prose .codehilite', root).forEach(box => {
+      if ($('.copy', box)) return;
       const btn = Object.assign(document.createElement('button'), { className: 'btn-ghost copy', textContent: 'copy', type: 'button' });
       btn.addEventListener('click', async () => {
         await navigator.clipboard.writeText($('pre', box).innerText);
@@ -159,6 +160,8 @@
       box.appendChild(btn);
     });
   }
+
+  window.xhdCopy = initCopy;   // 阅读器里换了新内容后再调用
 
   /* ── 搜索 ── */
   const overlay = $('#search'), input = $('#search-input'), list = $('#search-results');

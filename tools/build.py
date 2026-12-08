@@ -336,6 +336,7 @@ class Site:
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
         self.page("book/index.html", "book_index.html", title="目录", path="/book/")
+        self.page("book/pdf/index.html", "pdf.html", title="导出 PDF", path="/book/pdf/", noindex=True)
         for i, ch in enumerate(self.chapters):
             self.page(
                 f"book/{ch.slug}/index.html", "chapter.html",
@@ -402,6 +403,7 @@ class Site:
         self.write("search.json", json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":")))
         self.write("plan.json", json.dumps(self.plan(), ensure_ascii=False, separators=(",", ":")))
         self.write("structure.json", json.dumps(self.structure(), separators=(",", ":")))
+        self.write("reader.json", json.dumps(self.reader_manifest(), ensure_ascii=False, separators=(",", ":")))
         self.write("feed.xml", self.feed())
         self.write("sitemap.xml", self.sitemap())
         self.write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {self.cfg['url']}/sitemap.xml\n")
@@ -439,6 +441,21 @@ class Site:
                 "labs": [[c.id, lab] for c, lab in d.labs],
             } for d in self.days],
         }
+
+    def reader_manifest(self) -> dict:
+        """全屏阅读器 / PDF 导出用的阅读顺序：每章 = 章首页 + 它的各小节。"""
+        units, parts = [], []
+        for part in self.parts:
+            chs = []
+            for ch in part.chapters:
+                first = len(units)
+                units.append({"u": f"/book/{ch.slug}/", "t": f"{ch.id} {ch.title}", "k": "c", "p": ch.pstart, "c": ch.slug})
+                for sec in ch.sections:
+                    units.append({"u": f"/book/{sec.slug}/", "t": f"{sec.label} {sec.title}", "k": "s",
+                                  "p": sec.pstart, "c": ch.slug, "w": 1 if sec.note else 0})
+                chs.append({"id": ch.id, "t": ch.title, "i": first, "n": len(ch.sections), "s": ch.slug, "p": ch.pstart})
+            parts.append({"r": roman(part.no), "t": part.title, "ch": chs})
+        return {"units": units, "parts": parts, "pages": self.total_pages}
 
     def structure(self) -> dict:
         return {

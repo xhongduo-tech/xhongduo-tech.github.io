@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set page_kind = "pdf" %}
+{% block body %}
+<script>document.documentElement.dataset.theme = 'light';</script>
+<link rel="stylesheet" href="{{ base }}/static/css/print.css">
+<main id="main" class="pdf-page">
+  <section class="pdf-ui" aria-label="导出设置">
+    <h1># 导出 PDF</h1>
+    <div class="pdf-row">
+      <label for="pdf-scope">范围</label>
+      <select id="pdf-scope"><option>载入中…</option></select>
+      <label class="pdf-chk"><input type="checkbox" id="pdf-w"> 只含已写成正文的小节</label>
+      <button type="button" class="btn" id="pdf-go" disabled>打印 / 另存为 PDF</button>
+    </div>
+    <p class="pdf-status" id="pdf-status" role="status">准备中…</p>
+    <p class="muted small">点「打印 / 另存为 PDF」，在打印对话框的「目标」里选「另存为 PDF」。纸张 A4，页边距选「默认」。「深入」折叠块会全部展开；交互组件在 PDF 里只留图注，请回网页体验。</p>
+  </section>
+
+  <div id="pdf-doc" class="pdf-doc" data-theme="light">
+    <section class="pdf-cover" id="pdf-cover" hidden>
+      <div class="pc-top">{{ book.edition_short }}</div>
+      <div class="pc-mark">&gt;_</div>
+      <h1>{{ book.title }}</h1>
+      <div class="pc-sub">{{ book.subtitle }}</div>
+      <div class="pc-rule"></div>
+      <p class="pc-meta">从数学基础到 2026 年前沿<br>{{ stats.points }} 个知识点 · {{ stats.chapters }} 章 · {{ stats.parts }} 部分</p>
+      <div class="pc-author">{{ site.author }} <span>著</span></div>
+      <div class="pc-pub">{{ book.publisher }}<br>{{ book.edition }}</div>
+    </section>
+    <section class="pdf-toc" id="pdf-toc" hidden>
+      <h2>目 录</h2>
+      <div class="pt-body">
+        {% for part in parts %}
+        <div class="pt-part"><div class="pt-ph"><span>{{ part.no|roman }}</span> {{ part.title }}</div>
+          <ol>{% for ch in part.chapters %}<li><a href="#u-{{ ch.slug }}"><b>{{ ch.id }}</b> {{ ch.title }}</a></li>{% endfor %}</ol>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <div id="pdf-units"></div>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ base }}/static/js/pdf.js" defer></script>{% endblock %}

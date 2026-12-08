@@ -1,0 +1,12 @@
+{# 书页右上角：全屏阅读 + 下载 PDF。reader.js 取正文时会去掉 .crumbrow #}
+<div class="rd-tools">
+  <button type="button" class="rd-open" data-rd-open="{{ read_path }}" title="全屏阅读：左右翻页，或上下滚动（快捷键 F 全屏、M 切换方式）">⛶ 全屏阅读</button>
+  <details class="pdfm">
+    <summary title="把书导出成 PDF">↓ PDF</summary>
+    <div class="pdfm-menu">
+      {% if sec is defined %}<a href="{{ base }}/book/pdf/?s={{ sec.slug }}" target="_blank" rel="noopener">本节</a>{% endif %}
+      <a href="{{ base }}/book/pdf/?c={{ chapter.slug }}" target="_blank" rel="noopener">本章</a>
+      <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>全书</a>
+    </div>
+  </details>
+</div>

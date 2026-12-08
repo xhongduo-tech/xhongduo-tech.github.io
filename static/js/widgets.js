@@ -307,8 +307,10 @@
   };
 
   /* ───────── 公式逐步高亮（.fx） ───────── */
-  function initFx() {
-    $$('.fx').forEach(box => {
+  function initFx(root = document) {
+    $$('.fx', root).forEach(box => {
+      if (box.dataset.fxBound) return;
+      box.dataset.fxBound = '1';
       const steps = (box.dataset.steps || '').split(';;').map(x => x.trim()).filter(Boolean).map(x => { const [c, ...t] = x.split('|'); return { cls: c.split('+'), text: t.join('|') }; });
       if (!steps.length) return;
       const cap = h('div', { class: 'fx-cap' });
@@ -337,8 +339,8 @@
   }
 
   /* ───────── SVG 动画：进入视口时依次出现，可重播 ───────── */
-  function initAnim() {
-    const figs = $$('.fig[data-anim]');
+  function initAnim(root = document) {
+    const figs = $$('.fig[data-anim]', root).filter(f => !f.classList.contains('armed'));
     if (!figs.length) return;
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('playing'); io.unobserve(e.target); } }), { threshold: .3 });
     figs.forEach(f => {
@@ -348,8 +350,10 @@
     });
   }
 
-  function initWidgets() {
-    $$('.fig.widget').forEach(f => {
+  function initWidgets(root = document) {
+    $$('.fig.widget', root).forEach(f => {
+      if (f.dataset.mounted) return;
+      f.dataset.mounted = '1';
       const mount = f.querySelector('.w-mount'), fn = W[f.dataset.widget];
       if (!fn) { mount.textContent = `未知组件：${f.dataset.widget}`; return; }
       mount.textContent = '';
@@ -359,5 +363,7 @@
 
   const boot = () => { initWidgets(); initAnim(); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
-  window.addEventListener('load', initFx);   // 等 KaTeX 渲染完再绑定公式动画
+  window.addEventListener('load', () => initFx());   // 等 KaTeX 渲染完再绑定公式动画
+  // 全屏阅读器把别的小节的正文塞进来之后，调用它给新内容挂上交互组件 / 动画 / 公式步进（需先渲染 KaTeX）
+  window.xhdEnhance = (root) => { initWidgets(root); initAnim(root); initFx(root); };
 })();

@@ -1,0 +1,116 @@
+/* PDF 导出页：把要导出的章节从各页面取回、拼成一份连续的文档，交给浏览器打印成 PDF。
+ *   ?s=1-1/s1   一个小节          ?c=1-1   一章（章首页 + 全部小节）
+ *   ?all=1      全书              &w=1     只含已写成正文的小节
+ *   &auto=1     准备好后自动弹出打印对话框 */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const BASE = document.body.dataset.base || '';
+  const P = new URLSearchParams(location.search);
+  const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+  const MATH_OPTS = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false, trust: true, strict: false };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const status = t => { $('#pdf-status').textContent = t; };
+  document.documentElement.dataset.theme = 'light';
+
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
+  async function ensureKatex() {
+    if (!$('link[href*="katex"]')) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: KATEX + 'katex.min.css' }));
+    if (!window.katex) { await loadScript(KATEX + 'katex.min.js'); }
+    if (!window.renderMathInElement) { await loadScript(KATEX + 'contrib/auto-render.min.js'); }
+  }
+
+  async function main() {
+    const M = await fetch(`${BASE}/reader.json`).then(r => r.json());
+    const only = P.get('w') === '1';
+    $('#pdf-w').checked = only;
+
+    // 范围下拉
+    const sel = $('#pdf-scope');
+    const cur = P.get('s') ? `s=${P.get('s')}` : P.get('c') ? `c=${P.get('c')}` : 'all=1';
+    const opts = [['all=1', '全书']];
+    for (const p of M.parts) for (const ch of p.ch) opts.push([`c=${ch.s}`, `${ch.id} ${ch.t}`]);
+    const known = new Set(opts.map(o => o[0]));
+    if (!known.has(cur)) { const u = M.units.find(u => u.u === `/book/${P.get('s')}/`); opts.push([cur, u ? u.t : cur]); }
+    sel.innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
+    const go = () => { const q = new URLSearchParams(sel.value); if ($('#pdf-w').checked) q.set('w', '1'); location.search = q.toString(); };
+    sel.addEventListener('change', go); $('#pdf-w').addEventListener('change', go);
+
+    // 选出单元
+    let units;
+    if (P.get('s')) units = M.units.filter(u => u.u === `/book/${P.get('s')}/`);
+    else if (P.get('c')) units = M.units.filter(u => u.c === P.get('c'));
+    else units = M.units.slice();
+    if (only) {
+      const keep = new Set(M.units.filter(u => u.k === 's' && u.w).map(u => u.c));
+      units = units.filter(u => (u.k === 's' ? u.w : keep.has(u.c)));
+    }
+    if (!units.length) { status('没有可导出的内容。'); return; }
+    const isAll = !P.get('s') && !P.get('c');
+    $('#pdf-cover').hidden = !isAll;
+    $('#pdf-toc').hidden = !isAll;
+    if (isAll && only) { // 目录里去掉没有正文的章
+      const keep = new Set(units.map(u => u.c));
+      $$('#pdf-toc li').forEach(li => { if (!keep.has(li.firstElementChild.getAttribute('href').slice(3))) li.remove(); });
+      $$('#pdf-toc .pt-part').forEach(d => { if (!$('li', d)) d.remove(); });
+    }
+
+    // 并发取回
+    const out = new Array(units.length); let done = 0, next = 0;
+    const worker = async () => {
+      while (next < units.length) {
+        const i = next++, u = units[i];
+        for (let t = 0; t < 3; t++) {
+          try {
+            const html = await fetch(BASE + u.u).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            out[i] = { u, art: doc.querySelector('article.page'), math: !!doc.querySelector('link[href*="katex"]') };
+            break;
+          } catch { await sleep(300 * (t + 1)); }
+        }
+        status(`正在取回页面 ${++done} / ${units.length} …`);
+      }
+    };
+    await Promise.all(Array.from({ length: 8 }, worker));
+
+    // 拼文档
+    const inc = new Map(units.map(u => [u.u, 'u-' + u.u.replace(/^\/book\/|\/$/g, '').replace(/\//g, '-')]));
+    const host = $('#pdf-units'); let math = false;
+    out.forEach((o, i) => {
+      if (!o || !o.art) return;
+      const id = inc.get(o.u.u), pre = id + '-';
+      const sec = document.createElement('section');
+      sec.className = `pdf-unit k-${o.u.k}${o.u.w ? ' w-1' : ''}`; sec.id = id;
+      const art = document.adoptNode(o.art);
+      $$('.crumbrow, .crumbs, .folio, .rd-tools, .endcheck, .sec-points, .replay', art).forEach(e => e.remove());
+      $$('[id]', art).forEach(e => { if (!e.closest('svg')) e.id = pre + e.id; });
+      $$('a[href]', art).forEach(a => {
+        const h = a.getAttribute('href');
+        if (h.startsWith('#')) { a.setAttribute('href', '#' + pre + h.slice(1)); return; }
+        try {
+          const url = new URL(a.href, location.href);
+          let p = url.pathname; if (BASE && p.startsWith(BASE)) p = p.slice(BASE.length); if (!p.endsWith('/')) p += '/';
+          const tid = inc.get(p);
+          if (tid) a.setAttribute('href', '#' + (url.hash ? tid + '-' + url.hash.slice(1) : tid));
+        } catch { /* ignore */ }
+      });
+      $$('details', art).forEach(d => { d.open = true; });
+      sec.append(art); host.append(sec);
+      math ||= o.math;
+    });
+
+    status('排版公式…');
+    if (math) { try { await ensureKatex(); window.renderMathInElement($('#pdf-doc'), MATH_OPTS); } catch { status('公式库没有加载成功（需要联网），公式会显示为源码。'); } }
+    if (document.fonts?.ready) await document.fonts.ready;
+    await sleep(200);
+
+    const words = $('#pdf-doc').innerText.length;
+    status(`已准备好：${units.length} 个页面，约 ${(words / 1000).toFixed(0)} 千字。点右侧按钮打印。`);
+    $('#pdf-go').disabled = false;
+    $('#pdf-go').addEventListener('click', () => window.print());
+    document.body.dataset.pdfReady = '1'; window.__pdfReady = true;
+    if (P.get('auto') === '1') setTimeout(() => window.print(), 400);
+  }
+  main().catch(e => { console.error(e); status('出错了：' + e.message); });
+})();

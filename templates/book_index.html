@@ -5,7 +5,7 @@
 {% for part in parts %}{% for ch in part.chapters %}{% if ch.verified %}{% if fresh.append(ch) %}{% endif %}{% endif %}{% endfor %}{% endfor %}
 
 <section class="cover-wrap" aria-label="封面">
-  <div class="book3d">
+  <div class="book3d" data-rd-open="" role="button" tabindex="0" aria-label="打开这本书（全屏阅读）" title="点击封面：全屏阅读">
     <div class="book-cover">
       <div class="cover-in">
         <div class="cv-top">{{ book.edition_short }}</div>
@@ -31,8 +31,16 @@
       <dt>页码</dt><dd>折合页码：每 {{ 6 }} 个知识点约一页，仅用于定位</dd>
     </dl>
     <div class="cta">
-      <a class="btn" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/" id="open-book">翻开第一章 →</a>
+      <button type="button" class="btn" data-rd-open="" id="open-book">⛶ 全屏阅读</button>
       <a class="btn btn-alt" id="continue" href="#" hidden>继续阅读</a>
+      <a class="btn btn-alt" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/">翻开第一章</a>
+      <details class="pdfm pdfm-cta">
+        <summary class="btn btn-alt">↓ 下载 PDF</summary>
+        <div class="pdfm-menu">
+          <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>全书（含未写小节的大纲）</a>
+          <a href="{{ base }}/book/pdf/?all=1&amp;w=1" target="_blank" rel="noopener">全书（仅已写成正文的章节）</a>
+        </div>
+      </details>
       <a class="btn btn-alt" href="{{ base }}/#checkin">每日打卡</a>
     </div>
     {% if fresh %}
