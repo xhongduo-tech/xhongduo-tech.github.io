@@ -299,9 +299,9 @@ a.clabel:hover { text-decoration: none; color: var(--fg); }
 .sec-page .checklist .toolbar { margin-top: .6rem; }
 
 .sec-page .notes { border-top: 0; margin-top: 1.6rem; padding-top: 0; font-size: 1.04rem; line-height: 1.95; }
-.sec-page .notes h2 { margin: 3.2rem 0 1rem; padding-bottom: .4rem; border-bottom: 1.5px solid var(--ink); font: 700 1.38rem/1.4 var(--serif); color: var(--ink); scroll-margin-top: 4.5rem; }
+.sec-page .notes h2 { margin: 3.2rem 0 1rem; padding-bottom: .4rem; border-bottom: 1.5px solid var(--ink); font: 700 1.5rem/1.4 var(--serif); color: var(--ink); scroll-margin-top: 4.5rem; }
 .sec-page .notes h2::before { content: none; }
-.sec-page .notes h3 { margin: 1.9rem 0 .4rem; font: 700 1.05rem var(--serif); color: var(--ink); }
+.sec-page .notes h3 { margin: 1.9rem 0 .4rem; font: 700 1.17rem/1.5 var(--serif); color: var(--ink); }
 .sec-page .notes h3::before { content: "▍"; color: var(--acc); margin-right: .35rem; }
 .sec-page .notes p, .sec-page .notes ul, .sec-page .notes ol { margin: .85rem 0; }
 .sec-page .notes strong { color: var(--ink); }

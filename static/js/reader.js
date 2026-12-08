@@ -110,6 +110,9 @@
     const st = R.style;
     for (const [k, v] of Object.entries({ Wp: g.Wp, Wb: g.Wb, Hb: g.Hb, px: g.px, pt: g.pt, cw: g.cw, G: g.G, Hc: g.Hc, vw: g.vw })) st.setProperty('--' + k, v + 'px');
     R.dataset.n = g.n;
+    // 正文字号随「一页有多高」自动放大缩小：大屏不再显得稀疏，小屏不会挤；用户的 A−/A+ 在此基础上再缩放
+    const base = clamp(Math.round(g.Hb / 50 * 2) / 2, 15, 21);
+    document.documentElement.style.setProperty('--rd-base', base);
     document.documentElement.style.setProperty('--rd-scale', S.scale);
   }
   const countCols = flow => {
@@ -313,7 +316,7 @@
   }
   function relayout(geomChanged, focusEl) {
     const c = S.cur; if (!c || !S.open || S.busy) return;
-    if (S.mode === 'scroll') { paint(); return; }
+    if (S.mode === 'scroll') { if (geomChanged) applyGeometry(); paint(); return; }
     const a = focusEl || (geomChanged ? anchor() : null);
     if (geomChanged) {
       applyGeometry();

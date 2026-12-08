@@ -1,5 +1,5 @@
 /* 全屏阅读器（reader.js）。界面元素一律用 px，正文用 rem —— 阅读器通过改 html 字号来缩放正文。 */
-html.rd-on { overflow: hidden; font-size: calc(16px * var(--rd-scale, 1)); }
+html.rd-on { overflow: hidden; font-size: calc(var(--rd-base, 16) * 1px * var(--rd-scale, 1)); }
 html.rd-on body { overflow: hidden; }
 
 .rd { position: fixed; inset: 0; z-index: 300; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; background: var(--bg); color: var(--fg); font-family: var(--sans); outline: none; }
@@ -45,10 +45,10 @@ html.rd-on body { overflow: hidden; }
 .rd-view { position: absolute; left: var(--px); top: var(--pt); width: var(--vw); height: var(--Hc); overflow: hidden; }
 .rd-view.ghost { visibility: hidden; pointer-events: none; }
 .rd-runs span, .rd-folios span { position: absolute; font-family: var(--serif); color: var(--ink-dim); pointer-events: none; }
-.rd-runs span { top: 16px; font-size: 11px; letter-spacing: .14em; max-width: calc(var(--Wp) - 2 * var(--px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-runs span { top: 16px; font-size: calc(var(--rd-base, 16) * .68px); letter-spacing: .14em; max-width: calc(var(--Wp) - 2 * var(--px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-runs .l { left: var(--px); }
 .rd-runs .r { right: var(--px); }
-.rd-folios span { bottom: 15px; font-size: 12px; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.rd-folios span { bottom: 15px; font-size: calc(var(--rd-base, 16) * .78px); letter-spacing: .1em; font-variant-numeric: tabular-nums; }
 .rd-folios .l { left: var(--px); }
 .rd-folios .r { right: var(--px); }
 .rd[data-n="1"] .rd-runs .l { display: none; }
@@ -104,7 +104,7 @@ html.rd-on body { overflow: hidden; }
 .rd-face[data-side=s] { border-radius: 6px; }
 .rd-fv { position: absolute; left: var(--px); top: var(--pt); width: var(--cw); height: var(--Hc); overflow: hidden; }
 .rd-fv .rd-flow { position: absolute; left: 0; top: 0; width: var(--vw); height: var(--Hc); }
-.rd-ff { position: absolute; bottom: 15px; font: 12px var(--serif); color: var(--ink-dim); left: 50%; transform: translateX(-50%); }
+.rd-ff { position: absolute; bottom: 15px; font: calc(var(--rd-base, 16) * .78px) var(--serif); color: var(--ink-dim); left: 50%; transform: translateX(-50%); }
 .rd-face[data-side=l] .rd-ff { left: var(--px); transform: none; }
 .rd-face[data-side=r] .rd-ff { left: auto; right: var(--px); transform: none; }
 .rd-face .shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(to right, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 70%); }
@@ -112,13 +112,13 @@ html.rd-on body { overflow: hidden; }
 
 /* ── 滚动模式：上下滑动 ── */
 .rd-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; outline: none; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--bg-3) 70%, var(--bg)), var(--bg) 60%); }
-.rd-sheet { width: min(52rem, calc(100% - 24px)); margin: 18px auto 0; }
+.rd-sheet { width: min(42rem, calc(100% - 24px)); margin: 18px auto 0; }
 .rd-sheet .rd-flow.page { margin: 0; }
-.rd-endnav { display: flex; justify-content: space-between; width: min(52rem, calc(100% - 24px)); margin: 22px auto 60px; }
+.rd-endnav { display: flex; justify-content: space-between; width: min(42rem, calc(100% - 24px)); margin: 22px auto 60px; }
 
 /* ── 目录抽屉 ── */
-.rd-toc { position: absolute; z-index: 8; top: 0; bottom: 0; left: 0; width: min(380px, 88vw); overflow-y: auto; padding: 10px 0 30px; background: var(--bg-2); border-right: 1px solid var(--line-2); box-shadow: 8px 0 30px rgba(0, 0, 0, .3); transform: translateX(-102%); transition: transform .22s ease; font-size: 13px; }
-.rd-toc.open { transform: none; }
+.rd-toc { position: absolute; z-index: 8; top: 0; bottom: 0; left: 0; width: min(380px, 88vw); overflow-y: auto; padding: 10px 0 30px; background: var(--bg-2); border-right: 1px solid var(--line-2); visibility: hidden; transform: translateX(-102%); transition: transform .22s ease, visibility 0s .22s; font-size: 13px; }
+.rd-toc.open { transform: none; visibility: visible; box-shadow: 8px 0 30px rgba(0, 0, 0, .3); transition: transform .22s ease; }
 .rd-tp { padding: 14px 16px 4px; font: 700 11px var(--mono); letter-spacing: .08em; color: var(--acc); text-transform: uppercase; }
 .rd-tp span { display: inline-block; min-width: 22px; color: var(--dim); }
 .rd-tc, .rd-ts { display: flex; align-items: baseline; gap: 8px; padding: 5px 16px; color: var(--fg); line-height: 1.45; }
@@ -143,3 +143,29 @@ html.rd-on body { overflow: hidden; }
 }
 @media (max-width: 520px) { .rd-bar [data-a="theme"], .rd-bar [data-a="fs-"], .rd-bar [data-a="full"] { display: none; } .rd-title { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { .rd-toc, .rd-prog i { transition: none; } }
+
+/* ── 阅读器里的排印：一套比例，标题 / 正文 / 代码 / 图注彼此协调 ── */
+.rd .rd-flow .book-open h1, .rd .rd-flow .ch-open h1 { font-size: 2.15rem; line-height: 1.3; margin: .6rem 0 .4rem; letter-spacing: .02em; }
+.rd .rd-flow .book-open .ch-label { margin-top: 1rem; font-size: .8rem; }
+.rd .rd-flow .facts { font-size: .78rem; }
+.rd .rd-flow .prereq { font-size: .92rem; line-height: 1.8; }
+.rd .rd-flow .epigraph { font-size: 1rem; }
+.rd .rd-flow .sec-summary ol { font-size: .95rem; line-height: 1.8; }
+.rd .rd-flow .notes { font-size: 1.04rem; line-height: 1.9; }
+.rd .rd-flow .notes p, .rd .rd-flow .notes ul, .rd .rd-flow .notes ol { margin: .8rem 0; }
+.rd .rd-flow .notes h2 { font-size: 1.5rem; margin: 2.2rem 0 .9rem; }
+.rd .rd-flow .notes h3 { font-size: 1.17rem; margin: 1.6rem 0 .4rem; }
+.rd .rd-flow .admonition { font-size: .96rem; line-height: 1.8; margin: 1.2rem 0; }
+.rd .rd-flow .admonition-title { font-size: .72rem; }
+.rd .rd-flow .codehilite pre { font-size: .8rem; line-height: 1.65; }
+.rd .rd-flow .notes :not(pre) > code { font-size: .86em; }
+.rd .rd-flow table { font-size: .9rem; line-height: 1.6; }
+.rd .rd-flow figcaption, .rd .rd-flow .fig figcaption { font-size: .86rem; line-height: 1.7; }
+.rd .rd-flow details.deep > summary, .rd .rd-flow details.ans > summary { font-size: .92rem; }
+.rd .rd-flow .endcheck { font-size: .9rem; }
+.rd[data-mode=flip] .rd-flow .notes p, .rd[data-mode=flip] .rd-flow .notes li { text-align: justify; text-justify: inter-character; line-break: strict; }
+.rd[data-mode=flip] .rd-flow .notes h2 { margin-top: 1.7rem; }
+
+/* 纸张：细微的暗角，翻起来的页面与静止页面质感一致 */
+.rd-book .rd-paper::after, .rd-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 46px rgba(80, 60, 20, .07); }
+.rd-paper { position: relative; }
