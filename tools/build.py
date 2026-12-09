@@ -164,7 +164,7 @@ def reading_minutes(text: str) -> int:
 
 REDIRECT = """<!doctype html><meta charset="utf-8"><title>moved</title>
 <meta http-equiv="refresh" content="0; url={base}{to}">
-<script>var h=location.hash.replace(/^#d(\\d+)$/, "#day-$1");location.replace("{base}{path}"+(h||"{frag}"))</script>
+<script>location.replace("{base}{path}")</script>
 <p>此页面已移动到 <a href="{base}{to}">{to}</a>。</p>
 """
 
@@ -197,7 +197,6 @@ class Site:
         self.sections = [s for c in self.chapters for s in c.sections]
         for sec in self.sections:
             sec.note = self.load_section(sec)
-        self.home = self.load_home()
 
     # ---- helpers
     POINTS_PER_PAGE = 6  # 折合页码：每 6 个知识点约一页
@@ -261,13 +260,6 @@ class Site:
         items.sort(key=lambda p: p["date"], reverse=True)
         return items
 
-    def load_home(self) -> dict:
-        """content/pages/home.md：首页上的介绍（<!--checkin--> 之前）与说明（之后）。"""
-        path = CONTENT / "pages" / "home.md"
-        meta, body = split_front_matter(path.read_text(encoding="utf-8"))
-        intro_md, _, outro_md = body.partition("<!--checkin-->")
-        return {"intro": render_markdown(intro_md)[0], "outro": render_markdown(outro_md)[0] if outro_md.strip() else ""}
-
     def capstones(self) -> list[dict]:
         """书里 15.4 / 15.5 两章的每个「项目 N」小节 = 一个毕业项目。"""
         out = []
@@ -283,7 +275,7 @@ class Site:
 
     def load_section(self, sec) -> dict | None:
         """content/book/<章 slug>/<小节序号>.md → 这一节的正文。每个知识点对应一个 `## NN 标题 {#nNN}`。
-        这就是全书唯一的一套内容：目录、章节页、打卡面板都链接到这里。"""
+        这就是全书唯一的一套内容：目录、章节页都链接到这里。"""
         ch = sec.chapter
         path = CONTENT / "book" / ch.slug / f"{sec.index}.md"
         if not path.exists():
@@ -303,10 +295,6 @@ class Site:
     def sec_url(self, sec) -> str:
         """每一小节都有自己的页面：已撰写是正文，未撰写是大纲占位页。"""
         return self.url(f"/book/{sec.slug}/")
-
-    def written_ids(self, ch=None) -> list[str]:
-        """已经有正文的知识点 id。"""
-        return [p.id for c in ([ch] if ch else self.chapters) for s in c.sections if s.note for p in s.points]
 
     # ---- stats
     def stats(self) -> dict:
@@ -331,8 +319,8 @@ class Site:
         self.env.globals["total_pages"] = self.total_pages
         self.env.globals["sec_url"] = self.sec_url
 
-        # 首页：介绍 + 每日打卡（原 About 已并入这里）
-        self.page("index.html", "home.html", articles=self.articles[:4], projects=self.projects[:4], home=self.home, path="/")
+        # 首页：终端简介 + 阅读热力图 + 知识拓扑
+        self.page("index.html", "home.html", topo=self.topology(), path="/")
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
         self.page("book/index.html", "book_index.html", title="目录", path="/book/")
@@ -344,7 +332,6 @@ class Site:
                 prev=self.chapters[i - 1] if i else None,
                 next=self.chapters[i + 1] if i + 1 < len(self.chapters) else None,
                 path=f"/book/{ch.slug}/",
-                days=sorted({p.day for p in ch.points}),
                 related=[p for p in self.articles if ch.id in p["chapters"]],
             )
         for i, sec in enumerate(self.sections):
@@ -356,14 +343,13 @@ class Site:
                 prev_s=self.sections[i - 1] if i else None,
                 next_s=self.sections[i + 1] if i + 1 < len(self.sections) else None,
                 path=f"/book/{sec.slug}/",
-                day=sec.points[0].day if sec.points else 0,
                 math=bool(note and note["meta"].get("math", True)),
                 mermaid=bool(note and note["meta"].get("mermaid", False)),
                 noindex=note is None,
             )
 
-        # 旧地址保留跳转，避免旧链接 404：/plan/ /about/ → 首页打卡；/posts/ → /article/
-        for old, to, frag in (("plan", "/", "#checkin"), ("about", "/", "#checkin"), ("posts", "/article/", "")):
+        # 旧地址保留跳转，避免旧链接 404：/plan/ /about/ → 首页；/posts/ → /article/
+        for old, to, frag in (("plan", "/", ""), ("about", "/", ""), ("posts", "/article/", "")):
             self.write(f"{old}/index.html", REDIRECT.format(base=self.base, to=to + frag, path=to, frag=frag))
         for p in self.articles:
             to = f"/article/{p['slug']}/"
@@ -390,7 +376,7 @@ class Site:
                 related=[c for c in self.chapters if c.id in p["chapters"]],
             )
 
-        # 其他独立页面（home.md 已用于首页）
+        # 其他独立页面
         for path in (CONTENT / "pages").glob("*.md"):
             if path.stem == "home":
                 continue
@@ -401,8 +387,6 @@ class Site:
 
         # 机器可读产物
         self.write("search.json", json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":")))
-        self.write("plan.json", json.dumps(self.plan(), ensure_ascii=False, separators=(",", ":")))
-        self.write("structure.json", json.dumps(self.structure(), separators=(",", ":")))
         self.write("reader.json", json.dumps(self.reader_manifest(), ensure_ascii=False, separators=(",", ":")))
         self.write("feed.xml", self.feed())
         self.write("sitemap.xml", self.sitemap())
@@ -415,32 +399,32 @@ class Site:
         dark = HtmlFormatter(style="github-dark").get_style_defs('[data-theme="dark"] .codehilite')
         return f"/* generated */\n{light}\n{dark}\n"
 
-    def plan(self) -> dict:
-        """首页打卡面板的数据：目录结构 + 每天要完成的知识点（与大纲逐点对应）。"""
-        weeks = [self.days[i:i + 5] for i in range(0, len(self.days), 5)]
-        wk_titles = []
-        for wk in weeks:
-            cids = list(dict.fromkeys(c.id for d in wk for c in d.chapters))
-            wk_titles.append(f"{wk[0].chapters[0].part.title} · " + (cids[0] if len(cids) == 1 else f"{cids[0]}–{cids[-1]}"))
-        return {
-            "total": len(self.points), "version": self.bk.get("edition", ""),
-            "weeks": wk_titles,
-            "parts": [{
-                "no": pt.no, "title": pt.title,
-                "chapters": [{"id": c.id, "slug": c.slug, "title": c.title, "new": bool(c.verified),
-                              "w": self.written_ids(c), "pts": [p.id for p in c.points]} for c in pt.chapters],
-            } for pt in self.parts],
-            "days": [{
-                "m": d.minutes,
-                "pn": d.chapters[0].part.no,
-                "items": [{
-                    "c": it.chapter.id, "s": it.chapter.slug, "t": it.chapter.title,
-                    "si": it.section.index, "st": it.section.title, "w": 1 if it.section.note else 0,
-                    "p": [[p.id, p.text, p.minutes, it.section.points.index(p) + 1] for p in it.points],
-                } for it in d.items],
-                "labs": [[c.id, lab] for c, lab in d.labs],
-            } for d in self.days],
-        }
+    # 首页「知识拓扑」：每个部分一张卡片，卡片里是它的各章；部分之间按「先修」连线（连线由 topo.js 画）
+    TOPO_ROWS = [("方法", [0]), ("地基", [1, 2]), ("模型之前", [3, 4]), ("核心架构", [5]),
+                 ("训练", [6, 7, 8]), ("落地", [9, 10, 11]), ("保障", [12, 13]), ("前沿与工程", [14, 15])]
+    TOPO_DEPS = {1: [0], 2: [0], 3: [1, 2], 4: [3], 5: [3, 4], 6: [5], 7: [6], 8: [6, 7], 9: [7, 8], 10: [8, 9],
+                 11: [5, 6], 12: [8], 13: [8, 12], 14: [6, 8, 11], 15: [10, 13]}
+
+    def topology(self) -> dict:
+        by_no = {pt.no: pt for pt in self.parts}
+        mx = max(len(c.points) for c in self.chapters)
+        rows = []
+        for label, nos in self.TOPO_ROWS:
+            cards = []
+            for no in nos:
+                pt = by_no[no]
+                cards.append({
+                    "no": no, "r": roman(no), "title": pt.title,
+                    "depr": [roman(d) for d in self.TOPO_DEPS.get(no, [])],
+                    "points": sum(len(c.points) for c in pt.chapters), "pstart": pt.pstart,
+                    "chapters": [{
+                        "id": c.id, "slug": c.slug, "title": c.title, "n": len(c.points), "secs": len(c.sections),
+                        "d": round(len(c.points) / mx, 2), "w": sum(1 for s in c.sections if s.note), "new": bool(c.verified),
+                    } for c in pt.chapters],
+                })
+            rows.append({"label": label, "cards": cards})
+        assert sorted(n for _, ns in self.TOPO_ROWS for n in ns) == sorted(by_no), "TOPO_ROWS 与大纲的部分不一致"
+        return {"rows": rows, "deps": {str(k): v for k, v in self.TOPO_DEPS.items()}}
 
     def reader_manifest(self) -> dict:
         """全屏阅读器 / PDF 导出用的阅读顺序：每章 = 章首页 + 它的各小节。"""
@@ -456,14 +440,6 @@ class Site:
                 chs.append({"id": ch.id, "t": ch.title, "i": first, "n": len(ch.sections), "s": ch.slug, "p": ch.pstart})
             parts.append({"r": roman(part.no), "t": part.title, "ch": chs})
         return {"units": units, "parts": parts, "pages": self.total_pages}
-
-    def structure(self) -> dict:
-        return {
-            "chapters": {c.slug: [p.id for p in c.points] for c in self.chapters},
-            "days": [[p.id for p in d.points] for d in self.days],
-            "total": len(self.points),
-            "written": self.written_ids(),
-        }
 
     def search_index(self) -> list[dict]:
         idx = []

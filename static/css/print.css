@@ -55,7 +55,7 @@
 @page cover { @top-center { content: none; } @bottom-center { content: none; } }
 @media print {
   html, body { background: #fff !important; }
-  .topbar, .footer, .pdf-ui, .skip, #search, .nav-dot { display: none !important; }
+  .topbar, .footer, .pdf-ui, .skip, #search { display: none !important; }
   .pdf-page { max-width: none; padding: 0; margin: 0; }
   .pdf-doc { border: 0; box-shadow: none; padding: 0; font-size: 10.5pt; }
   .pdf-cover { min-height: 255mm; break-after: page; }

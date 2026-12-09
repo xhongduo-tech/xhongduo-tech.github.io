@@ -167,6 +167,7 @@
   function remember() {
     const u = unit(), slug = u.u.replace(/^\/book\/|\/$/g, '');
     localStorage.setItem('xhd.last', JSON.stringify({ slug, t: u.t, at: Date.now() }));
+    window.xhdAct?.watch(slug);
     try { history.replaceState(history.state, '', BASE + u.u + '?read=1'); } catch { /* file:// 等 */ }   // 刷新页面会回到阅读器
   }
 

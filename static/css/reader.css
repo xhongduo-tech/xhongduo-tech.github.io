@@ -84,7 +84,6 @@ html.rd-on body { overflow: hidden; }
 .rd[data-mode=flip] .rd-flow img { max-width: 100%; height: auto; }
 .rd[data-mode=flip] .rd-flow .codehilite pre { white-space: pre-wrap; word-break: break-all; overflow-x: hidden; }
 .rd[data-mode=flip] .rd-flow .ch-open { margin-top: 3rem; }
-.rd[data-mode=flip] .rd-flow .endcheck { margin-top: 1.6rem; }
 .rd[data-mode=flip] .rd-flow .sec-points { display: none; }
 .rd[data-mode=flip] .rd-flow .fig .replay { opacity: 1; }
 
@@ -162,7 +161,6 @@ html.rd-on body { overflow: hidden; }
 .rd .rd-flow table { font-size: .9rem; line-height: 1.6; }
 .rd .rd-flow figcaption, .rd .rd-flow .fig figcaption { font-size: .86rem; line-height: 1.7; }
 .rd .rd-flow details.deep > summary, .rd .rd-flow details.ans > summary { font-size: .92rem; }
-.rd .rd-flow .endcheck { font-size: .9rem; }
 .rd[data-mode=flip] .rd-flow .notes p, .rd[data-mode=flip] .rd-flow .notes li { text-align: justify; text-justify: inter-character; line-break: strict; }
 .rd[data-mode=flip] .rd-flow .notes h2 { margin-top: 1.7rem; }
 

@@ -30,7 +30,7 @@
 <a class="skip" href="#main">跳到正文</a>
 <header class="topbar">
   <a class="brand" href="{{ base }}/" aria-label="{{ site.title }} 首页">
-    <span class="prompt">~/</span><span class="brand-name">{{ site.title }}</span><span class="cursor" aria-hidden="true">_</span><span class="nav-dot" id="nav-dot" hidden title="今天还有任务未打卡"></span>
+    <span class="prompt">~/</span><span class="brand-name">{{ site.title }}</span><span class="cursor" aria-hidden="true">_</span>
   </a>
   <nav class="nav" aria-label="主导航">
     <a href="{{ base }}/book/" {% if path.startswith('/book') %}aria-current="page"{% endif %}>book</a>
@@ -52,7 +52,7 @@
 <footer class="footer">
   <div class="wrap-wide footer-in">
     <span>© {{ build_year }} {{ site.author }} · 用 <code>tools/build.py</code> 构建</span>
-    <span><a href="{{ site.repo }}">source</a> · <a href="{{ base }}/feed.xml">rss</a> · <a href="{{ base }}/#backup">backup progress</a></span>
+    <span><a href="{{ site.repo }}">source</a> · <a href="{{ base }}/feed.xml">rss</a></span>
   </div>
 </footer>
 

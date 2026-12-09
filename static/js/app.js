@@ -1,19 +1,12 @@
-/* 零依赖前端：主题 / 搜索 / 学习进度 / 今日任务 / 目录高亮 / 复制代码 */
+/* 零依赖前端：主题 / 搜索 / 阅读记录 / 目录高亮 / 复制代码 */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const BASE = document.body.dataset.base || '';
-  const KEY = 'xhd.progress.v1';
-  const START = 'xhd.start';
 
   const pad2 = n => String(n).padStart(2, '0');
   const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
-
-  /* ── 存储 ── */
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-  let done = load();
-  const save = () => localStorage.setItem(KEY, JSON.stringify(done));
 
   /* ── 主题 ── */
   $('#toggle-theme')?.addEventListener('click', () => {
@@ -22,35 +15,29 @@
     localStorage.setItem('xhd.theme', t);
   });
 
-  /* ── 结构数据（章节/天 -> 知识点 id） ── */
-  let structPromise;
-  const structure = () => (structPromise ||= fetch(`${BASE}/structure.json`).then(r => r.json()));
+  /* ── 阅读记录：在一个小节（或章首页）停留约 15 秒，就算「读过」，记到当天。首页的热力图读它 ──
+   *   xhd.act.v1 = { 'YYYY-MM-DD': ['1-1/s1', '1-1', …] }（每天按页面去重） */
+  const ACT = 'xhd.act.v1', DWELL = 15000;
+  let actTimer = 0;
+  window.xhdAct = {
+    watch(slug) {
+      clearTimeout(actTimer);
+      const fire = () => {
+        if (document.visibilityState !== 'visible') { actTimer = setTimeout(fire, 3000); return; }
+        let a = {}; try { a = JSON.parse(localStorage.getItem(ACT)) || {}; } catch { /* ignore */ }
+        const day = todayISO(), list = a[day] || (a[day] = []);
+        if (!list.includes(slug)) { list.push(slug); try { localStorage.setItem(ACT, JSON.stringify(a)); } catch { /* 存储已满 */ } }
+      };
+      actTimer = setTimeout(fire, DWELL);
+    },
+  };
 
-  /* ── 一次性迁移：没有写笔记的知识点，打卡记录恢复为「未完成」（原记录备份在本机，可撤销） ── */
-  const MIG = 'xhd.mig.notes-v2', BACKUP = 'xhd.progress.backup-pre-notes';
-  window.xhdReady = (async () => {
-    if (localStorage.getItem(MIG)) return;
-    try {
-      const w = new Set((await structure()).written || []);
-      done = load();
-      const removed = {};
-      Object.keys(done).forEach(id => { if (!w.has(id)) { removed[id] = done[id]; delete done[id]; } });
-      const n = Object.keys(removed).length;
-      if (n) {
-        let old = {}; try { old = JSON.parse(localStorage.getItem(BACKUP)) || {}; } catch { /* ignore */ }
-        localStorage.setItem(BACKUP, JSON.stringify({ ...old, ...removed })); save();
-        localStorage.removeItem('xhd.mig.notice-dismissed');
-      }
-      localStorage.setItem(MIG, JSON.stringify({ at: todayISO(), removed: n, kept: Object.keys(done).length }));
-    } catch { /* 网络失败：下次再迁移 */ }
-  })();
-  const pct = (ids) => ids.length ? Math.round(ids.filter(i => done[i]).length * 100 / ids.length) : 0;
-
-  /* ── 书页：记住读到哪里（书签）+ 右侧目录滚动高亮。读书页里没有任何打勾——打卡只在首页 ── */
+  /* ── 书页：记住读到哪里（书签）+ 右侧目录滚动高亮 ── */
   function initChapter() {
     const root = $('.layout[data-chapter]');
     if (!root) return;
     localStorage.setItem('xhd.last', JSON.stringify({ slug: root.dataset.chapter, t: root.dataset.title || document.title.split(' · ')[0], at: Date.now() }));
+    window.xhdAct.watch(root.dataset.chapter);
     const links = $$('.rail a[href^="#"]');
     const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -78,26 +65,6 @@
       const a = $('#continue');
       if (last && a) { a.href = `${BASE}/book/${last.slug}/`; a.textContent = `继续阅读 · ${last.t}`; a.hidden = false; }
     } catch { /* ignore */ }
-  }
-
-  /* ── 学习日历：起始日 -> 今天是第几个学习日 ── */
-  const dayNumber = (startISO, now = new Date()) => {
-    const a = new Date(startISO + 'T00:00:00'), b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (b < a) return 0;
-    let n = 0;
-    for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) { const w = d.getDay(); if (w !== 0 && w !== 6) n++; }
-    return n; // 周末返回的是已过去的学习日数（不新增）
-  };
-
-  async function initToday() {
-    const start = localStorage.getItem(START);
-    if (!start) return;
-    const wd = new Date().getDay(), weekend = wd === 0 || wd === 6;
-    const s = await structure();
-    const n = Math.min(dayNumber(start), s.days.length);
-    if (n < 1) return;
-    // 左上角品牌旁的小圆点：今天（工作日）的任务还没打完
-    const dot = $('#nav-dot'); if (dot && !weekend && pct(s.days[n - 1]) < 100) dot.hidden = false;
   }
 
   /* ── 文章列表：grep 过滤 + j/k 导航 ── */
@@ -214,5 +181,4 @@
 
   /* ── boot ── */
   initChapter(); initArticleToc(); initPosts(); initReading(); initCopy(); initBookmark();
-  (window.xhdReady || Promise.resolve()).then(initToday);
 })();
