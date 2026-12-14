@@ -8,7 +8,13 @@
 .pdf-chk { display: inline-flex; align-items: center; gap: .3rem; }
 .pdf-status { margin: .7rem 0 .3rem; font: .85rem var(--mono); color: var(--fg); }
 
+/* The automated PDF renderer may have no system CJK fonts. Only the export page needs this subset. */
+@font-face { font-family: "Book CJK"; src: url("../fonts/print-cjk.woff2") format("woff2"); font-display: block; }
 .pdf-doc {
+  --display: "Noto Serif SC", "Book CJK", serif;
+  --sans: Inter, "Book CJK", sans-serif;
+  --serif: Georgia, "Book CJK", serif;
+  --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", "Book CJK", monospace;
   --paper: #fff; --ink: #1b1a16; --ink-dim: #5b574b; --ink-line: #cfcbbd; --acc: #2359dd; --link: #204ec3; --bg-2: #f6f5ef; --bg-3: #ecebe3; --fg: #1b1a16;
   background: #fff; color: #1b1a16; font-family: var(--serif); padding: 2.2rem 2.6rem; border: 1px solid #ddd; box-shadow: 0 10px 40px rgba(0, 0, 0, .12);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -49,8 +55,8 @@
 
 @page {
   size: A4; margin: 17mm 15mm 19mm;
-  @bottom-center { content: counter(page); font: 9pt "Songti SC", "Noto Serif CJK SC", Georgia, serif; color: #666; }
-  @top-center { content: "LLM 全书"; font: 8pt "Songti SC", "Noto Serif CJK SC", Georgia, serif; letter-spacing: .3em; color: #999; }
+  @bottom-center { content: counter(page); font: 9pt Georgia, "Book CJK", serif; color: #666; }
+  @top-center { content: "LLM 全书"; font: 8pt Georgia, "Book CJK", serif; letter-spacing: .3em; color: #999; }
 }
 @page cover { @top-center { content: none; } @bottom-center { content: none; } }
 @media print {

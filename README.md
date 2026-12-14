@@ -59,7 +59,7 @@ python -m http.server -d dist 8000
 
 ## 字体
 
-标题使用 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)，西文界面使用 [Inter](https://github.com/google/fonts/tree/main/ofl/inter)。`static/fonts` 随站点分发 WOFF2 子集与 OFL 许可，缺字回退到系统字体。更新标题字库时，将原版可变字体放在同一目录，安装 `fonttools[woff]` 后运行 `python tools/subset_fonts.py 字体目录`。常规构建无需下载字体。
+标题使用 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)，西文界面使用 [Inter](https://github.com/google/fonts/tree/main/ofl/inter)。`static/fonts` 随站点分发 WOFF2 子集与 OFL 许可，缺字回退到系统字体。PDF 导出单独加载 `print-cjk.woff2`，覆盖 GB2312 与现有书稿，供没有中文系统字体的环境使用。更新字库时，将原版可变字体放在同一目录，安装 `fonttools[woff]` 后运行 `python tools/subset_fonts.py 字体目录`。常规构建无需下载字体。
 
 ## 首页与插图
 

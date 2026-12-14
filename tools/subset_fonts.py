@@ -22,8 +22,22 @@ def headings():
                 yield line
 
 
+def print_characters():
+    # GitHub's Linux runner lacks CJK fonts. Include common simplified characters
+    # for future chapters, plus every non-ASCII character in the current book.
+    chars = set()
+    for high in range(0xa1, 0xf8):
+        for low in range(0xa1, 0xff):
+            chars.update(bytes((high, low)).decode("gb2312", errors="ignore"))
+    for directory in ("content", "templates", "static/css", "static/js"):
+        for file in (ROOT / directory).rglob("*"):
+            if file.suffix in {".md", ".svg", ".html", ".css", ".js"}:
+                chars.update(file.read_text(encoding="utf-8"))
+    return "".join(sorted(c for c in chars if ord(c) > 127))
+
+
 def build(path, name, text, axes):
-    font = TTFont(path)
+    font = TTFont(path, recalcTimestamp=False)
     options = subset.Options()
     options.layout_features = ["kern", "liga", "tnum", "locl"]
     selector = subset.Subsetter(options=options)
@@ -39,3 +53,4 @@ if __name__ == "__main__":
     latin = "".join(map(chr, range(32, 256))) + "“”‘’–—…→←×÷"
     build(next(source.glob("*Inter*.ttf")), "inter", latin, {"opsz": 16})
     build(next(source.glob("*NotoSerifSC*.ttf")), "notoserifsc", latin + "".join(headings()), {"wght": 700})
+    build(next(source.glob("*NotoSerifSC*.ttf")), "print-cjk", print_characters(), {"wght": 400})
