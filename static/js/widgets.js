@@ -70,6 +70,38 @@
   }
 
   const W = {};
+  function sliders(m, settings, draw) {
+    const result = h('div', { class: 'lab-result', 'aria-live': 'polite' });
+    const inputs = settings.map(([title, min, max, step, value]) => {
+      const input = h('input', { type: 'range', min, max, step, value, 'aria-label': title });
+      m.append(h('label', { class: 'lab-slider' }, title, input, h('output')));
+      return input;
+    });
+    function update() {
+      inputs.forEach(input => input.nextElementSibling.value = input.value);
+      result.replaceChildren(draw(...inputs.map(i => +i.value)));
+    }
+    inputs.forEach(input => input.addEventListener('input', update));
+    m.append(result);
+    update();
+  }
+  W.books = m => sliders(m, [['每张图', 0, 4, 1, 1], ['每道题', 0, 4, 1, 1]], (a, b) => {
+    const rows = [[1, 0], [1, 1], [0, 1], [2, 1]];
+    const best = Math.max(...rows.map(([x, y]) => a*x + b*y));
+    return h('table', {}, h('thead', {}, h('tr', {}, ['书', '图解', '练习', '总分'].map(t => h('th', {}, t)))),
+      h('tbody', {}, rows.map(([x, y], i) => {
+        const score = a*x + b*y;
+        return h('tr', {}, h('td', {}, 'ABCD'[i]), h('td', {}, a + ' × ' + x), h('td', {}, b + ' × ' + y),
+          h('td', {}, score === best ? h('strong', {}, score + ' ★') : score));
+      })));
+  });
+  W.penalty = m => sliders(m, [['选 A (%)', 1, 99, 1, 80], ['系数 β', 0, 3, 0.1, 1]], (percent, beta) => {
+    const p = percent / 100;
+    const kl = p * Math.log(2*p) + (1-p) * Math.log(2*(1-p));
+    return h('div', { class: 'lab-stats' }, ['平均奖励', 'KL', '扣分后目标'].map((label, i) =>
+      h('div', {}, label, h('strong', {}, fmt([1+p, kl, 1+p-beta*kl][i], 3)))));
+  });
+
   W.attention = m => {
     const x = [[1, 0], [1, 1], [0, 1], [2, 1]];
     const pos = h('select', {}, x.map((_, i) => h('option', { value: i }, i)));

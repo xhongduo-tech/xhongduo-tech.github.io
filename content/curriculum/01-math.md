@@ -6,8 +6,8 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 ## 1.1 线性代数 {pace=11}
 > goal: 能拆解线性层与注意力的矩阵运算，推算输入输出的形状与参数量。
 > src: [Deep Learning，第 2 章](https://www.deeplearningbook.org/contents/linear_algebra.html) · [NumPy 广播规则](https://numpy.org/doc/stable/user/basics.broadcasting.html) · [LoRA](https://arxiv.org/abs/2106.09685) · [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202)
-> lab: 用 NumPy 从零实现 SVD 求低秩近似，并用它压缩一张图片，画出误差随秩变化的曲线。
-### 标量、向量、矩阵、张量
+> lab: 先为四本书算出两行分数，用注意力实验核对。学完本章后，用 NumPy 从零实现 SVD 求低秩近似，并用它压缩一张图片，画出误差随秩变化的曲线。
+### 从四本书认识向量、矩阵和张量
 - 标量、向量、矩阵、张量的定义与阶（order）
 - 行向量与列向量、转置
 - 向量的几何意义：方向与长度
@@ -16,7 +16,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 广播（broadcasting）规则的代数含义
 - 特殊矩阵：零、单位、对角、对称、三角、置换、稀疏
 - 分块矩阵与分块运算
-### 向量运算
+### 用点积给书打分
 - 向量加法与数乘
 - 点积（内积）的代数与几何定义
 - 点积与余弦相似度的关系
@@ -26,7 +26,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 外积与秩一矩阵
 - 叉积（了解即可）
 - Hadamard 积（逐元素乘）与其在 gating 中的作用
-### 矩阵运算
+### 从八个点积到矩阵乘法
 - 矩阵加法、数乘
 - 矩阵乘法的定义与三种理解（行·列、列组合、外积之和）
 - 矩阵乘法不满足交换律，满足结合律

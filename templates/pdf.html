@@ -31,7 +31,7 @@
       <h2>目 录</h2>
       <div class="pt-body">
         {% for part in parts %}
-        <div class="pt-part"><div class="pt-ph"><span>{{ part.no|roman }}</span> {{ part.title }}</div>
+        <div class="pt-part"><div class="pt-ph"><span>{{ part.volume.label }} · {{ part.no }}</span> {{ part.title }}</div>
           <ol>{% for ch in part.chapters %}<li><a href="#u-{{ ch.slug }}"><b>{{ ch.id }}</b> {{ ch.title }}</a></li>{% endfor %}</ol>
         </div>
         {% endfor %}

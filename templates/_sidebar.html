@@ -1,6 +1,9 @@
   <aside class="sidebar" aria-label="全书目录">
     <div class="sidebar-in">
       {% for part in parts %}
+      {% if loop.changed(part.volume.id) %}
+      <a class="volume-head" href="{{ base }}/book/#vol-{{ part.volume.id }}">{{ part.volume.label }}　{{ part.volume.title }}</a>
+      {% endif %}
       <details {% if part is sameas chapter.part %}open{% endif %}>
         <summary><span class="idx">{{ '%02d' % part.no }}</span> {{ part.title }}</summary>
         <ul>

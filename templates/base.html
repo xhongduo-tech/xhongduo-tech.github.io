@@ -20,6 +20,9 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
+{% for font in ['inter','notoserifsc'] %}
+<link rel="preload" as="font" href="{{ base }}/static/fonts/{{ font }}.woff2" type="font/woff2" crossorigin>
+{% endfor %}
 <link rel="stylesheet" href="{{ base }}/static/css/main.css">
 <link rel="stylesheet" href="{{ base }}/static/css/book.css">
 <link rel="stylesheet" href="{{ base }}/static/css/syntax.css">

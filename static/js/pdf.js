@@ -28,8 +28,9 @@
 
     // 范围下拉
     const sel = $('#pdf-scope');
-    const cur = P.get('s') ? `s=${P.get('s')}` : P.get('c') ? `c=${P.get('c')}` : 'all=1';
+    const cur = P.get('s') ? `s=${P.get('s')}` : P.get('c') ? `c=${P.get('c')}` : P.get('v') ? `v=${P.get('v')}` : 'all=1';
     const opts = [['all=1', '全书']];
+    for (const v of M.volumes) opts.push([`v=${v.id}`, `${v.label} · ${v.title}`]);
     for (const p of M.parts) for (const ch of p.ch) opts.push([`c=${ch.s}`, `${ch.id} ${ch.t}`]);
     const known = new Set(opts.map(o => o[0]));
     if (!known.has(cur)) { const u = M.units.find(u => u.u === `/book/${P.get('s')}/`); opts.push([cur, u ? u.t : cur]); }
@@ -41,6 +42,7 @@
     let units;
     if (P.get('s')) units = M.units.filter(u => u.u === `/book/${P.get('s')}/`);
     else if (P.get('c')) units = M.units.filter(u => u.c === P.get('c'));
+    else if (P.get('v')) units = M.units.filter(u => String(u.v) === P.get('v'));
     else units = M.units.slice();
     if (only) {
       const keep = new Set(M.units.filter(u => u.k === 's' && u.w).map(u => u.c));
@@ -50,8 +52,11 @@
     const isAll = !P.get('s') && !P.get('c');
     $('#pdf-cover').hidden = !isAll;
     $('#pdf-toc').hidden = !isAll;
-    if (isAll && only) { // 目录里去掉没有正文的章
+    const volume = M.volumes.find(v => String(v.id) === P.get('v'));
+    if (volume) $('.pc-sub').textContent = volume.label + ' · ' + volume.title;
+    if (isAll && (only || volume)) { // 目录里去掉没有正文的章
       const keep = new Set(units.map(u => u.c));
+      $('.pc-meta').textContent = `${keep.size} 章 · ${units.length - keep.size} 节${only ? '正文' : '（含大纲）'}`;
       $$('#pdf-toc li').forEach(li => { if (!keep.has(li.firstElementChild.getAttribute('href').slice(3))) li.remove(); });
       $$('#pdf-toc .pt-part').forEach(d => { if (!$('li', d)) d.remove(); });
     }

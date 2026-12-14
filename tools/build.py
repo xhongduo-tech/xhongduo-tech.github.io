@@ -15,6 +15,7 @@ import re
 import shutil
 import sys
 from email.utils import format_datetime
+from html.parser import HTMLParser
 from pathlib import Path
 
 import markdown
@@ -152,6 +153,27 @@ def annotate_code(body_md: str, html_out: str) -> str:
     return re.sub(r'<div class="codehilite">', lambda _: f'<div class="codehilite" data-lang="{next(it, "text")}">', html_out)
 
 
+class MainText(HTMLParser):
+    """Estimate the first read without counting collapsed exercises, code or SVG labels."""
+
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.chunks = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("details", "svg"):
+            self.depth += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("details", "svg"):
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if not self.depth:
+            self.chunks.append(data)
+
+
 def reading_minutes(text: str) -> int:
     cjk = len(re.findall(r"[\u4e00-\u9fff]", text))
     words = len(re.findall(r"[A-Za-z0-9_]+", text))
@@ -176,7 +198,7 @@ class Site:
         self.chapters = [c for p in self.parts for c in p.chapters]
         self.points = [pt for c in self.chapters for pt in c.points]
         self.days = schedule(self.parts, self.bk["study_minutes"])
-        self.assign_pages()
+        self.assign_volumes()
         week = self.bk["days_per_week"]
         self.weeks = max(1, (len(self.days) + week - 1) // week)
         self.check_only = check_only
@@ -188,7 +210,7 @@ class Site:
         self.env.filters["hours"] = lambda m: f"{m / 60:.1f}"
         self.env.filters["roman"] = roman
         self.env.globals.update(
-            site=self.cfg, base=self.base, book=self.bk, parts=self.parts,
+            site=self.cfg, base=self.base, book=self.bk, parts=self.parts, volumes=self.volumes,
             now=dt.datetime.now(dt.timezone.utc), build_year=dt.date.today().year,
         )
         self.articles = self.load_essays("articles")
@@ -198,21 +220,17 @@ class Site:
             sec.note = self.load_section(sec)
 
     # ---- helpers
-    POINTS_PER_PAGE = 6  # 折合页码：每 6 个知识点约一页
-
-    def assign_pages(self) -> None:
-        n = 0
-        for part in self.parts:
-            part.pstart = n // self.POINTS_PER_PAGE + 1
-            for ch in part.chapters:
-                ch.pstart = n // self.POINTS_PER_PAGE + 1
-                for sec in ch.sections:
-                    sec.pstart = n // self.POINTS_PER_PAGE + 1
-                    n += len(sec.points)
-                ch.pend = max(ch.pstart, (n - 1) // self.POINTS_PER_PAGE + 1)
-                ch.sources = parse_sources(ch.src) if ch.src else []
-            part.pend = n and (n - 1) // self.POINTS_PER_PAGE + 1
-        self.total_pages = (n - 1) // self.POINTS_PER_PAGE + 1
+    def assign_volumes(self) -> None:
+        self.volumes = self.bk["volumes"]
+        if [n for v in self.volumes for n in v["parts"]] != [p.no for p in self.parts]:
+            raise ValueError("分卷必须按课程顺序覆盖每个部分一次")
+        for i, volume in enumerate(self.volumes, 1):
+            volume.update(id=i, label="Vol. " + roman(i))
+            for part in self.parts:
+                if part.no in volume["parts"]:
+                    part.volume = volume
+                    for ch in part.chapters:
+                        ch.sources = parse_sources(ch.src) if ch.src else []
 
     def url(self, path: str) -> str:
         return f"{self.base}{path}"
@@ -287,8 +305,11 @@ class Site:
         if [t["id"] for t in marks] != [f"n{i:02d}" for i in range(1, len(sec.points) + 1)]:
             raise ValueError(f"{sec.label} 正文知识点锚点必须按顺序与大纲的 {len(sec.points)} 个知识点对应")
 
+        main = MainText()
+        main.feed(html_body)
+        minutes = reading_minutes(" ".join(main.chunks))
         return {"html": html_body, "toc": toc, "meta": meta, "words": count_words(body),
-                "minutes": max(reading_minutes(body), 1), "text": re.sub(r"\s+", " ", body)[:4000]}
+                "minutes": minutes, "full_minutes": max(minutes, reading_minutes(body)), "text": re.sub(r"\s+", " ", body)[:4000]}
 
     def sec_url(self, sec) -> str:
         """每一小节都有自己的页面：已撰写是正文，未撰写是大纲占位页。"""
@@ -314,13 +335,12 @@ class Site:
 
         st = self.stats()
         self.env.globals["stats"] = st
-        self.env.globals["total_pages"] = self.total_pages
         self.env.globals["sec_url"] = self.sec_url
 
         written = [s for s in self.sections if s.note]
         first = written[0] if written else self.sections[0]
         self.env.globals["first_read"] = self.sec_url(first)
-        self.page("index.html", "home.html", topo=self.topology(), path="/",
+        self.page("index.html", "home.html", path="/",
                   title="大模型学习手记", entries=self.recommendations(written))
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
@@ -351,6 +371,13 @@ class Site:
                 resources=[(kind, p) for kind, posts in (("article", self.articles), ("project", self.projects))
                            for p in posts if ch.id in p["chapters"]],
             )
+
+        # 开篇退出正式目录，旧书签进入第一课。
+        for part in load_parts(CONTENT / "drafts" / "opening"):
+            for ch in part.chapters:
+                for item in [ch, *ch.sections]:
+                    to = f"/book/{first.slug}/"
+                    self.write(f"book/{item.slug}/index.html", REDIRECT.format(base=self.base, to=to, path=to))
 
         # 旧地址保留跳转，避免旧链接 404：/plan/ /about/ → 首页；/posts/ → /article/
         for old, to, frag in (("plan", "/", ""), ("about", "/", ""), ("posts", "/article/", "")):
@@ -403,38 +430,11 @@ class Site:
         dark = HtmlFormatter(style="github-dark").get_style_defs('[data-theme="dark"] .codehilite')
         return f"/* generated */\n{light}\n{dark}\n"
 
-    # 首页「知识拓扑」：每个部分一张卡片，卡片里是它的各章；部分之间按「先修」连线（连线由 topo.js 画）
-    TOPO_ROWS = [("方法", [0]), ("地基", [1, 2]), ("模型之前", [3, 4]), ("核心架构", [5]),
-                 ("训练", [6, 7, 8]), ("落地", [9, 10, 11]), ("保障", [12, 13]), ("前沿与工程", [14, 15])]
-    TOPO_DEPS = {1: [0], 2: [0], 3: [1, 2], 4: [3], 5: [3, 4], 6: [5], 7: [6], 8: [6, 7], 9: [7, 8], 10: [8, 9],
-                 11: [5, 6], 12: [8], 13: [8, 12], 14: [6, 8, 11], 15: [10, 13]}
-
-    def topology(self) -> dict:
-        by_no = {pt.no: pt for pt in self.parts}
-        mx = max(len(c.points) for c in self.chapters)
-        rows = []
-        for label, nos in self.TOPO_ROWS:
-            cards = []
-            for no in nos:
-                pt = by_no[no]
-                cards.append({
-                    "no": no, "r": roman(no), "title": pt.title,
-                    "depr": [roman(d) for d in self.TOPO_DEPS.get(no, [])],
-                    "points": sum(len(c.points) for c in pt.chapters), "pstart": pt.pstart,
-                    "chapters": [{
-                        "id": c.id, "slug": c.slug, "title": c.title, "n": len(c.points), "secs": len(c.sections),
-                        "d": round(len(c.points) / mx, 2), "w": sum(1 for s in c.sections if s.note), "new": bool(c.verified),
-                    } for c in pt.chapters],
-                })
-            rows.append({"label": label, "cards": cards})
-        assert sorted(n for _, ns in self.TOPO_ROWS for n in ns) == sorted(by_no), "TOPO_ROWS 与大纲的部分不一致"
-        return {"rows": rows, "deps": {str(k): v for k, v in self.TOPO_DEPS.items()}}
-
     def recommendations(self, written) -> list[dict]:
         """交错展示正文、笔记、实验，首屏不推荐尚未成文的大纲。"""
         groups = [[dict(kind="全书", title=s.title, url=self.sec_url(s), label=s.label,
                         minutes=s.note["minutes"], summary=s.note["meta"].get("summary", s.chapter.goal),
-                        art=s.note["meta"].get("art", "tensor")) for s in reversed(written)]]
+                        art=s.note["meta"].get("art", "tensor")) for s in sorted(written, key=lambda s: s.note["meta"].get("featured", 99))]]
         for items, category, path in [(self.articles, "论文", "article"), (self.projects, "实验", "project")]:
             groups.append([dict(kind=category, title=p["title"], url=self.url(f"/{path}/{p['slug']}/"),
                                 label=p["date"], minutes=p["minutes"], summary=p["summary"],
@@ -448,13 +448,13 @@ class Site:
             chs = []
             for ch in part.chapters:
                 first = len(units)
-                units.append({"u": f"/book/{ch.slug}/", "t": f"{ch.id} {ch.title}", "k": "c", "p": ch.pstart, "c": ch.slug})
+                units.append({"u": f"/book/{ch.slug}/", "t": f"{ch.id} {ch.title}", "k": "c", "v": part.volume["id"], "c": ch.slug})
                 for sec in ch.sections:
                     units.append({"u": f"/book/{sec.slug}/", "t": f"{sec.label} {sec.title}", "k": "s",
-                                  "p": sec.pstart, "c": ch.slug, "w": 1 if sec.note else 0})
-                chs.append({"id": ch.id, "t": ch.title, "i": first, "n": len(ch.sections), "s": ch.slug, "p": ch.pstart})
-            parts.append({"r": roman(part.no), "t": part.title, "ch": chs})
-        return {"units": units, "parts": parts, "pages": self.total_pages}
+                                  "v": part.volume["id"], "c": ch.slug, "w": 1 if sec.note else 0})
+                chs.append({"id": ch.id, "t": ch.title, "i": first, "n": len(ch.sections), "s": ch.slug})
+            parts.append({"v": part.volume["id"], "r": roman(part.no), "t": part.title, "ch": chs})
+        return {"units": units, "parts": parts, "volumes": self.volumes}
 
     def search_index(self) -> list[dict]:
         idx = []

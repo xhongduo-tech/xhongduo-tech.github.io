@@ -155,7 +155,7 @@
       const sc = els.scroll; frac = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0;
       label = `${Math.round(frac * 100)}%`;
     }
-    els.pos.textContent = `p.${u.p} · ${label}`;
+    els.pos.textContent = label;
     els.prog.style.width = `${(clamp((c.i + clamp(frac, 0, 1)) / M.units.length, 0, 1) * 100).toFixed(2)}%`;
     els.prevBtn.disabled = c.i === 0 && (S.mode === 'scroll' || c.spread === 0);
     els.nextBtn.disabled = c.i === M.units.length - 1 && (S.mode === 'scroll' || c.spread >= spreadsOf(c) - 1);
@@ -169,7 +169,6 @@
   function remember() {
     const u = unit(), slug = u.u.replace(/^\/book\/|\/$/g, '');
     setPref('xhd.last', JSON.stringify({ slug, t: u.t, at: Date.now() }));
-    window.xhdAct?.watch(slug);
     try { history.replaceState(history.state, '', BASE + u.u + '?read=1'); } catch { /* file:// 等 */ }   // 刷新页面会回到阅读器
   }
 
@@ -293,6 +292,12 @@
     const id = decodeURIComponent((hash || '').replace(/^#/, '')); if (!id) return;
     const el = [...S.cur.flow.querySelectorAll('[id]')].find(e => e.id === id);
     if (!el) return;
+    for (let parent = el.parentElement; parent && parent !== S.cur.flow; parent = parent.parentElement) {
+      if (parent.matches('details:not([open])')) {
+        parent.open = true;
+        parent.addEventListener('toggle', () => relayout(false, el), { once: true });
+      }
+    }
     if (S.mode === 'flip') goSpread(Math.floor(colOf(S.cur.flow, el) / S.g.n));
     else el.scrollIntoView({ block: 'start' });
   }
@@ -370,11 +375,17 @@
   function buildToc() {
     const cur = S.cur ? unit().c : '';
     let h = '';
+    let volume;
     for (const p of M.parts) {
+      if (p.v !== volume) {
+        volume = p.v;
+        const v = M.volumes[volume - 1];
+        h += `<div class="volume-head">${v.label}　${v.title}</div>`;
+      }
       h += `<div class="rd-tp"><span>${p.r}</span> ${p.t}</div>`;
       for (const ch of p.ch) {
         const open = ch.s === cur;
-        h += `<a class="rd-tc${open ? ' open' : ''}" href="${BASE}${M.units[ch.i].u}" data-i="${ch.i}"><span>${ch.id}</span>${ch.t}<em>p.${ch.p}</em></a>`;
+        h += `<a class="rd-tc${open ? ' open' : ''}" href="${BASE}${M.units[ch.i].u}" data-i="${ch.i}"><span>${ch.id}</span>${ch.t}<em>${ch.n} 节</em></a>`;
         if (open) for (let k = 1; k <= ch.n; k++) {
           const u = M.units[ch.i + k];
           h += `<a class="rd-ts${u.w ? '' : ' todo'}" href="${BASE}${u.u}" data-i="${ch.i + k}">${u.t}${u.w ? '' : '<i>待撰写</i>'}</a>`;

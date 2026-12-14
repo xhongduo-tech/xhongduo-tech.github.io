@@ -9,10 +9,10 @@ chapters: ["1.1", "5.2"]
 papers:
   - title: Attention Is All You Need
     authors: Vaswani et al.
-    venue: NeurIPS 2017 · `3.2.1
+    venue: NeurIPS 2017 · 第 3.2.1 节
     url: https://arxiv.org/html/1706.03762v7
 ---
-假设你在翻一本索引，只剩两条可能的答案。它们的分数分别是 1 和 2。把所有分数都乘 8，第二条还是第一名。但经过 softmax，它的权重会从 73.1% 上升到 99.97%。排名相同，最后读到的信息却变了。
+在[选书题]({{base}}/book/1-1/s3/)里，小林给 A 和 B 分别打了 1 分和 2 分。假设现在只剩这两本书。把所有分数都乘 8，B 仍排在前面。但经过 softmax，它的权重会从 73.1% 上升到 99.97%。排名相同，最后读到的信息却变了。
 
 ## 先读一行
 

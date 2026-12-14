@@ -21,19 +21,19 @@
         <h1>{{ sec.title }}</h1>
         <div class="orn" aria-hidden="true">❦</div>
         <ul class="facts">
-          <li>p.{{ sec.pstart }}</li>
-          <li>{{ sec.points|length }} 个知识点</li>
-          {% if note %}<li>阅读约 {{ note.minutes }} 分钟</li>{% endif %}
+          {% if not note %}<li>{{ sec.points|length }} 个知识点</li>{% endif %}
+          {% if note %}<li>初读约 {{ note.minutes }} 分钟</li>
+          {% if note.full_minutes > note.minutes %}<li>含选读约 {{ note.full_minutes }} 分钟</li>{% endif %}{% endif %}
           {% if note and note.meta.get('ran') %}<li>{{ note.meta.ran }}</li>{% endif %}
         </ul>
       </header>
 
       {% if note %}
       {% if note.meta.get('prereq') %}<p class="prereq"><b>先修</b>{{ note.meta.prereq }}</p>{% endif %}
-      <nav class="sec-summary" aria-label="本节要点">
-        <b>本节要点</b>
+      <details class="sec-summary">
+        <summary>本节目录 · {{ sec.points|length }} 个知识点</summary>
         <ol>{% for p in sec.points %}<li><a href="#n{{ '%02d' % loop.index }}">{{ p.text }}</a></li>{% endfor %}</ol>
-      </nav>
+      </details>
       <section class="notes prose" id="notes">
         {{ note.html|safe }}
       </section>
@@ -53,7 +53,6 @@
       </section>
       {% endif %}
 
-      <div class="folio" aria-hidden="true">— {{ sec.pstart }} —</div>
     </article>
 
     <nav class="pager" aria-label="上下节">

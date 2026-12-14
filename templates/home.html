@@ -6,10 +6,10 @@
   <div class="intro">
     <div class="eyebrow">{{ book.subtitle }}</div>
     <h1>大模型学习手记<span>.</span></h1>
-    <p>从数学基础到推理部署，记录我的大模型学习之路。<br>读论文，推公式，用代码验证每一步。</p>
+    <p>给四本书打分，学会向量和矩阵。<br>再用同一组数字，看看大模型怎样分配注意力。</p>
     <div class="cta">
       <a class="btn" id="start" href="{{ first_read }}">{{ icon('book') }}<span>开始阅读</span></a>
-      <a class="btn btn-alt" href="#topology">{{ icon('map') }}知识地图</a>
+      <a class="btn btn-alt" href="{{ base }}/book/#toc">全书目录 {{ icon('arrow',16) }}</a>
     </div>
   </div>
   <div class="landscape" aria-hidden="true">
@@ -63,68 +63,17 @@
       {% include "_cover.html" %}
       <div>
         <h2>{{ book.title }}</h2>
-        <p>{{ stats.parts }} 部分 · {{ stats.chapters }} 章<br>{{ "{:,}".format(stats.points) }} 个知识点</p>
+        <p>全 {{ volumes|length }} 卷 · {{ stats.chapters }} 章<br>{{ "{:,}".format(stats.points) }} 个知识点</p>
         <strong>浏览目录 {{ icon('arrow',16) }}</strong>
       </div>
     </a>
     <section class="pathways">
-      <h2>学习路径</h2>
-      {% for no, label in [(1,'数学与编程基础'), (5,'Transformer 架构'), (6,'预训练与后训练'), (9,'推理优化与部署'), (10,'应用与工程实践')] %}
-      <a href="{{ base }}/book/#part-{{ no }}"><span>{{ '%02d' % loop.index }}</span>{{ label }}{{ icon('arrow',16) }}</a>
+      <h2>分卷阅读</h2>
+      {% for v in volumes %}
+      <a href="{{ base }}/book/#vol-{{ v.id }}"><span>{{ v.label }}</span>{{ v.title }}{{ icon('arrow',16) }}</a>
       {% endfor %}
-      <a href="#activity">{{ icon('clock',16) }}阅读记录{{ icon('arrow',16) }}</a>
     </section>
   </aside>
 </div>
-<section class="act" id="activity" aria-labelledby="act-h">
-  <h2 class="sec-h" id="act-h"><span>阅读记录</span> <span class="muted small">/ reading log</span></h2>
-  <div class="act-stats" id="act-stats"></div>
-  <div class="act-scroll" id="act-scroll">
-    <div class="act-inner">
-      <div class="act-axis" id="act-axis" aria-hidden="true"></div>
-      <div class="act-body">
-        <div class="act-rows" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
-        <div class="act-grid" id="act-grid" role="img" aria-label="过去一年的阅读热力图"></div>
-      </div>
-    </div>
-  </div>
-  <div class="legend">
-    <span class="muted" id="act-note"></span>
-    <span class="legend-r">Less <i class="c"></i><i class="c l1"></i><i class="c l2"></i><i class="c l3"></i><i class="c l4"></i> 多</span>
-  </div>
-  <noscript><p class="muted">阅读记录需要 JavaScript。</p></noscript>
-</section>
-
-<section class="topo" id="topology" aria-labelledby="topo-h">
-  <h2 class="sec-h" id="topo-h"><span>知识地图</span> <span class="muted small">/ knowledge map</span></h2>
-  <p class="topo-sum muted">{{ stats.parts }} 部 · {{ stats.chapters }} 章 · {{ stats.points }} 个知识点。箭头从「先修」指向「后续」；悬停一个部分，高亮它的先修链与后续链。</p>
-  <div class="topo-map" id="topo-map" data-deps='{{ topo.deps|tojson }}'>
-    <svg class="topo-edges" id="topo-edges" aria-hidden="true"></svg>
-    {% for row in topo.rows %}
-    <div class="topo-row">
-      <span class="topo-lab">{{ row.label }}</span>
-      <div class="topo-cards">
-        {% for c in row.cards %}
-        <article class="part" id="tp-{{ c.no }}" data-no="{{ c.no }}">
-          <header>
-            <a href="{{ base }}/book/#part-{{ c.no }}"><span class="rn">{{ c.r }}</span> {{ c.title }}</a>
-            <em>{{ c.chapters|length }} 章 · {{ c.points }} 点</em>
-            {% if c.depr %}<span class="dep">先修 {{ c.depr|join(" · ") }}</span>{% endif %}
-          </header>
-          <div class="chips">
-            {% for ch in c.chapters %}<a class="ch{% if ch.w %} w{% endif %}{% if ch.new %} new{% endif %}" style="--d:{{ ch.d }}" href="{{ base }}/book/{{ ch.slug }}/" aria-label="{{ ch.id }} {{ ch.title }}" data-t="{{ ch.id }} {{ ch.title }}" data-m="{{ ch.secs }} 节 · {{ ch.n }} 点{% if ch.w %} · 已成文 {{ ch.w }} 节{% endif %}">{{ ch.id }}</a>{% endfor %}
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-  <div class="legend">
-    <span><i class="ch-s"></i> 章（颜色越深，知识点越多）</span>
-    <span><i class="ch-s w"></i> 已成文</span>
-    <span><i class="ch-s new"></i> 近期核对过</span>
-  </div>
-</section>
 {% endblock %}
 {% block scripts %}<script src="{{ base }}/static/js/home.js" defer></script>{% endblock %}

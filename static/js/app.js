@@ -1,12 +1,9 @@
-/* 零依赖前端：主题 / 搜索 / 阅读记录 / 目录高亮 / 复制代码 */
+/* 零依赖前端：主题 / 搜索 / 书签 / 目录高亮 / 复制代码 */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const BASE = document.body.dataset.base || '';
-
-  const pad2 = n => String(n).padStart(2, '0');
-  const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
 
   /* ── 主题 ── */
   $('#toggle-theme')?.addEventListener('click', () => {
@@ -15,29 +12,11 @@
     try { localStorage.setItem('xhd.theme', t); } catch { /* 当前页仍可切换主题 */ }
   });
 
-  /* ── 阅读记录：在一个小节（或章首页）停留约 15 秒，就算「读过」，记到当天。首页的热力图读它 ──
-   *   xhd.act.v1 = { 'YYYY-MM-DD': ['1-1/s1', '1-1', …] }（每天按页面去重） */
-  const ACT = 'xhd.act.v1', DWELL = 15000;
-  let actTimer = 0;
-  window.xhdAct = {
-    watch(slug) {
-      clearTimeout(actTimer);
-      const fire = () => {
-        if (document.visibilityState !== 'visible') { actTimer = setTimeout(fire, 3000); return; }
-        let a = {}; try { a = JSON.parse(localStorage.getItem(ACT)) || {}; } catch { /* ignore */ }
-        const day = todayISO(), list = a[day] || (a[day] = []);
-        if (!list.includes(slug)) { list.push(slug); try { localStorage.setItem(ACT, JSON.stringify(a)); } catch { /* 存储已满 */ } }
-      };
-      actTimer = setTimeout(fire, DWELL);
-    },
-  };
-
   /* ── 书页：记住读到哪里（书签）+ 右侧目录滚动高亮 ── */
   function initChapter() {
     const root = $('.layout[data-chapter]');
     if (!root) return;
     try { localStorage.setItem('xhd.last', JSON.stringify({ slug: root.dataset.chapter, t: root.dataset.title || document.title.split(' · ')[0], at: Date.now() })); } catch { /* 本地存储不可用 */ }
-    window.xhdAct.watch(root.dataset.chapter);
     const links = $$('.rail a[href^="#"]');
     const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
     const io = new IntersectionObserver(es => es.forEach(e => {
@@ -63,7 +42,7 @@
     try {
       const last = JSON.parse(localStorage.getItem('xhd.last'));
       const a = $('#continue');
-      if (!last || !/^\d+-\d+(?:\/s\d+)?$/.test(last.slug)) return;
+      if (!last || !/^[1-9]\d*-\d+(?:\/s\d+)?$/.test(last.slug)) return;
       start.href = `${BASE}/book/${last.slug}/`;
       $('span', start).textContent = '继续阅读';
       start.title = last.t;

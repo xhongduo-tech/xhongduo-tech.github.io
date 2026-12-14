@@ -11,8 +11,8 @@
     <div class="eyebrow">{{ book.subtitle }}</div>
     <h1>{{ book.title }}</h1>
     <p class="edition">{{ site.author }} 著 <span>{{ book.edition }}</span></p>
-    <p class="volume-info"><span>{{ stats.parts }} 部分</span> · <span>{{ stats.chapters }} 章</span> · <span>{{ "{:,}".format(stats.points) }} 个知识点</span></p>
-    <p class="writing">{{ stats.sections }} 节中已有 {{ stats.written }} 节正文，其他小节可查阅大纲。按每天 {{ '%g' % ((book.study_minutes + book.lab_minutes) / 60) }} 小时、每周 {{ book.days_per_week }} 天安排，预计用时 {{ stats.weeks }} 周。</p>
+    <p class="volume-info"><span>全 {{ volumes|length }} 卷</span> · <span>{{ stats.chapters }} 章</span> · <span>{{ "{:,}".format(stats.points) }} 个知识点</span></p>
+    <p class="writing">初学从<a href="{{ first_read }}">四本书的选书题</a>开始，会算点积可直接读<a href="{{ base }}/book/8-3/s1/"> RLHF 六讲</a>。<br>已有 {{ stats.written }} 节正文，其余 {{ stats.sections - stats.written }} 节提供学习大纲。</p>
     <div class="cta">
       <a class="btn" id="start" href="{{ first_read }}">{{ icon('book') }}<span>开始阅读</span></a>
       <button type="button" class="btn btn-alt" data-rd-open="" id="open-book">{{ icon('expand',16) }}全屏阅读</button>
@@ -48,14 +48,28 @@
       <button type="button" id="written-only" aria-pressed="false">仅看正文</button>
     </div>
   </div>
+  <nav class="volumes" aria-label="按卷浏览">
+    {% for v in volumes %}
+    <a href="#vol-{{ v.id }}" data-volume="{{ v.id }}">
+      <small>{{ v.label }}</small><strong>{{ v.title }}</strong>
+    </a>
+    {% endfor %}
+  </nav>
+  {% for v in volumes %}
+  <div class="vol-goal" data-info="{{ v.id }}" hidden>
+    <span>{{ v.goal }}</span>
+    <a href="{{ base }}/book/pdf/?v={{ v.id }}" target="_blank" rel="noopener">导出本卷 PDF {{ icon('down',14) }}</a>
+  </div>
+  {% endfor %}
   <div class="toc-result" hidden><span role="status"></span><button type="button">重置筛选</button></div>
 </section>
 <section class="spread" aria-label="目录">
 
   <div class="spread-cols">
     {% for part in parts %}
-    <div class="toc-part" id="part-{{ part.no }}">
-      <h2><span class="rn">{{ part.no|roman }}</span><span class="pn">{{ part.title }}</span><span class="pg">{{ part.pstart }}</span></h2>
+    <div class="toc-part" data-volume="{{ part.volume.id }}" id="part-{{ part.no }}">
+      {% if loop.changed(part.volume.id) %}<div class="volume-head" id="vol-{{ part.volume.id }}">{{ part.volume.label }}　{{ part.volume.title }}</div>{% endif %}
+      <h2><span class="rn">{{ part.no|roman }}</span><span class="pn">{{ part.title }}</span><span class="pg">{{ part.chapters|length }} 章</span></h2>
       <p class="sub">{{ part.subtitle }}</p>
       <ol>
         {% for ch in part.chapters %}
@@ -64,7 +78,7 @@
             <span class="cn">{{ ch.id }}</span>
             <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">{{ w }} 节正文</sup>{% endif %}</span>
             <span class="lead-dots" aria-hidden="true"></span>
-            <span class="pg">{{ ch.pstart }}</span>
+            <span class="pg">{{ ch.sections|length }} 节</span>
           </a>
           {% for sec in ch.sections if sec.note %}
           <a class="written-link" href="{{ sec_url(sec) }}">{{ icon('book',14) }} {{ sec.label }} {{ sec.title }} <small>{{ sec.note.minutes }} 分钟</small></a>
@@ -75,7 +89,7 @@
     </div>
     {% endfor %}
   </div>
-  <footer class="toc-foot">每 6 个知识点折合一页，供定位使用　|　<sup class="tag-new">2026</sup> 本版新增或重写</footer>
+  <footer class="toc-foot"><sup class="tag-new">2026</sup> 本版新增或重写</footer>
 </section>
 {% endblock %}
 {% block scripts %}<script defer src="{{ base }}/static/js/catalogue.js"></script>{% endblock %}

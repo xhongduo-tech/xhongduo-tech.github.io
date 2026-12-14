@@ -5,14 +5,25 @@
   const spread = $('.spread'), result = $('.toc-result');
   const parts = [...spread.querySelectorAll('.toc-part')];
   $('.book-controls').hidden = false;
+  const tabs = [...document.querySelectorAll('.volumes a')];
   function apply() {
+    const volume = tabs.find(a => a.hash === location.hash)?.dataset.volume;
+    tabs.forEach(a => {
+      if (a.dataset.volume === volume) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('[data-info]').forEach(el => el.hidden = el.dataset.info !== volume);
+    for (const option of part.options) {
+      option.hidden = Boolean(volume && option.value && document.getElementById(option.value).dataset.volume !== volume);
+    }
+    if (part.selectedOptions[0]?.hidden) part.value = '';
     const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const only = written.getAttribute('aria-pressed') === 'true';
-    const active = Boolean(terms.length || only || part.value);
+    const active = Boolean(volume || terms.length || only || part.value);
     let count = 0;
     for (const group of parts) {
       let matches = 0;
-      const selected = !part.value || part.value === group.id;
+      const selected = (!volume || volume === group.dataset.volume) && (!part.value || part.value === group.id);
       for (const row of group.querySelectorAll('[data-chapter]')) {
         const name = row.dataset.name.toLowerCase();
         const inChapter = terms.every(t => name.includes(t));
@@ -44,10 +55,25 @@
     written.setAttribute('aria-pressed', written.getAttribute('aria-pressed') !== 'true');
     apply();
   });
-  result.querySelector('button').addEventListener('click', () => { reset(); query.focus(); });
-  window.addEventListener('hashchange', () => {
-    const target = parts.find(p => '#' + p.id === location.hash);
-    if (target) { reset(); target.scrollIntoView(); }
+  result.querySelector('button').addEventListener('click', () => {
+    history.replaceState(null, '', '#toc');
+    reset();
+    query.focus();
   });
-  apply();
+  function navigate() {
+    reset();
+    const target = parts.find(p => '#' + p.id === location.hash);
+    if (target) target.scrollIntoView();
+    else if (tabs.some(a => a.hash === location.hash) || location.hash === '#toc') $('#toc').scrollIntoView();
+  }
+  tabs.forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    history.pushState(null, '', a.hash === location.hash ? '#toc' : a.hash);
+    navigate();
+  }));
+  window.addEventListener('hashchange', navigate);
+  // Keep native volume anchors for readers without JavaScript.
+  document.querySelectorAll('.spread .volume-head').forEach(h => h.removeAttribute('id'));
+  navigate();
 })();

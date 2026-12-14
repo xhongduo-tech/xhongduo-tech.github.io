@@ -1,5 +1,9 @@
 <svg class="thumb {{ item.art }}" viewBox="0 0 156 108" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
-{% if item.art == 'vectors' %}
+{% if item.art == 'preference' %}
+  <path d="M16 54H140M78 12V96" stroke-dasharray="3 4" opacity=".55"/>
+  <path d="M16 88C92 88 64 20 140 20" stroke-width="2.5"/>
+  <g fill="currentColor"><circle cx="78" cy="54" r="4"/><circle cx="109" cy="24" r="4"/></g>
+{% elif item.art == 'vectors' %}
   <g transform="translate(49 74)">
     {% for i in range(-2,7) %}<path d="M{{ i*13 }} -65V26 M-28 {{ (i-4)*13 }}H85" opacity=".14"/>{% endfor %}
     <path d="M-28 0H85M0 -65V26" opacity=".6"/>

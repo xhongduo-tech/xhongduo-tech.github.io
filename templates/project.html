@@ -21,7 +21,7 @@
     <section class="seealso">
       <h2>书中相关章节</h2>
       <ul>
-        {% for c in related %}<li><a href="{{ base }}/book/{{ c.slug }}/"><span class="cid">{{ c.id }}</span> {{ c.title }}</a> <span class="muted small">p.{{ c.pstart }}</span></li>{% endfor %}
+        {% for c in related %}<li><a href="{{ base }}/book/{{ c.slug }}/"><span class="cid">{{ c.id }}</span> {{ c.title }}</a> <span class="muted small">{{ c.sections|length }} 节</span></li>{% endfor %}
       </ul>
     </section>
     {% endif %}

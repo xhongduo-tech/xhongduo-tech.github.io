@@ -1,6 +1,6 @@
 title: xhongduo
 tagline: 读书 · 读论文 · 做项目 —— 大模型，从零到前沿
-description: xhongduo：读书、读论文、做项目——一本按「每天 5 小时 × 每周 5 天」排布的大模型全景学习手册，配套论文笔记与项目实践。
+description: xhongduo：读书、读论文、做项目——从选书学会点积与注意力，按五卷探索大模型，配套论文笔记与项目实践。
 url: https://xhongduo-tech.github.io
 base_path: ""          # 用户站点部署在根路径；本地预览时保持为空即可
 author: Hongduo
@@ -10,10 +10,26 @@ repo: https://github.com/xhongduo-tech/xhongduo-tech.github.io
 book:
   title: LLM 全书
   subtitle: From Zero to Frontier
+  volumes:
+    - title: 数学与编程
+      parts: [1, 2]
+      goal: 从给四本书打分开始，把纸上的算式写成可以运行的程序。
+    - title: 语言与模型
+      parts: [3, 4, 5]
+      goal: 让程序从样本里学习，跟踪一句话如何变成向量，再用注意力建立词与词的联系。
+    - title: 训练与对齐
+      parts: [6, 7, 8]
+      goal: 模型会接着写了，怎样让它听懂要求、给出人更愿意读的回答？
+    - title: 推理与应用
+      parts: [9, 10, 11]
+      goal: 把模型接入应用，算清生成成本，再加入检索、工具和图像输入。
+    - title: 评测与实践
+      parts: [12, 13, 14, 15]
+      goal: 设计可信的对照实验，判断新方法的收益与风险，交付一个可复现的项目。
   study_minutes: 240   # 每天用于「学知识点」的分钟数
   lab_minutes: 60      # 每天用于「动手/复盘」的分钟数（合计 5 小时）
   days_per_week: 5
   edition: 2026 年 12 月 · 第二版
-  edition_short: VOLUME I · 2026.12 · 2ND ED.
+  edition_short: 2026.12 · 2ND ED.
   verified: 2026-12-07   # 「2026」章节最近一次核对日期
   publisher: xhongduo 出版社（自印）

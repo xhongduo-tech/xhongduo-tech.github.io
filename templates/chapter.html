@@ -21,10 +21,9 @@
         <h1>{{ chapter.title }}</h1>
         <div class="orn" aria-hidden="true">❦</div>
         <ul class="facts">
-          <li>p.{{ chapter.pstart }}{% if chapter.pend > chapter.pstart %}–{{ chapter.pend }}{% endif %}</li>
           <li>{{ chapter.sections|length }} 节 · {{ chapter.points|length }} 个知识点</li>
           <li>已写 {{ chapter.sections|selectattr('note')|list|length }}/{{ chapter.sections|length }} 节</li>
-          <li>约 {{ chapter.minutes|hours }} 小时</li>
+          <li>建议学习 {{ chapter.minutes|hours }} 小时</li>
         </ul>
       </header>
 
@@ -39,7 +38,7 @@
               <span class="sn">{{ sec.label }}</span>
               <span class="st">{{ sec.title }}{% if not sec.note %}<sup class="todo-tag" title="这一节的正文还没有写，目前只有大纲">待撰写</sup>{% endif %}</span>
               <span class="lead-dots" aria-hidden="true"></span>
-              <span class="pg">{{ sec.pstart }}</span>
+              <span class="pg">{% if sec.note %}{{ sec.note.minutes }} 分钟{% else %}大纲{% endif %}</span>
             </a>
             <details class="sec-points">
               <summary>本节要点 · {{ sec.points|length }}</summary>
@@ -79,12 +78,11 @@
         {% for p in experiments %}<a href="{{ base }}/project/{{ p.slug }}/">{{ p.title }} →</a>{% endfor %}
       </section>
       {% endif %}
-      <div class="folio" aria-hidden="true">— {{ chapter.pstart }} —</div>
     </article>
 
     <nav class="pager" aria-label="上下章">
-      {% if prev %}<a href="{{ base }}/book/{{ prev.slug }}/" rel="prev"><small>← 上一章 · p.{{ prev.pstart }}</small>{{ prev.id }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next %}<a href="{{ base }}/book/{{ next.slug }}/" rel="next"><small>下一章 · p.{{ next.pstart }} →</small>{{ next.id }} {{ next.title }}</a>{% endif %}
+      {% if prev %}<a href="{{ base }}/book/{{ prev.slug }}/" rel="prev"><small>← 上一章</small>{{ prev.id }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a href="{{ base }}/book/{{ next.slug }}/" rel="next"><small>下一章 →</small>{{ next.id }} {{ next.title }}</a>{% endif %}
     </nav>
   </main>
 
