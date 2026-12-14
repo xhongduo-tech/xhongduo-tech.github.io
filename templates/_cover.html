@@ -1,0 +1,12 @@
+<div class="book3d" aria-hidden="true">
+  <div class="book-pages"></div>
+  <div class="book-cover">
+    <div class="cv-top">VOL. 01 　/　 {{ book.edition.split(' · ')[-1] }}</div>
+    <div class="cv-title">{{ book.title }}</div>
+    <div class="cv-sub">{{ book.subtitle }}</div>
+    <svg class="cv-art" viewBox="0 0 240 155" fill="none" stroke="currentColor" stroke-width=".8">
+    {% for i in range(30) %}<ellipse cx="120" cy="78" rx="96" ry="34" transform="rotate({{ -42+i*3 }} 120 78)"/>{% endfor %}
+    </svg>
+    <div class="cv-author">{{ site.author }} <span>著</span></div>
+  </div>
+</div>

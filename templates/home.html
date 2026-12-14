@@ -1,17 +1,83 @@
 {% extends "base.html" %}
 {% set page_kind = "home" %}
+{% from "_icons.html" import icon %}
 {% block main %}
-<section class="hero">
-  <pre class="term" aria-label="终端风格简介"><span class="c-dim">$</span> cat README.md
-<span class="c-hl">{{ book.title }} — {{ book.subtitle }}</span>
-
-读书、读论文、做项目：三件事，一个循环。
-{{ stats.points }} 个知识点 · {{ stats.chapters }} 章 · 每天 5 小时 × 每周 5 天  →  约 <span class="c-hl">{{ stats.weeks }} 周</span>
-<span class="c-dim">$</span> <span class="cursor">_</span></pre>
+<section class="mast">
+  <div class="intro">
+    <div class="eyebrow">{{ book.subtitle }}</div>
+    <h1>大模型学习手记<span>.</span></h1>
+    <p>从数学基础到推理部署，记录我的大模型学习之路。<br>读论文，推公式，用代码验证每一步。</p>
+    <div class="cta">
+      <a class="btn" id="start" href="{{ first_read }}">{{ icon('book') }}<span>开始阅读</span></a>
+      <a class="btn btn-alt" href="#topology">{{ icon('map') }}知识地图</a>
+    </div>
+  </div>
+  <div class="landscape" aria-hidden="true">
+    <img src="{{ base }}/static/art/landscape.svg" width="600" height="386" alt="">
+    <svg viewBox="0 0 600 386" fill="none">
+      <g stroke="currentColor" stroke-width="1" opacity=".58">
+        <path d="M23 236V56m-4 6 4-6 4 6M23 250l332 110 226-130m-10 0h10l-5 9M23 250l1 8m-1-8 9-1"/>
+        <path d="M23 236v14m332 1v109m222-144v14M23 120l220-83h44m0 0 166 67h101" stroke-dasharray="3 5"/>
+      </g>
+      <g fill="currentColor" font-family="Georgia,serif" font-style="italic" font-size="17">
+        <text x="11" y="43">ℒ(θ)</text><text x="583" y="226">θ₁</text><text x="5" y="266">θ₂</text>
+      </g>
+      <g stroke="var(--bg)" stroke-width="2" fill="var(--acc)">
+        <circle cx="287" cy="38" r="5"/><circle cx="451" cy="105" r="4"/><circle cx="136" cy="165" r="4"/>
+      </g>
+      <path d="M292 43C347 56 324 100 372 126S390 191 362 205 331 223 344 243" stroke="var(--bg)" stroke-width="4"/>
+      <g fill="#f36b32" stroke="var(--bg)" stroke-width="1.6">
+        <path d="M292 43C347 56 324 100 372 126S390 191 362 205 331 223 344 243" fill="none" stroke="#f36b32" stroke-width="2.5"/>
+        <circle cx="330" cy="75" r="4"/><circle cx="372" cy="126" r="4"/><circle cx="387" cy="182" r="4"/><circle cx="344" cy="243" r="6"/>
+      </g>
+    </svg>
+    <span>FIG. 01　 LOSS LANDSCAPE</span>
+  </div>
 </section>
-
+<div class="discovery">
+  <section>
+    <header class="list-head">
+      <h2>精选内容</h2>
+      <div id="entry-filter" aria-label="按类别筛选" role="group" hidden>
+        {% for kind in ['全部','全书','论文','实验'] %}{% if loop.first or entries|selectattr('kind','eq',kind)|list %}
+        <button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ kind }}</button>
+        {% endif %}{% endfor %}
+      </div>
+    </header>
+    <div id="entries">
+    {% for item in entries %}
+      <a class="entry" data-kind="{{ item.kind }}" href="{{ item.url }}">
+        {% include "_thumb.html" %}
+        <div>
+          <div class="entry-meta"><b>{{ {'全书':'全书章节','论文':'论文笔记','实验':'项目实验'}[item.kind] }}</b> <span>{{ item.label }}</span> <span>{{ icon('clock',13) }}{{ item.minutes }} 分钟</span></div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.summary }}</p>
+        </div>
+        {{ icon('arrow',20) }}
+      </a>
+    {% endfor %}
+    </div>
+  </section>
+  <aside class="shelf">
+    <a class="feature" href="{{ base }}/book/">
+      {% include "_cover.html" %}
+      <div>
+        <h2>{{ book.title }}</h2>
+        <p>{{ stats.parts }} 部分 · {{ stats.chapters }} 章<br>{{ "{:,}".format(stats.points) }} 个知识点</p>
+        <strong>浏览目录 {{ icon('arrow',16) }}</strong>
+      </div>
+    </a>
+    <section class="pathways">
+      <h2>学习路径</h2>
+      {% for no, label in [(1,'数学与编程基础'), (5,'Transformer 架构'), (6,'预训练与后训练'), (9,'推理优化与部署'), (10,'应用与工程实践')] %}
+      <a href="{{ base }}/book/#part-{{ no }}"><span>{{ '%02d' % loop.index }}</span>{{ label }}{{ icon('arrow',16) }}</a>
+      {% endfor %}
+      <a href="#activity">{{ icon('clock',16) }}阅读记录{{ icon('arrow',16) }}</a>
+    </section>
+  </aside>
+</div>
 <section class="act" id="activity" aria-labelledby="act-h">
-  <h2 class="sec-h" id="act-h"><span class="h-mono">阅读记录</span> <span class="muted small">/ reading log</span></h2>
+  <h2 class="sec-h" id="act-h"><span>阅读记录</span> <span class="muted small">/ reading log</span></h2>
   <div class="act-stats" id="act-stats"></div>
   <div class="act-scroll" id="act-scroll">
     <div class="act-inner">
@@ -24,13 +90,13 @@
   </div>
   <div class="legend">
     <span class="muted" id="act-note"></span>
-    <span class="legend-r">Less <i class="c"></i><i class="c l1"></i><i class="c l2"></i><i class="c l3"></i><i class="c l4"></i> More</span>
+    <span class="legend-r">Less <i class="c"></i><i class="c l1"></i><i class="c l2"></i><i class="c l3"></i><i class="c l4"></i> 多</span>
   </div>
   <noscript><p class="muted">阅读记录需要 JavaScript。</p></noscript>
 </section>
 
 <section class="topo" id="topology" aria-labelledby="topo-h">
-  <h2 class="sec-h" id="topo-h"><span class="h-mono">知识拓扑</span> <span class="muted small">/ knowledge map</span></h2>
+  <h2 class="sec-h" id="topo-h"><span>知识地图</span> <span class="muted small">/ knowledge map</span></h2>
   <p class="topo-sum muted">{{ stats.parts }} 部 · {{ stats.chapters }} 章 · {{ stats.points }} 个知识点。箭头从「先修」指向「后续」；悬停一个部分，高亮它的先修链与后续链。</p>
   <div class="topo-map" id="topo-map" data-deps='{{ topo.deps|tojson }}'>
     <svg class="topo-edges" id="topo-edges" aria-hidden="true"></svg>
@@ -46,7 +112,7 @@
             {% if c.depr %}<span class="dep">先修 {{ c.depr|join(" · ") }}</span>{% endif %}
           </header>
           <div class="chips">
-            {% for ch in c.chapters %}<a class="ch{% if ch.w %} w{% endif %}{% if ch.new %} new{% endif %}" style="--d:{{ ch.d }}" href="{{ base }}/book/{{ ch.slug }}/" data-t="{{ ch.id }} {{ ch.title }}" data-m="{{ ch.secs }} 节 · {{ ch.n }} 点{% if ch.w %} · 已成文 {{ ch.w }} 节{% endif %}">{{ ch.id }}</a>{% endfor %}
+            {% for ch in c.chapters %}<a class="ch{% if ch.w %} w{% endif %}{% if ch.new %} new{% endif %}" style="--d:{{ ch.d }}" href="{{ base }}/book/{{ ch.slug }}/" aria-label="{{ ch.id }} {{ ch.title }}" data-t="{{ ch.id }} {{ ch.title }}" data-m="{{ ch.secs }} 节 · {{ ch.n }} 点{% if ch.w %} · 已成文 {{ ch.w }} 节{% endif %}">{{ ch.id }}</a>{% endfor %}
           </div>
         </article>
         {% endfor %}

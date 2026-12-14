@@ -34,6 +34,7 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 
 ## 9.2 KV Cache 与显存管理 {pace=13}
 > goal: 透彻理解 KV Cache 的大小、布局与管理，掌握 PagedAttention 与前缀缓存。
+> src: [PagedAttention](https://arxiv.org/abs/2309.06180) · [GQA](https://arxiv.org/abs/2305.13245) · [DeepSeek-V2，第 2.1 节](https://arxiv.org/html/2405.04434v5)
 > lab: 实现一个简化的 PagedAttention 块分配器（block table、copy-on-write），并演示共享前缀的内存节省。
 ### KV Cache
 - 缓存 K、V 避免重复计算 ~15
@@ -42,7 +43,10 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - MQA / GQA / MLA 对 KV cache 的压缩 ~12
 - KV cache 的内存布局与访问模式
 - prefill 阶段 KV 的写入与 decode 阶段的追加
-- 长上下文下 KV cache 成为主要瓶颈
+- 区分长上下文的缓存容量、带宽与算力瓶颈
+- 非等长请求按实际驻留 token 求和，区分逻辑占用与预分配
+- 反推缓存预算下可容纳的最大并发，计入生成长度余量 ~15
+- 滑窗层与全局层分别计费：窗口饱和后的增长斜率
 ### PagedAttention 与前缀复用
 - 连续分配的碎片与浪费 ~12
 - PagedAttention：块表与非连续存储 ~25
@@ -53,6 +57,8 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 系统提示词与多轮对话的缓存收益
 - 缓存淘汰策略：LRU 与引用计数
 - 跨请求 KV 共享与隐私风险
+- 手算共享整块、私有尾块与内部碎片的物理占用 ~15
+- 前缀缓存命中率与实际节省的 prefill token 比例
 ### KV 压缩与卸载
 - KV cache 量化：INT8 / FP8 / INT4 ~15
 - KV 淘汰：H2O、SnapKV、StreamingLLM ~15

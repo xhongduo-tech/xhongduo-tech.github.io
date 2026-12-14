@@ -70,6 +70,62 @@
   }
 
   const W = {};
+  W.attention = m => {
+    const x = [[1, 0], [1, 1], [0, 1], [2, 1]];
+    const pos = h('select', {}, x.map((_, i) => h('option', { value: i }, i)));
+    pos.value = '1';
+    const causal = h('input', { type: 'checkbox', checked: '' });
+    const scale = h('input', { type: 'checkbox', checked: '' });
+    const bars = x.map(() => h('meter', { min: 0, max: 1 }));
+    const labels = x.map(() => h('span'));
+    const out = h('output', { 'aria-live': 'polite' });
+    const render = () => {
+      const i = +pos.value, q = x[i];
+      const z = x.map(([a,b], j) => causal.checked && j > i ? -Infinity :
+        (a*q[0] + b*q[1]) / (scale.checked ? Math.SQRT2 : 1));
+      const e = z.map(v => Math.exp(v - Math.max(...z)));
+      const sum = e.reduce((a,b) => a+b);
+      const y = [0, 0];
+      e.forEach((v,j) => {
+        const w = v / sum;
+        bars[j].value = w;
+        labels[j].textContent = v ? (100*w).toFixed(1)+'%' : '已遮挡';
+        x[j].forEach((a,k) => { y[k] += w*a; });
+      });
+      out.textContent = '输出向量  (' + y.map(a => a.toFixed(3)).join(', ') + ')';
+    };
+    m.classList.add('lab-demo');
+    m.append(h('div', { class: 'switches' }, h('label', {}, '查询位置 ', pos),
+      h('label', {}, causal, ' 因果掩码'), h('label', {}, scale, ' 缩放')),
+      ...bars.map((bar,j) => h('label', { class:'weight' }, '键 '+j, bar, labels[j])), out);
+    m.addEventListener('change', render);
+    render();
+  };
+
+  W.cosine = m => {
+    const angle = slider(0, 180, 1, 60, draw);
+    const length = slider(0, 4, .1, 2, draw);
+    const out = h('output', { 'aria-live': 'polite' });
+    const { svg, P, arrow, setLine } = plane(360, 205, 180, 180, 39);
+    const a = arrow('vb','b'), b = arrow('vb2','w');
+    const foot = s('path', { class: 'lnd' });
+    setLine(a, P(0,0), P(1,0));
+    svg.append(foot, a, b);
+    svg.setAttribute('aria-label', '固定单位向量与可调向量的夹角和投影');
+    function draw() {
+      const rad = angle.value * Math.PI / 180, r = +length.value;
+      const x = r * Math.cos(rad), y = r * Math.sin(rad);
+      setLine(b, P(0,0), P(x,y));
+      b.style.display = r ? '' : 'none';
+      foot.setAttribute('d', 'M'+P(x,y)+'L'+P(x,0));
+      out.textContent = '长度 '+fmt(r)+' · '+(r ? angle.value+'°' : '方向未定义')+
+        ' · 点积 '+fmt(x,2)+' · 余弦 '+(r ? fmt(Math.cos(rad),2) : '未定义');
+    }
+    m.classList.add('lab-demo');
+    m.append(svg, h('div', { class:'switches' }, h('label', {}, '夹角 ', angle), h('label', {}, '长度 ', length)), out);
+    draw();
+  };
+
 
   /* ───────── 向量：拖动箭头尖端，看长度 / 方向 / 夹角 ───────── */
   W.vec2d = (m) => {
@@ -249,17 +305,17 @@
       const body = t.replace(/[()\[\]\s]/g, '');
       if (body === '') return [];
       const v = body.split(',').filter(x => x !== '').map(Number);
-      return v.every(n => Number.isInteger(n) && n >= 1) ? v : null;
+      return v.every(n => Number.isSafeInteger(n) && n >= 0) ? v : null;
     };
     const presets = [['(3,1) + (1,4)', '(3, 1)', '(1, 4)'], ['激活 + 偏置', '(2, 5, 8)', '(8,)'], ['分数 + 掩码', '(2, 4, 5, 5)', '(5, 5)'],
-      ['(3,) + (3,1)', '(3,)', '(3, 1)'], ['(4,1,5) + (3,1)', '(4, 1, 5)', '(3, 1)'], ['(2,3) + (4,)', '(2, 3)', '(4,)']];
+      ['(3,) + (3,1)', '(3,)', '(3, 1)'], ['(4,1,5) + (3,1)', '(4, 1, 5)', '(3, 1)'], ['空批次', '(0, 3)', '(1, 3)'], ['(2,3) + (4,)', '(2, 3)', '(4,)']];
     m.append(h('div', { class: 'w-side wide' },
       h('div', { class: 'bc-in' }, row('A 的 shape', ia), row('B 的 shape', ib)),
       h('div', { class: 'w-presets' }, presets.map(([t, a, b]) => btn(t, () => { ia.value = a; ib.value = b; render(); }))), out));
     ia.addEventListener('input', render); ib.addEventListener('input', render);
     function render() {
       const A = parse(ia.value), B = parse(ib.value);
-      if (!A || !B) { out.innerHTML = '<div class="bad">请输入形如 (2, 5, 8) 的 shape（正整数，用逗号分隔）。</div>'; return; }
+      if (!A || !B) { out.innerHTML = '<div class="bad">请输入形如 (2, 5, 8) 的 shape（非负整数，用逗号分隔）。</div>'; return; }
       const n = Math.max(A.length, B.length);
       const ax = i => A[A.length - n + i], bx = i => B[B.length - n + i];
       let ok = true; const res = [], tag = [];
@@ -268,7 +324,7 @@
         if (a === undefined) { res.push(b); tag.push(['pad', 'A 缺这一轴，当作 1']); }
         else if (b === undefined) { res.push(a); tag.push(['pad', 'B 缺这一轴，当作 1']); }
         else if (a === b) { res.push(a); tag.push(['ok', '相等']); }
-        else if (a === 1 || b === 1) { res.push(Math.max(a, b)); tag.push(['str', `${a === 1 ? 'A' : 'B'} 拉伸 1 → ${Math.max(a, b)}`]); }
+        else if (a === 1 || b === 1) { const target = a === 1 ? b : a; res.push(target); tag.push(['str', `${a === 1 ? 'A' : 'B'} 适配 1 → ${target}`]); }
         else { ok = false; res.push('✗'); tag.push(['bad', `${a} ≠ ${b}，都不是 1`]); }
       }
       const cell = (v, c = '') => `<td class="${c}">${v === undefined ? '·' : v}</td>`;

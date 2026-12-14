@@ -73,7 +73,7 @@ prereq: 无。会 Python 的 for 循环就够   # 先修要求，一句话
 | --- | --- |
 | 公式 | 行内 `$x$`，独立 `$$ … $$`；表格里用 `\lVert v\rVert` 代替 `\|v\|` |
 | 静态/动画插图 | 单独一行：`{{fig:名字\|图注}}`（内联 SVG；SVG 画成 `anim=True` 时，滚动到视口自动逐步出现，右上角“↻ 重播”） |
-| 可交互小实验 | 单独一行：`{{widget:名字\|图注}}`，现有：`vec2d`、`linmap`、`colcomb`、`transpose`、`shapecalc`、`shapeexp`（实现在 `static/js/widgets.js`） |
+| 可交互小实验 | 单独一行：`{{widget:名字\|图注}}`，现有：`vec2d`、`linmap`、`colcomb`、`transpose`、`shapecalc`、`shapeexp`、`cosine`（夹角与长度）、`attention`（缩放与掩码，项目页也可用）（实现在 `static/js/widgets.js`） |
 | 公式分步动画 | 见下 |
 | 在大模型里 | `!!! llm "在大模型里"` |
 | 例子 / 算账 | `!!! example "标题"` |
@@ -136,7 +136,7 @@ python tools/verify_notes.py                   # 之后：逐字比对，不一�
 
 ## 9. 交付检查清单（每节自检）
 
-- [ ] 知识点 ↔ `## NN {#nNN}` 一一对应（构建无 ⚠ 警告）
+- [ ] 知识点 ↔ `## NN {#nNN}` 一一对应（标题和编号必须按顺序对应，否则构建失败）
 - [ ] 开头有“全局”，结尾有“小结 + 自测”
 - [ ] 每个知识点都按 §3 展开，有图、有代码、有“在大模型里”、有 1–3 个深入块
 - [ ] 至少一个小实验（widget）和几个公式分步动画

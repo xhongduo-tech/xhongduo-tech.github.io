@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import hashlib
 import html
 import json
 import re
@@ -24,6 +23,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pygments.formatters import HtmlFormatter
 
 sys.path.insert(0, str(Path(__file__).parent))
+from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -95,8 +95,6 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
         svg = f.read_text(encoding="utf-8").strip()
         anim = ' data-anim="1"' if "data-anim" in svg else ""
         return f'<figure class="fig" id="fig-{n}"{anim}>{svg}{cap_html}</figure>'
-
-    
 
     out = re.sub(r"<p>XFIGPH(\d+)XFIGPH</p>", fig_html, out)
     out = re.sub(r"XMATHPH(\d+)XMATHPH", restore, out)
@@ -179,7 +177,8 @@ class Site:
         self.points = [pt for c in self.chapters for pt in c.points]
         self.days = schedule(self.parts, self.bk["study_minutes"])
         self.assign_pages()
-        self.weeks = max(1, (len(self.days) + 4) // 5)
+        week = self.bk["days_per_week"]
+        self.weeks = max(1, (len(self.days) + week - 1) // week)
         self.check_only = check_only
         self.env = Environment(
             loader=FileSystemLoader(ROOT / "templates"),
@@ -241,12 +240,11 @@ class Site:
             date = meta.get("date")
             if isinstance(date, str):
                 date = dt.date.fromisoformat(date)
-            html_body, toc = render_markdown(body)
+            html_body, toc = render_markdown(body.replace("{{base}}", self.base))
             html_body = annotate_code(body, html_body)
             items.append({
                 "slug": slug, "title": meta["title"], "date": date,
                 "chapters": [str(c) for c in meta.get("chapters", [])],
-                "sha": hashlib.sha1(f"{slug}|{date}".encode()).hexdigest()[:7],
                 "words": count_words(body), "kb": round(len(body.encode()) / 1024, 1),
                 "tags": meta.get("tags", []), "summary": meta.get("summary", ""),
                 "math": bool(meta.get("math")), "mermaid": bool(meta.get("mermaid")),
@@ -283,11 +281,11 @@ class Site:
         meta, body = split_front_matter(path.read_text(encoding="utf-8"))
         if meta.get("draft"):
             return None
-        html_body, toc = render_markdown(body, figdir=path.parent / "figs")
+        html_body, toc = render_markdown(body.replace("{{base}}", self.base), figdir=path.parent / "figs")
         html_body = annotate_code(body, html_body)
         marks = [t for t in toc if re.fullmatch(r"n\d\d", t["id"])]
-        if len(marks) != len(sec.points):
-            print(f"  ⚠ {sec.label} 正文有 {len(marks)} 个知识点标题 (## NN … {{#nNN}})，大纲里有 {len(sec.points)} 个", file=sys.stderr)
+        if [t["id"] for t in marks] != [f"n{i:02d}" for i in range(1, len(sec.points) + 1)]:
+            raise ValueError(f"{sec.label} 正文知识点锚点必须按顺序与大纲的 {len(sec.points)} 个知识点对应")
 
         return {"html": html_body, "toc": toc, "meta": meta, "words": count_words(body),
                 "minutes": max(reading_minutes(body), 1), "text": re.sub(r"\s+", " ", body)[:4000]}
@@ -319,11 +317,14 @@ class Site:
         self.env.globals["total_pages"] = self.total_pages
         self.env.globals["sec_url"] = self.sec_url
 
-        # 首页：终端简介 + 阅读热力图 + 知识拓扑
-        self.page("index.html", "home.html", topo=self.topology(), path="/")
+        written = [s for s in self.sections if s.note]
+        first = written[0] if written else self.sections[0]
+        self.env.globals["first_read"] = self.sec_url(first)
+        self.page("index.html", "home.html", topo=self.topology(), path="/",
+                  title="大模型学习手记", entries=self.recommendations(written))
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
-        self.page("book/index.html", "book_index.html", title="目录", path="/book/")
+        self.page("book/index.html", "book_index.html", title=self.bk["title"], path="/book/")
         self.page("book/pdf/index.html", "pdf.html", title="导出 PDF", path="/book/pdf/", noindex=True)
         for i, ch in enumerate(self.chapters):
             self.page(
@@ -333,6 +334,7 @@ class Site:
                 next=self.chapters[i + 1] if i + 1 < len(self.chapters) else None,
                 path=f"/book/{ch.slug}/",
                 related=[p for p in self.articles if ch.id in p["chapters"]],
+                experiments=[p for p in self.projects if ch.id in p["chapters"]],
             )
         for i, sec in enumerate(self.sections):
             ch = sec.chapter
@@ -346,6 +348,8 @@ class Site:
                 math=bool(note and note["meta"].get("math", True)),
                 mermaid=bool(note and note["meta"].get("mermaid", False)),
                 noindex=note is None,
+                resources=[(kind, p) for kind, posts in (("article", self.articles), ("project", self.projects))
+                           for p in posts if ch.id in p["chapters"]],
             )
 
         # 旧地址保留跳转，避免旧链接 404：/plan/ /about/ → 首页；/posts/ → /article/
@@ -356,7 +360,7 @@ class Site:
             self.write(f"posts/{p['slug']}/index.html", REDIRECT.format(base=self.base, to=to, path=to, frag=""))
 
         # 读论文
-        self.page("article/index.html", "articles.html", title="读论文", items=self.articles, path="/article/")
+        self.page("article/index.html", "articles.html", title="论文笔记", items=self.articles, path="/article/")
         for i, p in enumerate(self.articles):
             self.page(
                 f"article/{p['slug']}/index.html", "article.html", title=p["title"], post=p,
@@ -367,9 +371,9 @@ class Site:
             )
 
         # 做项目：我的项目 + 毕业项目（取自书中 15.4/15.5）+ 章末实验
-        self.page("project/index.html", "projects.html", title="做项目", items=self.projects,
+        self.page("project/index.html", "projects.html", title="项目实验", items=self.projects,
                   capstones=self.capstones(), labs=self.labs_by_part(), path="/project/")
-        for i, p in enumerate(self.projects):
+        for p in self.projects:
             self.page(
                 f"project/{p['slug']}/index.html", "project.html", title=p["title"], post=p,
                 path=f"/project/{p['slug']}/",
@@ -383,7 +387,7 @@ class Site:
             meta, body = split_front_matter(path.read_text(encoding="utf-8"))
             body_html, toc = render_markdown(body)
             self.page(f"{path.stem}/index.html", "page.html", title=meta["title"], body=body_html, toc=toc, path=f"/{path.stem}/")
-        self.page("404.html", "404.html", title="404", path="/404.html")
+        self.page("404.html", "404.html", title="404", path="/404.html", noindex=True)
 
         # 机器可读产物
         self.write("search.json", json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":")))
@@ -426,6 +430,17 @@ class Site:
         assert sorted(n for _, ns in self.TOPO_ROWS for n in ns) == sorted(by_no), "TOPO_ROWS 与大纲的部分不一致"
         return {"rows": rows, "deps": {str(k): v for k, v in self.TOPO_DEPS.items()}}
 
+    def recommendations(self, written) -> list[dict]:
+        """交错展示正文、笔记、实验，首屏不推荐尚未成文的大纲。"""
+        groups = [[dict(kind="全书", title=s.title, url=self.sec_url(s), label=s.label,
+                        minutes=s.note["minutes"], summary=s.note["meta"].get("summary", s.chapter.goal),
+                        art=s.note["meta"].get("art", "tensor")) for s in reversed(written)]]
+        for items, category, path in [(self.articles, "论文", "article"), (self.projects, "实验", "project")]:
+            groups.append([dict(kind=category, title=p["title"], url=self.url(f"/{path}/{p['slug']}/"),
+                                label=p["date"], minutes=p["minutes"], summary=p["summary"],
+                                art=p["slug"]) for p in items])
+        return [g[i] for i in range(3) for g in groups if i < len(g)]
+
     def reader_manifest(self) -> dict:
         """全屏阅读器 / PDF 导出用的阅读顺序：每章 = 章首页 + 它的各小节。"""
         units, parts = [], []
@@ -447,10 +462,10 @@ class Site:
             idx.append({"t": f"{c.id} {c.title}", "u": self.url(f"/book/{c.slug}/"), "k": "章", "s": c.part.title})
             for s in c.sections:
                 idx.append({"t": f"{s.label} {s.title}", "u": self.url(f"/book/{s.slug}/"), "k": "节",
-                            "s": f"{c.id} {c.title}" + ("" if s.note else " · 待撰写"), "x": s.note["text"][:160] if s.note else ""})
+                            "s": f"{c.id} {c.title}" + (" · 正文" if s.note else " · 大纲"), "x": s.note["text"][:160] if s.note else ""})
                 for n, p in enumerate(s.points, 1):
                     idx.append({"t": p.text, "u": self.url(f"/book/{s.slug}/#n{n:02d}"), "k": "点",
-                                "s": f"{c.id} {c.title} › {s.title}"})
+                                "s": f"{c.id} {c.title} › {s.title}" + (" · 正文" if s.note else " · 大纲")})
         for p in self.articles:
             idx.append({"t": p["title"], "u": self.url(f"/article/{p['slug']}/"), "k": "论文",
                         "s": " ".join(p["tags"]), "x": p["summary"]})
@@ -496,6 +511,7 @@ def main() -> None:
         print(json.dumps(site.stats(), ensure_ascii=False, indent=2))
         return
     site.build()
+    check_links()
 
 
 if __name__ == "__main__":

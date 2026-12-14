@@ -9,7 +9,7 @@
 .pdf-status { margin: .7rem 0 .3rem; font: .85rem var(--mono); color: var(--fg); }
 
 .pdf-doc {
-  --paper: #fff; --ink: #1b1a16; --ink-dim: #5b574b; --ink-line: #cfcbbd; --acc: #0b6b2d; --link: #0b5a4a; --bg-2: #f6f5ef; --bg-3: #ecebe3; --fg: #1b1a16;
+  --paper: #fff; --ink: #1b1a16; --ink-dim: #5b574b; --ink-line: #cfcbbd; --acc: #2359dd; --link: #204ec3; --bg-2: #f6f5ef; --bg-3: #ecebe3; --fg: #1b1a16;
   background: #fff; color: #1b1a16; font-family: var(--serif); padding: 2.2rem 2.6rem; border: 1px solid #ddd; box-shadow: 0 10px 40px rgba(0, 0, 0, .12);
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
@@ -69,4 +69,14 @@
   .pdf-doc .fig svg { max-height: 150mm; }
   .pdf-doc .codehilite { break-inside: auto; }
   .pdf-doc .sec-page .notes h2 { margin-top: 1.4rem; }
+}
+@media screen {
+  .pdf-page { width: 100%; min-width: 0; }
+  .pdf-row select { max-width: min(100%,22rem); }
+}
+@media screen and (max-width: 680px) {
+  .pdf-doc { padding: 1rem; }
+  .pt-body { columns: 1; }
+  .pdf-cover { min-height: auto; }
+  .pdf-cover h1 { font-size: 1.8rem; }
 }

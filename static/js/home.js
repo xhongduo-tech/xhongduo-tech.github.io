@@ -60,16 +60,16 @@
       else break;
     }
     $('#act-stats').innerHTML =
-      `<span><b>${total}</b>篇已读</span><span><b>${active}</b>天活跃</span><span><b>${cur}</b>天连续</span><span><b>${best}</b>天最长</span>`;
+      `<span><b>${total}</b>次阅读</span><span><b>${active}</b>天活跃</span><span><b>${cur}</b>天连续</span><span><b>${best}</b>天最长</span>`;
     $('#act-note').textContent = total
       ? '读一页停留约 15 秒即记一次，只保存在本机浏览器'
-      : '还没有记录：去读一节书，停留约 15 秒，这里就会亮起一格（只保存在本机浏览器）';
+      : '阅读章节约 15 秒后自动记录，仅保存在本机浏览器。';
 
     grid.addEventListener('mouseover', e => {
       const c = e.target.closest('.c[data-d]');
       if (!c) return hideTip();
       const n = +c.dataset.n;
-      showTip(c, `<b>${n ? n + ' 篇已读' : '没有阅读'}</b><br>${c.dataset.d} ${WD[+c.dataset.w]}`);
+      showTip(c, `<b>${n ? n + ' 次阅读' : '没有阅读'}</b><br>${c.dataset.d} ${WD[+c.dataset.w]}`);
     });
     grid.addEventListener('mouseleave', hideTip);
     const sc = $('#act-scroll'); sc.scrollLeft = sc.scrollWidth;   // 窄屏默认看到最近
@@ -170,6 +170,16 @@
     draw();
   }
 
+  const filter = $('#entry-filter');
+  filter.hidden = false;
+  filter.addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    $$('button', filter).forEach(b => b.setAttribute('aria-pressed', b === button));
+    $$('.entry').forEach(a => {
+      a.hidden = button.textContent !== '全部' && a.dataset.kind !== button.textContent;
+    });
+  });
   heatmap();
   topology();
 })();

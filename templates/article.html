@@ -7,17 +7,14 @@
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout no-sidebar">
   <main id="main" class="article">
-    <nav class="crumbs"><a href="{{ base }}/article/">~/article</a> / <span>{{ post.slug }}.md</span></nav>
-    <pre class="gitlog" aria-label="笔记元信息"><span class="y">commit {{ post.sha }}</span> <span class="g">(HEAD -&gt; main)</span>
-<b>Author:</b> {{ site.author }}
-<b>Date:  </b> {{ post.date }}
-<b>Stat:  </b> {{ post.kb }} KB · {{ post.words }} words · {{ post.minutes }} min read
-<b>Tags:  </b> {% for t in post.tags %}<span class="tg">#{{ t }}</span> {% endfor %}</pre>
+    <nav class="crumbs"><a href="{{ base }}/article/">论文笔记</a>　/　{{ post.date }}　·　{{ post.minutes }} 分钟</nav>
     <h1 class="post-title">{{ post.title }}</h1>
-    {% if post.summary %}<p class="tldr"><b>TL;DR</b>{{ post.summary }}</p>{% endif %}
+    {% if post.summary %}<p class="tldr">{{ post.summary }}</p>{% endif %}
+    <article class="prose">{{ post.html|safe }}</article>
+
     {% if post.papers %}
     <section class="papers" aria-label="相关论文">
-      <h2>papers <span class="muted">/ 本文涉及的论文</span></h2>
+      <h2>论文原文</h2>
       <ul>
         {% for pp in post.papers %}
         <li><span class="pt-title">{% if pp.url %}<a href="{{ pp.url }}" rel="noopener">{{ pp.title }}</a>{% else %}{{ pp.title }}{% endif %}</span>
@@ -26,11 +23,9 @@
       </ul>
     </section>
     {% endif %}
-    <article class="prose">{{ post.html|safe }}</article>
-
     {% if related %}
     <section class="seealso">
-      <h2>see also <span class="muted">/ 书中相关章节</span></h2>
+      <h2>书中相关章节</h2>
       <ul>
         {% for c in related %}<li><a href="{{ base }}/book/{{ c.slug }}/"><span class="cid">{{ c.id }}</span> {{ c.title }}</a> <span class="muted small">p.{{ c.pstart }}</span></li>{% endfor %}
       </ul>
@@ -38,8 +33,8 @@
     {% endif %}
 
     <nav class="pager" aria-label="上下篇">
-      {% if prev %}<a href="{{ base }}/article/{{ prev.slug }}/" rel="prev"><small>← parent {{ prev.sha }}</small>{{ prev.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next %}<a href="{{ base }}/article/{{ next.slug }}/" rel="next"><small>child {{ next.sha }} →</small>{{ next.title }}</a>{% endif %}
+      {% if prev %}<a href="{{ base }}/article/{{ prev.slug }}/" rel="prev"><small>← 上一篇</small>{{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a href="{{ base }}/article/{{ next.slug }}/" rel="next"><small>下一篇 →</small>{{ next.title }}</a>{% endif %}
     </nav>
   </main>
   <aside class="rail" aria-label="目录">

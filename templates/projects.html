@@ -2,13 +2,13 @@
 {% set page_kind = "project" %}
 {% block main %}
 <header class="sect-head">
-  <h1 class="h-mono">project <span class="muted">/ 做项目</span></h1>
-  <p class="lead">书读完一章，就动手做一个实验；读完整本，再用毕业项目把所有知识串起来。进度保存在本机浏览器。</p>
+  <div class="eyebrow">Experiments</div>
+  <h1>项目实验</h1>
+  <p class="lead">先用小实验验证直觉，再挑一个章末练习或毕业项目。练习进度保存在本机浏览器。</p>
 </header>
 
-<section class="panel" id="mine">
-  <h2 class="h-mono">我的项目 <span class="muted">/ 做过的、在做的</span></h2>
-  {% if items %}
+{% if items %}<section class="panel" id="mine">
+  <h2>动手实验</h2>
   <ul class="pcards">
     {% for p in items %}
     <li class="pcard">
@@ -19,13 +19,10 @@
     </li>
     {% endfor %}
   </ul>
-  {% else %}
-  <p class="muted">还没有记录。做完下面任意一个毕业项目或章末实验，在 <code>content/projects/&lt;名字&gt;.md</code> 里写一页复盘（目标、设计、结果、失败案例、下一步），它就会出现在这里。</p>
-  {% endif %}
-</section>
+</section>{% endif %}
 
 <section class="panel" id="capstones">
-  <h2 class="h-mono">毕业项目 <span class="muted">/ 来自书中第 15.4、15.5 节 · <span id="cap-count">0</span>/{{ capstones|length }} 已完成</span></h2>
+  <h2>毕业项目 <span class="muted">/ 来自书中第 15.4、15.5 章 · <span id="cap-count">0</span>/{{ capstones|length }} 已完成</span></h2>
   <ul class="pcards" id="cap-list">
     {% for c in capstones %}
     <li class="pcard" data-cap="{{ c.key }}">
@@ -40,7 +37,7 @@
 </section>
 
 <section class="panel" id="labs">
-  <h2 class="h-mono">章末实验 <span class="muted">/ 每章一个，约 60 分钟 · <span id="lab-count">0</span>/{{ labs|map(attribute='labs')|map('length')|sum }} 已完成</span></h2>
+  <h2>章末实验 <span class="muted">/ 每章一个，约 60 分钟 · <span id="lab-count">0</span>/{{ labs|map(attribute='labs')|map('length')|sum }} 已完成</span></h2>
   {% for g in labs %}
   {% if g.labs %}
   <details class="labgroup" {% if loop.first %}open{% endif %}>

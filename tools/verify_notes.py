@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""验证书中文章里的代码：每个 ```python 块都会被真正运行，
+"""验证书稿、论文笔记和项目里的代码：每个 ```python 块都会被真正运行，
 其后紧跟的 ```output 块必须与实际输出逐字一致。
 
     python tools/verify_notes.py                 # 校验全部（需要 numpy；输出不一致则退出码 1）
@@ -74,7 +74,10 @@ def main() -> None:
     ap.add_argument("files", nargs="*")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
-    files = [Path(f).resolve() for f in a.files] or sorted((ROOT / "content" / "book").rglob("*.md"))
+    files = [Path(f).resolve() for f in a.files] or sorted(
+        path for kind in ("book", "articles", "projects")
+        for path in (ROOT / "content" / kind).rglob("*.md")
+    )
     sys.exit(1 if sum(process(f, a.write) for f in files) else 0)
 
 

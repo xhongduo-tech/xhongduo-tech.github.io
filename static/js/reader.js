@@ -11,6 +11,8 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const getPref = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const setPref = (key, value) => { try { localStorage.setItem(key, value); } catch { /* 本次阅读仍可使用 */ } };
   const K = { mode: 'xhd.reader.mode', scale: 'xhd.reader.scale' };
   const SCALES = [0.85, 0.95, 1, 1.1, 1.2, 1.35, 1.5];
   const TURN_MS = 680;
@@ -23,8 +25,8 @@
 
   /* ── 状态 ── */
   const S = {
-    open: false, mode: localStorage.getItem(K.mode) === 'scroll' ? 'scroll' : 'flip',
-    scale: +localStorage.getItem(K.scale) || 1,
+    open: false, mode: getPref(K.mode) === 'scroll' ? 'scroll' : 'flip',
+    scale: +getPref(K.scale) || 1,
     cur: null,            // { i, flow, cols, spread }
     g: null,              // 几何
     busy: false, origin: null, startI: -1, tocOpen: false,
@@ -166,7 +168,7 @@
   }
   function remember() {
     const u = unit(), slug = u.u.replace(/^\/book\/|\/$/g, '');
-    localStorage.setItem('xhd.last', JSON.stringify({ slug, t: u.t, at: Date.now() }));
+    setPref('xhd.last', JSON.stringify({ slug, t: u.t, at: Date.now() }));
     window.xhdAct?.watch(slug);
     try { history.replaceState(history.state, '', BASE + u.u + '?read=1'); } catch { /* file:// 等 */ }   // 刷新页面会回到阅读器
   }
@@ -333,7 +335,7 @@
   async function setMode(m) {
     if (m === S.mode) return;
     const a = S.mode === 'flip' ? anchor() : $$('h1,h2,h3,p,li,figure,pre', S.cur.flow).find(e => e.getBoundingClientRect().top >= els.scroll.getBoundingClientRect().top - 4);
-    S.mode = m; localStorage.setItem(K.mode, m); R.dataset.mode = m;
+    S.mode = m; setPref(K.mode, m); R.dataset.mode = m;
     $$('.rd-seg button', R).forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     const c = S.cur;
     if (m === 'scroll') {
@@ -351,13 +353,13 @@
   }
   function setScale(delta) {
     const i = clamp(SCALES.findIndex(v => Math.abs(v - S.scale) < .01) + delta, 0, SCALES.length - 1);
-    S.scale = SCALES[i]; localStorage.setItem(K.scale, S.scale);
+    S.scale = SCALES[i]; setPref(K.scale, S.scale);
     document.documentElement.style.setProperty('--rd-scale', S.scale);
     requestAnimationFrame(() => relayout(true));
   }
   function toggleTheme() {
     const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = t; localStorage.setItem('xhd.theme', t);
+    document.documentElement.dataset.theme = t; setPref('xhd.theme', t);
   }
   const toggleFull = () => {
     if (document.fullscreenElement) document.exitFullscreen?.();
@@ -520,10 +522,10 @@
     if (i == null) {
       i = M.index.get(unitPath());
       if (i == null) {
-        try { const l = JSON.parse(localStorage.getItem('xhd.last')); i = M.index.get(`/book/${l.slug}/`); } catch { /* ignore */ }
+        try { const l = JSON.parse(getPref('xhd.last')); i = M.index.get(`/book/${l.slug}/`); } catch { /* ignore */ }
       }
     }
-    if (i == null) i = 0;
+    if (i == null) i = Math.max(0, M.units.findIndex(u => u.w));
     S.origin = { path: location.pathname + location.search.replace(/([?&])read=1&?/, '$1').replace(/[?&]$/, '') + location.hash, title: document.title, unit: M.index.get(unitPath()) };
     S.startI = i;
     applyGeometry();
@@ -543,8 +545,8 @@
     try { history.replaceState(history.state, '', o.path); } catch { /* ignore */ }
     document.title = o.title;
     // 目录页的「继续阅读」同步一下
-    const cont = $('#continue');
-    if (cont) try { const l = JSON.parse(localStorage.getItem('xhd.last')); cont.href = `${BASE}/book/${l.slug}/`; cont.textContent = `继续阅读 · ${l.t}`; cont.hidden = false; } catch { /* ignore */ }
+    document.dispatchEvent(new Event('bookmarkchange'));
+
   }
 
   document.addEventListener('click', e => {

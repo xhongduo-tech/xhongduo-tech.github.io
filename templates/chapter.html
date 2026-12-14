@@ -60,7 +60,7 @@
         <ol>
           {% for s in chapter.sources %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}</li>{% endfor %}
         </ol>
-        <p class="muted small">本章内容于 {{ chapter.verified }} 对照以上资料整理。部分条目为二手综述或第三方汇总，引用具体数字前请回到一手来源（论文、模型卡、官方文档）核对。</p>
+        {% if chapter.verified %}<p class="muted small">本章内容于 {{ chapter.verified }} 对照以上资料整理。部分条目为二手综述或第三方汇总，引用具体数字前请回到一手来源（论文、模型卡、官方文档）核对。</p>{% endif %}
       </section>
       {% endif %}
 
@@ -73,6 +73,12 @@
       </section>
       {% endif %}
 
+      {% if experiments %}
+      <section class="refs">
+        <h2>动手实验</h2>
+        {% for p in experiments %}<a href="{{ base }}/project/{{ p.slug }}/">{{ p.title }} →</a>{% endfor %}
+      </section>
+      {% endif %}
       <div class="folio" aria-hidden="true">— {{ chapter.pstart }} —</div>
     </article>
 

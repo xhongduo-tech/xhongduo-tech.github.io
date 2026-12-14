@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{{ base }}/static/css/print.css">
 <main id="main" class="pdf-page">
   <section class="pdf-ui" aria-label="导出设置">
-    <h1># 导出 PDF</h1>
+    <h1>导出 PDF</h1>
     <div class="pdf-row">
       <label for="pdf-scope">范围</label>
       <select id="pdf-scope"><option>载入中…</option></select>
@@ -19,7 +19,7 @@
   <div id="pdf-doc" class="pdf-doc" data-theme="light">
     <section class="pdf-cover" id="pdf-cover" hidden>
       <div class="pc-top">{{ book.edition_short }}</div>
-      <div class="pc-mark">&gt;_</div>
+      <div class="pc-mark"><img src="{{ base }}/static/art/mark.svg" width="56" alt=""></div>
       <h1>{{ book.title }}</h1>
       <div class="pc-sub">{{ book.subtitle }}</div>
       <div class="pc-rule"></div>

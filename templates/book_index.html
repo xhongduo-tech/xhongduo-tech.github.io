@@ -1,50 +1,33 @@
 {% extends "base.html" %}
 {% set page_kind = "book" %}
+{% from "_icons.html" import icon %}
 {% block main %}
 {% set fresh = [] %}
 {% for part in parts %}{% for ch in part.chapters %}{% if ch.verified %}{% if fresh.append(ch) %}{% endif %}{% endif %}{% endfor %}{% endfor %}
 
 <section class="cover-wrap" aria-label="封面">
-  <div class="book3d" data-rd-open="" role="button" tabindex="0" aria-label="打开这本书（全屏阅读）" title="点击封面：全屏阅读">
-    <div class="book-cover">
-      <div class="cover-in">
-        <div class="cv-top">{{ book.edition_short }}</div>
-        <div class="cv-mark" aria-hidden="true">&gt;_</div>
-        <h1 class="cv-title">{{ book.title }}</h1>
-        <div class="cv-sub">{{ book.subtitle }}</div>
-        <div class="cv-rule"></div>
-        <div class="cv-meta">从数学基础到 2026 年前沿<br>{{ stats.points }} 个知识点 · {{ stats.chapters }} 章 · {{ stats.parts }} 部分<br>折合约 {{ total_pages }} 页</div>
-        <div class="cv-author">{{ site.author }} <span>著</span></div>
-        <div class="cv-pub">{{ book.publisher }}</div>
-      </div>
-    </div>
-    <div class="book-pages" aria-hidden="true"></div>
-  </div>
-
+  <button class="cover-button" type="button" data-rd-open="" aria-label="打开全屏阅读器">{% include "_cover.html" %}</button>
   <div class="cover-side">
-    <h2 class="cs-title">版本信息</h2>
-    <dl class="colophon">
-      <dt>版次</dt><dd>{{ book.edition }}</dd>
-      <dt>核对</dt><dd>2026 章节最近核对于 {{ book.verified }}</dd>
-      <dt>体量</dt><dd>{{ stats.points }} 点 · {{ stats.hours }} 小时 · {{ stats.days }} 个学习日（{{ stats.weeks }} 周）</dd>
-      <dt>进度</dt><dd>已写成正文 <b>{{ stats.written }}</b> / {{ stats.sections }} 节；其余小节先给大纲，逐步补全</dd>
-      <dt>页码</dt><dd>折合页码：每 {{ 6 }} 个知识点约一页，仅用于定位</dd>
-    </dl>
+    <div class="eyebrow">{{ book.subtitle }}</div>
+    <h1>{{ book.title }}</h1>
+    <p class="edition">{{ site.author }} 著 <span>{{ book.edition }}</span></p>
+    <p class="volume-info"><span>{{ stats.parts }} 部分</span> · <span>{{ stats.chapters }} 章</span> · <span>{{ "{:,}".format(stats.points) }} 个知识点</span></p>
+    <p class="writing">{{ stats.sections }} 节中已有 {{ stats.written }} 节正文，其他小节可查阅大纲。按每天 {{ '%g' % ((book.study_minutes + book.lab_minutes) / 60) }} 小时、每周 {{ book.days_per_week }} 天安排，预计用时 {{ stats.weeks }} 周。</p>
     <div class="cta">
-      <button type="button" class="btn" data-rd-open="" id="open-book">⛶ 全屏阅读</button>
-      <a class="btn btn-alt" id="continue" href="#" hidden>继续阅读</a>
-      <a class="btn btn-alt" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/">翻开第一章</a>
+      <a class="btn" id="start" href="{{ first_read }}">{{ icon('book') }}<span>开始阅读</span></a>
+      <button type="button" class="btn btn-alt" data-rd-open="" id="open-book">{{ icon('expand',16) }}全屏阅读</button>
       <details class="pdfm pdfm-cta">
-        <summary class="btn btn-alt">↓ 下载 PDF</summary>
+        <summary class="btn btn-alt">{{ icon('down',16) }}导出 PDF</summary>
         <div class="pdfm-menu">
-          <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>全书（含未写小节的大纲）</a>
-          <a href="{{ base }}/book/pdf/?all=1&amp;w=1" target="_blank" rel="noopener">全书（仅已写成正文的章节）</a>
+          <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>全书（含大纲）</a>
+          <a href="{{ base }}/book/pdf/?all=1&amp;w=1" target="_blank" rel="noopener">仅导出正文</a>
         </div>
       </details>
     </div>
+    <a id="continue" hidden></a>
     {% if fresh %}
     <details class="newbox">
-      <summary>本版新增 / 重写 · {{ fresh|length }} 章（核对于 {{ book.verified }}）</summary>
+      <summary>新版大纲 · {{ fresh|length }} 章　/　{{ book.verified }} 核对</summary>
       <ul>
         {% for ch in fresh %}<li><a href="{{ base }}/book/{{ ch.slug }}/"><span class="cid">{{ ch.id }}</span> {{ ch.title }}</a></li>{% endfor %}
       </ul>
@@ -53,8 +36,22 @@
   </div>
 </section>
 
-<section class="spread" id="toc" aria-label="目录">
-  <header class="toc-title"><span>目 录</span><em>CONTENTS</em></header>
+<section class="catalogue" id="toc" aria-label="查找章节">
+  <div class="list-head">
+    <h2>全书目录</h2>
+    <div class="book-controls" hidden>
+      <label>{{ icon('search',16) }}<input id="toc-search" type="search" placeholder="章号或标题" aria-label="按章号或标题查找"></label>
+      <select id="toc-part" aria-label="筛选部分">
+        <option value="">全部部分</option>
+        {% for part in parts %}<option value="part-{{ part.no }}">{{ part.no|roman }}　{{ part.title }}</option>{% endfor %}
+      </select>
+      <button type="button" id="written-only" aria-pressed="false">仅看正文</button>
+    </div>
+  </div>
+  <div class="toc-result" hidden><span role="status"></span><button type="button">重置筛选</button></div>
+</section>
+<section class="spread" aria-label="目录">
+
   <div class="spread-cols">
     {% for part in parts %}
     <div class="toc-part" id="part-{{ part.no }}">
@@ -62,19 +59,23 @@
       <p class="sub">{{ part.subtitle }}</p>
       <ol>
         {% for ch in part.chapters %}
-        <li data-chapter="{{ ch.slug }}">
+        <li data-chapter="{{ ch.slug }}" data-name="{{ ch.id }} {{ ch.title }}">
           <a href="{{ base }}/book/{{ ch.slug }}/">
             <span class="cn">{{ ch.id }}</span>
-            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">✎{{ w }}/{{ ch.sections|length }}</sup>{% endif %}</span>
+            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">{{ w }} 节正文</sup>{% endif %}</span>
             <span class="lead-dots" aria-hidden="true"></span>
             <span class="pg">{{ ch.pstart }}</span>
           </a>
+          {% for sec in ch.sections if sec.note %}
+          <a class="written-link" href="{{ sec_url(sec) }}">{{ icon('book',14) }} {{ sec.label }} {{ sec.title }} <small>{{ sec.note.minutes }} 分钟</small></a>
+          {% endfor %}
         </li>
         {% endfor %}
       </ol>
     </div>
     {% endfor %}
   </div>
-  <footer class="toc-foot">页码为折合页码　|　<sup class="tag-new">2026</sup> 本版新增或重写　|　<sup class="tag-wr">✎</sup> 已写成正文的小节数</footer>
+  <footer class="toc-foot">每 6 个知识点折合一页，供定位使用　|　<sup class="tag-new">2026</sup> 本版新增或重写</footer>
 </section>
 {% endblock %}
+{% block scripts %}<script defer src="{{ base }}/static/js/catalogue.js"></script>{% endblock %}

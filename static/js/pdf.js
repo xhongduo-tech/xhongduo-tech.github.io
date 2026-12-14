@@ -100,13 +100,19 @@
       math ||= o.math;
     });
 
+    let fallback = false;
     status('排版公式…');
-    if (math) { try { await ensureKatex(); window.renderMathInElement($('#pdf-doc'), MATH_OPTS); } catch { status('公式库没有加载成功（需要联网），公式会显示为源码。'); } }
+    if (math) { try { await ensureKatex(); window.renderMathInElement($('#pdf-doc'), MATH_OPTS); } catch { fallback = true; } }
     if (document.fonts?.ready) await document.fonts.ready;
     await sleep(200);
 
     const words = $('#pdf-doc').innerText.length;
-    status(`已准备好：${units.length} 个页面，约 ${(words / 1000).toFixed(0)} 千字。点右侧按钮打印。`);
+    if (host.children.length !== units.length) {
+      status('部分页面加载失败，请刷新后重新导出。');
+      return;
+    }
+    status(`已准备好 ${units.length} 个页面，约 ${(words / 1000).toFixed(0)} 千字。` +
+      (fallback ? '公式库加载失败，公式将显示为源码，请联网刷新。' : '可以打印或另存为 PDF。'));
     $('#pdf-go').disabled = false;
     $('#pdf-go').addEventListener('click', () => window.print());
     document.body.dataset.pdfReady = '1'; window.__pdfReady = true;

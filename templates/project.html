@@ -7,10 +7,10 @@
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout no-sidebar">
   <main id="main" class="article">
-    <nav class="crumbs"><a href="{{ base }}/project/">~/project</a> / <span>{{ post.slug }}</span></nav>
+    <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <span>{{ post.slug }}</span></nav>
     <div class="projcard">
       <span class="status s-{{ post.status }}">{{ {'idea': '想法', 'doing': '进行中', 'done': '已完成'}.get(post.status, post.status) }}</span>
-      <span class="small muted">{{ post.date }} · {{ post.minutes }} min read</span>
+      <span class="small muted">{{ post.date }} · {{ post.minutes }} 分钟</span>
       {% if post.stack %}<div class="stack">{% for t in post.stack %}<span class="tg">{{ t }}</span>{% endfor %}</div>{% endif %}
       {% if post.repo %}<a class="btn btn-alt" href="{{ post.repo }}" rel="noopener">仓库 →</a>{% endif %}
     </div>
@@ -19,7 +19,7 @@
     <article class="prose">{{ post.html|safe }}</article>
     {% if related %}
     <section class="seealso">
-      <h2>see also <span class="muted">/ 书中相关章节</span></h2>
+      <h2>书中相关章节</h2>
       <ul>
         {% for c in related %}<li><a href="{{ base }}/book/{{ c.slug }}/"><span class="cid">{{ c.id }}</span> {{ c.title }}</a> <span class="muted small">p.{{ c.pstart }}</span></li>{% endfor %}
       </ul>
@@ -34,3 +34,4 @@
   </aside>
 </div>
 {% endblock %}
+{% block scripts %}{% if 'data-widget=' in post.html %}<script defer src="{{ base }}/static/js/widgets.js"></script>{% endif %}{% endblock %}

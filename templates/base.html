@@ -12,10 +12,10 @@
 <meta property="og:title" content="{{ title or site.title }}">
 <meta property="og:description" content="{{ description or site.description }}">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f0c'/%3E%3Ctext x='5' y='23' font-family='monospace' font-size='20' font-weight='700' fill='%2339d353'%3E%3E_%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="{{ base }}/static/art/mark.svg">
 <script>
   (function () {
-    var t = localStorage.getItem('xhd.theme');
+    var t; try { t = localStorage.getItem('xhd.theme'); } catch {}
     if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     document.documentElement.dataset.theme = t;
   })();
@@ -23,42 +23,41 @@
 <link rel="stylesheet" href="{{ base }}/static/css/main.css">
 <link rel="stylesheet" href="{{ base }}/static/css/book.css">
 <link rel="stylesheet" href="{{ base }}/static/css/syntax.css">
+<link rel="stylesheet" href="{{ base }}/static/css/site.css">
 {% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reader.css">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
 <a class="skip" href="#main">跳到正文</a>
+{% from "_icons.html" import icon %}
 <header class="topbar">
-  <a class="brand" href="{{ base }}/" aria-label="{{ site.title }} 首页">
-    <span class="prompt">~/</span><span class="brand-name">{{ site.title }}</span><span class="cursor" aria-hidden="true">_</span>
-  </a>
-  <nav class="nav" aria-label="主导航">
-    <a href="{{ base }}/book/" {% if path.startswith('/book') %}aria-current="page"{% endif %}>book</a>
-    <a href="{{ base }}/article/" {% if path.startswith('/article') %}aria-current="page"{% endif %}>article</a>
-    <a href="{{ base }}/project/" {% if path.startswith('/project') %}aria-current="page"{% endif %}>project</a>
-  </nav>
-  <div class="tools">
-    <button class="btn-ghost" id="open-search" type="button" aria-label="搜索 (按 / 或 Ctrl+K)">
-      <span class="hide-sm">search</span> <kbd>/</kbd>
-    </button>
-    <button class="btn-ghost" id="toggle-theme" type="button" aria-label="切换明暗主题">◐</button>
+  <div class="wrap-wide topbar-inner">
+    <a class="brand" href="{{ base }}/" aria-label="{{ site.title }} 首页"><img src="{{ base }}/static/art/mark.svg" alt="" width="30" height="30">{{ site.title }}</a>
+    <nav class="nav" aria-label="主导航">
+      {% for url, label in [('/', '首页'), ('/book/', 'LLM 全书'), ('/article/', '论文笔记'), ('/project/', '项目实验')] %}
+      <a href="{{ base }}{{ url }}"{% if path == url or (url != '/' and path.startswith(url)) %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="tools">
+      <button id="open-search" type="button" aria-label="全站搜索（按 / 或 Ctrl+K）">{{ icon('search') }}<span>搜索</span><kbd>/</kbd></button>
+      <button id="toggle-theme" type="button" aria-label="切换明暗主题">{{ icon('moon',20) }}{{ icon('sun',20) }}</button>
+    </div>
   </div>
 </header>
-
 {% block body %}
 <main id="main" class="wrap">{% block main %}{% endblock %}</main>
 {% endblock %}
 
 <footer class="footer">
   <div class="wrap-wide footer-in">
-    <span>© {{ build_year }} {{ site.author }} · 用 <code>tools/build.py</code> 构建</span>
-    <span><a href="{{ site.repo }}">source</a> · <a href="{{ base }}/feed.xml">rss</a></span>
+    <span>© {{ build_year }} {{ site.author }} · {{ book.subtitle }}</span>
+    <span><a href="{{ site.repo }}">GitHub</a> · <a href="{{ base }}/feed.xml">RSS</a></span>
   </div>
 </footer>
 
 <div id="search" class="search" hidden role="dialog" aria-modal="true" aria-label="搜索">
   <div class="search-box">
-    <input id="search-input" type="search" placeholder="搜索 {{ stats.points }} 个知识点 / 章节 / 论文 / 项目…" autocomplete="off" spellcheck="false">
+    <input id="search-input" type="search" aria-label="全站搜索" placeholder="搜索 {{ stats.points }} 个知识点 / 章节 / 论文 / 项目…" autocomplete="off" spellcheck="false">
     <ul id="search-results" role="listbox"></ul>
     <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭</div>
   </div>

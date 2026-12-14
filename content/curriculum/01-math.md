@@ -4,7 +4,8 @@ title: 数学基础
 subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学读懂大模型论文所需的那部分，但要学扎实
 ---
 ## 1.1 线性代数 {pace=11}
-> goal: 能把任何一层网络写成矩阵运算，并心算出输入输出的 shape 与参数量。
+> goal: 能拆解线性层与注意力的矩阵运算，推算输入输出的形状与参数量。
+> src: [Deep Learning，第 2 章](https://www.deeplearningbook.org/contents/linear_algebra.html) · [NumPy 广播规则](https://numpy.org/doc/stable/user/basics.broadcasting.html) · [LoRA](https://arxiv.org/abs/2106.09685) · [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202)
 > lab: 用 NumPy 从零实现 SVD 求低秩近似，并用它压缩一张图片，画出误差随秩变化的曲线。
 ### 标量、向量、矩阵、张量
 - 标量、向量、矩阵、张量的定义与阶（order）
@@ -19,7 +20,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 向量加法与数乘
 - 点积（内积）的代数与几何定义
 - 点积与余弦相似度的关系
-- 向量范数：L0、L1、L2、L∞、Lp
+- 向量范数：L1、L2、L∞、Lp 与 L0 非零计数
 - 范数的单位球形状与稀疏性直觉
 - 向量投影与正交分解
 - 外积与秩一矩阵
@@ -68,8 +69,10 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 全连接层 y = Wx + b 的矩阵含义
 - 参数量 = 输入维 × 输出维 + 偏置，心算练习
 - Batch 矩阵乘法 bmm 与 einsum 记法 ~15
-- Attention 的 QK^T 是一个 Gram 矩阵
+- 区分 Gram 矩阵 QQᵀ 与交叉内积矩阵 QKᵀ
 - 低秩分解与 LoRA 的数学基础
+- 余弦检索中的零向量、极小范数与归一化顺序
+- 单位向量上的欧氏距离与内积排序为什么等价
 - 权重矩阵的奇异值谱与训练动态
 - 正交初始化为何有助于深层网络
 - 雅可比矩阵与海森矩阵的形状

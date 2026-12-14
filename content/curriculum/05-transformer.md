@@ -39,6 +39,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 
 ## 5.2 自注意力机制 {pace=14}
 > goal: 把 Scaled Dot-Product Attention 吃透：直觉、公式、实现、反向与变体。
+> src: [Attention Is All You Need，第 3.2 节](https://arxiv.org/html/1706.03762v7)
 > lab: 用 PyTorch 手写 multi-head causal self-attention（不使用 nn.MultiheadAttention），与 F.scaled_dot_product_attention 数值对齐。
 ### 直觉与公式
 - 查询（Q）、键（K）、值（V）的检索类比
@@ -47,14 +48,18 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 缩放因子 √d_k 的方差推导 ~20
 - softmax 作为软寻址：行归一化的含义
 - 注意力矩阵的形状与含义 [T, T]
-- 注意力输出是 V 的凸组合
+- 无 dropout 时，单头加权结果是可见 V 的凸组合
 - 自注意力与交叉注意力的区别
-- 注意力是内容寻址的集合运算（置换等变）
+- 无位置编码、无掩码时自注意力的置换等变性
+- 对比分数平移与缩放：softmax 不变性、温度与熵
+- 用不同的 Q、K 构造一个不对称的注意力打分矩阵
 ### 因果与掩码
 - 因果掩码（causal mask）：下三角
 - 填充掩码（padding mask）
 - 掩码加到 logits 上的做法：-inf
-- 全 -inf 行引发 NaN 的坑
+- 全 -inf 行的数学未定义性与显式回退策略
+- KV 缓存下的非方形掩码：按绝对位置对齐查询与键 ~15
+- 用完整前向作基准，逐步比对增量解码的输出 ~20
 - 前缀 LM 掩码（prefix-LM）
 - 块稀疏与自定义掩码
 - 训练时的并行性与「teacher forcing」

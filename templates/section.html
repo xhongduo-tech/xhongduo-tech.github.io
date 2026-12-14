@@ -39,7 +39,13 @@
       </section>
       {% else %}
       <section class="notes prose todo-page" id="notes">
-        <p class="todo-note"><b>这一节还在写作中。</b>下面是它的大纲：写成正文时，每个要点会展开为一个小节，配图、可交互的小实验和实跑的代码。</p>
+        <p class="todo-note"><b>本节目前提供学习大纲。</b>正文写好后，知识点链接会直接定位到相应讲解。</p>
+        {% if resources %}
+        <div class="related-reading">
+          <b>可以先读</b>
+          {% for kind, p in resources %}<a href="{{ base }}/{{ kind }}/{{ p.slug }}/">{{ p.title }} →</a>{% endfor %}
+        </div>
+        {% endif %}
         <ol class="outline">
           {% for p in sec.points %}<li id="n{{ '%02d' % loop.index }}">{{ p.text }}</li>{% endfor %}
         </ol>
