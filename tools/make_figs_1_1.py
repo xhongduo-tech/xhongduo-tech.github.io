@@ -351,29 +351,25 @@ def index_lookup():
 
 # ───────────────────────── 行向量 vs 列向量，内积 vs 外积 ─────────────────────────
 def row_col():
-    b = []
-    b.append(text(150, 28, "同样的三个数：1, 2, 3", "tb", "m"))
-    col = grid(70, 52, 3, 1, 44, 34, lambda r, c: "cb", lambda r, c: r + 1)
-    b.append(A(0, col + text(92, 176, "列向量", "tb", "m") + text(92, 196, "shape (3, 1)", "td ts", "m")))
-    row = grid(170, 52, 1, 3, 44, 34, lambda r, c: "cw", lambda r, c: c + 1)
-    b.append(A(1, row + text(236, 108, "行向量", "tb", "m") + text(236, 128, "shape (1, 3)", "td ts", "m")))
-    b.append(A(2, text(150, 236, "摆法不同，在矩阵乘法里的角色就不同", "td ts", "m")))
-    b.append(line(340, 20, 340, 250, "lnd"))
-    # 内积
-    b.append(text(520, 28, "行 × 列 = 一个数（内积）", "tb", "m"))
-    u = 24
-    inner = grid(380, 52, 1, 3, u, u, lambda r, c: "cw", lambda r, c: c + 1, lcls="ts")
-    inner += text(470, 70, "×", "tb", "m") + grid(486, 40, 3, 1, u, u, lambda r, c: "cb", lambda r, c: r + 1)
-    inner += text(530, 70, "=", "tb", "m") + rect(546, 58, 36, 24, "ca") + text(564, 75, "14", "tb ts", "m")
-    inner += text(620, 70, "(1,3)·(3,1) → (1,1)", "td ts")
-    b.append(A(3, inner))
-    b.append(text(520, 136, "列 × 行 = 一张表（外积）", "tb", "m"))
-    outer = grid(380, 158, 3, 1, u, u, lambda r, c: "cb", lambda r, c: r + 1)
-    outer += text(420, 194, "×", "tb", "m") + grid(436, 182, 1, 3, u, u, lambda r, c: "cw", lambda r, c: c + 1)
-    outer += text(520, 194, "=", "tb", "m") + grid(536, 158, 3, 3, u, u, lambda r, c: "ca", lambda r, c: (r + 1) * (c + 1))
-    outer += text(620, 190, "(3,1)·(1,3)", "td ts") + text(620, 208, "→ (3,3)", "td ts")
-    b.append(A(5, outer))
-    save("row-col", 800, 256, "".join(b), "行向量与列向量：内积与外积", anim=True)
+    # 左侧表示方向，右侧逐行演示内积和外积。
+    def vector(x, y, row):
+        return grid(x, y, 1 if row else 3, 3 if row else 1, 26, 26,
+                    lambda r, c: "cw" if row else "cb", lambda r, c: r + c + 1)
+
+    b = [text(86, 22, "同样的三个数", "tb", "m"), line(172, 8, 172, 330, "lnd")]
+    b.append(A(0, vector(73, 44, False) + text(86, 144, "列向量", "tb", "m")
+               + text(86, 166, "shape (3, 1)", "td", "m")))
+    b.append(A(1, vector(47, 210, True) + text(86, 260, "行向量", "tb", "m")
+               + text(86, 282, "shape (1, 3)", "td", "m")))
+    inner = text(322, 22, "行 × 列 = 一个数（内积）", "tb", "m")
+    inner += vector(210, 64, True) + text(304, 82, "×", "tb", "m") + vector(320, 38, False)
+    inner += text(362, 82, "=", "tb", "m") + rect(378, 64, 40, 26, "ca") + text(398, 82, "14", "tb", "m")
+    b.append(A(2, inner + text(322, 144, "(1, 3) · (3, 1) → (1, 1)", "td", "m")))
+    outer = text(322, 194, "列 × 行 = 一张表（外积）", "tb", "m")
+    outer += vector(196, 210, False) + text(237, 254, "×", "tb", "m") + vector(252, 236, True)
+    outer += text(345, 254, "=", "tb", "m") + grid(360, 210, 3, 3, 26, 26, lambda r, c: "ca", lambda r, c: (r + 1) * (c + 1))
+    b.append(A(3, outer + text(322, 316, "(3, 1) · (1, 3) → (3, 3)", "td", "m")))
+    save("row-col", 460, 338, '<g class="vector-products">' + "".join(b) + "</g>", "行向量与列向量：内积与外积", anim=True)
 
 
 # ───────────────────────── (AB)ᵀ = BᵀAᵀ：用 shape 检验 ─────────────────────────

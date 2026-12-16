@@ -97,6 +97,7 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
         anim = ' data-anim="1"' if "data-anim" in svg else ""
         return f'<figure class="fig" id="fig-{n}"{anim}>{svg}{cap_html}</figure>'
 
+    out = re.sub(r"<table>.*?</table>", r'<div class="table-wrap">\g<0></div>', out, flags=re.S)
     out = re.sub(r"<p>XFIGPH(\d+)XFIGPH</p>", fig_html, out)
     out = re.sub(r"XMATHPH(\d+)XMATHPH", restore, out)
     return out, md.toc_tokens

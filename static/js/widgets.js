@@ -188,7 +188,9 @@
       const { x, y } = st, L = Math.hypot(x, y), o = P(0, 0), t = P(x, y);
       pl.setLine(av, o, t); tip.setAttribute('cx', t[0]); tip.setAttribute('cy', t[1]);
       pl.setLine(px, t, [t[0], o[1]]); pl.setLine(py, t, [o[0], t[1]]);
-      pl.at(lv, t[0] + 14, t[1] - 10); lv.textContent = `v = (${fmt(x)}, ${fmt(y)})`;
+      const left = t[0] > 245;
+      lv.setAttribute('text-anchor', left ? 'end' : 'start');
+      pl.at(lv, t[0] + (left ? -14 : 14), t[1] < 25 ? t[1] + 22 : t[1] - 10); lv.textContent = `v = (${fmt(x)}, ${fmt(y)})`;
       if (L > 1e-6) {
         const ux = x / L, uy = y / L, th = Math.atan2(y, x), r = 28, u = P(ux, uy);
         pl.setLine(au, o, u); au.style.visibility = 'visible';
@@ -316,7 +318,7 @@
     let T = false;
     const info = h('div', { class: 'w-read' });
     const place = () => {
-      const w = (T ? R : C) * step - g, hh = (T ? C : R) * step - g, x0 = 170 - w / 2, y0 = 10;
+      const w = (T ? R : C) * step - g, hh = (T ? C : R) * step - g, x0 = 170 - w / 2, y0 = (206 - hh) / 2;
       cells.forEach(({ g: gg, i, j }) => { const [r, c] = T ? [j, i] : [i, j]; gg.style.transform = `translate(${x0 + c * step}px, ${y0 + r * step}px)`; });
       lab.textContent = T ? 'Aᵀ　shape (4, 3)' : 'A　shape (3, 4)';
       info.innerHTML = T ? '<div>第 <b>2</b> 行第 <b>3</b> 列的 7，搬到了第 <b>3</b> 行第 <b>2</b> 列：<b>(Aᵀ)₃₂ = A₂₃ = 7</b></div><div class="muted">原来的<b>行</b>变成了<b>列</b>（颜色没变，方向变了）。</div>'
@@ -449,7 +451,7 @@
     });
   }
 
-  const boot = () => { initWidgets(); initAnim(); };
+  const boot = () => { initWidgets(); initAnim(); window.xhdFigures?.(document); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
   window.addEventListener('load', () => initFx());   // 等 KaTeX 渲染完再绑定公式动画
   // 全屏阅读器把别的小节的正文塞进来之后，调用它给新内容挂上交互组件 / 动画 / 公式步进（需先渲染 KaTeX）

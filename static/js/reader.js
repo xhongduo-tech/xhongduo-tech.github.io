@@ -90,6 +90,7 @@
     if (d.math && await ensureKatex()) window.renderMathInElement(flow, MATH_OPTS);
     if (d.widgets && await ensureWidgets()) window.xhdEnhance(flow);
     window.xhdCopy?.(flow);
+    window.xhdFigures?.(flow);
     if (document.fonts?.ready) await document.fonts.ready;
     const u = { i, flow, spread: 0, cols: 1 };
     if (S.mode === 'flip') u.cols = countCols(flow);
@@ -117,7 +118,27 @@
     document.documentElement.style.setProperty('--rd-base', base);
     document.documentElement.style.setProperty('--rd-scale', S.scale);
   }
+  // 仅在缩小不超过 15% 就能放回前一页时调整静态插图，保留图注字号。
+  function fitFigures(flow) {
+    const figures = $$('.notes .fig:not(.widget) > svg', flow);
+    for (const svg of figures) svg.style.removeProperty('--fit-height');
+    const top = flow.getBoundingClientRect().top;
+    for (const svg of figures) {
+      const fig = svg.parentElement;
+      const prev = fig.previousElementSibling;
+      if (!prev || !prev.matches('p, ul, ol')) continue;
+      const rect = fig.getBoundingClientRect();
+      if (!rect.height || rect.top > top + 2) continue;
+      const last = Array.from(prev.getClientRects()).pop();
+      if (!last || last.left >= rect.left) continue;
+      const gap = parseFloat(getComputedStyle(fig).marginTop);
+      const excess = last.bottom - top + gap + rect.height - S.g.Hc + 4;
+      const height = svg.getBoundingClientRect().height;
+      if (excess > 0 && excess < height * .15) svg.style.setProperty('--fit-height', (height - excess) + 'px');
+    }
+  }
   const countCols = flow => {
+    if (S.g) fitFigures(flow);
     const { cw, G, step } = S.g || geometry();
     return Math.max(1, Math.round((flow.scrollWidth + G) / step));
   };
@@ -502,7 +523,7 @@
 
   /* ── 键盘 ── */
   addEventListener('keydown', e => {
-    if (!S.open) return;
+    if (!S.open || document.querySelector('.figure-view[open]')) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.stopImmediatePropagation(); e.preventDefault(); return; }  // 阅读器里不弹全站搜索
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;

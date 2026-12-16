@@ -181,3 +181,41 @@
   /* ── boot ── */
   initChapter(); initArticleToc(); initPosts(); initReading(); initCopy(); initBookmark();
 })();
+
+// 独立查看插图，保留阅读位置和交互组件当前状态。
+(() => {
+  window.xhdFigures = root => {
+    for (const fig of root.querySelectorAll('.prose .fig')) {
+      if (fig.querySelector('.figure-expand')) continue;
+      const caption = fig.querySelector('figcaption');
+      if (!caption || (fig.matches('.widget') && !fig.querySelector('svg'))) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'figure-expand';
+      button.textContent = '放大';
+      button.setAttribute('aria-label', '放大' + (caption.querySelector('b')?.textContent || '插图'));
+      caption.prepend(button);
+    }
+  };
+  window.xhdFigures(document);
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('.figure-expand, .prose .fig:not(.widget) > svg');
+    if (!trigger) return;
+    const fig = trigger.closest('.fig');
+    const svg = fig.querySelector('svg');
+    if (!svg) return;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'figure-view';
+    dialog.setAttribute('aria-label', '放大查看插图');
+    dialog.innerHTML = '<button type="button">关闭</button><div class="fig"></div>';
+    const copy = svg.cloneNode(true);
+    copy.querySelectorAll('[tabindex]').forEach(el => el.removeAttribute('tabindex'));
+    dialog.querySelector('.fig').append(copy);
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog || e.target.closest('button')) dialog.close();
+    });
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    (document.fullscreenElement || document.body).append(dialog);
+    dialog.showModal();
+  });
+})();
