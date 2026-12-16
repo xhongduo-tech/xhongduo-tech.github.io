@@ -287,3 +287,33 @@ a:hover .arrow { transform: translateX(3px); }
   .sec-page details.deep > summary { padding: .6rem; }
   .sec-page .notes { line-height: 1.85; font-size: 1rem; }
 }
+
+/* 屏幕阅读：书页、文章和项目共用字号，rem 跟随阅读器缩放。 */
+@media screen {
+  :root {
+    --reading-body: 1.04rem;
+    --reading-secondary: .95rem;
+    --reading-label: .9rem;
+  }
+  .prose, .page .prose, .sec-page .notes {
+    font-family: var(--sans);
+    font-size: var(--reading-body);
+  }
+  .prose :is(h1,h2,h3,h4,h5,h6,summary,th,figcaption),
+  .page h1, .sec-page .notes :is(h2,h3,th,summary),
+  .prose .fig figcaption b, .prose .admonition-title {
+    font-family: var(--sans);
+  }
+  .prose h2, .sec-page .notes h2 { font-size: 1.35em; }
+  .prose h3, .sec-page .notes h3 { font-size: 1.15em; }
+  .prose table, .sec-page .notes table, .prose .fig figcaption,
+  .prose .admonition, .prose details > summary { font-size: var(--reading-secondary); }
+  .prose th { font-size: inherit; }
+  .prose .admonition-title { font-size: var(--reading-label); }
+  .prose .fig { margin-inline: 0; }
+  .prose .fig svg text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+  .prose .fig svg .ts { font-size: 12.5px; }
+  @media (max-width: 600px) {
+    :root { --reading-body: 1rem; }
+  }
+}

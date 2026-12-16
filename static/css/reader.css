@@ -8,7 +8,7 @@ html.rd-on body { overflow: hidden; }
 /* ── 顶栏 / 底栏 ── */
 .rd-bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); font-size: 13px; line-height: 1.2; }
 .rd-bar .btn-ghost, .rd-endnav .btn-ghost { font: 12px var(--mono); padding: 5px 10px; white-space: nowrap; cursor: pointer; }
-.rd-title { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px var(--serif); color: var(--fg); }
+.rd-title { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px var(--sans); color: var(--fg); }
 .rd-seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }
 .rd-seg button { font: 12px var(--mono); padding: 5px 12px; color: var(--dim); background: transparent; border: 0; cursor: pointer; }
 .rd-seg button.on { background: var(--acc-bg); color: var(--acc); }
@@ -33,7 +33,7 @@ html.rd-on body { overflow: hidden; }
 
 /* ── 翻页模式：一本摊开的书 ── */
 .rd-flip { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--bg-3) 70%, var(--bg)), var(--bg) 70%); }
-.rd-book { position: relative; width: var(--Wb); height: var(--Hb); color: var(--ink); font-family: var(--serif); }
+.rd-book { position: relative; width: var(--Wb); height: var(--Hb); color: var(--ink); font-family: var(--sans); }
 .rd-papers { position: absolute; inset: 0; display: flex; filter: drop-shadow(0 18px 38px rgba(0, 0, 0, .42)); }
 .rd-paper { flex: 1; background: var(--paper); border: 1px solid var(--paper-edge); }
 .rd-paper.l { border-radius: 6px 0 0 6px; border-right: 0; background: linear-gradient(to right, var(--paper) 90%, color-mix(in srgb, var(--ink) 16%, var(--paper))); box-shadow: -3px 2px 0 -1px var(--paper), -3px 2px 0 0 var(--paper-edge); }
@@ -44,7 +44,7 @@ html.rd-on body { overflow: hidden; }
 
 .rd-view { position: absolute; left: var(--px); top: var(--pt); width: var(--vw); height: var(--Hc); overflow: hidden; }
 .rd-view.ghost { visibility: hidden; pointer-events: none; }
-.rd-runs span, .rd-folios span { position: absolute; font-family: var(--serif); color: var(--ink-dim); pointer-events: none; }
+.rd-runs span, .rd-folios span { position: absolute; font-family: var(--sans); color: var(--ink-dim); pointer-events: none; }
 .rd-runs span { top: 16px; font-size: calc(var(--rd-base, 16) * .68px); letter-spacing: .14em; max-width: calc(var(--Wp) - 2 * var(--px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-runs .l { left: var(--px); }
 .rd-runs .r { right: var(--px); }
@@ -96,14 +96,14 @@ html.rd-on body { overflow: hidden; }
 .rd-leaf { transform-style: preserve-3d; }
 .rd-leaf.r, .rd-leaf.s { transform-origin: left center; }
 .rd-leaf.l { transform-origin: right center; }
-.rd-face { position: absolute; inset: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--paper-edge); backface-visibility: hidden; -webkit-backface-visibility: hidden; color: var(--ink); font-family: var(--serif); }
+.rd-face { position: absolute; inset: 0; overflow: hidden; background: var(--paper); border: 1px solid var(--paper-edge); backface-visibility: hidden; -webkit-backface-visibility: hidden; color: var(--ink); font-family: var(--sans); }
 .rd-face.back { transform: rotateY(180deg); }
 .rd-face[data-side=l] { background: linear-gradient(to right, var(--paper) 90%, color-mix(in srgb, var(--ink) 16%, var(--paper))); border-radius: 6px 0 0 6px; }
 .rd-face[data-side=r] { background: linear-gradient(to left, var(--paper) 90%, color-mix(in srgb, var(--ink) 16%, var(--paper))); border-radius: 0 6px 6px 0; }
 .rd-face[data-side=s] { border-radius: 6px; }
 .rd-fv { position: absolute; left: var(--px); top: var(--pt); width: var(--cw); height: var(--Hc); overflow: hidden; }
 .rd-fv .rd-flow { position: absolute; left: 0; top: 0; width: var(--vw); height: var(--Hc); }
-.rd-ff { position: absolute; bottom: 15px; font: calc(var(--rd-base, 16) * .78px) var(--serif); color: var(--ink-dim); left: 50%; transform: translateX(-50%); }
+.rd-ff { position: absolute; bottom: 15px; font: calc(var(--rd-base, 16) * .78px) var(--sans); color: var(--ink-dim); left: 50%; transform: translateX(-50%); }
 .rd-face[data-side=l] .rd-ff { left: var(--px); transform: none; }
 .rd-face[data-side=r] .rd-ff { left: auto; right: var(--px); transform: none; }
 .rd-face .shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(to right, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 70%); }
@@ -147,20 +147,20 @@ html.rd-on body { overflow: hidden; }
 .rd .rd-flow .book-open h1, .rd .rd-flow .ch-open h1 { font-size: 2.15rem; line-height: 1.3; margin: .6rem 0 .4rem; letter-spacing: .02em; }
 .rd .rd-flow .book-open .ch-label { margin-top: 1rem; font-size: .8rem; }
 .rd .rd-flow .facts { font-size: .78rem; }
-.rd .rd-flow .prereq { font-size: .92rem; line-height: 1.8; }
+.rd .rd-flow .prereq { font-size: var(--reading-secondary); line-height: 1.8; }
 .rd .rd-flow .epigraph { font-size: 1rem; }
 .rd .rd-flow .sec-summary ol { font-size: .95rem; line-height: 1.8; }
-.rd .rd-flow .notes { font-size: 1.04rem; line-height: 1.9; }
+.rd .rd-flow .notes { font-size: var(--reading-body); line-height: 1.9; }
 .rd .rd-flow .notes p, .rd .rd-flow .notes ul, .rd .rd-flow .notes ol { margin: .8rem 0; }
-.rd .rd-flow .notes h2 { font-size: 1.5rem; margin: 2.2rem 0 .9rem; }
-.rd .rd-flow .notes h3 { font-size: 1.17rem; margin: 1.6rem 0 .4rem; }
-.rd .rd-flow .admonition { font-size: .96rem; line-height: 1.8; margin: 1.2rem 0; }
-.rd .rd-flow .admonition-title { font-size: .72rem; }
-.rd .rd-flow .codehilite pre { font-size: .8rem; line-height: 1.65; }
-.rd .rd-flow .notes :not(pre) > code { font-size: .86em; }
-.rd .rd-flow table { font-size: .9rem; line-height: 1.6; }
-.rd .rd-flow figcaption, .rd .rd-flow .fig figcaption { font-size: .86rem; line-height: 1.7; }
-.rd .rd-flow details.deep > summary, .rd .rd-flow details.ans > summary { font-size: .92rem; }
+.rd .rd-flow .notes h2 { font-size: 1.35em; margin: 2.2rem 0 .9rem; }
+.rd .rd-flow .notes h3 { font-size: 1.15em; margin: 1.6rem 0 .4rem; }
+.rd .rd-flow .admonition { font-size: var(--reading-secondary); line-height: 1.8; margin: 1.2rem 0; }
+.rd .rd-flow .admonition-title { font-size: var(--reading-label); }
+.rd .rd-flow .codehilite pre { font-size: .84rem; line-height: 1.65; }
+.rd .rd-flow .notes :not(pre) > code { font-size: .88em; }
+.rd .rd-flow table { font-size: var(--reading-secondary); line-height: 1.6; }
+.rd .rd-flow figcaption, .rd .rd-flow .fig figcaption { font-size: var(--reading-secondary); line-height: 1.7; }
+.rd .rd-flow details.deep > summary, .rd .rd-flow details.ans > summary { font-size: var(--reading-secondary); }
 .rd[data-mode=flip] .rd-flow .notes p, .rd[data-mode=flip] .rd-flow .notes li { text-align: justify; text-justify: inter-character; line-break: strict; }
 .rd[data-mode=flip] .rd-flow .notes h2 { margin-top: 1.7rem; }
 
