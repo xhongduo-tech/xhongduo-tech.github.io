@@ -291,29 +291,48 @@ a:hover .arrow { transform: translateX(3px); }
 /* 屏幕阅读：书页、文章和项目共用字号，rem 跟随阅读器缩放。 */
 @media screen {
   :root {
-    --reading-body: 1.04rem;
-    --reading-secondary: .95rem;
+    --reading-font: Charter, "Iowan Old Style", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
+    --reading-body: 1.125rem;
+    --reading-secondary: 1rem;
     --reading-label: .9rem;
   }
   .prose, .page .prose, .sec-page .notes {
-    font-family: var(--sans);
+    font-family: var(--reading-font);
     font-size: var(--reading-body);
   }
   .prose :is(h1,h2,h3,h4,h5,h6,summary,th,figcaption),
   .page h1, .sec-page .notes :is(h2,h3,th,summary),
   .prose .fig figcaption b, .prose .admonition-title {
-    font-family: var(--sans);
+    font-family: var(--reading-font);
   }
   .prose h2, .sec-page .notes h2 { font-size: 1.35em; }
   .prose h3, .sec-page .notes h3 { font-size: 1.15em; }
   .prose table, .sec-page .notes table, .prose .fig figcaption,
-  .prose .admonition, .prose details > summary { font-size: var(--reading-secondary); }
+  .prose .admonition { font-size: var(--reading-secondary); }
+  .prose :is(p,li) { letter-spacing: .018em; }
+  .sec-page .notes details:is(.deep,.ans),
+  .sec-page .notes details:is(.deep,.ans) > summary {
+    font: inherit;
+    font-size: var(--reading-body);
+  }
+  .sec-page .notes details:is(.deep,.ans) > summary { font-weight: 700; line-height: 1.6; }
+  .sec-page .notes details.deep > summary::after {
+    font: .85rem/1.5 var(--sans);
+    letter-spacing: normal;
+    flex-shrink: 0;
+  }
   .prose th { font-size: inherit; }
   .prose .admonition-title { font-size: var(--reading-label); }
   .prose .fig { margin-inline: 0; }
+  .prose .fig .replay { font: 600 .85rem var(--sans); }
+  .prose .fig svg:has(> .array-overview) { min-width: 0; max-width: 32rem; }
+  .prose .fig:has(.array-overview) { padding-top: 2.3rem; }
+  .prose .fig svg .array-overview text { font-size: 18px; }
+  .prose .fig svg .array-overview .ts { font-size: 17px; }
+  .prose .fig svg .array-overview .channel { font-size: 14px; }
   .prose .fig svg text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
   .prose .fig svg .ts { font-size: 12.5px; }
   @media (max-width: 600px) {
-    :root { --reading-body: 1rem; }
+    :root { --reading-body: 1.0625rem; }
   }
 }

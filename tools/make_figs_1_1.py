@@ -307,14 +307,21 @@ def everything_arrays():
         gx, gy = 580 + k * 16, 70 - k * 16
         lay.append(f'<rect x="{gx - 2}" y="{gy - 2}" width="68" height="68" rx="3" class="back"/>')
         lay.append(grid(gx, gy, 4, 4, 16, 16, lambda r, c, cl=cl: cl, gap=0))
-        lay.append(text(gx + 72, gy + 10, nm, "tb ts"))
+        lay.append(text(gx + 72, gy + 10, nm, "tb ts channel"))
     b.append(A(3, "".join(lay)))
-    cols = [(90, "标量", "体温", "0 阶 · ()"), (250, "向量", "一个人的体检数据", "1 阶 · (3,)"),
-            (424, "矩阵", "一张灰度图", "2 阶 · (6, 6)"), (620, "3 阶张量", "一张彩色图（RGB 三层）", "3 阶 · (3, 4, 4)")]
-    for k, (x, n, ex, od) in enumerate(cols):
-        b.append(A(k, text(x, 186, n, "tb", "m") + text(x, 206, ex, "td ts", "m") + text(x, 226, od, "ta ts", "m")))
-    b.append(A(4, text(360, 254, "再叠一层：一批 32 张彩色图 = 4 阶张量 (32, 3, H, W) —— 大模型处理文字时也是同样的套路", "td ts", "m")))
-    save("everything-arrays", 720, 266, "".join(b), "生活里的数据：数、一排数、一张表、一摞表", anim=True)
+    # 两行两列，双页阅读时也能看清标注。
+    panels = [
+        (120, 105, 30, -22, "标量", "体温", "0 阶 · ()"),
+        (360, 105, 110, -22, "向量", "一个人的体检数据", "1 阶 · (3,)"),
+        (120, 345, -304, 155, "矩阵", "一张灰度图", "2 阶 · (6, 6)"),
+        (360, 345, -260, 180, "3 阶张量", "一张彩色图（RGB 三层）", "3 阶 · (3, 4, 4)"),
+    ]
+    for k, (x, y, dx, dy, n, ex, od) in enumerate(panels):
+        b[k] = f'<g transform="translate({dx} {dy})">{b[k]}</g>'
+        b.append(A(k, text(x, y, n, "tb", "m") + text(x, y+22, ex, "td ts", "m") + text(x, y+44, od, "ta ts", "m")))
+    b.append(A(4, text(240, 423, "再叠一层：一批 32 张彩色图 = 4 阶张量 (32, 3, H, W)", "td ts", "m")))
+    b.append(A(4, text(240, 446, "大模型处理文字时也是同样的套路", "td ts", "m")))
+    save("everything-arrays", 480, 460, '<g class="array-overview">' + "".join(b) + "</g>", "生活里的数据：数、一排数、一张表、一摞表", anim=True)
 
 
 # ───────────────────────── 下标：先行后列，从 0 数起 ─────────────────────────

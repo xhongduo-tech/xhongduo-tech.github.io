@@ -8,7 +8,7 @@ html.rd-on body { overflow: hidden; }
 /* ── 顶栏 / 底栏 ── */
 .rd-bar { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--bg-2); font-size: 13px; line-height: 1.2; }
 .rd-bar .btn-ghost, .rd-endnav .btn-ghost { font: 12px var(--mono); padding: 5px 10px; white-space: nowrap; cursor: pointer; }
-.rd-title { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px var(--sans); color: var(--fg); }
+.rd-title { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 14px var(--reading-font); color: var(--fg); }
 .rd-seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }
 .rd-seg button { font: 12px var(--mono); padding: 5px 12px; color: var(--dim); background: transparent; border: 0; cursor: pointer; }
 .rd-seg button.on { background: var(--acc-bg); color: var(--acc); }
@@ -44,7 +44,7 @@ html.rd-on body { overflow: hidden; }
 
 .rd-view { position: absolute; left: var(--px); top: var(--pt); width: var(--vw); height: var(--Hc); overflow: hidden; }
 .rd-view.ghost { visibility: hidden; pointer-events: none; }
-.rd-runs span, .rd-folios span { position: absolute; font-family: var(--sans); color: var(--ink-dim); pointer-events: none; }
+.rd-runs span, .rd-folios span { position: absolute; font-family: var(--reading-font); color: var(--ink-dim); pointer-events: none; }
 .rd-runs span { top: 16px; font-size: calc(var(--rd-base, 16) * .68px); letter-spacing: .14em; max-width: calc(var(--Wp) - 2 * var(--px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rd-runs .l { left: var(--px); }
 .rd-runs .r { right: var(--px); }
@@ -103,7 +103,7 @@ html.rd-on body { overflow: hidden; }
 .rd-face[data-side=s] { border-radius: 6px; }
 .rd-fv { position: absolute; left: var(--px); top: var(--pt); width: var(--cw); height: var(--Hc); overflow: hidden; }
 .rd-fv .rd-flow { position: absolute; left: 0; top: 0; width: var(--vw); height: var(--Hc); }
-.rd-ff { position: absolute; bottom: 15px; font: calc(var(--rd-base, 16) * .78px) var(--sans); color: var(--ink-dim); left: 50%; transform: translateX(-50%); }
+.rd-ff { position: absolute; bottom: 15px; font: calc(var(--rd-base, 16) * .78px) var(--reading-font); color: var(--ink-dim); left: 50%; transform: translateX(-50%); }
 .rd-face[data-side=l] .rd-ff { left: var(--px); transform: none; }
 .rd-face[data-side=r] .rd-ff { left: auto; right: var(--px); transform: none; }
 .rd-face .shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(to right, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 70%); }
@@ -160,7 +160,6 @@ html.rd-on body { overflow: hidden; }
 .rd .rd-flow .notes :not(pre) > code { font-size: .88em; }
 .rd .rd-flow table { font-size: var(--reading-secondary); line-height: 1.6; }
 .rd .rd-flow figcaption, .rd .rd-flow .fig figcaption { font-size: var(--reading-secondary); line-height: 1.7; }
-.rd .rd-flow details.deep > summary, .rd .rd-flow details.ans > summary { font-size: var(--reading-secondary); }
 .rd[data-mode=flip] .rd-flow .notes p, .rd[data-mode=flip] .rd-flow .notes li { text-align: justify; text-justify: inter-character; line-break: strict; }
 .rd[data-mode=flip] .rd-flow .notes h2 { margin-top: 1.7rem; }
 
