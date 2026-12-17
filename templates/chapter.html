@@ -19,15 +19,11 @@
       <header class="ch-open book-open">
         <div class="ch-label">第 {{ chapter.id }} 章{% if chapter.verified %}<span class="stamp" title="本章内容于 {{ chapter.verified }} 对照资料核对">2026 · 核对 {{ chapter.verified }}</span>{% endif %}</div>
         <h1>{{ chapter.title }}</h1>
-        <div class="orn" aria-hidden="true">❦</div>
-        <ul class="facts">
-          <li>{{ chapter.sections|length }} 节 · {{ chapter.points|length }} 个知识点</li>
-          <li>已写 {{ chapter.sections|selectattr('note')|list|length }}/{{ chapter.sections|length }} 节</li>
-          <li>建议学习 {{ chapter.minutes|hours }} 小时</li>
-        </ul>
       </header>
 
-      {% if chapter.goal %}<blockquote class="epigraph"><b>学完能做到</b>{{ chapter.goal }}</blockquote>{% endif %}
+      {% set opening = chapter.sections[0].note.meta.get('chapter_opening') if chapter.sections and chapter.sections[0].note else none %}
+      {% if opening %}<div class="prose chapter-opening">{% for paragraph in opening.strip().split('\n\n') %}<p>{{ paragraph }}</p>{% endfor %}</div>
+      {% elif chapter.goal %}<blockquote class="epigraph">{{ chapter.goal }}</blockquote>{% endif %}
 
       <section class="contents" aria-label="本章目录">
         <h2 class="contents-title">本章目录</h2>
@@ -42,6 +38,7 @@
             </a>
             <details class="sec-points">
               <summary>本节要点 · {{ sec.points|length }}</summary>
+              {% if sec.note and sec.note.meta.get('prereq') %}<p class="prereq">{{ sec.note.meta.prereq }}</p>{% endif %}
               <ol>
                 {% for p in sec.points %}<li><a href="{{ base }}/book/{{ sec.slug }}/#n{{ '%02d' % loop.index }}">{{ p.text }}</a></li>{% endfor %}
               </ol>

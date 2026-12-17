@@ -361,7 +361,18 @@ a:hover .arrow { transform: translateX(3px); }
     padding: .6rem .75rem; background: color-mix(in srgb,var(--link) 6%,transparent);
     font-family: var(--reading-ui); font-weight: 500;
   }
+  .sec-page .notes details.deep > summary {
+    padding: .25em 0; border: 0; background: transparent;
+    font-size: 1.15em; line-height: 1.5; break-after: avoid;
+  }
+  .sec-page .notes details.deep > summary::before { font-size: .75em; color: var(--ink-dim); }
+  .sec-page .notes details.deep[open] > summary::after { content: none; }
   .sec-page .notes details.deep > summary::after { border: 0; }
+  .sec-page .notes details.deep .deep > summary { font-size: 1em; }
+  .sec-page .notes details.deep > summary + h3 { margin-top: .5rem; }
+  .sec-page .notes .edition-note { margin-top: 2em; font: .85rem/1.6 var(--sans); color: var(--ink-dim); }
+  .page .chapter-opening { line-height: 1.8; margin-block: 1.5em 2em; }
+  .sec-page .notes #notes-extra { margin-top: 2.5em; padding-top: 1.5em; border-top: 1px solid var(--ink-line); }
   .sec-page .notes details:is(.deep,.ans) > :not(summary) { margin-inline: 0; }
   .prose table:not(.mtx) {
     display: table; width: fit-content; min-width: min(100%, 18rem); max-width: 100%;

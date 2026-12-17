@@ -47,7 +47,7 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
     额外语法（正文用）：
       {{fig:名字|图注}}      把 figdir/名字.svg 内联为 <figure class="fig">（颜色走 CSS 变量，明暗主题自动适配；SVG 带 data-anim 则进入视口时播放动画）
       {{widget:名字|图注}}   交互组件，由 static/js/widgets.js 里同名的组件渲染
-      <details class="deep" markdown="1"> …… </details>   折叠的「深入」块（md_in_html）
+      <details class="deep" markdown="1"> …… </details>   默认展开的「深入」块（md_in_html）
     """
     figs: list[tuple[str, str, str]] = []
 
@@ -77,6 +77,9 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
         output_format="html5",
     )
     out = md.convert(protected)
+    if figdir is not None:
+        # 正文中的推导和选读随文展示，练习答案仍由读者自行打开。
+        out = re.sub(r'<details class="deep(?: [^"]*)?">', lambda m: m[0][:-1] + ' open>', out)
 
     def restore(m: re.Match) -> str:
         raw = html.escape(stash[int(m.group(1))], quote=False)
@@ -155,23 +158,23 @@ def annotate_code(body_md: str, html_out: str) -> str:
 
 
 class MainText(HTMLParser):
-    """Estimate the first read without counting collapsed exercises, code or SVG labels."""
+    """Count visible prose, including open supplements but not answers or SVG labels."""
 
     def __init__(self):
         super().__init__()
-        self.depth = 0
+        self.hidden = []
         self.chunks = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in ("details", "svg"):
-            self.depth += 1
+        if tag == "svg" or (tag == "details" and (self.hidden or "open" not in dict(attrs))):
+            self.hidden.append(tag)
 
     def handle_endtag(self, tag):
-        if tag in ("details", "svg"):
-            self.depth -= 1
+        if self.hidden and self.hidden[-1] == tag:
+            self.hidden.pop()
 
     def handle_data(self, data):
-        if not self.depth:
+        if not self.hidden:
             self.chunks.append(data)
 
 
@@ -310,7 +313,7 @@ class Site:
         main.feed(html_body)
         minutes = reading_minutes(" ".join(main.chunks))
         return {"html": html_body, "toc": toc, "meta": meta, "words": count_words(body),
-                "minutes": minutes, "full_minutes": max(minutes, reading_minutes(body)), "text": re.sub(r"\s+", " ", body)[:4000]}
+                "minutes": minutes, "text": re.sub(r"\s+", " ", body)[:4000]}
 
     def sec_url(self, sec) -> str:
         """每一小节都有自己的页面：已撰写是正文，未撰写是大纲占位页。"""

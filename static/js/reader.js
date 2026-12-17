@@ -86,6 +86,9 @@
     const holder = document.createElement('div'); holder.innerHTML = d.html;
     const flow = holder.firstElementChild;
     flow.classList.add('rd-flow'); flow.dataset.unit = i;
+    $$('.notes details.supplement > summary', flow).forEach((summary, j) => {
+      if (!summary.id) summary.id = 'supplement-' + (j + 1);
+    });
     els.ghost.replaceChildren(flow);
     if (d.math && await ensureKatex()) window.renderMathInElement(flow, MATH_OPTS);
     if (d.widgets && await ensureWidgets()) window.xhdEnhance(flow);
@@ -332,7 +335,13 @@
     mo?.disconnect();
     mo = new MutationObserver(() => { cancelAnimationFrame(moTimer); moTimer = requestAnimationFrame(() => relayout(false)); });
     mo.observe(u.flow, { childList: true, subtree: true, characterData: true });
-    u.flow.addEventListener('toggle', e => { relayout(false, e.target); }, true);
+    // 插入带 open 的正文也会异步触发 toggle。只有读者改变展开状态才重新定位。
+    const states = new Map($$('details', u.flow).map(d => [d, d.open]));
+    u.flow.addEventListener('toggle', ({ target }) => {
+      if (states.get(target) === target.open) return;
+      states.set(target, target.open);
+      relayout(false, target);
+    }, true);
   }
   function anchor() {
     const c = S.cur; if (!c || S.mode !== 'flip') return null;
@@ -414,6 +423,18 @@
       }
     }
     els.toc.innerHTML = h;
+    const active = $('.rd-ts[data-i="' + S.cur.i + '"]', els.toc);
+    if (!active) return;
+    active.classList.add('cur');
+    const entries = document.createDocumentFragment();
+    for (const title of $$('.notes h2[id], .notes details.supplement > summary', S.cur.flow)) {
+      const link = document.createElement('a');
+      link.className = 'rd-ts rd-subhead';
+      link.href = active.href + '#' + encodeURIComponent(title.id);
+      link.textContent = title.textContent.replace(/#$/, '').trim();
+      entries.append(link);
+    }
+    active.after(entries);
   }
   function openToc() {
     buildToc(); S.tocOpen = true; els.toc.classList.add('open');
@@ -478,7 +499,12 @@
     R.addEventListener('click', e => {
       const t = e.target.closest('[data-a], [data-mode], .rd-toc a');
       if (!t) { if (S.tocOpen && !e.target.closest('.rd-toc')) closeToc(); return; }
-      if (t.matches('.rd-toc a')) { e.preventDefault(); jumpTo(+t.dataset.i); return; }
+      if (t.matches('.rd-toc a')) {
+        e.preventDefault();
+        if (t.hash) { closeToc(); jump(t.hash); }
+        else jumpTo(+t.dataset.i);
+        return;
+      }
       if (t.dataset.mode) return setMode(t.dataset.mode);
       ({
         close, toc: () => (S.tocOpen ? closeToc() : openToc()), prev: () => turn(-1), next: () => turn(1),

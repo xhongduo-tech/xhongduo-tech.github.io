@@ -184,7 +184,7 @@
 .sec-page .admonition.warning .admonition-title { color: var(--warn); }
 .sec-page .admonition.warning .admonition-title::before { content: "⚠ "; }
 
-/* 折叠的「深入」：默认收起，支持点击展开 */
+/* 「深入」随正文展开，练习答案默认收起 */
 .sec-page details.deep, .sec-page details.ans { margin: 1.2rem 0; border: 1px solid var(--ink-line); border-radius: 3px; background: transparent; }
 .sec-page details.deep > summary, .sec-page details.ans > summary { cursor: pointer; padding: .5rem 1rem; list-style: none; font: 700 .92rem var(--serif); color: var(--ink); display: flex; align-items: baseline; gap: .6rem; }
 .sec-page details > summary::-webkit-details-marker { display: none; }

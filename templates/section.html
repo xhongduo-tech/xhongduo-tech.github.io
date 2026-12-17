@@ -17,25 +17,15 @@
         {% set read_path = "/book/" ~ sec.slug ~ "/" %}{% include "_readtools.html" %}
       </div>
       <header class="ch-open book-open">
-        <div class="ch-label">第 {{ sec.label }} 节{% if note and note.meta.get('ran') %}<span class="stamp" title="文中全部代码均已实际运行，输出为真实输出">代码已实跑</span>{% endif %}{% if not note %}<span class="stamp todo" title="这一节还在写作中，目前只有大纲">待撰写</span>{% endif %}</div>
+        <div class="ch-label">第 {{ sec.label }} 节{% if not note %}<span class="stamp todo">待撰写</span>{% endif %}</div>
         <h1>{{ sec.title }}</h1>
-        <div class="orn" aria-hidden="true">❦</div>
-        <ul class="facts">
-          {% if not note %}<li>{{ sec.points|length }} 个知识点</li>{% endif %}
-          {% if note %}<li>初读约 {{ note.minutes }} 分钟</li>
-          {% if note.full_minutes > note.minutes %}<li>含选读约 {{ note.full_minutes }} 分钟</li>{% endif %}{% endif %}
-          {% if note and note.meta.get('ran') %}<li>{{ note.meta.ran }}</li>{% endif %}
-        </ul>
+        {% if not note %}<ul class="facts"><li>{{ sec.points|length }} 个知识点</li></ul>{% endif %}
       </header>
 
       {% if note %}
-      {% if note.meta.get('prereq') %}<p class="prereq"><b>先修</b>{{ note.meta.prereq }}</p>{% endif %}
-      <details class="sec-summary">
-        <summary>本节目录 · {{ sec.points|length }} 个知识点</summary>
-        <ol>{% for p in sec.points %}<li><a href="#n{{ '%02d' % loop.index }}">{{ p.text }}</a></li>{% endfor %}</ol>
-      </details>
       <section class="notes prose" id="notes">
         {{ note.html|safe }}
+        {% if note.meta.get('ran') %}<footer class="edition-note">本节代码验证环境　{{ note.meta.ran }}</footer>{% endif %}
       </section>
       {% else %}
       <section class="notes prose todo-page" id="notes">
