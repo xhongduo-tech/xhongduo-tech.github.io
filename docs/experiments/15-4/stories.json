@@ -1,0 +1,327 @@
+{
+  "python": "3.12.16",
+  "torch": "2.16.0",
+  "seed": 1541,
+  "dataset_version": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+  "digests": {
+    "train": "1c00f67921651ecf58c88044983fa9fe93ce4b3a372d2633bfc1d1de9dd3710a",
+    "valid": "ae55d9eb37d0e99c6e1051dbeb212f51b6c1d2d98858fccd81f5676bee92a4e7"
+  },
+  "sizes": {
+    "train": {
+      "stories": 1128,
+      "bytes": 1032167
+    },
+    "valid": {
+      "stories": 1319,
+      "bytes": 1029775
+    },
+    "repeat": {
+      "stories": 8,
+      "bytes": 5911
+    }
+  },
+  "tokens": 122880,
+  "runs": [
+    {
+      "config": {
+        "width": 128,
+        "heads": 2,
+        "kv": 2,
+        "layers": 13,
+        "context": 128,
+        "dropout": 0.0,
+        "modern": true,
+        "qknorm": false
+      },
+      "parameters": 2605440,
+      "peak": 0.0003,
+      "subset": "train",
+      "history": [
+        {
+          "step": 0,
+          "dev": 5.556499004364014
+        },
+        {
+          "step": 40,
+          "dev": 3.5442590713500977,
+          "lr": 0.00029453155143795715,
+          "last_batch_before_update": 3.580003261566162
+        },
+        {
+          "step": 80,
+          "dev": 2.8231639862060547,
+          "lr": 0.0002534061990826135,
+          "last_batch_before_update": 2.786987066268921
+        },
+        {
+          "step": 120,
+          "dev": 2.5492539405822754,
+          "lr": 0.00018421250316689352,
+          "last_batch_before_update": 2.467535972595215
+        },
+        {
+          "step": 160,
+          "dev": 2.4088077545166016,
+          "lr": 0.00010891897324474534,
+          "last_batch_before_update": 2.4396393299102783
+        },
+        {
+          "step": 200,
+          "dev": 2.3367278575897217,
+          "lr": 5.143077306779053e-05,
+          "last_batch_before_update": 2.338002920150757
+        },
+        {
+          "step": 240,
+          "dev": 2.296722412109375,
+          "lr": 2.9999999999999997e-05,
+          "last_batch_before_update": 2.3018131256103516
+        }
+      ],
+      "prompt": "Once upon a time,",
+      "sample": " \ufffdsarily the sahe The a od hath hon als thad thzy clanhe so wa th ss andnd some ",
+      "sample_hex": "20b4736172696c79207468652073616865205468652061206f64206861746820686f6e20616c7320746861642074687a7920636c616e686520736f20776120746820737320616e646e6420736f6d6520"
+    },
+    {
+      "config": {
+        "width": 128,
+        "heads": 2,
+        "kv": 2,
+        "layers": 13,
+        "context": 128,
+        "dropout": 0.0,
+        "modern": true,
+        "qknorm": false
+      },
+      "parameters": 2605440,
+      "peak": 0.001,
+      "subset": "train",
+      "history": [
+        {
+          "step": 0,
+          "dev": 5.556499004364014
+        },
+        {
+          "step": 40,
+          "dev": 2.676311492919922,
+          "lr": 0.000981771838126524,
+          "last_batch_before_update": 2.712862014770508
+        },
+        {
+          "step": 80,
+          "dev": 2.3421003818511963,
+          "lr": 0.0008446873302753783,
+          "last_batch_before_update": 2.365030527114868
+        },
+        {
+          "step": 120,
+          "dev": 2.202084541320801,
+          "lr": 0.0006140416772229784,
+          "last_batch_before_update": 2.084930181503296
+        },
+        {
+          "step": 160,
+          "dev": 2.077446222305298,
+          "lr": 0.00036306324414915115,
+          "last_batch_before_update": 2.16188383102417
+        },
+        {
+          "step": 200,
+          "dev": 2.0023868083953857,
+          "lr": 0.00017143591022596844,
+          "last_batch_before_update": 2.0652177333831787
+        },
+        {
+          "step": 240,
+          "dev": 1.9721351861953735,
+          "lr": 0.0001,
+          "last_batch_before_update": 1.9472295045852661
+        }
+      ],
+      "prompt": "Once upon a time,",
+      "sample": " bop a Gome I whe waked out a so on als thay they clanhed caw. She smaghned a th",
+      "sample_hex": "20626f70206120476f6d652049207768652077616b6564206f7574206120736f206f6e20616c732074686179207468657920636c616e686564206361772e2053686520736d6167686e65642061207468"
+    },
+    {
+      "config": {
+        "width": 384,
+        "heads": 6,
+        "kv": 2,
+        "layers": 13,
+        "context": 128,
+        "dropout": 0.0,
+        "modern": true,
+        "qknorm": false
+      },
+      "parameters": 20555904,
+      "peak": 0.0003,
+      "subset": "train",
+      "history": [
+        {
+          "step": 0,
+          "dev": 5.564327716827393
+        },
+        {
+          "step": 40,
+          "dev": 2.5385570526123047,
+          "lr": 0.00029453155143795715,
+          "last_batch_before_update": 2.5954883098602295
+        },
+        {
+          "step": 80,
+          "dev": 2.2134485244750977,
+          "lr": 0.0002534061990826135,
+          "last_batch_before_update": 2.2377727031707764
+        },
+        {
+          "step": 120,
+          "dev": 2.103581428527832,
+          "lr": 0.00018421250316689352,
+          "last_batch_before_update": 1.9986343383789062
+        },
+        {
+          "step": 160,
+          "dev": 1.9615119695663452,
+          "lr": 0.00010891897324474534,
+          "last_batch_before_update": 2.0597100257873535
+        },
+        {
+          "step": 200,
+          "dev": 1.859726905822754,
+          "lr": 5.143077306779053e-05,
+          "last_batch_before_update": 1.894249439239502
+        },
+        {
+          "step": 240,
+          "dev": 1.8213675022125244,
+          "lr": 2.9999999999999997e-05,
+          "last_batch_before_update": 1.7858983278274536
+        }
+      ],
+      "prompt": "Once upon a time,",
+      "sample": " bop anGomes awhe wat a or. She won alsked and was lanted to heve samy hne some ",
+      "sample_hex": "20626f7020616e476f6d65732061776865207761742061206f722e2053686520776f6e20616c736b656420616e6420776173206c616e74656420746f20686576652073616d7920686e6520736f6d6520"
+    },
+    {
+      "config": {
+        "width": 384,
+        "heads": 6,
+        "kv": 2,
+        "layers": 13,
+        "context": 128,
+        "dropout": 0.0,
+        "modern": true,
+        "qknorm": false
+      },
+      "parameters": 20555904,
+      "peak": 0.001,
+      "subset": "train",
+      "history": [
+        {
+          "step": 0,
+          "dev": 5.564327716827393
+        },
+        {
+          "step": 40,
+          "dev": 2.4639415740966797,
+          "lr": 0.000981771838126524,
+          "last_batch_before_update": 2.5382275581359863
+        },
+        {
+          "step": 80,
+          "dev": 2.1782169342041016,
+          "lr": 0.0008446873302753783,
+          "last_batch_before_update": 2.196446418762207
+        },
+        {
+          "step": 120,
+          "dev": 2.069052219390869,
+          "lr": 0.0006140416772229784,
+          "last_batch_before_update": 1.956955909729004
+        },
+        {
+          "step": 160,
+          "dev": 1.9266982078552246,
+          "lr": 0.00036306324414915115,
+          "last_batch_before_update": 1.97844660282135
+        },
+        {
+          "step": 200,
+          "dev": 1.8120697736740112,
+          "lr": 0.00017143591022596844,
+          "last_batch_before_update": 1.8877387046813965
+        },
+        {
+          "step": 240,
+          "dev": 1.7640306949615479,
+          "lr": 0.0001,
+          "last_batch_before_update": 1.7349755764007568
+        }
+      ],
+      "prompt": "Once upon a time,",
+      "sample": " bould out he whicked and their how alstes and was lanted to he has mournd.\n\"The",
+      "sample_hex": "20626f756c64206f757420686520776869636b656420616e6420746865697220686f7720616c7374657320616e6420776173206c616e74656420746f20686520686173206d6f75726e642e0a22546865"
+    },
+    {
+      "config": {
+        "width": 128,
+        "heads": 2,
+        "kv": 2,
+        "layers": 13,
+        "context": 128,
+        "dropout": 0.0,
+        "modern": true,
+        "qknorm": false
+      },
+      "parameters": 2605440,
+      "peak": 0.001,
+      "subset": "repeat",
+      "history": [
+        {
+          "step": 0,
+          "dev": 5.556499004364014
+        },
+        {
+          "step": 40,
+          "dev": 2.6796796321868896,
+          "lr": 0.000981771838126524,
+          "last_batch_before_update": 2.7385001182556152
+        },
+        {
+          "step": 80,
+          "dev": 2.3395044803619385,
+          "lr": 0.0008446873302753783,
+          "last_batch_before_update": 2.3439018726348877
+        },
+        {
+          "step": 120,
+          "dev": 2.1697893142700195,
+          "lr": 0.0006140416772229784,
+          "last_batch_before_update": 2.022470712661743
+        },
+        {
+          "step": 160,
+          "dev": 2.0748953819274902,
+          "lr": 0.00036306324414915115,
+          "last_batch_before_update": 1.7833352088928223
+        },
+        {
+          "step": 200,
+          "dev": 2.0026228427886963,
+          "lr": 0.00017143591022596844,
+          "last_batch_before_update": 1.534616470336914
+        },
+        {
+          "step": 240,
+          "dev": 1.9649560451507568,
+          "lr": 0.0001,
+          "last_batch_before_update": 1.5165728330612183
+        }
+      ],
+      "prompt": "Once upon a time,",
+      "sample": " to halGomes awh was frek. One plowng. The datezer lanted to heve upoy rong, he ",
+      "sample_hex": "20746f2068616c476f6d65732061776820776173206672656b2e204f6e6520706c6f776e672e2054686520646174657a6572206c616e74656420746f20686576652075706f7920726f6e672c20686520"
+    }
+  ]
+}

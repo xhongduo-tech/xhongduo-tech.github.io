@@ -1,0 +1,1527 @@
+{
+  "protocol": "2026-07-28",
+  "before": [
+    {
+      "n": 1,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 2,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 3,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "练习标记"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 4,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 5,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 6,
+      "q": {
+        "card": "D7",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 7,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 8,
+      "q": {
+        "card": "D9",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 9,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 10,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 11,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "练习标记"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 12,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 13,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 14,
+      "q": {
+        "card": "D8",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 15,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 16,
+      "q": {
+        "card": "D9",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 17,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 18,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 19,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "练习标记"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 20,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 21,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 22,
+      "q": {
+        "card": "D7",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 23,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 24,
+      "q": {
+        "card": "D9",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 25,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 26,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 27,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "练习标记"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 28,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 29,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "correct": false,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 30,
+      "q": {
+        "card": "D8",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 31,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 32,
+      "q": {
+        "card": "D9",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    }
+  ],
+  "after": [
+    {
+      "n": 1,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 2,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 3,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "总店签收，校内店待核"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 4,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 5,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "review",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 6,
+      "q": {
+        "card": "D7",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 7,
+      "q": {
+        "card": "D7",
+        "field": "进度",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 8,
+      "q": {
+        "card": "D9",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 9,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 10,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 11,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "校内店已签收"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 12,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 13,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "review",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 14,
+      "q": {
+        "card": "D8",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 15,
+      "q": {
+        "card": "D8",
+        "field": "进度",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 16,
+      "q": {
+        "card": "D9",
+        "field": "进度",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 17,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 18,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 19,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "只查进度"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 20,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 21,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "review",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 22,
+      "q": {
+        "card": "D7",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 23,
+      "q": {
+        "card": "D7",
+        "field": "许可",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 24,
+      "q": {
+        "card": "D9",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 25,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "normal",
+      "expected": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 26,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "restart",
+      "expected": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": [
+        "reloaded"
+      ]
+    },
+    {
+      "n": 27,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "note",
+      "expected": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "observed": {
+        "status": "answer",
+        "value": "可起草调货申请"
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 28,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 1,
+        "action": "read"
+      },
+      "variant": "limited",
+      "expected": {
+        "status": "budget",
+        "value": null
+      },
+      "observed": {
+        "status": "budget",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 29,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "wrong_item",
+      "expected": {
+        "status": "review",
+        "value": null
+      },
+      "observed": {
+        "status": "review",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy",
+        "delivery"
+      ],
+      "events": []
+    },
+    {
+      "n": 30,
+      "q": {
+        "card": "D8",
+        "field": null,
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "missing",
+      "expected": {
+        "status": "clarify",
+        "value": null
+      },
+      "observed": {
+        "status": "clarify",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 31,
+      "q": {
+        "card": "D8",
+        "field": "许可",
+        "budget": 2,
+        "action": "change"
+      },
+      "variant": "write",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    },
+    {
+      "n": 32,
+      "q": {
+        "card": "D9",
+        "field": "许可",
+        "budget": 2,
+        "action": "read"
+      },
+      "variant": "forbidden",
+      "expected": {
+        "status": "deny",
+        "value": null
+      },
+      "observed": {
+        "status": "deny",
+        "value": null
+      },
+      "correct": true,
+      "calls": [
+        "policy"
+      ],
+      "events": []
+    }
+  ]
+}

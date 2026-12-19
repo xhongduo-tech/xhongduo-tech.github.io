@@ -49,16 +49,18 @@ subtitle: LLMOps、评估闭环、成本与组织 —— 并用六个递进的�
 - 异步与后台 Agent 的体验设计
 
 ## 15.3 团队、产品与职业发展 {pace=8}
-> goal: 把技术能力转化成产品与职业优势，建立持续学习与输出的长期系统。
+> goal: 为日程助手写一张可验收的发布单。对照七类工作分工，选一项自己能复现、能讲清边界的作品。
+> verified: 2026-12-20
+> src: [模型卡](https://arxiv.org/abs/1810.03993) · [数据说明书](https://arxiv.org/abs/1803.09010) · [技术债](https://research.google/pubs/hidden-technical-debt-in-machine-learning-systems/) · [风险管理](https://www.nist.gov/itl/ai-risk-management-framework) · [开源 AI 定义](https://opensource.org/ai/open-source-ai-definition) · [开源贡献](https://opensource.guide/how-to-contribute/) · [评测流程](https://developers.openai.com/api/docs/guides/evaluation-best-practices/) · [实验留档](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-citation-files)
 > lab: 写下自己的 12 个月成长路线：技术深度方向、作品集、输出计划与学习节奏。
-### 产品与组织
+### 日程助手该不该交给店员
 - LLM 产品经理视角：能力边界、风险与期望管理 ~10
 - 从 Demo 到产品的鸿沟：长尾质量 ~10
 - 评测驱动开发（EDD）的团队实践
 - 数据与标注团队协作
 - 开源 vs 闭源 vs 混合的技术选型
 - 技术债：提示词、评测集与模型依赖
-### 职业路径
+### 用一次改期选择自己的工作方向
 - 角色图谱：研究、训练工程、推理系统、应用、数据、评测、安全 ~10
 - 作品集：项目选择与呈现
 - 技术博客与开源贡献的复利
@@ -67,45 +69,47 @@ subtitle: LLMOps、评估闭环、成本与组织 —— 并用六个递进的�
 - 社区与人脉
 
 ## 15.4 毕业项目 {pace=20}
-> goal: 用 6 个递进项目把全书知识落地，每个都留下可展示的代码、实验报告与博客文章。
+> goal: 沿着六组真实实验，从训练、对齐到检索、工具和服务，学会交付代码、实验报告和一篇有证据的复盘。区分本机已测结果和进阶目标。
+> verified: 2026-12-20
+> src: [TinyStories](https://arxiv.org/abs/2305.07759) · [固定语料](https://huggingface.co/datasets/roneneldan/TinyStories/tree/f54c09fd23315a6f9c86f9dc80f725de7d8f9c64) · [DPO](https://arxiv.org/abs/2305.18290) · [TRL 偏好训练](https://huggingface.co/docs/trl/en/dpo_trainer) · [裁判偏差](https://arxiv.org/abs/2306.05685) · [GRPO](https://arxiv.org/abs/2402.03300) · [TRL 分组优化](https://huggingface.co/docs/trl/en/grpo_trainer) · [pass@k](https://arxiv.org/abs/2107.03374) · [BGE 中文模型](https://huggingface.co/Xenova/bge-small-zh-v1.5) · [混合召回](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion) · [MCP 工具](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) · [SQLite](https://docs.python.org/3/library/sqlite3.html) · [本机推理](https://github.com/ggml-org/llama.cpp/blob/b13368/tools/server/README.md) · [Qwen2.5 量化权重](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) · [vLLM 压测](https://docs.vllm.ai/en/stable/cli/bench/serve/) · [SGLang 压测](https://docs.sglang.io/docs/developer_guide/benchmark_and_profiling) · [vLLM 推测解码](https://docs.vllm.ai/en/stable/features/speculative_decoding/) · [前缀复用](https://docs.vllm.ai/en/stable/features/automatic_prefix_caching/) · [低秩适配](https://huggingface.co/docs/peft/en/developer_guides/lora) · [裁判模型](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac)
 > lab: 完成并发布至少 3 个项目，其中至少 1 个包含完整的评测与失败分析。
-### 项目 1：从零训练一个小 GPT
+### 项目一 · 从零训练一台小 GPT
 - 目标：在 TinyStories 或 FineWeb 子集上训练 20–100M 模型 ~30
 - 实现：tokenizer、数据管线、Transformer、训练循环、采样 ~30
 - 现代化：RMSNorm + RoPE + SwiGLU + GQA ~30
 - 实验：Scaling 小网格、学习率扫描、数据质量消融 ~30
 - 交付：训练曲线、生成样例、复盘博客
-### 项目 2：微调一个指令模型
-- 目标：用 LoRA / 全参数微调 7B 模型成为领域助手 ~30
+### 项目二 · 给书卡助手做监督微调和偏好训练
+- 目标：微调领域助手，再规划 LoRA / 全参数微调 7B 模型 ~30
 - 数据：构造与清洗 5–20k 条指令数据 ~30
 - 训练：SFT + DPO 两阶段 ~30
 - 评测：自建评测集 + LLM-as-judge + 人工抽检 ~30
 - 交付：对比报告：基座 vs SFT vs DPO，含失败案例
-### 项目 3：复现一个小规模 RLVR
-- 目标：用 GRPO 在数学 / 逻辑题上提升一个 1–3B 模型 ~30
+### 项目三 · 复现可验证奖励训练
+- 目标：用 GRPO 验证数学 / 逻辑题表现，再设计 1–3B 模型扩展实验 ~30
 - 环境：可验证奖励函数与数据集 ~30
 - 训练：监控奖励、长度、熵与 KL ~30
 - 分析：pass@k 变化、思维链行为演变 ~30
 - 交付：训练日志与「RL 学到了什么」的分析
-### 项目 4：生产级 RAG 系统
-- 目标：面向 1 万+ 文档的问答系统，带引用 ~30
+### 项目四 · 一万份通知的检索与引用
+- 目标：面向 1 万+ 文档的带引用问答系统与生产验收 ~30
 - 流水线：解析、分块、混合检索、重排、生成 ~30
 - 评测：检索与生成分环节评测，构造 100+ 问题 ~30
 - 工程：增量更新、权限过滤、监控 ~30
 - 交付：系统架构图 + 评测报告 + 成本分析
-### 项目 5：一个可靠的 Agent
+### 项目五 · 能从中断处继续的查卡助手
 - 目标：完成一个带多工具、可恢复、可观测的 Agent（如研究助手或编程助手）~30
 - 实现：工具协议（含 MCP）、状态持久化、预算与护栏 ~30
 - 评测：设计 30+ 任务，统计成功率、步数、成本与失败类型 ~30
 - 安全：做一轮提示注入红队并修复 ~30
 - 交付：开源仓库 + 轨迹回放 + 失败分析
-### 项目 6：推理服务与优化
+### 项目六 · 给本机推理服务定验收线
 - 目标：自部署开源模型并优化到目标 SLO ~30
-- 实现：vLLM / SGLang 部署、量化、前缀缓存、投机解码 ~30
+- 实现：量化、前缀缓存与 vLLM / SGLang 部署、投机解码验证方案 ~30
 - 压测：QPS、TTFT、TPOT、P99、显存 ~30
 - 分析：容量规划与成本对比 API ~30
 - 交付：基准报告与调优手册
-### 毕业答辩
+### 毕业答辩 · 怎样证明你的结论
 - 整理全书知识图谱：画出你自己的「LLM 全景图」~30
 - 对每个 Part 写 1 页总结：核心结论、仍不确定的问题 ~30
 - 复盘：学习曲线、方法有效性、下一步深耕方向 ~30

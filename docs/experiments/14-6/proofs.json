@@ -1,0 +1,515 @@
+{
+  "lean": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "tactics": {
+    "A": "rfl",
+    "B": "decide",
+    "C": "simp",
+    "D": "omega",
+    "E": "assumption",
+    "F": "exact Nat.add_comm _ _",
+    "G": "exact Nat.mul_comm _ _",
+    "H": "constructor <;> assumption",
+    "I": "exact h.symm",
+    "J": "exact h.1"
+  },
+  "tasks": [
+    {
+      "statement": ": 12 + 2 * 12 = (36 : Nat)",
+      "model": [
+        "B"
+      ],
+      "fixed": [
+        "A"
+      ],
+      "posthoc": [
+        "B"
+      ],
+      "repair": null,
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": true,
+          "message": "'receipt' does not depend on any axioms"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": true,
+          "message": "'receipt' does not depend on any axioms"
+        }
+      }
+    },
+    {
+      "statement": "(u : Nat) : u + 0 = u",
+      "model": [
+        "B",
+        "D"
+      ],
+      "fixed": [
+        "A"
+      ],
+      "posthoc": [
+        "B",
+        "D"
+      ],
+      "repair": null,
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u + 0 = u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": true,
+          "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": true,
+          "message": "'receipt' does not depend on any axioms"
+        }
+      }
+    },
+    {
+      "statement": "(u : Nat) : 0 + u = u",
+      "model": [
+        "B",
+        "D"
+      ],
+      "fixed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "posthoc": [
+        "B",
+        "D"
+      ],
+      "repair": null,
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  0 + u = u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": true,
+          "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  0 + u\nis not definitionally equal to the right-hand side\n  u\n\nu : Nat\n⊢ 0 + u = u\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "C": {
+          "option": "C",
+          "tactic": "simp",
+          "accepted": true,
+          "message": "'receipt' depends on axioms: [propext]"
+        }
+      }
+    },
+    {
+      "statement": "(u v : Nat) : u + 2 * (v + 1) = u + 2 * v + 2",
+      "model": [
+        "B",
+        "D"
+      ],
+      "fixed": [
+        "A"
+      ],
+      "posthoc": [
+        "B",
+        "D"
+      ],
+      "repair": null,
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u + 2 * (v + 1) = u + 2 * v + 2\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": true,
+          "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": true,
+          "message": "'receipt' does not depend on any axioms"
+        }
+      }
+    },
+    {
+      "statement": "(u v : Nat) (h : u + 2 * v ≤ 32) : u ≤ 32",
+      "model": [
+        "B",
+        "D"
+      ],
+      "fixed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "posthoc": [
+        "B",
+        "D"
+      ],
+      "repair": null,
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u ≤ 32\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": true,
+          "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  u\nis not definitionally equal to the right-hand side\n  32\n\nu v : Nat\nh : u + 2 * v ≤ 32\n⊢ u ≤ 32\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "C": {
+          "option": "C",
+          "tactic": "simp",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+        }
+      }
+    },
+    {
+      "statement": "(u v : Nat) : u * v = v * u",
+      "model": [
+        "B",
+        "D",
+        "C"
+      ],
+      "fixed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "posthoc": [
+        "B",
+        "D",
+        "C"
+      ],
+      "repair": "G",
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u * v = v * u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b ≥ 0\n  a ≥ 0\n  a - b ≥ 1\nwhere\n a := ↑v * ↑u\n b := ↑u * ↑v\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "C": {
+          "option": "C",
+          "tactic": "simp",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  u * v\nis not definitionally equal to the right-hand side\n  v * u\n\nu v : Nat\n⊢ u * v = v * u\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "E": {
+          "option": "E",
+          "tactic": "assumption",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nu v : Nat\n⊢ u * v = v * u\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "F": {
+          "option": "F",
+          "tactic": "exact Nat.add_comm _ _",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.11 ?m.12\nhas type\n  ?m.11 + ?m.12 = ?m.12 + ?m.11\nbut is expected to have type\n  u * v = v * u\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "G": {
+          "option": "G",
+          "tactic": "exact Nat.mul_comm _ _",
+          "accepted": true,
+          "message": "'receipt' does not depend on any axioms"
+        }
+      }
+    },
+    {
+      "statement": "(u v : Nat) (h : u = v) : v = u",
+      "model": [
+        "B",
+        "D"
+      ],
+      "fixed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "posthoc": [
+        "B",
+        "D"
+      ],
+      "repair": null,
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  v = u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": true,
+          "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  v\nis not definitionally equal to the right-hand side\n  u\n\nu v : Nat\nh : u = v\n⊢ v = u\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "C": {
+          "option": "C",
+          "tactic": "simp",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+        }
+      }
+    },
+    {
+      "statement": "(P Q : Prop) (h : P ∧ Q) : P",
+      "model": [
+        "B",
+        "D",
+        "C"
+      ],
+      "fixed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "posthoc": [
+        "B",
+        "D",
+        "C"
+      ],
+      "repair": "J",
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  P\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n'receipt' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+        },
+        "C": {
+          "option": "C",
+          "tactic": "simp",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: Expected the goal to be a binary relation\n\nHint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`\n\nP Q : Prop\nh : P ∧ Q\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "E": {
+          "option": "E",
+          "tactic": "assumption",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nP Q : Prop\nh : P ∧ Q\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "F": {
+          "option": "F",
+          "tactic": "exact Nat.add_comm _ _",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.2 ?m.3\nhas type\n  ?m.2 + ?m.3 = ?m.3 + ?m.2\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "G": {
+          "option": "G",
+          "tactic": "exact Nat.mul_comm _ _",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.2 ?m.3\nhas type\n  ?m.2 * ?m.3 = ?m.3 * ?m.2\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "H": {
+          "option": "H",
+          "tactic": "constructor <;> assumption",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `constructor` failed: target is not an inductive datatype\n\nP Q : Prop\nh : P ∧ Q\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "I": {
+          "option": "I",
+          "tactic": "exact h.symm",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Type mismatch\n  And.symm h\nhas type\n  Q ∧ P\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "J": {
+          "option": "J",
+          "tactic": "exact h.1",
+          "accepted": true,
+          "message": "'receipt' does not depend on any axioms"
+        }
+      }
+    },
+    {
+      "statement": "(P Q : Prop) (h : P) (k : Q) : P ∧ Q",
+      "model": [
+        "B",
+        "D",
+        "C"
+      ],
+      "fixed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "posthoc": [
+        "B",
+        "D",
+        "C"
+      ],
+      "repair": "H",
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  P ∧ Q\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n'receipt' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+        },
+        "C": {
+          "option": "C",
+          "tactic": "simp",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  P\nis not definitionally equal to the right-hand side\n  Q\n\nP Q : Prop\nh : P\nk : Q\n⊢ P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "E": {
+          "option": "E",
+          "tactic": "assumption",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nP Q : Prop\nh : P\nk : Q\n⊢ P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "F": {
+          "option": "F",
+          "tactic": "exact Nat.add_comm _ _",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.2 ?m.3\nhas type\n  ?m.2 + ?m.3 = ?m.3 + ?m.2\nbut is expected to have type\n  P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "G": {
+          "option": "G",
+          "tactic": "exact Nat.mul_comm _ _",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.2 ?m.3\nhas type\n  ?m.2 * ?m.3 = ?m.3 * ?m.2\nbut is expected to have type\n  P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "H": {
+          "option": "H",
+          "tactic": "constructor <;> assumption",
+          "accepted": true,
+          "message": "'receipt' does not depend on any axioms"
+        }
+      }
+    },
+    {
+      "statement": "(P Q : Prop) (h : P) : P",
+      "model": [
+        "B",
+        "D"
+      ],
+      "fixed": [
+        "A",
+        "B",
+        "C"
+      ],
+      "posthoc": [
+        "B",
+        "D"
+      ],
+      "repair": null,
+      "checks": {
+        "B": {
+          "option": "B",
+          "tactic": "decide",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  P\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "D": {
+          "option": "D",
+          "tactic": "omega",
+          "accepted": true,
+          "message": "Receipt.lean:1:19: warning: Variable name `Q` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _Q\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n'receipt' does not depend on any axioms"
+        },
+        "A": {
+          "option": "A",
+          "tactic": "rfl",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: Expected the goal to be a binary relation\n\nHint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`\n\nP Q : Prop\nh : P\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+        },
+        "C": {
+          "option": "C",
+          "tactic": "simp",
+          "accepted": false,
+          "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+        }
+      }
+    }
+  ],
+  "controls": [
+    {
+      "statement": ": 9 + 2 * 16 ≤ (32 : Nat)",
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `decide` proved that the proposition\n  9 + 2 * 16 ≤ 32\nis false\n'receipt' depends on axioms: [sorryAx]"
+    },
+    {
+      "statement": ": 9 + 2 * 16 = (41 : Nat)",
+      "option": "B",
+      "tactic": "decide",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    }
+  ]
+}

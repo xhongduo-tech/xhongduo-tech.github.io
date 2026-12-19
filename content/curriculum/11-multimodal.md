@@ -171,9 +171,11 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 评测：语音问答与对话质量
 
 ## 11.7 全模态与统一模型 {pace=12}
-> goal: 理解「任意到任意」模型的设计，以及理解与生成统一的几条技术路线。
-> lab: 调研并对比 3 个统一多模态模型（如 Chameleon、Janus、Qwen-Omni）：输入输出模态、tokenizer、训练目标与能力边界。
-### 统一路线
+> goal: 区分图像和声音的输入表示、共享主干与输出目标，识别时间错配、单模态猜题和证据冲突。
+> verified: 2026-12-20
+> src: [Chameleon 论文](https://arxiv.org/abs/2405.09818) · [公开的 7B 权重说明](https://huggingface.co/facebook/chameleon-7b) · [Transfusion](https://arxiv.org/abs/2408.11039) · [MAR](https://arxiv.org/abs/2406.11838) · [BAGEL](https://arxiv.org/abs/2505.14683) · [Qwen2-VL 的多模态旋转位置编码](https://arxiv.org/abs/2409.12191) · [Gemini 首份技术报告](https://arxiv.org/abs/2312.11805) · [Gemini 模型目录](https://ai.google.dev/gemini-api/docs/models) · [图像生成说明](https://ai.google.dev/gemini-api/docs/image-generation) · [GPT-4o 发布说明](https://openai.com/index/hello-gpt-4o/) · [ChatGPT 中旧模型的调整公告](https://openai.com/index/retiring-gpt-4o-and-older-models/) · [Qwen2.5-Omni](https://arxiv.org/abs/2503.20215) · [Qwen3-Omni](https://arxiv.org/abs/2509.17765) · [项目说明](https://github.com/QwenLM/Qwen3-Omni) · [2.5 的 3B 配置](https://huggingface.co/Qwen/Qwen2.5-Omni-3B/blob/f75b40e3da2003cdd6e1829b1f420ca70797c34e/config.json) · [3 的 30B-A3B-Instruct 配置](https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct/blob/26291f793822fb6be9555850f06dfe95f2d7e695/config.json) · [Janus-Pro](https://arxiv.org/abs/2501.17811) · [1B 配置](https://huggingface.co/deepseek-ai/Janus-Pro-1B/blob/960ab33191f61342a4c60ae74d8dc356a39fafcb/config.json) · [Show-o](https://arxiv.org/abs/2408.12528) · [7B-MoT 配置](https://huggingface.co/ByteDance-Seed/BAGEL-7B-MoT/blob/5019f57d168e5816e8f3f701b17cc816bb7cf24b/config.json) · [四份配置的检查脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/inspect_book_11_7.py) · [本章记录和复算方法](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-7) · [Dynin-Omni 研究](https://arxiv.org/abs/2604.00007) · [OmniBench](https://arxiv.org/abs/2409.15272) · [MMMU-Pro](https://arxiv.org/abs/2409.02813) · [Video-MME](https://arxiv.org/abs/2405.21075)
+> lab: 实读四份固定版本的模型配置，核对两种全模态语音与两种图文生成路线的输入输出、词元、目标和限制，复现五组时间偏差下的二十次手势配对。
+### 读者说“这本”时，模型看的是哪一帧
 - 全部 token 化：离散 token 的自回归统一 ~15
 - 连续表示 + 扩散头的混合（Transfusion、MAR）~15
 - 编码器–LLM–解码器的模块化组合
@@ -181,7 +183,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 位置编码的跨模态统一：M-RoPE ~12
 - 交错序列：文本、图像、音频、视频的统一建模
 - 原生多模态预训练 vs 后接适配
-### 模型与评测
+### 能看图、听话、开口和画图，怎样分别查证
 - Gemini：原生多模态
 - GPT-4o：端到端全模态
 - Qwen2.5-Omni、Qwen3-Omni 的 Thinker–Talker
@@ -191,14 +193,16 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 多模态幻觉与安全
 
 ## 11.8 具身智能与 VLA {pace=12}
-> goal: 理解视觉—语言—动作模型如何把大模型接入机器人。
-> lab: 阅读并复现一个最小 VLA 流程：用预训练 VLM 微调动作头，在仿真任务（如 LIBERO）上评估成功率。
-### 机器人基础
+> goal: 把观测、动作和反馈分开，学会给预训练视觉语言模型加动作头，区分首步正确和整条任务成功。
+> verified: 2026-12-20
+> src: [DAgger](https://arxiv.org/abs/1011.0686) · [Open X-Embodiment](https://arxiv.org/abs/2310.08864) · [DROID](https://arxiv.org/abs/2403.12945) · [RT-1](https://arxiv.org/abs/2212.06817) · [RT-2](https://arxiv.org/abs/2307.15818) · [OpenVLA](https://arxiv.org/abs/2406.09246) · [公开实现](https://openvla.github.io/) · [SmolVLM-256M-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct) · [SmolVLA](https://huggingface.co/blog/smolvla) · [训练脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/train_book_11_8.py) · [动作记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-8/actions.json) · [Diffusion Policy](https://arxiv.org/abs/2303.04137) · [π0](https://arxiv.org/abs/2410.24164) · [ACT](https://arxiv.org/abs/2304.13705) · [配对重放实验](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/replay_book_11_8.py) · [实时动作分块研究](https://arxiv.org/abs/2506.07339) · [V-JEPA 2](https://arxiv.org/abs/2506.09985) · [π0.5](https://arxiv.org/abs/2504.16054) · [π0.7 研究介绍](https://www.pi.website/blog/pi07) · [原始记录与复现步骤](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-8) · [LIBERO](https://arxiv.org/abs/2306.03310) · [LIBERO-PRO](https://arxiv.org/abs/2510.03827) · [SimplerEnv](https://arxiv.org/abs/2405.05941) · [CALVIN](https://arxiv.org/abs/2112.03227) · [Voyager](https://arxiv.org/abs/2305.16291) · [GR00T N1](https://arxiv.org/abs/2503.14734) · [后续开源项目](https://github.com/NVIDIA/Isaac-GR00T)
+> lab: 冻结预训练 SmolVLM，训练三个动作头，在四格书架模拟器上重放 112 张自制图对应的任务，比较新摆法、换颜色指令与一次移动落空。
+### 夹爪走偏一步，怎样让它学会回来
 - 机器人学基础：状态、动作空间、运动学、控制 ~12
 - 模仿学习：行为克隆与 DAgger
 - 强化学习在机器人上的挑战：样本效率、sim2real
 - 机器人数据：遥操作、Open X-Embodiment、DROID ~12
-### VLA
+### 给视觉语言模型装上动作头，它能取对书吗
 - RT-1 / RT-2：动作 token 化 ~15
 - OpenVLA：开源 VLA 的设计 ~15
 - 动作头：自回归 token、扩散头、Flow 头（π0）~20

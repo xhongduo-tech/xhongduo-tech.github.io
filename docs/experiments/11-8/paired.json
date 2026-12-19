@@ -1,0 +1,126 @@
+{
+  "familiar": [
+    {
+      "seed": 118,
+      "both_colors": {
+        "2": 81,
+        "1": 43,
+        "0": 4
+      },
+      "goal_by_distance": {
+        "0": 53,
+        "1": 72,
+        "2": 51,
+        "3": 29
+      },
+      "open_loop": {
+        "wrong": 152
+      },
+      "feedback": {
+        "goal": 152
+      }
+    },
+    {
+      "seed": 119,
+      "both_colors": {
+        "1": 53,
+        "2": 51,
+        "0": 24
+      },
+      "goal_by_distance": {
+        "0": 41,
+        "1": 51,
+        "2": 38,
+        "3": 25
+      },
+      "open_loop": {
+        "wrong": 114
+      },
+      "feedback": {
+        "goal": 114
+      }
+    },
+    {
+      "seed": 120,
+      "both_colors": {
+        "1": 66,
+        "2": 50,
+        "0": 12
+      },
+      "goal_by_distance": {
+        "0": 44,
+        "1": 59,
+        "2": 41,
+        "3": 22
+      },
+      "open_loop": {
+        "wrong": 122
+      },
+      "feedback": {
+        "goal": 122
+      }
+    }
+  ],
+  "new": [
+    {
+      "seed": 118,
+      "both_colors": {
+        "2": 27,
+        "1": 30,
+        "0": 7
+      },
+      "goal_by_distance": {
+        "0": 22,
+        "1": 27,
+        "2": 21,
+        "3": 14
+      },
+      "open_loop": {
+        "wrong": 62
+      },
+      "feedback": {
+        "goal": 62
+      }
+    },
+    {
+      "seed": 119,
+      "both_colors": {
+        "1": 28,
+        "2": 21,
+        "0": 15
+      },
+      "goal_by_distance": {
+        "0": 19,
+        "1": 24,
+        "2": 17,
+        "3": 10
+      },
+      "open_loop": {
+        "wrong": 51
+      },
+      "feedback": {
+        "goal": 51
+      }
+    },
+    {
+      "seed": 120,
+      "both_colors": {
+        "2": 19,
+        "1": 38,
+        "0": 7
+      },
+      "goal_by_distance": {
+        "0": 20,
+        "1": 25,
+        "2": 19,
+        "3": 12
+      },
+      "open_loop": {
+        "wrong": 56
+      },
+      "feedback": {
+        "goal": 56
+      }
+    }
+  ]
+}

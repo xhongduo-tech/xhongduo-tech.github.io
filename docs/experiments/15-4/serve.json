@@ -1,0 +1,2205 @@
+{
+  "model": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "phases": [
+    {
+      "enabled": false,
+      "span_us": 15152610,
+      "rows": [
+        {
+          "index": 1,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E1 has 3 seats.",
+          "ttft_us": 400443,
+          "elapsed_us": 466056,
+          "tpot_us": 7290
+        },
+        {
+          "index": 2,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E2 has 4 seats.",
+          "ttft_us": 394544,
+          "elapsed_us": 459678,
+          "tpot_us": 7237
+        },
+        {
+          "index": 3,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E3 has 5 seats.",
+          "ttft_us": 394029,
+          "elapsed_us": 459036,
+          "tpot_us": 7223
+        },
+        {
+          "index": 4,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E4 has 6 seats.",
+          "ttft_us": 395992,
+          "elapsed_us": 461319,
+          "tpot_us": 7258
+        },
+        {
+          "index": 5,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E5 has 7 seats.",
+          "ttft_us": 392667,
+          "elapsed_us": 457293,
+          "tpot_us": 7181
+        },
+        {
+          "index": 6,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E6 has 8 seats.",
+          "ttft_us": 398614,
+          "elapsed_us": 465434,
+          "tpot_us": 7424
+        },
+        {
+          "index": 7,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E7 has 9 seats.",
+          "ttft_us": 400553,
+          "elapsed_us": 466373,
+          "tpot_us": 7313
+        },
+        {
+          "index": 8,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E8 has 10 seats.",
+          "ttft_us": 396427,
+          "elapsed_us": 470209,
+          "tpot_us": 7378
+        },
+        {
+          "index": 9,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E9 has 11 seats.",
+          "ttft_us": 394881,
+          "elapsed_us": 467024,
+          "tpot_us": 7214
+        },
+        {
+          "index": 10,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E10 has 12 seats.",
+          "ttft_us": 392881,
+          "elapsed_us": 472052,
+          "tpot_us": 7197
+        },
+        {
+          "index": 11,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E11 has 13 seats.",
+          "ttft_us": 392950,
+          "elapsed_us": 472107,
+          "tpot_us": 7196
+        },
+        {
+          "index": 12,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E12 has 14 seats.",
+          "ttft_us": 396590,
+          "elapsed_us": 479441,
+          "tpot_us": 7532
+        },
+        {
+          "index": 13,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E13 has 15 seats.",
+          "ttft_us": 398936,
+          "elapsed_us": 480993,
+          "tpot_us": 7460
+        },
+        {
+          "index": 14,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E14 has 16 seats.",
+          "ttft_us": 394683,
+          "elapsed_us": 473765,
+          "tpot_us": 7189
+        },
+        {
+          "index": 15,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E15 has 17 seats.",
+          "ttft_us": 394989,
+          "elapsed_us": 474646,
+          "tpot_us": 7242
+        },
+        {
+          "index": 16,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E16 has 18 seats.",
+          "ttft_us": 392509,
+          "elapsed_us": 472340,
+          "tpot_us": 7257
+        },
+        {
+          "index": 17,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E17 has 19 seats.",
+          "ttft_us": 393353,
+          "elapsed_us": 473313,
+          "tpot_us": 7269
+        },
+        {
+          "index": 18,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E18 has 28 seats.",
+          "ttft_us": 399332,
+          "elapsed_us": 481803,
+          "tpot_us": 7497
+        },
+        {
+          "index": 19,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E19 has 24 seats.",
+          "ttft_us": 397428,
+          "elapsed_us": 479417,
+          "tpot_us": 7454
+        },
+        {
+          "index": 20,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E20 has 24 seats.",
+          "ttft_us": 406929,
+          "elapsed_us": 487458,
+          "tpot_us": 7321
+        },
+        {
+          "index": 21,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E21 has 34 seats.",
+          "ttft_us": 395749,
+          "elapsed_us": 475562,
+          "tpot_us": 7256
+        },
+        {
+          "index": 22,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E22 has 34 seats.",
+          "ttft_us": 392891,
+          "elapsed_us": 472775,
+          "tpot_us": 7262
+        },
+        {
+          "index": 23,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E23 has 34 seats.",
+          "ttft_us": 393184,
+          "elapsed_us": 472578,
+          "tpot_us": 7218
+        },
+        {
+          "index": 24,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E24 has 26 seats.",
+          "ttft_us": 392066,
+          "elapsed_us": 471501,
+          "tpot_us": 7221
+        },
+        {
+          "index": 25,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E25 has 27 seats.",
+          "ttft_us": 401537,
+          "elapsed_us": 483675,
+          "tpot_us": 7467
+        },
+        {
+          "index": 26,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E26 has 28 seats.",
+          "ttft_us": 400666,
+          "elapsed_us": 485574,
+          "tpot_us": 7719
+        },
+        {
+          "index": 27,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E27 has 29 seats.",
+          "ttft_us": 397189,
+          "elapsed_us": 477169,
+          "tpot_us": 7271
+        },
+        {
+          "index": 28,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E28 has 34 seats.",
+          "ttft_us": 392805,
+          "elapsed_us": 472736,
+          "tpot_us": 7266
+        },
+        {
+          "index": 29,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E29 has 34 seats. This",
+          "ttft_us": 393593,
+          "elapsed_us": 475515,
+          "tpot_us": 7447
+        },
+        {
+          "index": 30,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E30 has 34 seats. This",
+          "ttft_us": 393579,
+          "elapsed_us": 473019,
+          "tpot_us": 7222
+        },
+        {
+          "index": 31,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E31 has 34 seats.",
+          "ttft_us": 402962,
+          "elapsed_us": 490913,
+          "tpot_us": 7996
+        },
+        {
+          "index": 32,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E32 has 34 seats. This",
+          "ttft_us": 398903,
+          "elapsed_us": 480393,
+          "tpot_us": 7408
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "span_us": 3785866,
+      "rows": [
+        {
+          "index": 1,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E1 has 3 seats.",
+          "ttft_us": 40180,
+          "elapsed_us": 107016,
+          "tpot_us": 7426
+        },
+        {
+          "index": 2,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E2 has 4 seats.",
+          "ttft_us": 39525,
+          "elapsed_us": 108570,
+          "tpot_us": 7672
+        },
+        {
+          "index": 3,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E3 has 5 seats.",
+          "ttft_us": 40400,
+          "elapsed_us": 106623,
+          "tpot_us": 7358
+        },
+        {
+          "index": 4,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E4 has 6 seats.",
+          "ttft_us": 39372,
+          "elapsed_us": 105557,
+          "tpot_us": 7354
+        },
+        {
+          "index": 5,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E5 has 7 seats.",
+          "ttft_us": 39636,
+          "elapsed_us": 107192,
+          "tpot_us": 7506
+        },
+        {
+          "index": 6,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E6 has 8 seats.",
+          "ttft_us": 39783,
+          "elapsed_us": 105660,
+          "tpot_us": 7320
+        },
+        {
+          "index": 7,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E7 has 9 seats.",
+          "ttft_us": 39782,
+          "elapsed_us": 106348,
+          "tpot_us": 7396
+        },
+        {
+          "index": 8,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E8 has 10 seats.",
+          "ttft_us": 39748,
+          "elapsed_us": 112865,
+          "tpot_us": 7312
+        },
+        {
+          "index": 9,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E9 has 11 seats.",
+          "ttft_us": 39846,
+          "elapsed_us": 112995,
+          "tpot_us": 7315
+        },
+        {
+          "index": 10,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E10 has 12 seats.",
+          "ttft_us": 44546,
+          "elapsed_us": 124282,
+          "tpot_us": 7249
+        },
+        {
+          "index": 11,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E11 has 13 seats.",
+          "ttft_us": 39867,
+          "elapsed_us": 120651,
+          "tpot_us": 7344
+        },
+        {
+          "index": 12,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E12 has 14 seats.",
+          "ttft_us": 39583,
+          "elapsed_us": 119698,
+          "tpot_us": 7283
+        },
+        {
+          "index": 13,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E13 has 15 seats.",
+          "ttft_us": 40521,
+          "elapsed_us": 120920,
+          "tpot_us": 7309
+        },
+        {
+          "index": 14,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E14 has 16 seats.",
+          "ttft_us": 40555,
+          "elapsed_us": 121798,
+          "tpot_us": 7386
+        },
+        {
+          "index": 15,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E15 has 17 seats.",
+          "ttft_us": 40032,
+          "elapsed_us": 120298,
+          "tpot_us": 7297
+        },
+        {
+          "index": 16,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E16 has 18 seats.",
+          "ttft_us": 40134,
+          "elapsed_us": 120764,
+          "tpot_us": 7330
+        },
+        {
+          "index": 17,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E17 has 19 seats.",
+          "ttft_us": 39939,
+          "elapsed_us": 119992,
+          "tpot_us": 7278
+        },
+        {
+          "index": 18,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E18 has 28 seats.",
+          "ttft_us": 40127,
+          "elapsed_us": 120327,
+          "tpot_us": 7291
+        },
+        {
+          "index": 19,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E19 has 24 seats.",
+          "ttft_us": 40012,
+          "elapsed_us": 122902,
+          "tpot_us": 7535
+        },
+        {
+          "index": 20,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E20 has 24 seats.",
+          "ttft_us": 45056,
+          "elapsed_us": 128258,
+          "tpot_us": 7564
+        },
+        {
+          "index": 21,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E21 has 34 seats.",
+          "ttft_us": 40183,
+          "elapsed_us": 122614,
+          "tpot_us": 7494
+        },
+        {
+          "index": 22,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E22 has 34 seats.",
+          "ttft_us": 40011,
+          "elapsed_us": 122457,
+          "tpot_us": 7495
+        },
+        {
+          "index": 23,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E23 has 34 seats.",
+          "ttft_us": 40101,
+          "elapsed_us": 122634,
+          "tpot_us": 7503
+        },
+        {
+          "index": 24,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E24 has 26 seats.",
+          "ttft_us": 39844,
+          "elapsed_us": 122948,
+          "tpot_us": 7555
+        },
+        {
+          "index": 25,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E25 has 27 seats.",
+          "ttft_us": 40862,
+          "elapsed_us": 123431,
+          "tpot_us": 7506
+        },
+        {
+          "index": 26,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E26 has 28 seats.",
+          "ttft_us": 40064,
+          "elapsed_us": 122363,
+          "tpot_us": 7482
+        },
+        {
+          "index": 27,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E27 has 29 seats.",
+          "ttft_us": 39868,
+          "elapsed_us": 120944,
+          "tpot_us": 7371
+        },
+        {
+          "index": 28,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E28 has 34 seats. This",
+          "ttft_us": 40946,
+          "elapsed_us": 122759,
+          "tpot_us": 7438
+        },
+        {
+          "index": 29,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E29 has 34 seats. This",
+          "ttft_us": 39909,
+          "elapsed_us": 121915,
+          "tpot_us": 7455
+        },
+        {
+          "index": 30,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E30 has 34 seats. This",
+          "ttft_us": 45279,
+          "elapsed_us": 127286,
+          "tpot_us": 7455
+        },
+        {
+          "index": 31,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E31 has 34 seats.",
+          "ttft_us": 40123,
+          "elapsed_us": 120544,
+          "tpot_us": 7311
+        },
+        {
+          "index": 32,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E32 has 34 seats. This",
+          "ttft_us": 40218,
+          "elapsed_us": 121916,
+          "tpot_us": 7427
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "span_us": 3835589,
+      "rows": [
+        {
+          "index": 1,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E1 has 3 seats.",
+          "ttft_us": 39920,
+          "elapsed_us": 105880,
+          "tpot_us": 7329
+        },
+        {
+          "index": 2,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E2 has 4 seats.",
+          "ttft_us": 39755,
+          "elapsed_us": 105656,
+          "tpot_us": 7322
+        },
+        {
+          "index": 3,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E3 has 5 seats.",
+          "ttft_us": 40048,
+          "elapsed_us": 106457,
+          "tpot_us": 7379
+        },
+        {
+          "index": 4,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E4 has 6 seats.",
+          "ttft_us": 40281,
+          "elapsed_us": 105757,
+          "tpot_us": 7275
+        },
+        {
+          "index": 5,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E5 has 7 seats.",
+          "ttft_us": 40128,
+          "elapsed_us": 106144,
+          "tpot_us": 7335
+        },
+        {
+          "index": 6,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E6 has 8 seats.",
+          "ttft_us": 39881,
+          "elapsed_us": 106408,
+          "tpot_us": 7392
+        },
+        {
+          "index": 7,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E7 has 9 seats.",
+          "ttft_us": 39793,
+          "elapsed_us": 106934,
+          "tpot_us": 7460
+        },
+        {
+          "index": 8,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E8 has 10 seats.",
+          "ttft_us": 40077,
+          "elapsed_us": 113546,
+          "tpot_us": 7347
+        },
+        {
+          "index": 9,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E9 has 11 seats.",
+          "ttft_us": 39893,
+          "elapsed_us": 113291,
+          "tpot_us": 7340
+        },
+        {
+          "index": 10,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E10 has 12 seats.",
+          "ttft_us": 45083,
+          "elapsed_us": 126877,
+          "tpot_us": 7436
+        },
+        {
+          "index": 11,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E11 has 13 seats.",
+          "ttft_us": 40302,
+          "elapsed_us": 120844,
+          "tpot_us": 7322
+        },
+        {
+          "index": 12,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E12 has 14 seats.",
+          "ttft_us": 40436,
+          "elapsed_us": 121057,
+          "tpot_us": 7329
+        },
+        {
+          "index": 13,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E13 has 15 seats.",
+          "ttft_us": 40308,
+          "elapsed_us": 124612,
+          "tpot_us": 7664
+        },
+        {
+          "index": 14,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E14 has 16 seats.",
+          "ttft_us": 40764,
+          "elapsed_us": 123761,
+          "tpot_us": 7545
+        },
+        {
+          "index": 15,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E15 has 17 seats.",
+          "ttft_us": 40390,
+          "elapsed_us": 124542,
+          "tpot_us": 7650
+        },
+        {
+          "index": 16,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E16 has 18 seats.",
+          "ttft_us": 40812,
+          "elapsed_us": 123634,
+          "tpot_us": 7529
+        },
+        {
+          "index": 17,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E17 has 19 seats.",
+          "ttft_us": 40775,
+          "elapsed_us": 124686,
+          "tpot_us": 7628
+        },
+        {
+          "index": 18,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E18 has 28 seats.",
+          "ttft_us": 42399,
+          "elapsed_us": 127925,
+          "tpot_us": 7775
+        },
+        {
+          "index": 19,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E19 has 24 seats.",
+          "ttft_us": 40340,
+          "elapsed_us": 124216,
+          "tpot_us": 7625
+        },
+        {
+          "index": 20,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E20 has 24 seats.",
+          "ttft_us": 46010,
+          "elapsed_us": 128016,
+          "tpot_us": 7455
+        },
+        {
+          "index": 21,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E21 has 34 seats.",
+          "ttft_us": 40436,
+          "elapsed_us": 123620,
+          "tpot_us": 7562
+        },
+        {
+          "index": 22,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E22 has 34 seats.",
+          "ttft_us": 40192,
+          "elapsed_us": 121456,
+          "tpot_us": 7388
+        },
+        {
+          "index": 23,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E23 has 34 seats.",
+          "ttft_us": 40610,
+          "elapsed_us": 121797,
+          "tpot_us": 7381
+        },
+        {
+          "index": 24,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E24 has 26 seats.",
+          "ttft_us": 67569,
+          "elapsed_us": 148717,
+          "tpot_us": 7377
+        },
+        {
+          "index": 25,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E25 has 27 seats.",
+          "ttft_us": 40407,
+          "elapsed_us": 121370,
+          "tpot_us": 7360
+        },
+        {
+          "index": 26,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E26 has 28 seats.",
+          "ttft_us": 40370,
+          "elapsed_us": 122120,
+          "tpot_us": 7432
+        },
+        {
+          "index": 27,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E27 has 29 seats.",
+          "ttft_us": 40162,
+          "elapsed_us": 121281,
+          "tpot_us": 7374
+        },
+        {
+          "index": 28,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E28 has 34 seats. This",
+          "ttft_us": 40523,
+          "elapsed_us": 121070,
+          "tpot_us": 7322
+        },
+        {
+          "index": 29,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E29 has 34 seats. This",
+          "ttft_us": 40047,
+          "elapsed_us": 121699,
+          "tpot_us": 7423
+        },
+        {
+          "index": 30,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 383
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E30 has 34 seats. This",
+          "ttft_us": 45301,
+          "elapsed_us": 126254,
+          "tpot_us": 7359
+        },
+        {
+          "index": 31,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E31 has 34 seats.",
+          "ttft_us": 40367,
+          "elapsed_us": 121614,
+          "tpot_us": 7386
+        },
+        {
+          "index": 32,
+          "cache": true,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 384
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E32 has 34 seats. This",
+          "ttft_us": 40626,
+          "elapsed_us": 123051,
+          "tpot_us": 7493
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "span_us": 15348359,
+      "rows": [
+        {
+          "index": 1,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E1 has 3 seats.",
+          "ttft_us": 396105,
+          "elapsed_us": 461937,
+          "tpot_us": 7315
+        },
+        {
+          "index": 2,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E2 has 4 seats.",
+          "ttft_us": 402066,
+          "elapsed_us": 471011,
+          "tpot_us": 7661
+        },
+        {
+          "index": 3,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E3 has 5 seats.",
+          "ttft_us": 398140,
+          "elapsed_us": 465385,
+          "tpot_us": 7472
+        },
+        {
+          "index": 4,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E4 has 6 seats.",
+          "ttft_us": 395395,
+          "elapsed_us": 461699,
+          "tpot_us": 7367
+        },
+        {
+          "index": 5,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E5 has 7 seats.",
+          "ttft_us": 398755,
+          "elapsed_us": 464990,
+          "tpot_us": 7359
+        },
+        {
+          "index": 6,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E6 has 8 seats.",
+          "ttft_us": 393545,
+          "elapsed_us": 459355,
+          "tpot_us": 7312
+        },
+        {
+          "index": 7,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 10,
+            "prompt_tokens": 391,
+            "total_tokens": 401,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E7 has 9 seats.",
+          "ttft_us": 396912,
+          "elapsed_us": 463170,
+          "tpot_us": 7362
+        },
+        {
+          "index": 8,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E8 has 10 seats.",
+          "ttft_us": 395996,
+          "elapsed_us": 471982,
+          "tpot_us": 7599
+        },
+        {
+          "index": 9,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 11,
+            "prompt_tokens": 391,
+            "total_tokens": 402,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E9 has 11 seats.",
+          "ttft_us": 400357,
+          "elapsed_us": 476146,
+          "tpot_us": 7579
+        },
+        {
+          "index": 10,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E10 has 12 seats.",
+          "ttft_us": 398259,
+          "elapsed_us": 479318,
+          "tpot_us": 7369
+        },
+        {
+          "index": 11,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E11 has 13 seats.",
+          "ttft_us": 398475,
+          "elapsed_us": 479898,
+          "tpot_us": 7402
+        },
+        {
+          "index": 12,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E12 has 14 seats.",
+          "ttft_us": 392762,
+          "elapsed_us": 473648,
+          "tpot_us": 7353
+        },
+        {
+          "index": 13,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E13 has 15 seats.",
+          "ttft_us": 395952,
+          "elapsed_us": 477071,
+          "tpot_us": 7374
+        },
+        {
+          "index": 14,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E14 has 16 seats.",
+          "ttft_us": 393348,
+          "elapsed_us": 475573,
+          "tpot_us": 7475
+        },
+        {
+          "index": 15,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E15 has 17 seats.",
+          "ttft_us": 398844,
+          "elapsed_us": 484255,
+          "tpot_us": 7765
+        },
+        {
+          "index": 16,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E16 has 18 seats.",
+          "ttft_us": 437033,
+          "elapsed_us": 528723,
+          "tpot_us": 8335
+        },
+        {
+          "index": 17,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E17 has 19 seats.",
+          "ttft_us": 397558,
+          "elapsed_us": 478352,
+          "tpot_us": 7345
+        },
+        {
+          "index": 18,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E18 has 28 seats.",
+          "ttft_us": 439245,
+          "elapsed_us": 525177,
+          "tpot_us": 7812
+        },
+        {
+          "index": 19,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E19 has 24 seats.",
+          "ttft_us": 447780,
+          "elapsed_us": 539025,
+          "tpot_us": 8295
+        },
+        {
+          "index": 20,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E20 has 24 seats.",
+          "ttft_us": 448496,
+          "elapsed_us": 542060,
+          "tpot_us": 8506
+        },
+        {
+          "index": 21,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E21 has 34 seats.",
+          "ttft_us": 391207,
+          "elapsed_us": 472623,
+          "tpot_us": 7401
+        },
+        {
+          "index": 22,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E22 has 34 seats.",
+          "ttft_us": 390216,
+          "elapsed_us": 470570,
+          "tpot_us": 7305
+        },
+        {
+          "index": 23,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E23 has 34 seats.",
+          "ttft_us": 389579,
+          "elapsed_us": 469806,
+          "tpot_us": 7293
+        },
+        {
+          "index": 24,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E24 has 26 seats.",
+          "ttft_us": 391751,
+          "elapsed_us": 472272,
+          "tpot_us": 7320
+        },
+        {
+          "index": 25,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E25 has 27 seats.",
+          "ttft_us": 390768,
+          "elapsed_us": 471651,
+          "tpot_us": 7353
+        },
+        {
+          "index": 26,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E26 has 28 seats.",
+          "ttft_us": 391474,
+          "elapsed_us": 471921,
+          "tpot_us": 7313
+        },
+        {
+          "index": 27,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E27 has 29 seats.",
+          "ttft_us": 390833,
+          "elapsed_us": 472547,
+          "tpot_us": 7429
+        },
+        {
+          "index": 28,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E28 has 34 seats.",
+          "ttft_us": 393158,
+          "elapsed_us": 474500,
+          "tpot_us": 7395
+        },
+        {
+          "index": 29,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E29 has 34 seats. This",
+          "ttft_us": 391428,
+          "elapsed_us": 472537,
+          "tpot_us": 7374
+        },
+        {
+          "index": 30,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E30 has 34 seats. This",
+          "ttft_us": 392037,
+          "elapsed_us": 473364,
+          "tpot_us": 7393
+        },
+        {
+          "index": 31,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "stop",
+          "answer": "Reading group E31 has 34 seats.",
+          "ttft_us": 390520,
+          "elapsed_us": 471434,
+          "tpot_us": 7356
+        },
+        {
+          "index": 32,
+          "cache": false,
+          "usage": {
+            "completion_tokens": 12,
+            "prompt_tokens": 392,
+            "total_tokens": 404,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "reason": "length",
+          "answer": "Reading group E32 has 34 seats. This",
+          "ttft_us": 392734,
+          "elapsed_us": 474932,
+          "tpot_us": 7473
+        }
+      ]
+    }
+  ]
+}

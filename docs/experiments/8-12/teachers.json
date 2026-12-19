@@ -1,0 +1,417 @@
+{
+ "sft_steps": 180,
+ "torch": "2.16.0",
+ "programs": 64,
+ "distinct_probes": 64,
+ "distinct_full": 64,
+ "runs": [
+  {
+   "seed": 17,
+   "params": 20753,
+   "start": [
+    {
+     "n": 100,
+     "full": 9,
+     "partial": 84
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 1027
+    }
+   ],
+   "math": [
+    {
+     "n": 100,
+     "full": 8,
+     "partial": 86
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 952
+    }
+   ],
+   "code": [
+    {
+     "n": 100,
+     "full": 1,
+     "partial": 56
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1314
+    }
+   ],
+   "mean": [
+    {
+     "n": 100,
+     "full": 7,
+     "partial": 88
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1309
+    }
+   ],
+   "mixed": [
+    {
+     "n": 100,
+     "full": 9,
+     "partial": 95
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 882
+    }
+   ],
+   "mixed_double": [
+    {
+     "n": 100,
+     "full": 8,
+     "partial": 97
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1400
+    }
+   ],
+   "offline": [
+    {
+     "n": 100,
+     "full": 8,
+     "partial": 87
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1292
+    }
+   ],
+   "online": [
+    {
+     "n": 100,
+     "full": 8,
+     "partial": 87
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1292
+    }
+   ],
+   "round": [
+    {
+     "n": 100,
+     "full": 7,
+     "partial": 84
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1181
+    }
+   ],
+   "sft_round": [
+    {
+     "n": 100,
+     "full": 8,
+     "partial": 94
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1276
+    }
+   ],
+   "qat_round": [
+    {
+     "n": 100,
+     "full": 6,
+     "partial": 93
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1276
+    }
+   ]
+  },
+  {
+   "seed": 29,
+   "params": 20753,
+   "start": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 91
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 925
+    }
+   ],
+   "math": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 91
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 814
+    }
+   ],
+   "code": [
+    {
+     "n": 100,
+     "full": 4,
+     "partial": 63
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1320
+    }
+   ],
+   "mean": [
+    {
+     "n": 100,
+     "full": 13,
+     "partial": 98
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1202
+    }
+   ],
+   "mixed": [
+    {
+     "n": 100,
+     "full": 8,
+     "partial": 89
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1339
+    }
+   ],
+   "mixed_double": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 100
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1218
+    }
+   ],
+   "offline": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 89
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1384
+    }
+   ],
+   "online": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 90
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1408
+    }
+   ],
+   "round": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 96
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1440
+    }
+   ],
+   "sft_round": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 89
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1366
+    }
+   ],
+   "qat_round": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 93
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1299
+    }
+   ]
+  },
+  {
+   "seed": 43,
+   "params": 20753,
+   "start": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 98
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 905
+    }
+   ],
+   "math": [
+    {
+     "n": 100,
+     "full": 11,
+     "partial": 104
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 1037
+    }
+   ],
+   "code": [
+    {
+     "n": 100,
+     "full": 5,
+     "partial": 70
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1233
+    }
+   ],
+   "mean": [
+    {
+     "n": 100,
+     "full": 13,
+     "partial": 108
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 831
+    }
+   ],
+   "mixed": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 104
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 916
+    }
+   ],
+   "mixed_double": [
+    {
+     "n": 100,
+     "full": 14,
+     "partial": 112
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 889
+    }
+   ],
+   "offline": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 101
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1110
+    }
+   ],
+   "online": [
+    {
+     "n": 100,
+     "full": 11,
+     "partial": 102
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1110
+    }
+   ],
+   "round": [
+    {
+     "n": 100,
+     "full": 11,
+     "partial": 96
+    },
+    {
+     "n": 16,
+     "full": 1,
+     "partial": 1164
+    }
+   ],
+   "sft_round": [
+    {
+     "n": 100,
+     "full": 10,
+     "partial": 95
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 808
+    }
+   ],
+   "qat_round": [
+    {
+     "n": 100,
+     "full": 12,
+     "partial": 101
+    },
+    {
+     "n": 16,
+     "full": 0,
+     "partial": 938
+    }
+   ]
+  }
+ ]
+}

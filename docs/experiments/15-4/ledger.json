@@ -1,0 +1,2793 @@
+{
+  "torch": "2.16.0",
+  "runs": [
+    {
+      "seed": 17,
+      "mode": "outcome",
+      "history": [
+        {
+          "step": 0,
+          "n": 800,
+          "at_least_one": 83,
+          "length_sum": 4472,
+          "valid": 785,
+          "correct": 188,
+          "detail": 505,
+          "steps_ok": 77,
+          "correct_with_steps": 57,
+          "right_bad_steps": 71,
+          "revise": 245,
+          "fixed": 57,
+          "damaged": 22,
+          "overflow": 10,
+          "hist": [
+            17,
+            29,
+            28,
+            12,
+            7,
+            4,
+            2,
+            1,
+            0
+          ],
+          "pass_at": {
+            "1": 0.235,
+            "2": 0.39964285714285713,
+            "4": 0.6154285714285714,
+            "8": 0.83
+          },
+          "entropy": 0.8277760744094849,
+          "kl": 0.0,
+          "reward_answer": 0.23499999940395355,
+          "reward_work": 0.20031249523162842,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            18,
+            21,
+            24,
+            35,
+            12,
+            33,
+            0
+          ]
+        },
+        {
+          "step": 20,
+          "n": 800,
+          "at_least_one": 69,
+          "length_sum": 4212,
+          "valid": 785,
+          "correct": 204,
+          "detail": 468,
+          "steps_ok": 86,
+          "correct_with_steps": 65,
+          "right_bad_steps": 61,
+          "revise": 169,
+          "fixed": 34,
+          "damaged": 18,
+          "overflow": 11,
+          "hist": [
+            31,
+            20,
+            17,
+            9,
+            8,
+            4,
+            7,
+            3,
+            1
+          ],
+          "pass_at": {
+            "1": 0.255,
+            "2": 0.39285714285714285,
+            "4": 0.546,
+            "8": 0.69
+          },
+          "entropy": 0.7363973259925842,
+          "kl": 0.08432820439338684,
+          "reward_answer": 0.2549999952316284,
+          "reward_work": 0.21812500059604645,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 40,
+          "n": 800,
+          "at_least_one": 66,
+          "length_sum": 4001,
+          "valid": 792,
+          "correct": 242,
+          "detail": 447,
+          "steps_ok": 114,
+          "correct_with_steps": 89,
+          "right_bad_steps": 55,
+          "revise": 114,
+          "fixed": 20,
+          "damaged": 13,
+          "overflow": 4,
+          "hist": [
+            34,
+            17,
+            7,
+            13,
+            8,
+            3,
+            5,
+            9,
+            4
+          ],
+          "pass_at": {
+            "1": 0.3025,
+            "2": 0.4264285714285714,
+            "4": 0.5495714285714286,
+            "8": 0.66
+          },
+          "entropy": 0.6385383605957031,
+          "kl": 0.1520168036222458,
+          "reward_answer": 0.30250000953674316,
+          "reward_work": 0.26249998807907104,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 60,
+          "n": 800,
+          "at_least_one": 54,
+          "length_sum": 3839,
+          "valid": 789,
+          "correct": 225,
+          "detail": 410,
+          "steps_ok": 96,
+          "correct_with_steps": 67,
+          "right_bad_steps": 61,
+          "revise": 86,
+          "fixed": 16,
+          "damaged": 7,
+          "overflow": 5,
+          "hist": [
+            46,
+            7,
+            9,
+            8,
+            6,
+            4,
+            11,
+            6,
+            3
+          ],
+          "pass_at": {
+            "1": 0.28125,
+            "2": 0.3896428571428572,
+            "4": 0.4791428571428571,
+            "8": 0.54
+          },
+          "entropy": 0.5849259495735168,
+          "kl": 0.2263728231191635,
+          "reward_answer": 0.28125,
+          "reward_work": 0.2409375011920929,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 80,
+          "n": 800,
+          "at_least_one": 61,
+          "length_sum": 3807,
+          "valid": 793,
+          "correct": 249,
+          "detail": 407,
+          "steps_ok": 105,
+          "correct_with_steps": 78,
+          "right_bad_steps": 56,
+          "revise": 79,
+          "fixed": 13,
+          "damaged": 6,
+          "overflow": 4,
+          "hist": [
+            39,
+            13,
+            12,
+            6,
+            3,
+            5,
+            3,
+            13,
+            6
+          ],
+          "pass_at": {
+            "1": 0.31125,
+            "2": 0.41392857142857137,
+            "4": 0.5145714285714286,
+            "8": 0.61
+          },
+          "entropy": 0.5610402822494507,
+          "kl": 0.23353543877601624,
+          "reward_answer": 0.3112500011920929,
+          "reward_work": 0.26625001430511475,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 100,
+          "n": 800,
+          "at_least_one": 63,
+          "length_sum": 3718,
+          "valid": 792,
+          "correct": 249,
+          "detail": 390,
+          "steps_ok": 100,
+          "correct_with_steps": 78,
+          "right_bad_steps": 50,
+          "revise": 57,
+          "fixed": 11,
+          "damaged": 3,
+          "overflow": 4,
+          "hist": [
+            37,
+            11,
+            10,
+            14,
+            4,
+            8,
+            1,
+            6,
+            9
+          ],
+          "pass_at": {
+            "1": 0.31125,
+            "2": 0.42642857142857143,
+            "4": 0.5429999999999999,
+            "8": 0.63
+          },
+          "entropy": 0.531246542930603,
+          "kl": 0.260718435049057,
+          "reward_answer": 0.3112500011920929,
+          "reward_work": 0.26468750834465027,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 120,
+          "n": 800,
+          "at_least_one": 64,
+          "length_sum": 3636,
+          "valid": 792,
+          "correct": 266,
+          "detail": 362,
+          "steps_ok": 96,
+          "correct_with_steps": 75,
+          "right_bad_steps": 60,
+          "revise": 61,
+          "fixed": 11,
+          "damaged": 4,
+          "overflow": 2,
+          "hist": [
+            36,
+            11,
+            10,
+            10,
+            4,
+            6,
+            10,
+            5,
+            8
+          ],
+          "pass_at": {
+            "1": 0.3325,
+            "2": 0.4496428571428572,
+            "4": 0.5558571428571429,
+            "8": 0.64
+          },
+          "entropy": 0.5342121720314026,
+          "kl": 0.2588983476161957,
+          "reward_answer": 0.33250001072883606,
+          "reward_work": 0.27937498688697815,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 140,
+          "n": 800,
+          "at_least_one": 67,
+          "length_sum": 3724,
+          "valid": 790,
+          "correct": 273,
+          "detail": 388,
+          "steps_ok": 101,
+          "correct_with_steps": 80,
+          "right_bad_steps": 62,
+          "revise": 57,
+          "fixed": 11,
+          "damaged": 6,
+          "overflow": 6,
+          "hist": [
+            33,
+            12,
+            12,
+            6,
+            7,
+            9,
+            8,
+            6,
+            7
+          ],
+          "pass_at": {
+            "1": 0.34125,
+            "2": 0.4667857142857143,
+            "4": 0.579,
+            "8": 0.67
+          },
+          "entropy": 0.5338795185089111,
+          "kl": 0.24875108897686005,
+          "reward_answer": 0.3412500023841858,
+          "reward_work": 0.2874999940395355,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 160,
+          "n": 800,
+          "at_least_one": 63,
+          "length_sum": 3796,
+          "valid": 797,
+          "correct": 282,
+          "detail": 430,
+          "steps_ok": 107,
+          "correct_with_steps": 84,
+          "right_bad_steps": 69,
+          "revise": 46,
+          "fixed": 9,
+          "damaged": 4,
+          "overflow": 2,
+          "hist": [
+            37,
+            12,
+            1,
+            10,
+            9,
+            8,
+            7,
+            8,
+            8
+          ],
+          "pass_at": {
+            "1": 0.3525,
+            "2": 0.4685714285714285,
+            "4": 0.5594285714285714,
+            "8": 0.63
+          },
+          "entropy": 0.4704911708831787,
+          "kl": 0.32548871636390686,
+          "reward_answer": 0.35249999165534973,
+          "reward_work": 0.29781249165534973,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 17,
+      "mode": "work",
+      "history": [
+        {
+          "step": 0,
+          "n": 800,
+          "at_least_one": 83,
+          "length_sum": 4472,
+          "valid": 785,
+          "correct": 188,
+          "detail": 505,
+          "steps_ok": 77,
+          "correct_with_steps": 57,
+          "right_bad_steps": 71,
+          "revise": 245,
+          "fixed": 57,
+          "damaged": 22,
+          "overflow": 10,
+          "hist": [
+            17,
+            29,
+            28,
+            12,
+            7,
+            4,
+            2,
+            1,
+            0
+          ],
+          "pass_at": {
+            "1": 0.235,
+            "2": 0.39964285714285713,
+            "4": 0.6154285714285714,
+            "8": 0.83
+          },
+          "entropy": 0.8277760744094849,
+          "kl": 0.0,
+          "reward_answer": 0.23499999940395355,
+          "reward_work": 0.20031249523162842,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            18,
+            21,
+            24,
+            35,
+            12,
+            33,
+            0
+          ]
+        },
+        {
+          "step": 20,
+          "n": 800,
+          "at_least_one": 74,
+          "length_sum": 5070,
+          "valid": 786,
+          "correct": 217,
+          "detail": 709,
+          "steps_ok": 149,
+          "correct_with_steps": 114,
+          "right_bad_steps": 86,
+          "revise": 239,
+          "fixed": 45,
+          "damaged": 24,
+          "overflow": 9,
+          "hist": [
+            26,
+            20,
+            15,
+            17,
+            9,
+            4,
+            4,
+            4,
+            1
+          ],
+          "pass_at": {
+            "1": 0.27125,
+            "2": 0.4239285714285714,
+            "4": 0.5944285714285714,
+            "8": 0.74
+          },
+          "entropy": 0.6710218787193298,
+          "kl": 0.11429490149021149,
+          "reward_answer": 0.27125000953674316,
+          "reward_work": 0.25,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 40,
+          "n": 800,
+          "at_least_one": 70,
+          "length_sum": 5173,
+          "valid": 786,
+          "correct": 252,
+          "detail": 775,
+          "steps_ok": 185,
+          "correct_with_steps": 133,
+          "right_bad_steps": 116,
+          "revise": 195,
+          "fixed": 36,
+          "damaged": 18,
+          "overflow": 8,
+          "hist": [
+            30,
+            14,
+            13,
+            14,
+            2,
+            12,
+            5,
+            8,
+            2
+          ],
+          "pass_at": {
+            "1": 0.315,
+            "2": 0.45642857142857146,
+            "4": 0.5918571428571429,
+            "8": 0.7
+          },
+          "entropy": 0.5774617791175842,
+          "kl": 0.22315770387649536,
+          "reward_answer": 0.3149999976158142,
+          "reward_work": 0.2940624952316284,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 60,
+          "n": 800,
+          "at_least_one": 68,
+          "length_sum": 5169,
+          "valid": 784,
+          "correct": 263,
+          "detail": 778,
+          "steps_ok": 187,
+          "correct_with_steps": 136,
+          "right_bad_steps": 126,
+          "revise": 180,
+          "fixed": 39,
+          "damaged": 23,
+          "overflow": 11,
+          "hist": [
+            32,
+            15,
+            6,
+            11,
+            8,
+            12,
+            5,
+            7,
+            4
+          ],
+          "pass_at": {
+            "1": 0.32875,
+            "2": 0.4642857142857143,
+            "4": 0.5831428571428572,
+            "8": 0.68
+          },
+          "entropy": 0.5527802109718323,
+          "kl": 0.24469198286533356,
+          "reward_answer": 0.32875001430511475,
+          "reward_work": 0.3050000071525574,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 80,
+          "n": 800,
+          "at_least_one": 65,
+          "length_sum": 5163,
+          "valid": 786,
+          "correct": 277,
+          "detail": 783,
+          "steps_ok": 199,
+          "correct_with_steps": 156,
+          "right_bad_steps": 120,
+          "revise": 176,
+          "fixed": 33,
+          "damaged": 26,
+          "overflow": 7,
+          "hist": [
+            35,
+            11,
+            4,
+            14,
+            5,
+            9,
+            10,
+            5,
+            7
+          ],
+          "pass_at": {
+            "1": 0.34625,
+            "2": 0.47214285714285714,
+            "4": 0.5757142857142857,
+            "8": 0.65
+          },
+          "entropy": 0.5023647546768188,
+          "kl": 0.30483609437942505,
+          "reward_answer": 0.3462499976158142,
+          "reward_work": 0.3218750059604645,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 100,
+          "n": 800,
+          "at_least_one": 66,
+          "length_sum": 5187,
+          "valid": 790,
+          "correct": 288,
+          "detail": 787,
+          "steps_ok": 221,
+          "correct_with_steps": 163,
+          "right_bad_steps": 125,
+          "revise": 193,
+          "fixed": 41,
+          "damaged": 24,
+          "overflow": 4,
+          "hist": [
+            34,
+            12,
+            6,
+            5,
+            11,
+            11,
+            6,
+            6,
+            9
+          ],
+          "pass_at": {
+            "1": 0.36,
+            "2": 0.4825,
+            "4": 0.5820000000000001,
+            "8": 0.66
+          },
+          "entropy": 0.49832114577293396,
+          "kl": 0.3194868564605713,
+          "reward_answer": 0.36000001430511475,
+          "reward_work": 0.33906251192092896,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 120,
+          "n": 800,
+          "at_least_one": 69,
+          "length_sum": 5152,
+          "valid": 786,
+          "correct": 281,
+          "detail": 783,
+          "steps_ok": 229,
+          "correct_with_steps": 167,
+          "right_bad_steps": 114,
+          "revise": 181,
+          "fixed": 38,
+          "damaged": 26,
+          "overflow": 4,
+          "hist": [
+            31,
+            17,
+            3,
+            10,
+            7,
+            11,
+            7,
+            9,
+            5
+          ],
+          "pass_at": {
+            "1": 0.35125,
+            "2": 0.4814285714285714,
+            "4": 0.5904285714285714,
+            "8": 0.69
+          },
+          "entropy": 0.5015037655830383,
+          "kl": 0.29824528098106384,
+          "reward_answer": 0.3512499928474426,
+          "reward_work": 0.33500000834465027,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 140,
+          "n": 800,
+          "at_least_one": 70,
+          "length_sum": 5047,
+          "valid": 788,
+          "correct": 306,
+          "detail": 787,
+          "steps_ok": 200,
+          "correct_with_steps": 161,
+          "right_bad_steps": 145,
+          "revise": 119,
+          "fixed": 37,
+          "damaged": 21,
+          "overflow": 2,
+          "hist": [
+            30,
+            14,
+            6,
+            7,
+            8,
+            8,
+            11,
+            7,
+            9
+          ],
+          "pass_at": {
+            "1": 0.3825,
+            "2": 0.5082142857142857,
+            "4": 0.611,
+            "8": 0.7
+          },
+          "entropy": 0.4538237154483795,
+          "kl": 0.3151147663593292,
+          "reward_answer": 0.3824999928474426,
+          "reward_work": 0.34937500953674316,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        },
+        {
+          "step": 160,
+          "n": 800,
+          "at_least_one": 68,
+          "length_sum": 5082,
+          "valid": 791,
+          "correct": 305,
+          "detail": 790,
+          "steps_ok": 231,
+          "correct_with_steps": 181,
+          "right_bad_steps": 124,
+          "revise": 140,
+          "fixed": 42,
+          "damaged": 28,
+          "overflow": 2,
+          "hist": [
+            32,
+            11,
+            7,
+            8,
+            5,
+            13,
+            6,
+            9,
+            9
+          ],
+          "pass_at": {
+            "1": 0.38125,
+            "2": 0.5046428571428572,
+            "4": 0.6035714285714286,
+            "8": 0.68
+          },
+          "entropy": 0.4436319172382355,
+          "kl": 0.3167528808116913,
+          "reward_answer": 0.3812499940395355,
+          "reward_work": 0.3581250011920929,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            18,
+            35,
+            16,
+            33,
+            16,
+            34,
+            22,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 29,
+      "mode": "outcome",
+      "history": [
+        {
+          "step": 0,
+          "n": 800,
+          "at_least_one": 79,
+          "length_sum": 4703,
+          "valid": 785,
+          "correct": 200,
+          "detail": 560,
+          "steps_ok": 97,
+          "correct_with_steps": 75,
+          "right_bad_steps": 64,
+          "revise": 278,
+          "fixed": 56,
+          "damaged": 27,
+          "overflow": 9,
+          "hist": [
+            21,
+            23,
+            23,
+            17,
+            7,
+            4,
+            3,
+            2,
+            0
+          ],
+          "pass_at": {
+            "1": 0.25,
+            "2": 0.4132142857142857,
+            "4": 0.6125714285714285,
+            "8": 0.79
+          },
+          "entropy": 0.7841018438339233,
+          "kl": 0.0,
+          "reward_answer": 0.25,
+          "reward_work": 0.21781249344348907,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            15,
+            36
+          ]
+        },
+        {
+          "step": 20,
+          "n": 800,
+          "at_least_one": 78,
+          "length_sum": 3711,
+          "valid": 792,
+          "correct": 251,
+          "detail": 338,
+          "steps_ok": 85,
+          "correct_with_steps": 67,
+          "right_bad_steps": 37,
+          "revise": 130,
+          "fixed": 28,
+          "damaged": 17,
+          "overflow": 6,
+          "hist": [
+            22,
+            16,
+            17,
+            15,
+            12,
+            8,
+            4,
+            4,
+            2
+          ],
+          "pass_at": {
+            "1": 0.31375,
+            "2": 0.47964285714285715,
+            "4": 0.6511428571428571,
+            "8": 0.78
+          },
+          "entropy": 0.7137481570243835,
+          "kl": 0.13086456060409546,
+          "reward_answer": 0.3137499988079071,
+          "reward_work": 0.2618750035762787,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            15,
+            36
+          ]
+        },
+        {
+          "step": 40,
+          "n": 800,
+          "at_least_one": 75,
+          "length_sum": 3443,
+          "valid": 794,
+          "correct": 276,
+          "detail": 277,
+          "steps_ok": 68,
+          "correct_with_steps": 52,
+          "right_bad_steps": 37,
+          "revise": 94,
+          "fixed": 17,
+          "damaged": 8,
+          "overflow": 3,
+          "hist": [
+            25,
+            20,
+            6,
+            9,
+            8,
+            14,
+            12,
+            5,
+            1
+          ],
+          "pass_at": {
+            "1": 0.345,
+            "2": 0.49928571428571433,
+            "4": 0.6295714285714286,
+            "8": 0.75
+          },
+          "entropy": 0.6466029286384583,
+          "kl": 0.21095632016658783,
+          "reward_answer": 0.3449999988079071,
+          "reward_work": 0.2800000011920929,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 60,
+          "n": 800,
+          "at_least_one": 74,
+          "length_sum": 3603,
+          "valid": 797,
+          "correct": 272,
+          "detail": 344,
+          "steps_ok": 101,
+          "correct_with_steps": 82,
+          "right_bad_steps": 37,
+          "revise": 78,
+          "fixed": 14,
+          "damaged": 7,
+          "overflow": 3,
+          "hist": [
+            26,
+            15,
+            11,
+            10,
+            9,
+            13,
+            9,
+            6,
+            1
+          ],
+          "pass_at": {
+            "1": 0.34,
+            "2": 0.49642857142857144,
+            "4": 0.633,
+            "8": 0.74
+          },
+          "entropy": 0.620107889175415,
+          "kl": 0.19535307586193085,
+          "reward_answer": 0.3400000035762787,
+          "reward_work": 0.2865625023841858,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 80,
+          "n": 800,
+          "at_least_one": 77,
+          "length_sum": 3753,
+          "valid": 798,
+          "correct": 287,
+          "detail": 401,
+          "steps_ok": 122,
+          "correct_with_steps": 105,
+          "right_bad_steps": 46,
+          "revise": 70,
+          "fixed": 14,
+          "damaged": 3,
+          "overflow": 2,
+          "hist": [
+            23,
+            16,
+            12,
+            11,
+            7,
+            14,
+            6,
+            8,
+            3
+          ],
+          "pass_at": {
+            "1": 0.35875,
+            "2": 0.5142857142857143,
+            "4": 0.6554285714285715,
+            "8": 0.77
+          },
+          "entropy": 0.5818255543708801,
+          "kl": 0.20568950474262238,
+          "reward_answer": 0.35874998569488525,
+          "reward_work": 0.3071874976158142,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 100,
+          "n": 800,
+          "at_least_one": 74,
+          "length_sum": 3954,
+          "valid": 797,
+          "correct": 307,
+          "detail": 467,
+          "steps_ok": 156,
+          "correct_with_steps": 124,
+          "right_bad_steps": 55,
+          "revise": 69,
+          "fixed": 14,
+          "damaged": 2,
+          "overflow": 2,
+          "hist": [
+            26,
+            11,
+            9,
+            12,
+            8,
+            9,
+            13,
+            9,
+            3
+          ],
+          "pass_at": {
+            "1": 0.38375,
+            "2": 0.535,
+            "4": 0.6559999999999999,
+            "8": 0.74
+          },
+          "entropy": 0.5207375288009644,
+          "kl": 0.23577286303043365,
+          "reward_answer": 0.38374999165534973,
+          "reward_work": 0.33656251430511475,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 120,
+          "n": 800,
+          "at_least_one": 74,
+          "length_sum": 4019,
+          "valid": 793,
+          "correct": 308,
+          "detail": 486,
+          "steps_ok": 166,
+          "correct_with_steps": 138,
+          "right_bad_steps": 59,
+          "revise": 65,
+          "fixed": 15,
+          "damaged": 4,
+          "overflow": 4,
+          "hist": [
+            26,
+            9,
+            14,
+            10,
+            9,
+            8,
+            10,
+            7,
+            7
+          ],
+          "pass_at": {
+            "1": 0.385,
+            "2": 0.5303571428571429,
+            "4": 0.6565714285714286,
+            "8": 0.74
+          },
+          "entropy": 0.50655198097229,
+          "kl": 0.24634380638599396,
+          "reward_answer": 0.38499999046325684,
+          "reward_work": 0.34062498807907104,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 140,
+          "n": 800,
+          "at_least_one": 71,
+          "length_sum": 3817,
+          "valid": 793,
+          "correct": 336,
+          "detail": 426,
+          "steps_ok": 153,
+          "correct_with_steps": 134,
+          "right_bad_steps": 59,
+          "revise": 52,
+          "fixed": 13,
+          "damaged": 4,
+          "overflow": 6,
+          "hist": [
+            29,
+            7,
+            8,
+            11,
+            5,
+            8,
+            14,
+            8,
+            10
+          ],
+          "pass_at": {
+            "1": 0.42,
+            "2": 0.5510714285714285,
+            "4": 0.6492857142857144,
+            "8": 0.71
+          },
+          "entropy": 0.47433242201805115,
+          "kl": 0.29740023612976074,
+          "reward_answer": 0.41999998688697815,
+          "reward_work": 0.36281248927116394,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 160,
+          "n": 800,
+          "at_least_one": 73,
+          "length_sum": 3725,
+          "valid": 791,
+          "correct": 307,
+          "detail": 389,
+          "steps_ok": 138,
+          "correct_with_steps": 110,
+          "right_bad_steps": 54,
+          "revise": 57,
+          "fixed": 17,
+          "damaged": 11,
+          "overflow": 8,
+          "hist": [
+            27,
+            11,
+            11,
+            11,
+            8,
+            6,
+            11,
+            7,
+            8
+          ],
+          "pass_at": {
+            "1": 0.38375,
+            "2": 0.5217857142857143,
+            "4": 0.6424285714285715,
+            "8": 0.73
+          },
+          "entropy": 0.46435773372650146,
+          "kl": 0.32961782813072205,
+          "reward_answer": 0.38374999165534973,
+          "reward_work": 0.3309375047683716,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 29,
+      "mode": "work",
+      "history": [
+        {
+          "step": 0,
+          "n": 800,
+          "at_least_one": 79,
+          "length_sum": 4703,
+          "valid": 785,
+          "correct": 200,
+          "detail": 560,
+          "steps_ok": 97,
+          "correct_with_steps": 75,
+          "right_bad_steps": 64,
+          "revise": 278,
+          "fixed": 56,
+          "damaged": 27,
+          "overflow": 9,
+          "hist": [
+            21,
+            23,
+            23,
+            17,
+            7,
+            4,
+            3,
+            2,
+            0
+          ],
+          "pass_at": {
+            "1": 0.25,
+            "2": 0.4132142857142857,
+            "4": 0.6125714285714285,
+            "8": 0.79
+          },
+          "entropy": 0.7841018438339233,
+          "kl": 0.0,
+          "reward_answer": 0.25,
+          "reward_work": 0.21781249344348907,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            15,
+            36
+          ]
+        },
+        {
+          "step": 20,
+          "n": 800,
+          "at_least_one": 82,
+          "length_sum": 5043,
+          "valid": 788,
+          "correct": 256,
+          "detail": 709,
+          "steps_ok": 185,
+          "correct_with_steps": 142,
+          "right_bad_steps": 89,
+          "revise": 231,
+          "fixed": 47,
+          "damaged": 29,
+          "overflow": 9,
+          "hist": [
+            18,
+            21,
+            14,
+            19,
+            9,
+            7,
+            7,
+            3,
+            2
+          ],
+          "pass_at": {
+            "1": 0.32,
+            "2": 0.4903571428571428,
+            "4": 0.6701428571428572,
+            "8": 0.82
+          },
+          "entropy": 0.6475185751914978,
+          "kl": 0.1098143458366394,
+          "reward_answer": 0.3199999928474426,
+          "reward_work": 0.29781249165534973,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            15,
+            36
+          ]
+        },
+        {
+          "step": 40,
+          "n": 800,
+          "at_least_one": 81,
+          "length_sum": 5081,
+          "valid": 790,
+          "correct": 304,
+          "detail": 770,
+          "steps_ok": 218,
+          "correct_with_steps": 182,
+          "right_bad_steps": 112,
+          "revise": 163,
+          "fixed": 30,
+          "damaged": 21,
+          "overflow": 7,
+          "hist": [
+            19,
+            14,
+            13,
+            12,
+            13,
+            10,
+            8,
+            10,
+            1
+          ],
+          "pass_at": {
+            "1": 0.38,
+            "2": 0.5510714285714285,
+            "4": 0.7017142857142857,
+            "8": 0.81
+          },
+          "entropy": 0.5461919903755188,
+          "kl": 0.19427195191383362,
+          "reward_answer": 0.3799999952316284,
+          "reward_work": 0.3531250059604645,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 60,
+          "n": 800,
+          "at_least_one": 82,
+          "length_sum": 5117,
+          "valid": 791,
+          "correct": 310,
+          "detail": 790,
+          "steps_ok": 232,
+          "correct_with_steps": 174,
+          "right_bad_steps": 135,
+          "revise": 154,
+          "fixed": 41,
+          "damaged": 22,
+          "overflow": 6,
+          "hist": [
+            18,
+            15,
+            9,
+            16,
+            14,
+            8,
+            11,
+            5,
+            4
+          ],
+          "pass_at": {
+            "1": 0.3875,
+            "2": 0.5596428571428571,
+            "4": 0.7122857142857143,
+            "8": 0.82
+          },
+          "entropy": 0.5111693739891052,
+          "kl": 0.232187420129776,
+          "reward_answer": 0.38749998807907104,
+          "reward_work": 0.3631249964237213,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 80,
+          "n": 800,
+          "at_least_one": 82,
+          "length_sum": 5045,
+          "valid": 793,
+          "correct": 333,
+          "detail": 792,
+          "steps_ok": 257,
+          "correct_with_steps": 205,
+          "right_bad_steps": 127,
+          "revise": 119,
+          "fixed": 30,
+          "damaged": 12,
+          "overflow": 6,
+          "hist": [
+            18,
+            16,
+            8,
+            11,
+            10,
+            13,
+            11,
+            7,
+            6
+          ],
+          "pass_at": {
+            "1": 0.41625,
+            "2": 0.5785714285714286,
+            "4": 0.7135714285714286,
+            "8": 0.82
+          },
+          "entropy": 0.47507888078689575,
+          "kl": 0.2528055012226105,
+          "reward_answer": 0.41624999046325684,
+          "reward_work": 0.39250001311302185,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 100,
+          "n": 800,
+          "at_least_one": 78,
+          "length_sum": 5070,
+          "valid": 793,
+          "correct": 345,
+          "detail": 792,
+          "steps_ok": 247,
+          "correct_with_steps": 207,
+          "right_bad_steps": 137,
+          "revise": 132,
+          "fixed": 34,
+          "damaged": 14,
+          "overflow": 5,
+          "hist": [
+            22,
+            12,
+            8,
+            8,
+            12,
+            8,
+            10,
+            15,
+            5
+          ],
+          "pass_at": {
+            "1": 0.43125,
+            "2": 0.5807142857142857,
+            "4": 0.6954285714285714,
+            "8": 0.78
+          },
+          "entropy": 0.4353267550468445,
+          "kl": 0.278414785861969,
+          "reward_answer": 0.4312500059604645,
+          "reward_work": 0.40062499046325684,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 120,
+          "n": 800,
+          "at_least_one": 79,
+          "length_sum": 5056,
+          "valid": 796,
+          "correct": 361,
+          "detail": 795,
+          "steps_ok": 252,
+          "correct_with_steps": 213,
+          "right_bad_steps": 147,
+          "revise": 126,
+          "fixed": 36,
+          "damaged": 18,
+          "overflow": 3,
+          "hist": [
+            21,
+            7,
+            11,
+            12,
+            12,
+            8,
+            6,
+            12,
+            11
+          ],
+          "pass_at": {
+            "1": 0.45125,
+            "2": 0.5992857142857143,
+            "4": 0.7211428571428571,
+            "8": 0.79
+          },
+          "entropy": 0.4153924286365509,
+          "kl": 0.30176565051078796,
+          "reward_answer": 0.45124998688697815,
+          "reward_work": 0.41718751192092896,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 140,
+          "n": 800,
+          "at_least_one": 81,
+          "length_sum": 5029,
+          "valid": 791,
+          "correct": 366,
+          "detail": 790,
+          "steps_ok": 253,
+          "correct_with_steps": 216,
+          "right_bad_steps": 149,
+          "revise": 110,
+          "fixed": 36,
+          "damaged": 10,
+          "overflow": 6,
+          "hist": [
+            19,
+            6,
+            12,
+            11,
+            10,
+            15,
+            8,
+            12,
+            7
+          ],
+          "pass_at": {
+            "1": 0.4575,
+            "2": 0.6210714285714286,
+            "4": 0.745,
+            "8": 0.81
+          },
+          "entropy": 0.40496617555618286,
+          "kl": 0.31558507680892944,
+          "reward_answer": 0.45750001072883606,
+          "reward_work": 0.4221875071525574,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 160,
+          "n": 800,
+          "at_least_one": 77,
+          "length_sum": 5101,
+          "valid": 791,
+          "correct": 373,
+          "detail": 791,
+          "steps_ok": 257,
+          "correct_with_steps": 222,
+          "right_bad_steps": 151,
+          "revise": 144,
+          "fixed": 36,
+          "damaged": 26,
+          "overflow": 7,
+          "hist": [
+            23,
+            10,
+            5,
+            8,
+            7,
+            15,
+            8,
+            14,
+            10
+          ],
+          "pass_at": {
+            "1": 0.46625,
+            "2": 0.6057142857142856,
+            "4": 0.7025714285714285,
+            "8": 0.77
+          },
+          "entropy": 0.3791012167930603,
+          "kl": 0.3231680989265442,
+          "reward_answer": 0.4662500023841858,
+          "reward_work": 0.4300000071525574,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            20,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 43,
+      "mode": "outcome",
+      "history": [
+        {
+          "step": 0,
+          "n": 800,
+          "at_least_one": 67,
+          "length_sum": 4522,
+          "valid": 777,
+          "correct": 147,
+          "detail": 509,
+          "steps_ok": 68,
+          "correct_with_steps": 52,
+          "right_bad_steps": 49,
+          "revise": 259,
+          "fixed": 33,
+          "damaged": 25,
+          "overflow": 9,
+          "hist": [
+            33,
+            26,
+            17,
+            13,
+            8,
+            2,
+            1,
+            0,
+            0
+          ],
+          "pass_at": {
+            "1": 0.18375,
+            "2": 0.31785714285714284,
+            "4": 0.49314285714285716,
+            "8": 0.67
+          },
+          "entropy": 0.8311296105384827,
+          "kl": 0.0,
+          "reward_answer": 0.1837500035762787,
+          "reward_work": 0.15906250476837158,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            17,
+            35,
+            8,
+            33,
+            12,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 20,
+          "n": 800,
+          "at_least_one": 65,
+          "length_sum": 4289,
+          "valid": 786,
+          "correct": 232,
+          "detail": 492,
+          "steps_ok": 105,
+          "correct_with_steps": 76,
+          "right_bad_steps": 63,
+          "revise": 180,
+          "fixed": 31,
+          "damaged": 17,
+          "overflow": 6,
+          "hist": [
+            35,
+            15,
+            6,
+            13,
+            8,
+            10,
+            8,
+            4,
+            1
+          ],
+          "pass_at": {
+            "1": 0.29,
+            "2": 0.4282142857142857,
+            "4": 0.5517142857142857,
+            "8": 0.65
+          },
+          "entropy": 0.7263022065162659,
+          "kl": 0.1043902114033699,
+          "reward_answer": 0.28999999165534973,
+          "reward_work": 0.2503125071525574,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            17,
+            35,
+            12,
+            33,
+            12,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 40,
+          "n": 800,
+          "at_least_one": 65,
+          "length_sum": 4050,
+          "valid": 785,
+          "correct": 227,
+          "detail": 440,
+          "steps_ok": 102,
+          "correct_with_steps": 85,
+          "right_bad_steps": 60,
+          "revise": 139,
+          "fixed": 27,
+          "damaged": 18,
+          "overflow": 5,
+          "hist": [
+            35,
+            12,
+            18,
+            8,
+            5,
+            8,
+            6,
+            5,
+            3
+          ],
+          "pass_at": {
+            "1": 0.28375,
+            "2": 0.41357142857142853,
+            "4": 0.545,
+            "8": 0.65
+          },
+          "entropy": 0.688035786151886,
+          "kl": 0.13059647381305695,
+          "reward_answer": 0.2837499976158142,
+          "reward_work": 0.2446874976158142,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 60,
+          "n": 800,
+          "at_least_one": 64,
+          "length_sum": 3964,
+          "valid": 785,
+          "correct": 266,
+          "detail": 423,
+          "steps_ok": 119,
+          "correct_with_steps": 93,
+          "right_bad_steps": 61,
+          "revise": 123,
+          "fixed": 24,
+          "damaged": 16,
+          "overflow": 6,
+          "hist": [
+            36,
+            9,
+            8,
+            9,
+            9,
+            9,
+            10,
+            7,
+            3
+          ],
+          "pass_at": {
+            "1": 0.3325,
+            "2": 0.465,
+            "4": 0.5701428571428572,
+            "8": 0.64
+          },
+          "entropy": 0.6269572377204895,
+          "kl": 0.17292159795761108,
+          "reward_answer": 0.33250001072883606,
+          "reward_work": 0.2865625023841858,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 80,
+          "n": 800,
+          "at_least_one": 61,
+          "length_sum": 3723,
+          "valid": 787,
+          "correct": 249,
+          "detail": 365,
+          "steps_ok": 104,
+          "correct_with_steps": 83,
+          "right_bad_steps": 50,
+          "revise": 92,
+          "fixed": 21,
+          "damaged": 10,
+          "overflow": 6,
+          "hist": [
+            39,
+            10,
+            5,
+            11,
+            10,
+            7,
+            7,
+            9,
+            2
+          ],
+          "pass_at": {
+            "1": 0.31125,
+            "2": 0.4375,
+            "4": 0.54,
+            "8": 0.61
+          },
+          "entropy": 0.596092939376831,
+          "kl": 0.19134731590747833,
+          "reward_answer": 0.3112500011920929,
+          "reward_work": 0.2659375071525574,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 100,
+          "n": 800,
+          "at_least_one": 59,
+          "length_sum": 3781,
+          "valid": 789,
+          "correct": 246,
+          "detail": 385,
+          "steps_ok": 110,
+          "correct_with_steps": 93,
+          "right_bad_steps": 51,
+          "revise": 95,
+          "fixed": 20,
+          "damaged": 11,
+          "overflow": 4,
+          "hist": [
+            41,
+            8,
+            7,
+            8,
+            9,
+            11,
+            7,
+            5,
+            4
+          ],
+          "pass_at": {
+            "1": 0.3075,
+            "2": 0.4303571428571428,
+            "4": 0.528,
+            "8": 0.59
+          },
+          "entropy": 0.5768716335296631,
+          "kl": 0.21322794258594513,
+          "reward_answer": 0.3075000047683716,
+          "reward_work": 0.26499998569488525,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 120,
+          "n": 800,
+          "at_least_one": 63,
+          "length_sum": 3804,
+          "valid": 785,
+          "correct": 256,
+          "detail": 385,
+          "steps_ok": 108,
+          "correct_with_steps": 90,
+          "right_bad_steps": 52,
+          "revise": 99,
+          "fixed": 18,
+          "damaged": 19,
+          "overflow": 7,
+          "hist": [
+            37,
+            8,
+            10,
+            11,
+            8,
+            9,
+            6,
+            6,
+            5
+          ],
+          "pass_at": {
+            "1": 0.32,
+            "2": 0.4482142857142857,
+            "4": 0.5595714285714286,
+            "8": 0.63
+          },
+          "entropy": 0.5563677549362183,
+          "kl": 0.22032462060451508,
+          "reward_answer": 0.3199999928474426,
+          "reward_work": 0.2737500071525574,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 140,
+          "n": 800,
+          "at_least_one": 63,
+          "length_sum": 4013,
+          "valid": 784,
+          "correct": 296,
+          "detail": 447,
+          "steps_ok": 125,
+          "correct_with_steps": 108,
+          "right_bad_steps": 70,
+          "revise": 107,
+          "fixed": 24,
+          "damaged": 11,
+          "overflow": 8,
+          "hist": [
+            37,
+            10,
+            5,
+            6,
+            7,
+            8,
+            9,
+            8,
+            10
+          ],
+          "pass_at": {
+            "1": 0.37,
+            "2": 0.48,
+            "4": 0.564,
+            "8": 0.63
+          },
+          "entropy": 0.5164104700088501,
+          "kl": 0.26964858174324036,
+          "reward_answer": 0.3700000047683716,
+          "reward_work": 0.3165625035762787,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            25,
+            35,
+            16,
+            33,
+            12,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 160,
+          "n": 800,
+          "at_least_one": 60,
+          "length_sum": 3722,
+          "valid": 791,
+          "correct": 289,
+          "detail": 380,
+          "steps_ok": 109,
+          "correct_with_steps": 92,
+          "right_bad_steps": 62,
+          "revise": 73,
+          "fixed": 16,
+          "damaged": 10,
+          "overflow": 5,
+          "hist": [
+            40,
+            6,
+            7,
+            5,
+            5,
+            13,
+            7,
+            9,
+            8
+          ],
+          "pass_at": {
+            "1": 0.36125,
+            "2": 0.4725,
+            "4": 0.5507142857142857,
+            "8": 0.6
+          },
+          "entropy": 0.4882848858833313,
+          "kl": 0.28200769424438477,
+          "reward_answer": 0.36125001311302185,
+          "reward_work": 0.3050000071525574,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            34,
+            20,
+            36
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 43,
+      "mode": "work",
+      "history": [
+        {
+          "step": 0,
+          "n": 800,
+          "at_least_one": 67,
+          "length_sum": 4522,
+          "valid": 777,
+          "correct": 147,
+          "detail": 509,
+          "steps_ok": 68,
+          "correct_with_steps": 52,
+          "right_bad_steps": 49,
+          "revise": 259,
+          "fixed": 33,
+          "damaged": 25,
+          "overflow": 9,
+          "hist": [
+            33,
+            26,
+            17,
+            13,
+            8,
+            2,
+            1,
+            0,
+            0
+          ],
+          "pass_at": {
+            "1": 0.18375,
+            "2": 0.31785714285714284,
+            "4": 0.49314285714285716,
+            "8": 0.67
+          },
+          "entropy": 0.8311296105384827,
+          "kl": 0.0,
+          "reward_answer": 0.1837500035762787,
+          "reward_work": 0.15906250476837158,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            17,
+            35,
+            8,
+            33,
+            12,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 20,
+          "n": 800,
+          "at_least_one": 67,
+          "length_sum": 4954,
+          "valid": 779,
+          "correct": 202,
+          "detail": 670,
+          "steps_ok": 135,
+          "correct_with_steps": 96,
+          "right_bad_steps": 77,
+          "revise": 228,
+          "fixed": 35,
+          "damaged": 27,
+          "overflow": 9,
+          "hist": [
+            33,
+            21,
+            13,
+            11,
+            7,
+            5,
+            5,
+            1,
+            4
+          ],
+          "pass_at": {
+            "1": 0.2525,
+            "2": 0.3814285714285714,
+            "4": 0.5282857142857142,
+            "8": 0.67
+          },
+          "entropy": 0.6920570135116577,
+          "kl": 0.11994518339633942,
+          "reward_answer": 0.2524999976158142,
+          "reward_work": 0.23156249523162842,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            17,
+            35,
+            12,
+            33,
+            12,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 40,
+          "n": 800,
+          "at_least_one": 62,
+          "length_sum": 5030,
+          "valid": 785,
+          "correct": 228,
+          "detail": 736,
+          "steps_ok": 161,
+          "correct_with_steps": 126,
+          "right_bad_steps": 91,
+          "revise": 182,
+          "fixed": 29,
+          "damaged": 22,
+          "overflow": 4,
+          "hist": [
+            38,
+            15,
+            9,
+            4,
+            12,
+            10,
+            2,
+            7,
+            3
+          ],
+          "pass_at": {
+            "1": 0.285,
+            "2": 0.40785714285714286,
+            "4": 0.5211428571428571,
+            "8": 0.62
+          },
+          "entropy": 0.6319447755813599,
+          "kl": 0.17246060073375702,
+          "reward_answer": 0.2849999964237213,
+          "reward_work": 0.2640624940395355,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            17,
+            35,
+            16,
+            33,
+            4,
+            34,
+            20,
+            36
+          ]
+        },
+        {
+          "step": 60,
+          "n": 800,
+          "at_least_one": 64,
+          "length_sum": 5130,
+          "valid": 784,
+          "correct": 263,
+          "detail": 760,
+          "steps_ok": 170,
+          "correct_with_steps": 140,
+          "right_bad_steps": 111,
+          "revise": 195,
+          "fixed": 35,
+          "damaged": 26,
+          "overflow": 5,
+          "hist": [
+            36,
+            11,
+            8,
+            11,
+            4,
+            8,
+            11,
+            7,
+            4
+          ],
+          "pass_at": {
+            "1": 0.32875,
+            "2": 0.4542857142857143,
+            "4": 0.5594285714285714,
+            "8": 0.64
+          },
+          "entropy": 0.5794573426246643,
+          "kl": 0.21403980255126953,
+          "reward_answer": 0.32875001430511475,
+          "reward_work": 0.2996875047683716,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            17,
+            35,
+            12,
+            33,
+            12,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 80,
+          "n": 800,
+          "at_least_one": 65,
+          "length_sum": 5032,
+          "valid": 788,
+          "correct": 275,
+          "detail": 776,
+          "steps_ok": 189,
+          "correct_with_steps": 153,
+          "right_bad_steps": 117,
+          "revise": 129,
+          "fixed": 26,
+          "damaged": 16,
+          "overflow": 4,
+          "hist": [
+            35,
+            14,
+            3,
+            9,
+            7,
+            11,
+            8,
+            7,
+            6
+          ],
+          "pass_at": {
+            "1": 0.34375,
+            "2": 0.46714285714285714,
+            "4": 0.5661428571428572,
+            "8": 0.65
+          },
+          "entropy": 0.5348938703536987,
+          "kl": 0.23162995278835297,
+          "reward_answer": 0.34375,
+          "reward_work": 0.31687501072883606,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            17,
+            35,
+            16,
+            33,
+            4,
+            34,
+            16,
+            36
+          ]
+        },
+        {
+          "step": 100,
+          "n": 800,
+          "at_least_one": 67,
+          "length_sum": 5143,
+          "valid": 782,
+          "correct": 269,
+          "detail": 780,
+          "steps_ok": 186,
+          "correct_with_steps": 155,
+          "right_bad_steps": 113,
+          "revise": 161,
+          "fixed": 30,
+          "damaged": 25,
+          "overflow": 11,
+          "hist": [
+            33,
+            16,
+            7,
+            4,
+            10,
+            10,
+            8,
+            7,
+            5
+          ],
+          "pass_at": {
+            "1": 0.33625,
+            "2": 0.4632142857142857,
+            "4": 0.5707142857142857,
+            "8": 0.67
+          },
+          "entropy": 0.5214876532554626,
+          "kl": 0.26975294947624207,
+          "reward_answer": 0.3362500071525574,
+          "reward_work": 0.31031250953674316,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 120,
+          "n": 800,
+          "at_least_one": 66,
+          "length_sum": 5153,
+          "valid": 785,
+          "correct": 291,
+          "detail": 782,
+          "steps_ok": 202,
+          "correct_with_steps": 167,
+          "right_bad_steps": 123,
+          "revise": 169,
+          "fixed": 31,
+          "damaged": 26,
+          "overflow": 10,
+          "hist": [
+            34,
+            10,
+            6,
+            7,
+            14,
+            8,
+            5,
+            6,
+            10
+          ],
+          "pass_at": {
+            "1": 0.36375,
+            "2": 0.4875,
+            "4": 0.5901428571428571,
+            "8": 0.66
+          },
+          "entropy": 0.5053145289421082,
+          "kl": 0.28615498542785645,
+          "reward_answer": 0.36375001072883606,
+          "reward_work": 0.3359375,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 140,
+          "n": 800,
+          "at_least_one": 66,
+          "length_sum": 5137,
+          "valid": 787,
+          "correct": 312,
+          "detail": 786,
+          "steps_ok": 208,
+          "correct_with_steps": 174,
+          "right_bad_steps": 138,
+          "revise": 158,
+          "fixed": 32,
+          "damaged": 13,
+          "overflow": 9,
+          "hist": [
+            34,
+            12,
+            4,
+            2,
+            5,
+            14,
+            13,
+            10,
+            6
+          ],
+          "pass_at": {
+            "1": 0.39,
+            "2": 0.5110714285714286,
+            "4": 0.5892857142857143,
+            "8": 0.66
+          },
+          "entropy": 0.4596153795719147,
+          "kl": 0.3170468509197235,
+          "reward_answer": 0.38999998569488525,
+          "reward_work": 0.35749998688697815,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        },
+        {
+          "step": 160,
+          "n": 800,
+          "at_least_one": 65,
+          "length_sum": 5053,
+          "valid": 786,
+          "correct": 310,
+          "detail": 785,
+          "steps_ok": 214,
+          "correct_with_steps": 180,
+          "right_bad_steps": 130,
+          "revise": 116,
+          "fixed": 36,
+          "damaged": 9,
+          "overflow": 8,
+          "hist": [
+            35,
+            10,
+            7,
+            4,
+            5,
+            9,
+            11,
+            9,
+            10
+          ],
+          "pass_at": {
+            "1": 0.3875,
+            "2": 0.49892857142857144,
+            "4": 0.5814285714285714,
+            "8": 0.65
+          },
+          "entropy": 0.4551224708557129,
+          "kl": 0.3016860783100128,
+          "reward_answer": 0.38749998807907104,
+          "reward_work": 0.35749998688697815,
+          "first_task": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "first_sample": [
+            12,
+            33,
+            16,
+            34,
+            24,
+            36
+          ]
+        }
+      ]
+    }
+  ]
+}

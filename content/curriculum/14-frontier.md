@@ -117,9 +117,11 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 开放问题
 
 ## 14.5 持续学习、自我改进与记忆 {pace=12}
-> goal: 理解模型如何在部署后继续学习，以及自我改进范式的可能与风险。
-> lab: 在一个小模型上演示灾难性遗忘：顺序微调两个任务，再对比经验回放、LoRA 隔离与权重合并的缓解效果。
-### 持续学习
+> goal: 追踪同一位助手先后学两套计分规则，判断它记住了什么，再设计一道能揭穿错误规则的题。
+> lab: 让一个小网络依次学习两家店的积分，比较回放、重要参数约束、按店切换低秩适配器和权重插值。用两套划分复测遗忘，再为四种候选规则安排测试题。
+> verified: 2026-12-20
+> src: [EWC](https://arxiv.org/abs/1612.00796) · [LoRA](https://arxiv.org/abs/2106.09685) · [任务向量](https://arxiv.org/abs/2212.04089) · [ROME](https://arxiv.org/abs/2202.05262) · [持续预训练](https://arxiv.org/abs/2403.08763) · [间隔回放](https://arxiv.org/abs/2608.17530) · [测试时训练](https://arxiv.org/abs/1909.13231) · [Memory Layers](https://arxiv.org/abs/2412.09764) · [遗忘与回放](https://arxiv.org/abs/2605.26097) · [STaR](https://arxiv.org/abs/2203.14465) · [ReST-EM](https://arxiv.org/abs/2312.06585) · [自我奖励](https://arxiv.org/abs/2401.10020) · [SPIN](https://arxiv.org/abs/2401.01335) · [SPAG](https://arxiv.org/abs/2404.10642) · [Absolute Zero](https://arxiv.org/abs/2505.03335) · [Voyager](https://arxiv.org/abs/2305.16291) · [AI Scientist](https://arxiv.org/abs/2408.06292) · [AI Scientist v2](https://arxiv.org/abs/2504.08066) · [递归训练风险](https://arxiv.org/abs/2305.17493) · [积累与替换](https://arxiv.org/abs/2404.01413) · [出题与解题](https://arxiv.org/abs/1909.12892) · [经验时代](https://storage.googleapis.com/deepmind-media/Era-of-Experience%20/The%20Era%20of%20Experience%20Paper.pdf)
+### 学会新店的积分，还能回老店值班吗
 - 灾难性遗忘与稳定性—可塑性困境 ~12
 - 经验回放与正则化方法（EWC）~12
 - 参数隔离：任务专属 LoRA / 适配器 ~12
@@ -128,7 +130,7 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 持续预训练的遗忘与数据重放 ~12
 - 测试时训练与在线适应 ~15
 - 参数化记忆 vs 外部记忆：Memory Layers ~15
-### 自我改进
+### 谁能出一道让助手改口的题
 - 自我生成数据：STaR、ReST-EM、Self-Play 微调 ~15
 - 自我奖励语言模型 ~12
 - 自我对弈：对抗式 / 博弈式训练（SPIN、SPAG）
@@ -140,9 +142,11 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - AI 自动化 AI 研究：AI Scientist 与研究 Agent ~15
 
 ## 14.6 AI for Science 与推理前沿 {pace=11}
-> goal: 了解大模型在数学、科学与形式化推理上的前沿进展与方法论。
-> lab: 用 Lean 4 + 一个 LLM 证明器，尝试自动证明 10 个基础引理，并分析失败类型。
-### 数学与形式化
+> goal: 用一张积分卡区分报对答案、证明命题、验证建模假设。把同样的检查带到天气、材料、医学和系统优化。
+> lab: 用本地 0.5B 代码模型从十种策略里为十道引理挑选证明，逐次交 Lean 4 检查。对照固定顺序和失败后的补证，区分策略选择和验证器的贡献。
+> verified: 2026-12-20
+> src: [MATH](https://arxiv.org/abs/2103.03874) · [AIME](https://maa.org/maa-invitational-competitions/) · [Lean 策略](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/) · [Isabelle](https://isabelle.in.tum.de/) · [Rocq](https://rocq-prover.org/about) · [AlphaProof](https://deepmind.google/blog/ai-solves-imo-problems-at-silver-medal-level/) · [DeepSeek-Prover-V2](https://arxiv.org/abs/2504.21801) · [Kimina-Prover](https://arxiv.org/abs/2504.11354) · [Seed-Prover](https://arxiv.org/abs/2507.23726) · [Seed-Prover 1.5](https://arxiv.org/abs/2512.17260) · [形式化语义评估](https://arxiv.org/abs/2608.29270) · [AlphaGeometry](https://deepmind.google/blog/alphageometry-an-olympiad-level-ai-system-for-geometry/) · [FunSearch](https://deepmind.google/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/) · [AlphaEvolve](https://deepmind.google/blog/alphaevolve-a-gemini-powered-coding-agent-for-designing-advanced-algorithms/) · [证明评分](https://arxiv.org/abs/2610.36767) · [答案与验证](https://arxiv.org/abs/2612.02543) · [AlphaFold 2](https://pubmed.ncbi.nlm.nih.gov/34265844/) · [AlphaFold 3](https://pubmed.ncbi.nlm.nih.gov/38718835/) · [ESMFold](https://pubmed.ncbi.nlm.nih.gov/36927031/) · [GNoME](https://deepmind.google/blog/millions-of-new-materials-discovered-with-deep-learning/) · [分子性质预测](https://arxiv.org/abs/1904.01561) · [FourCastNet](https://arxiv.org/abs/2202.11214) · [Pangu-Weather](https://pubmed.ncbi.nlm.nih.gov/37407823/) · [GraphCast](https://arxiv.org/abs/2212.12794) · [医疗评估](https://www.who.int/publications/i/item/9789240084759) · [文献综述评测](https://arxiv.org/abs/2608.21374) · [自驱动实验室](https://www.nature.com/articles/s44160-026-01053-0) · [AlphaChip](https://deepmind.google/blog/how-alphachip-transformed-computer-chip-design/) · [Qwen 量化权重](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF)
+### 一百张收据能证明所有情况吗
 - 数学推理的评测与饱和：MATH → AIME → 竞赛 ~12
 - 形式化证明：Lean 4、Isabelle、Coq 基础 ~15
 - LLM + 证明助手：AlphaProof、DeepSeek-Prover、Kimina-Prover、Seed-Prover ~20
@@ -150,7 +154,7 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 几何：AlphaGeometry
 - 数学发现：FunSearch、AlphaEvolve ~15
 - 非形式化证明的自动评审
-### 科学与工程
+### 没有标准答案时，谁来验收预测
 - 蛋白质结构：AlphaFold 2 / 3 与基础模型 ~15
 - 蛋白语言模型：ESM
 - 材料与化学：GNoME、分子生成与性质预测
