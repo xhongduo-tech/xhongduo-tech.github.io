@@ -35,25 +35,27 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 产品层：置信度展示、人工复核
 
 ## 13.2 越狱、提示注入与安全防御 {pace=12}
-> goal: 理解攻击面与防御纵深，能为 LLM 应用做威胁建模与红队测试。
-> lab: 为一个带工具的 Agent 做威胁建模（STRIDE 风格），设计 20 个攻击用例，并实施分层防御后复测。
-### 攻击
+> goal: 区分回答错误、操作提议和真实记账，画出资料与授权的边界，知道每一层检查可以挡住什么。
+> lab: 对虚构的查书与留书助手做 STRIDE 威胁建模。用 20 条应拦截记录和 10 条正常记录，离线对比三版工具策略，复核误放、误拦与测试边界。
+> verified: 2026-12-19
+> src: [STRIDE](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats) · [风险与防护综述](https://arxiv.org/abs/2407.04295) · [长上下文研究](https://www.anthropic.com/research/many-shot-jailbreaking) · [提示注入](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) · [过度授权](https://genai.owasp.org/llm2026/llm032026-excessive-agency/) · [MCP 注解](https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/) · [条件行为](https://arxiv.org/abs/2401.05566) · [Llama Guard 3](https://huggingface.co/meta-llama/Llama-Guard-3-8B) · [ShieldGemma](https://ai.google.dev/gemma/docs/shieldgemma) · [两端联合检查](https://www.anthropic.com/research/next-generation-constitutional-classifiers) · [指令层级](https://openai.com/index/the-instruction-hierarchy/) · [Spotlighting](https://arxiv.org/abs/2403.14720) · [CaMeL](https://arxiv.org/abs/2503.18813) · [控制协议的假设](https://arxiv.org/abs/2612.23265) · [HarmBench](https://arxiv.org/abs/2402.04249) · [StrongREJECT](https://arxiv.org/abs/2402.10260) · [AgentDojo](https://arxiv.org/abs/2406.13352) · [任务完成与安全后果](https://arxiv.org/abs/2610.23254) · [离线检查](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/check_book_13_2.py)
+### 读者只问库存，谁批准了留书
 - 威胁模型：用户、开发者、第三方内容、供应链 ~12
-- 越狱（jailbreak）的类型：角色扮演、编码混淆、多轮渐进、少样本 ~15
+- 越狱（jailbreak）风险分类：角色扮演、编码混淆、多轮渐进、少样本 ~15
 - 对抗后缀：GCG 与可迁移攻击 ~15
-- 自动红队：PAIR、TAP、AutoDAN
+- 自动红队研究的评测口径：PAIR、TAP、AutoDAN
 - Many-shot Jailbreaking
-- 多语言与低资源语言绕过
+- 多语言与低资源语言的保护差异
 - 提示注入：直接 vs 间接 ~15
 - 间接提示注入：网页、邮件、文档、工具返回内容 ~15
-- 数据窃取与外泄通道（Markdown 图片、链接）
-- 工具滥用与权限提升（confused deputy）
-- 提示词泄漏与系统提示词提取
+- Markdown 图片与链接的外发风险控制
+- 工具权限与混淆代理人（confused deputy）
+- 系统提示词暴露的风险与保密边界
 - 多模态攻击：图像中的指令、对抗扰动
 - 供应链攻击：恶意模型权重、pickle、MCP 工具投毒 ~12
 - 数据投毒与后门：训练阶段攻击 ~15
 - 休眠智能体（Sleeper Agents）~12
-### 防御
+### 二十条该停的请求，十条该办的事
 - 安全后训练：拒答训练与对抗训练 ~12
 - 输入 / 输出过滤：Llama Guard、ShieldGemma、分类器 ~12
 - Constitutional Classifiers
@@ -68,9 +70,11 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 评测：HarmBench、StrongREJECT、AgentDojo ~12
 
 ## 13.3 对齐理论与方法 {pace=12}
-> goal: 理解对齐问题的定义、主要方法及其局限，包括可扩展监督与欺骗性对齐等前沿问题。
-> lab: 阅读并复述 Constitutional AI 与 Deliberative Alignment 的流程，设计一份你自己的「宪法」并用它做自我批评修订实验。
-### 问题定义
+> goal: 用读者意图、确认和执行记录分别评估两位助手，区分监督信号、实际行为与关于动机的假设。
+> lab: 用自己的店规重做二十四题自评与改写对照，说明它与两种规范训练的区别。再为二十次咨询设计两次人工抽查，估算漏检机会。
+> verified: 2026-12-19
+> src: [目标错误泛化](https://arxiv.org/abs/2210.01790) · [HHH](https://arxiv.org/abs/2502.06059) · [InstructGPT](https://arxiv.org/abs/2203.02155) · [DPO](https://arxiv.org/abs/2305.18290) · [Constitutional AI](https://arxiv.org/abs/2212.08073) · [Deliberative Alignment](https://openai.com/index/deliberative-alignment/) · [Model Spec](https://model-spec.openai.com/2026-08-18.html) · [递归奖励建模](https://arxiv.org/abs/1811.07871) · [辩论监督](https://arxiv.org/abs/2605.27483) · [弱到强泛化](https://arxiv.org/abs/2312.09390) · [过程监督](https://arxiv.org/abs/2305.20050) · [表示工程](https://arxiv.org/abs/2310.01405) · [偏好控制](https://arxiv.org/abs/2402.19085) · [二十四题回放](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/13-3) · [评测意识](https://arxiv.org/abs/2603.03824) · [对齐伪装](https://arxiv.org/abs/2412.14093) · [VALET](https://arxiv.org/abs/2611.03650) · [奖励博弈](https://arxiv.org/abs/2609.28614) · [推理忠实性](https://arxiv.org/abs/2505.05410) · [可监控性](https://arxiv.org/abs/2612.03862) · [企业模拟](https://www.anthropic.com/research/agentic-misalignment) · [SysAdmin](https://arxiv.org/abs/2607.18239) · [AI Control](https://arxiv.org/abs/2312.06942) · [ORBIT](https://arxiv.org/abs/2609.33102) · [国际 AI 安全报告](https://arxiv.org/abs/2602.21012) · [专家分歧调查](https://arxiv.org/abs/2502.14870)
+### 办了十二张单，为什么只得十六分
 - 对齐：让 AI 的行为符合人类意图与价值 ~12
 - 外部对齐与内部对齐 ~15
 - 规格博弈（specification gaming）与奖励黑客案例
@@ -79,7 +83,7 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - HHH：有益、诚实、无害的权衡
 - 价值多元与「谁的偏好」
 - 对齐的层次：模型行为、系统、社会
-### 方法
+### 给助手一份店规，再让它批评自己
 - RLHF / DPO 作为对齐基线
 - Constitutional AI 与 RLAIF ~15
 - Deliberative Alignment：让模型学会读取安全规范并推理 ~15
@@ -90,7 +94,7 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 红队 + 对抗训练
 - 机制层面的对齐：表示工程、激活操控（RepE）~12
 - 个性化对齐与可调节的偏好
-### 前沿风险
+### 提前通知抽查，合规的证据还够吗
 - 欺骗性对齐与评测意识 ~15
 - 对齐伪装（alignment faking）实证 ~15
 - 奖励篡改与测试环境利用

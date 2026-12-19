@@ -1,0 +1,29 @@
+# 2.1 词频命令与单机计数实验
+
+从本目录开始，使用 Python 3.12。输入按空白切分，保留标点，调用 `casefold` 合并大小写，次数并列时先出现的词优先。中文连续文字不会自动分词。命令将 JSON 结果写到标准输出，`--log` 另把摘要写到标准错误。显式 `-k` 优先，其次环境变量 `BOOK_K`，默认取三项。数量须为正整数。
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+book-count orders.txt -k 2
+python -m pytest -q
+python -m mypy src tests
+ruff check src tests measure.py
+ruff format --check src tests measure.py
+python -m build --wheel
+python3.12 -m venv .verify
+.verify/bin/python -m pip install --no-index dist/book_count_lab-0.1.0-py3-none-any.whl
+.verify/bin/book-count orders.txt -k 2
+```
+
+2026 年 12 月 19 日在两个新建环境验证。可编辑安装与独立 wheel 安装都输出 `[["再版", 3], ["初版", 2]]`，13 项测试通过。实测采用 CPython 3.12.16、pytest 9.2.0、mypy 2.5.0、Ruff 0.17.8 和 build 1.6.1。打包不包含样例文件，安装后仍需提供输入路径。没有发布到包索引。
+
+另一个程序 `measure.py` 只用标准库。它对每组数据先检查两个完整结果相等，再计时五次，最后单独测一次内存。`measurements.json` 是本机 ARM64 macOS 的原始记录。输入已驻留在内存，测量不含分词和读盘。`tracemalloc` 统计这段时间内被跟踪的分配峰值。不同机器的耗时会变化。
+
+```bash
+python measure.py
+python -m cProfile -s cumulative measure.py
+```
+
+在[下一章](../2-2/)可看到相同的计算怎样影响 Linux 的进程监控。

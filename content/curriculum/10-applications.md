@@ -81,15 +81,17 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 审计日志
 
 ## 10.3 检索增强生成 RAG {pace=12}
-> goal: 设计、实现并评估一个生产级 RAG 系统，理解每个环节的失败模式。
-> lab: 在一个 1 万篇文档的语料上搭建 RAG：分块 → 嵌入 → 混合检索 → 重排 → 生成，并用 RAGAS 风格指标评估各环节的贡献。
-### 基础架构
+> goal: 给需要核对门店规定的助手建库，从一份通知追踪到最终引用。能够逐步判明错在原件、版本、检索、重排还是回答。
+> verified: 2026-12-19
+> src: [早期的 RAG 论文](https://arxiv.org/abs/2005.11401) · [MinerU](https://github.com/opendatalab/MinerU) · [Docling 的输入格式表](https://docling-project.github.io/docling/usage/supported_formats/) · [Unstructured 的文档切分接口](https://docs.unstructured.io/open-source/core-functionality/partitioning) · [2026 年一项跨领域分块研究](https://arxiv.org/abs/2603.06976) · [Doc2Query](https://arxiv.org/abs/1904.08375) · [上下文检索](https://www.anthropic.com/research/contextual-retrieval) · [ColPali](https://arxiv.org/abs/2407.01449) · [Lucene 的 BM25 说明](https://lucene.apache.org/core/10_3_1/core/org/apache/lucene/search/similarities/BM25Similarity.html) · [双塔检索](https://arxiv.org/abs/2004.04906) · [BGE-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5) · [一份量化 ONNX 转换](https://huggingface.co/Xenova/bge-small-zh-v1.5/tree/75c43b069aac4d136ba6bc1122f995fedcfd2781) · [实际服务也允许设置它](https://www.elastic.co/docs/reference/elasticsearch/rest-apis/reciprocal-rank-fusion) · [退一步提问](https://arxiv.org/abs/2310.06117) · [HyDE](https://arxiv.org/abs/2212.10496) · [交叉编码器](https://arxiv.org/abs/1901.04085) · [ColBERT](https://arxiv.org/abs/2004.12832) · [RankGPT 的研究](https://arxiv.org/abs/2304.09542) · [最大边际相关性（MMR）](https://www.cs.cmu.edu/afs/cs/Web/People/jgc/publication/MMR_DiversityBased_Reranking_SIGIR_1998.pdf) · [GraphRAG](https://arxiv.org/abs/2404.16130) · [RAPTOR](https://arxiv.org/abs/2401.18059) · [IRCoT](https://arxiv.org/abs/2212.10509) · [2026 年对多跳证据遗漏的研究](https://arxiv.org/abs/2610.21184) · [实际交给本地模型的三份材料](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-3/cpu.json) · [长上下文中的位置研究](https://arxiv.org/abs/2307.03172) · [LLMLingua](https://arxiv.org/abs/2310.05736) · [带引用生成的评估研究](https://arxiv.org/abs/2305.14627) · [HopRefusalBench](https://arxiv.org/abs/2608.01358) · [Self-RAG](https://arxiv.org/abs/2310.11511) · [CRAG](https://arxiv.org/abs/2401.15884) · [ReAct](https://arxiv.org/abs/2210.03629) · [Ragas 的上下文精确度说明](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_precision/) · [Ragas 的忠实度说明](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/) · [TruLens](https://www.trulens.org/getting_started/core_concepts/rag_triad/) · [ARES](https://arxiv.org/abs/2311.09476) · [按租户组织向量资料的说明](https://qdrant.tech/documentation/guides/multiple-partitions/) · [脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_3.py)
+> lab: 在一万份合成门店通知上重放两万段中文嵌入、BM25、混合检索与重排，复算 232 次本地生成。按问题分开统计召回、来源、小时数与拒答，和固定格式直接取数做对照。
+### 同一家书店，为什么有两种保留时限
 - RAG 解决的问题：知识时效、私域数据、可溯源、减少幻觉 ~12
 - RAG vs 微调 vs 长上下文：选型 ~15
 - 离线索引与在线检索的流水线 ~12
 - 朴素 RAG 的局限
 - 常见失败模式：检索不到、检索错、生成不忠实、上下文冗余
-### 数据与索引
+### 把原件整理成可以查证的片段
 - 文档解析：PDF / HTML / Word / PPT / 表格 / 图片 ~15
 - 版面分析与 OCR：MinerU、Docling、Unstructured
 - 分块策略：固定长度、重叠、按结构、语义分块 ~15
@@ -100,7 +102,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - Contextual Retrieval：给块补充上下文 ~12
 - 增量更新与删除一致性
 - 多模态文档索引
-### 检索
+### 按字词和含义各找二十条
 - 稀疏检索：BM25 原理 ~15
 - 稠密检索：双塔与相似度（余弦、内积）
 - 混合检索与 RRF 融合 ~12
@@ -113,7 +115,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 图检索：GraphRAG、知识图谱增强 ~15
 - 递归检索与 RAPTOR 树状摘要
 - 多跳问答与迭代检索（IRCoT）
-### 生成
+### 让答案里的数字能追到原文
 - 上下文组装：排序、压缩、引用标注 ~12
 - 位置偏置与「迷失在中间」~12
 - 上下文压缩与摘要
@@ -122,7 +124,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 拒答：检索不足时承认不知道
 - Self-RAG、CRAG：自适应检索与自检 ~15
 - Agentic RAG：把检索当工具 ~12
-### 评估与优化
+### 找到了正确规定，读者就能拿到正确答案吗
 - 检索评估：Recall@k、MRR、nDCG
 - 生成评估：忠实度、答案相关性、上下文精确度
 - RAGAS、TruLens、ARES 等工具 ~12
@@ -133,9 +135,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 企业级：权限控制与多租户隔离 ~12
 
 ## 10.4 嵌入模型与向量数据库 {pace=11}
-> goal: 理解文本嵌入模型的训练方法与向量检索的索引原理，并能做选型与调优。
-> lab: 在 100 万向量上对比 Flat、IVF-PQ、HNSW 的召回率—延迟—内存曲线，并选出适合的参数。
-### 嵌入模型
+> goal: 从通知训练一份向量，分清表示和近似搜索各漏掉哪些近邻。核算更新、副本与存储费用。
+> verified: 2026-12-19
+> src: [InfoNCE](https://arxiv.org/abs/1807.03748) · [Sentence-BERT](https://arxiv.org/abs/1908.10084) · [ANCE](https://arxiv.org/abs/2007.00808) · [指令式嵌入](https://arxiv.org/abs/2212.09741) · [E5-Mistral](https://huggingface.co/intfloat/e5-mistral-7b-instruct) · [NV-Embed-v2](https://huggingface.co/nvidia/NV-Embed-v2) · [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) · [E5 的训练工作](https://arxiv.org/abs/2401.00368) · [NV-Embed](https://arxiv.org/abs/2405.17428) · [Qwen3 Embedding](https://arxiv.org/abs/2506.05176) · [2026 年的 Giga-Embeddings](https://arxiv.org/abs/2608.23806) · [Matryoshka 表示学习](https://arxiv.org/abs/2205.13147) · [BGE-M3](https://arxiv.org/abs/2402.03216) · [SPLADE](https://arxiv.org/abs/2107.05720) · [ColBERT](https://arxiv.org/abs/2004.12832) · [ColPali](https://arxiv.org/abs/2407.01449) · [MTEB](https://arxiv.org/abs/2210.07316) · [C-MTEB](https://arxiv.org/abs/2309.07597) · [MMTEB](https://arxiv.org/abs/2502.13595) · [四十题对照记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-4/embedding.txt) · [Faiss 的 Flat 索引](https://github.com/facebookresearch/faiss/wiki/Faiss-indexes) · [HNSW 原论文](https://arxiv.org/abs/1603.09320) · [DiskANN 论文](https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html) · [ScaNN 的研究](https://research.google/pubs/accelerating-large-scale-inference-with-anisotropic-vector-quantization/) · [SPANN](https://arxiv.org/abs/2111.08566) · [Qdrant 的索引说明](https://qdrant.tech/documentation/concepts/indexing/) · [Faiss 选型说明](https://github.com/facebookresearch/faiss/wiki/Guidelines-to-choose-an-index) · [Annoy](https://github.com/spotify/annoy) · [hnswlib](https://github.com/nmslib/hnswlib) · [pgvector](https://github.com/pgvector/pgvector) · [Milvus](https://milvus.io/docs/consistency.md) · [Weaviate](https://docs.weaviate.io/weaviate/search/hybrid) · [Pinecone](https://docs.pinecone.io/guides/data/check-data-freshness) · [Elasticsearch](https://www.elastic.co/docs/reference/query-languages/query-dsl/query-dsl-knn-query) · [OpenSearch](https://docs.opensearch.org/latest/vector-search/filter-search-knn/index/) · [原始记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-4/cpu.json) · [实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_4.py)
+> lab: 对照 40 道书店问题的截短与量化，再用百万条合成向量实测 Flat、IVF、IVF-PQ、HNSW 的召回率、延迟与内存，按两套限制做选择。
+### 嵌入模型怎样把课本和教材放到一起
 - 句向量的训练：对比学习与 InfoNCE ~15
 - Sentence-BERT 与双塔结构
 - 难负例挖掘
@@ -148,7 +152,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 评测：MTEB / C-MTEB ~12
 - 领域微调嵌入模型
 - 嵌入的量化：int8 / 二值化
-### 向量检索
+### 向量检索少读一些资料，会漏掉谁
 - 精确 kNN 的代价
 - 近似最近邻（ANN）的权衡：召回—速度—内存
 - IVF：倒排 + 聚类 ~12
@@ -159,7 +163,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 过滤检索与预过滤 / 后过滤 ~12
 - 混合检索中的标量索引
 - 索引构建与增量更新
-### 系统与选型
+### 向量数据库的选型、更新与实测
 - Faiss、Annoy、hnswlib 等库
 - Milvus、Qdrant、Weaviate、Pinecone、Elasticsearch / OpenSearch、pgvector
 - 向量库选型维度：规模、过滤、混合检索、托管、成本 ~12
@@ -169,9 +173,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 评估向量检索：recall@k vs QPS
 
 ## 10.5 智能体 Agent {pace=13}
-> goal: 理解 Agent 的循环、规划、记忆与工具使用，能构建并评估一个可靠的单 Agent 系统。
-> lab: 不依赖框架，用 200 行代码实现一个 ReAct 风格 Agent（搜索 + 代码执行工具），并设计 10 个任务评估其成功率与失败类型。
-### 基本概念
+> goal: 让助手在查单、查通知、计算和报告之间选择下一步，分开检验计划、工具、运行边界和回答依据。
+> verified: 2026-12-19
+> src: [Anthropic 对两种组织方式的说明](https://www.anthropic.com/engineering/building-effective-agents) · [ReAct 论文](https://arxiv.org/abs/2210.03629) · [Plan-and-Solve](https://arxiv.org/abs/2305.04091) · [思维树（ToT）](https://arxiv.org/abs/2305.10601) · [LATS](https://arxiv.org/abs/2310.04406) · [Reflexion](https://arxiv.org/abs/2303.11366) · [DeepSeek-R1 论文](https://arxiv.org/abs/2501.12948) · [Docker 资源限制说明](https://docs.docker.com/engine/containers/resource_constraints/) · [Playwright 的定位器](https://playwright.dev/docs/locators) · [无障碍快照](https://playwright.dev/docs/aria-snapshots) · [Computer Use 的交互方式](https://www.anthropic.com/news/3-5-models-and-computer-use) · [工具设计实践](https://www.anthropic.com/engineering/writing-tools-for-agents) · [SWE-agent 的研究](https://arxiv.org/abs/2405.15793) · [LangGraph 的中断示例](https://docs.langchain.com/oss/python/langgraph/interrupts) · [持久化文档](https://docs.langchain.com/oss/python/langgraph/persistence) · [课堂轨迹](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-5/cpu.json) · [完整脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_5.py) · [SWE-bench](https://www.swebench.com/) · [2026 年对 Verified 的复查](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) · [Mind2Web](https://arxiv.org/abs/2306.06070) · [WebArena](https://arxiv.org/abs/2307.13854) · [OSWorld](https://arxiv.org/abs/2404.07972) · [τ-bench](https://arxiv.org/abs/2406.12045) · [τ²-bench](https://arxiv.org/abs/2506.07982) · [GAIA](https://arxiv.org/abs/2311.12983) · [BrowseComp](https://arxiv.org/abs/2504.12516) · [AgentBench](https://arxiv.org/abs/2308.03688) · [Terminal-Bench](https://www.tbench.ai/) · [Cybench](https://arxiv.org/abs/2408.08926) · [智能体评测实践](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+> lab: 在 200 行以内实现只读的 ReAct 式循环，用固定快照查找资料、执行受限整数减法。重放十道题，比较固定流程与三种本地模型方案，找出失败在哪一步。
+### 谁来决定下一步
 - Agent 的定义：LLM + 工具 + 循环 + 目标 ~12
 - 感知—思考—行动循环 ~12
 - 工作流（workflow）与 Agent 的区别：预定义路径 vs 模型自主 ~15
@@ -179,7 +185,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - Agent 的组成：模型、指令、工具、记忆、护栏
 - 单 Agent 与多 Agent
 - 自主程度的光谱
-### 规划与推理
+### 计划碰上空白时怎么办
 - ReAct：交替推理与行动 ~15
 - Plan-and-Execute：先规划后执行
 - 任务分解与子目标
@@ -188,7 +194,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - Reflexion：从失败中反思
 - 推理模型作为 Agent 的大脑 ~12
 - 自我验证与终止条件
-### 工具与环境
+### 让助手看清工具的返回值
 - 工具类型：搜索、代码执行、数据库、API、文件系统、浏览器 ~12
 - 代码执行沙箱：安全隔离与资源限制 ~15
 - 浏览器 Agent：DOM / 无障碍树 / 截图 ~15
@@ -198,7 +204,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 工具错误信息的设计：让 Agent 能自我纠正
 - 长耗时工具与异步回调
 - Agent-Computer Interface（ACI）设计 ~12
-### 可靠性
+### 给智能体设限，重放十次决定
 - 复合错误：步骤增多成功率指数衰减 ~12
 - 循环与死锁检测
 - 预算控制：步数、token、时间、成本
@@ -207,7 +213,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 可恢复执行：状态持久化与断点续跑
 - 可观测性：轨迹记录、回放与调试 ~12
 - 评测：成功率、步数、成本、轨迹质量
-### Agent 评测与基准
+### 怎样挑一张能考出问题的试卷
 - SWE-bench / SWE-bench Verified
 - WebArena、OSWorld、Mind2Web
 - τ-bench：工具—Agent—用户 交互
@@ -216,19 +222,21 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 评测的陷阱：环境不稳定、奖励漏洞、可复现性
 
 ## 10.6 工具协议与 Agent 生态 {pace=11}
-> goal: 理解 MCP 等协议如何标准化工具接入，并能开发一个 MCP Server。
-> lab: 开发一个 MCP Server（暴露 3 个工具与 1 个资源），接入支持 MCP 的客户端并完成一次端到端调用。
-### MCP
+> goal: 让两个本地进程通过 MCP 互通。分辨跨店委托、工具调用、项目说明和运行框架各负责什么，检查权限与返回值。
+> verified: 2026-12-19
+> src: [模型上下文协议（MCP）](https://modelcontextprotocol.io/specification/2026-07-28) · [2026-07-28 修订](https://modelcontextprotocol.io/specification/2026-07-28/changelog) · [标准输入输出（stdio）](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) · [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) · [JSON-RPC 消息](https://modelcontextprotocol.io/specification/2026-07-28/basic) · [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) · [2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) · [配套单文件程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/mcp_book_10_6.py) · [官方 Python SDK 2.4.0](https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0) · [官方 SDK 目录](https://modelcontextprotocol.io/docs/sdk) · [官方安全实践](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) · [按需发现工具的实例](https://www.anthropic.com/engineering/advanced-tool-use) · [A2A 的核心概念](https://a2a-protocol.org/latest/topics/key-concepts/) · [A2A 规范](https://a2a-protocol.org/latest/specification/) · [OpenAPI 规范](https://spec.openapis.org/oas/latest.html) · [AGENTS.md](https://agents.md/) · [Agent Skills 格式](https://agentskills.io/specification) · [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) · [OpenAI Agents SDK](https://openai.github.io/openai-agents-python/) · [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) · [Google ADK](https://github.com/google/adk-docs/blob/main/docs/agents/workflow-agents/sequential-agents.md) · [Playwright](https://playwright.dev/docs/locators) · [Browser Use](https://docs.browser-use.com/introduction) · [E2B](https://e2b.dev/docs) · [Daytona](https://www.daytona.io/docs/en/) · [Modal Sandboxes](https://modal.com/docs/guide/sandboxes) · [AP2 规范](https://github.com/google-agentic-commerce/AP2/blob/main/docs/ap2/specification.md)
+> lab: 用官方 Python SDK 开发 MCP 服务，公开三个只读工具与一份资源，接入客户端核对两张回执并拒收越界时刻。
+### 让三个只读工具通过 MCP 接通
 - MCP 要解决的问题：N×M 集成 → N+M ~12
 - 架构：Host、Client、Server ~12
 - 能力：Tools、Resources、Prompts、Sampling、Roots
 - 传输：stdio 与 Streamable HTTP
-- JSON-RPC 消息与生命周期（initialize、capabilities）~12
+- JSON-RPC 消息与版本协商（旧版 initialize、新版逐请求能力与 server/discover）~12
 - 授权：OAuth 2.1 流程
 - 开发 MCP Server：官方 SDK（Python / TypeScript）~15
 - 安全：工具投毒、权限、沙箱、用户确认 ~15
 - 工具过多时的上下文开销与按需加载
-### 其他协议与标准
+### 请另一家店办事，还缺哪些约定
 - A2A：Agent 之间的协作协议 ~12
 - OpenAPI 与工具描述标准
 - AGENTS.md 与项目级指令约定

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "book-count-lab"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "第 2.1 章的词频统计练习"
+
+[project.scripts]
+book-count = "book_count.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest", "mypy", "ruff", "build"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true

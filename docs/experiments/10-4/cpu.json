@@ -1,0 +1,174 @@
+{
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "faiss": "1.16.1",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "cpu": "arm64",
+    "threads": 1,
+    "n": 1000000,
+    "d": 32,
+    "q": 512,
+    "k": 10,
+    "repeats": 3
+  },
+  "results": {
+    "Flat": {
+      "init_train_s": 0.0,
+      "add_s": 0.015,
+      "build_peak_mib": 452.06,
+      "file_bytes": 128000045,
+      "preload_peak_mib": 45.98,
+      "settings": [
+        {
+          "knob": 0,
+          "hits": 5120,
+          "recall": 1.0,
+          "p50_ms": 1.64233,
+          "p95_ms": 1.80971,
+          "qps": 597.5,
+          "elapsed_s": 2.5707248
+        }
+      ],
+      "search_peak_mib": 173.14
+    },
+    "IVF": {
+      "init_train_s": 0.443,
+      "add_s": 0.589,
+      "build_peak_mib": 430.28,
+      "file_bytes": 136139403,
+      "preload_peak_mib": 46.14,
+      "settings": [
+        {
+          "knob": 1,
+          "hits": 3340,
+          "recall": 0.652344,
+          "p50_ms": 0.00592,
+          "p95_ms": 0.00692,
+          "qps": 158880.8,
+          "elapsed_s": 0.0096676
+        },
+        {
+          "knob": 4,
+          "hits": 4096,
+          "recall": 0.8,
+          "p50_ms": 0.01225,
+          "p95_ms": 0.01417,
+          "qps": 79007.3,
+          "elapsed_s": 0.0194413
+        },
+        {
+          "knob": 16,
+          "hits": 4717,
+          "recall": 0.921289,
+          "p50_ms": 0.03704,
+          "p95_ms": 0.04217,
+          "qps": 26422.5,
+          "elapsed_s": 0.0581323
+        },
+        {
+          "knob": 64,
+          "hits": 5043,
+          "recall": 0.984961,
+          "p50_ms": 0.13196,
+          "p95_ms": 0.14792,
+          "qps": 7448.2,
+          "elapsed_s": 0.2062245
+        }
+      ],
+      "search_peak_mib": 190.28
+    },
+    "IVF-PQ": {
+      "init_train_s": 0.722,
+      "add_s": 4.388,
+      "build_peak_mib": 241.78,
+      "file_bytes": 16172212,
+      "preload_peak_mib": 46.25,
+      "settings": [
+        {
+          "knob": 1,
+          "hits": 2145,
+          "recall": 0.418945,
+          "p50_ms": 0.00846,
+          "p95_ms": 0.0095,
+          "qps": 113632.9,
+          "elapsed_s": 0.0135172
+        },
+        {
+          "knob": 4,
+          "hits": 2581,
+          "recall": 0.504102,
+          "p50_ms": 0.01477,
+          "p95_ms": 0.0165,
+          "qps": 66263.4,
+          "elapsed_s": 0.0231802
+        },
+        {
+          "knob": 16,
+          "hits": 2826,
+          "recall": 0.551953,
+          "p50_ms": 0.03912,
+          "p95_ms": 0.04254,
+          "qps": 25301.2,
+          "elapsed_s": 0.0607086
+        },
+        {
+          "knob": 64,
+          "hits": 2877,
+          "recall": 0.561914,
+          "p50_ms": 0.13656,
+          "p95_ms": 0.144,
+          "qps": 7294.1,
+          "elapsed_s": 0.2105826
+        }
+      ],
+      "search_peak_mib": 77.17
+    },
+    "HNSW": {
+      "init_train_s": 0.0,
+      "add_s": 37.471,
+      "build_peak_mib": 736.7,
+      "file_bytes": 272258362,
+      "preload_peak_mib": 46.16,
+      "settings": [
+        {
+          "knob": 16,
+          "hits": 4766,
+          "recall": 0.930859,
+          "p50_ms": 0.00983,
+          "p95_ms": 0.01633,
+          "qps": 93965.5,
+          "elapsed_s": 0.0163464
+        },
+        {
+          "knob": 32,
+          "hits": 5029,
+          "recall": 0.982227,
+          "p50_ms": 0.01454,
+          "p95_ms": 0.02162,
+          "qps": 64501.2,
+          "elapsed_s": 0.0238135
+        },
+        {
+          "knob": 64,
+          "hits": 5084,
+          "recall": 0.992969,
+          "p50_ms": 0.02725,
+          "p95_ms": 0.0375,
+          "qps": 34966.7,
+          "elapsed_s": 0.0439275
+        },
+        {
+          "knob": 128,
+          "hits": 5097,
+          "recall": 0.995508,
+          "p50_ms": 0.05883,
+          "p95_ms": 0.07646,
+          "qps": 16455.2,
+          "elapsed_s": 0.0933443
+        }
+      ],
+      "search_peak_mib": 311.5
+    }
+  }
+}

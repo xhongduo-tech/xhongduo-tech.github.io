@@ -67,36 +67,36 @@ subtitle: 数据、目标、缩放、稳定性与评估 —— 把一个 base mo
 - 把报告变成可执行的清单：从报告提炼自己的实验计划
 
 ## 6.11 2026 模型图谱：谁在做什么 {pace=9}
-> goal: 对 2025–2026 年主要模型家族建立一张"谁发布了什么、技术特点是什么、开放程度如何"的心智地图，并知道去哪里核对最新版本。
-> lab: 做一张表：10 个模型家族 × （总参 / 激活参数 / 上下文 / 注意力路线 / 是否开放权重 / 一手资料链接），每格都注明来源与日期。
-> verified: 2026-12-07
-> src: AI Model Timeline（2019 起的发布时间线） · Reading Open-Weight Recipes: A Lab-by-Lab Atlas of 2025–26 Model Reports · 各厂商模型卡与技术报告
-### 方法论：怎么读"模型图谱"
-- 型号命名在变：同一家族常有 Pro / Flash / Mini 等多个尺寸与推理模式
-- 闭源模型只能比较能力与价格，开放模型才能比较架构与配方
-- 名称、日期、数字多源自第三方整理，使用前回到一手来源核对
-- 发布节奏：主要实验室约每 2–4 个月一次大版本，小版本更频繁
-### 闭源前沿家族（只能读系统卡）
-- OpenAI：GPT-5 之后的 GPT-6 代际与多个尺寸 / 推理档位
-- Anthropic：Claude 5 代际（Opus / Sonnet 与更大的预览档），强调 agent 与长程任务
-- Google DeepMind：Gemini 4 代际（按尺寸分档），Genie 4 世界模型
-- xAI、Meta（Muse 系列等）与 Microsoft（MAI 系列）的自研前沿模型
-- 闭源模型的共同点：推理时可调"思考强度"，并提供长上下文与工具使用
-- 价格与速度作为产品维度：每百万 token 价格、首 token 延迟、吞吐
-### 开放权重家族
-- DeepSeek：V3.2（引入 DSA）→ V4（CSA / HCA / mHC / Muon，百万上下文）→ V4.1
-- Moonshot Kimi：K2 → K2.5 → K2.6 → K3（KDA 混合，约 2.8T 总参）
-- 阿里 Qwen：Qwen3 → Qwen3.5（原生多模态）→ Qwen3.8（Gated DeltaNet 混合，约 2.4T 总参）
-- 智谱 GLM：GLM-5 系列（采用 DSA，强调 agent 与长程工程任务）
-- MiniMax：M2.x → M3（稀疏注意力，原生多模态）
-- 小米 MiMo、阶跃 Step、蚂蚁 Ling / Ring 系列：各自的混合注意力与 RL 路线
-- NVIDIA Nemotron 3 / 3.5：Mamba-Transformer 混合 MoE + NVFP4 预训练，开放数据与配方
-- Mistral：Large / Medium / Ministral 系列，稠密与 MoE 并存
-- Google Gemma 4：稠密与 MoE 并存的开放小中型模型
-- Thinking Machines（Inkling）、AI2（Olmo 3）：不同风格的开放尝试
-- 多家实验室共享的"配方"：MoE + 混合注意力 + Muon + 中期训练 + 大规模 RL
-### 趋势性观察
-- 开源与闭源的差距：主要集中在最长程的 agent 任务与最前沿的推理，而不是单轮问答
-- 参数规模：总参进入万亿级，但激活参数仍在百亿级
-- 评测与产品的脱节：基准分数相近的模型在真实工作流里体验可能差别很大
-- 模型"停服"风险：产品级模型会下线（如 Sora），依赖单一闭源模型要有迁移预案
+> goal: 从型号、日期、服务说明和固定版本文件核对各家训练与部署声明，分清公开数字和仍需实测的能力。
+> lab: 查验 13 个模型家族的规模、激活、注意力、许可与位置配置。再用同一批订单计算两条路径的交付成本。
+> verified: 2026-12-19
+> src: [DeepSeek 接口更新日志](https://api-docs.deepseek.com/updates/) · [V4 的两款权重](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) · [MAI Thinking 1 公告](https://microsoft.ai/news/introducing-mai-thinking-1/) · [Olmo 3 的 7B 基座](https://huggingface.co/allenai/Olmo-3-1025-7B) · [Qwen3.8 大版的模型卡](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B) · [GPT‑6 系列公告](https://openai.com/index/gpt-6-astra/) · [GPT‑6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) · [GPT‑6.3 Astra 接口说明](https://developers.openai.com/api/docs/models/gpt-6.3-astra) · [Claude Sonnet 5](https://www.anthropic.com/news/claude-sonnet-5) · [Opus 5.5](https://www.anthropic.com/claude-opus-5-5) · [Fable 5.2 和 Mythos 5.2 说明](https://www.anthropic.com/claude-fable-and-mythos-5-2) · [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) · [Genie 4](https://deepmind.google/blog/genie-4-a-new-generation-of-world-simulation/) · [Grok 4.1 卡](https://data.x.ai/2025-11-17-grok-4-1-model-card.pdf) · [Grok 1.6T 训练材料摘要](https://media.x.ai/v1/website/public-summary-of-training-content-for-grok-1.6t-aeab7182.pdf) · [Muse 产品公告](https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/) · [DeepSeek V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/314113f8a7dadb388215396ba5fbee2c610a04d6/README.md) · [DeepSeek-V4.1-Flash 配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/314113f8a7dadb388215396ba5fbee2c610a04d6/config.json) · [Kimi K3](https://huggingface.co/moonshotai/Kimi-K3/blob/0352df43ab9ad7b90c37b473adbcdda2d4a7a66b/README.md) · [Kimi-K3 配置](https://huggingface.co/moonshotai/Kimi-K3/raw/0352df43ab9ad7b90c37b473adbcdda2d4a7a66b/config.json) · [Qwen3.8 2.4T](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/blob/4f885e51d6bbfee5866446d56d3f96f336c39723/README.md) · [Qwen3.8-2.4T-A95B 配置](https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B/raw/4f885e51d6bbfee5866446d56d3f96f336c39723/config.json) · [GLM-5](https://huggingface.co/zai-org/GLM-5/blob/c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2/README.md) · [GLM-5 配置](https://huggingface.co/zai-org/GLM-5/raw/c183ef8c61faee82855eca1ed9bb3a9a7ce3b0b2/config.json) · [MiniMax M3](https://huggingface.co/MiniMaxAI/MiniMax-M3/blob/8f11016727d9e05be3ca12d45ce8ad88ccb2bafe/README.md) · [MiniMax-M3 配置](https://huggingface.co/MiniMaxAI/MiniMax-M3/raw/8f11016727d9e05be3ca12d45ce8ad88ccb2bafe/config.json) · [MiMo V2-Flash](https://huggingface.co/XiaomiMiMo/MiMo-V2-Flash/blob/7bcd25152243a37043045e8196144c8b65e11494/README.md) · [MiMo-V2-Flash 配置](https://huggingface.co/XiaomiMiMo/MiMo-V2-Flash/raw/7bcd25152243a37043045e8196144c8b65e11494/config.json) · [Step 3.5 Flash](https://huggingface.co/stepfun-ai/Step-3.5-Flash/blob/ab446a3de5e171ea341227e24bb1f090e1b771f7/README.md) · [Step-3.5-Flash 配置](https://huggingface.co/stepfun-ai/Step-3.5-Flash/raw/ab446a3de5e171ea341227e24bb1f090e1b771f7/config.json) · [Ling 3.0 Flash](https://huggingface.co/inclusionAI/Ling-3.0-flash/blob/fcc60a52b34c69c6271d0ac8a8cb0815020b6a43/README.md) · [Ling-3.0-flash 配置](https://huggingface.co/inclusionAI/Ling-3.0-flash/raw/fcc60a52b34c69c6271d0ac8a8cb0815020b6a43/config.json) · [Nemotron 3 Super](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/2dc98e2afe4face0e4ce40972a915c45368bd34a/README.md) · [NVIDIA-Nemotron-3-Super-120B-A12B-BF16 配置](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/raw/2dc98e2afe4face0e4ce40972a915c45368bd34a/config.json) · [Mistral Large 3](https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512/blob/51330c9da67945183568346369a07be224e5e1b0/README.md) · [Mistral-Large-3-675B-Instruct-2512 配置](https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512/raw/51330c9da67945183568346369a07be224e5e1b0/params.json) · [Gemma 4 26B A4B](https://huggingface.co/google/gemma-4-26B-A4B-it/blob/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/README.md) · [gemma-4-26B-A4B-it 配置](https://huggingface.co/google/gemma-4-26B-A4B-it/raw/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/config.json) · [Inkling](https://huggingface.co/thinkingmachines/Inkling/blob/828496eeae4c243ff1a22f7f28ff83694f2f7bc9/README.md) · [Inkling 配置](https://huggingface.co/thinkingmachines/Inkling/raw/828496eeae4c243ff1a22f7f28ff83694f2f7bc9/config.json) · [Olmo 3 7B](https://huggingface.co/allenai/Olmo-3-1025-7B/blob/a81bae42db3975be1671e27b9c9a56da1a9f980f/README.md) · [Olmo-3-1025-7B 配置](https://huggingface.co/allenai/Olmo-3-1025-7B/raw/a81bae42db3975be1671e27b9c9a56da1a9f980f/config.json) · [V3.2](https://huggingface.co/deepseek-ai/DeepSeek-V3.2) · [V4](https://arxiv.org/abs/2606.19348) · [Kimi K2](https://arxiv.org/abs/2507.20534) · [K2.5](https://huggingface.co/moonshotai/Kimi-K2.5) · [K2.6](https://huggingface.co/moonshotai/Kimi-K2.6) · [月之暗面的研究日历](https://www.moonshot.ai/) · [2025-04-29 发布的 Qwen3](https://qwenlm.github.io/blog/qwen3/) · [Qwen3.5 的视觉语言权重](https://huggingface.co/Qwen/Qwen3.5-397B-A17B) · [阿里云 2026-08-03 的 Max 公告](https://www.alibabacloud.com/en/press-room/alibaba-unveils-qwen3-8-max) · [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) · [智谱 2026-02-12 的 GLM-5 介绍](https://z.ai/blog/glm-5) · [后续 GLM-5.2 的试验设置](https://z.ai/blog/glm-5.2) · [MiniMax 于 2026-06-01 发布 M3](https://www.minimax.io/blog/minimax-m3) · [小米 2025-12-16 介绍的 MiMo-V2-Flash](https://mimo.xiaomi.com/mimo-v2-flash) · [阶跃 2026-02-12 更新的 Step 3.5 Flash 说明](https://static.stepfun.com/blog/step-3.5-flash/) · [Ring 2.6 的说明](https://huggingface.co/inclusionAI/Ring-2.6-1T) · [2026-10-15 的 Nemotron 3.5 Super VL](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16) · [2025-12-02 的发布记录](https://docs.mistral.ai/resources/release-notes/2025-12-02-mistral-large-3-and-ministral-3-release) · [系列介绍](https://mistral.ai/news/mistral-3/) · [2026-04-28 的 Medium 3.5](https://docs.mistral.ai/resources/release-notes/2026-04-28-mistral-medium-3-5-release) · [Google 在 2026-04-02 公布的 Gemma 4](https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/) · [Thinking Machines 在 2026-07-15 发布的 Inkling](https://thinkingmachines.ai/news/introducing-inkling/) · [Ai2 的 Olmo 3 报告，2025-12-15 首次提交、2026-04-14 修订](https://arxiv.org/abs/2512.13961) · [OpenAI 的接口退役表](https://developers.openai.com/api/docs/deprecations)
+### 一个接口名能认出模型吗
+- 型号、接口别名和推理档位的区别
+- 调用权限、下载权重与复现训练各需要什么
+- 固定仓库版本并读取真实文本配置
+- 在更新日志里区分换代、后端更新与复测时机
+### 读服务公告，算一张长单的费用
+- OpenAI 的 GPT-6 系列与 6.3 Astra 的输入、输出、推理预算
+- Claude Sonnet、Opus 和 Fable、Mythos 的产品差别
+- Google Gemini 4 Neon 与 Genie 4 世界模型的不同任务
+- Grok、Meta Muse 与 Microsoft MAI 的披露范围
+- 在思考档位、工具、时限与费用约束下公平试用
+- 每百万片段费用、长文门槛、首字等待和吞吐
+### 十三份权重，哪份值得试装
+- 十三份权重对照，DeepSeek 从 DSA、CSA 和 HCA 到 V4.1-Flash 的 CSA2
+- Kimi K2、K2.5、K2.6 到 K3 的混合注意力与残差
+- Qwen3、3.5 到 3.8 的多模态能力、门控 DeltaNet 和版本差异
+- GLM-5 的稀疏注意力与多步工具评测条件
+- MiniMax 从 M2 系列到 M3 的稀疏注意力和多模态训练
+- MiMo、Step、Ling 与 Ring 的不同混合方式及异步强化学习
+- Nemotron 3 与 3.5 的 Mamba 混合结构、NVFP4、开放数据与实际启动长度
+- Mistral Large、Medium、Ministral 的稠密和混合专家版本
+- Gemma 4 的稠密版、混合专家版与容量筛选
+- Thinking Machines Inkling 与 Ai2 Olmo 3 公开的训练证据
+- 怎样核实 MoE、混合注意力、Muon、中期训练与强化学习是否一起使用
+### 答对八次，能交付几次
+- 控制工具与材料再比较直接答题、长文查找和连续行动
+- 总量、激活绝对量与激活比例
+- 同分条件下按证据、时限和成本验收
+- 从 Sora 接口的退役通知设计替代试验与回退

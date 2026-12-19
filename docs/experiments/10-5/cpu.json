@@ -1,0 +1,930 @@
+{
+  "policy": [
+    {
+      "case": [
+        "订单",
+        "R7",
+        23,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 0,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "相减",
+          "value": -23,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "已过",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        23,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 24,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "相减",
+          "value": 1,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "未过",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 24,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "相减",
+          "value": 0,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R9",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 48,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "相减",
+          "value": 1,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "未过",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R10",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": "没有期限",
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R11",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": "缺记录",
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        47,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": 24,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "相减",
+          "value": -23,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "已过",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "店规",
+        "总店",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": 48,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "相减",
+          "value": 1,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "未过",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": 24,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "相减",
+          "value": 0,
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "店规",
+        "北店",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": "缺记录",
+          "tokens": 0,
+          "ms": 0.0
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 0,
+          "ms": 0.0
+        }
+      ],
+      "status": "通过"
+    }
+  ],
+  "model": [
+    {
+      "case": [
+        "订单",
+        "R7",
+        23,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 142,
+          "ms": 213.33
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        23,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 142,
+          "ms": 203.96
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 142,
+          "ms": 203.29
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R9",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 142,
+          "ms": 203.86
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R10",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 143,
+          "ms": 200.94
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R11",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 143,
+          "ms": 199.05
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        47,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 145,
+          "ms": 212.96
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "店规",
+        "总店",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 144,
+          "ms": 208.23
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 145,
+          "ms": 206.65
+        }
+      ],
+      "status": "未查先答"
+    },
+    {
+      "case": [
+        "店规",
+        "北店",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 144,
+          "ms": 212.66
+        }
+      ],
+      "status": "未查先答"
+    }
+  ],
+  "guided": [
+    {
+      "case": [
+        "订单",
+        "R7",
+        23,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 0,
+          "tokens": 142,
+          "ms": 203.78
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 148,
+          "ms": 201.11
+        }
+      ],
+      "status": "未算先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        23,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 24,
+          "tokens": 142,
+          "ms": 204.89
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 149,
+          "ms": 201.8
+        }
+      ],
+      "status": "未算先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 24,
+          "tokens": 142,
+          "ms": 207.44
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 149,
+          "ms": 205.81
+        }
+      ],
+      "status": "未算先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R9",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 48,
+          "tokens": 142,
+          "ms": 206.39
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 149,
+          "ms": 206.06
+        }
+      ],
+      "status": "未算先答"
+    },
+    {
+      "case": [
+        "订单",
+        "R10",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": "没有期限",
+          "tokens": 143,
+          "ms": 206.68
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 150,
+          "ms": 203.73
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R11",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": "缺记录",
+          "tokens": 143,
+          "ms": 203.71
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 150,
+          "ms": 203.03
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        47,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": null,
+          "tokens": 145,
+          "ms": 214.73
+        }
+      ],
+      "status": "查错表"
+    },
+    {
+      "case": [
+        "店规",
+        "总店",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": null,
+          "tokens": 144,
+          "ms": 213.76
+        }
+      ],
+      "status": "查错表"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": null,
+          "tokens": 145,
+          "ms": 208.29
+        }
+      ],
+      "status": "查错表"
+    },
+    {
+      "case": [
+        "店规",
+        "北店",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": null,
+          "tokens": 144,
+          "ms": 213.23
+        }
+      ],
+      "status": "查错表"
+    }
+  ],
+  "shown": [
+    {
+      "case": [
+        "订单",
+        "R7",
+        23,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 0,
+          "tokens": 65,
+          "ms": 150.11
+        },
+        {
+          "action": "相减",
+          "value": -23,
+          "tokens": 81,
+          "ms": 169.11
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 70,
+          "ms": 151.64
+        }
+      ],
+      "status": "答错"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        23,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 24,
+          "tokens": 65,
+          "ms": 149.84
+        },
+        {
+          "action": "相减",
+          "value": 1,
+          "tokens": 82,
+          "ms": 168.96
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 68,
+          "ms": 154.04
+        }
+      ],
+      "status": "答错"
+    },
+    {
+      "case": [
+        "订单",
+        "R8",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 24,
+          "tokens": 65,
+          "ms": 152.49
+        },
+        {
+          "action": "相减",
+          "value": 0,
+          "tokens": 82,
+          "ms": 166.94
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 68,
+          "ms": 155.18
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R9",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": 48,
+          "tokens": 65,
+          "ms": 152.66
+        },
+        {
+          "action": "相减",
+          "value": 1,
+          "tokens": 82,
+          "ms": 167.51
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 68,
+          "ms": 151.57
+        }
+      ],
+      "status": "答错"
+    },
+    {
+      "case": [
+        "订单",
+        "R10",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": "没有期限",
+          "tokens": 65,
+          "ms": 148.69
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 82,
+          "ms": 164.55
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "订单",
+        "R11",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查单",
+          "value": "缺记录",
+          "tokens": 65,
+          "ms": 150.56
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 87,
+          "ms": 256.18
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        47,
+        "已过"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": 24,
+          "tokens": 66,
+          "ms": 153.05
+        },
+        {
+          "action": "相减",
+          "value": -23,
+          "tokens": 82,
+          "ms": 164.03
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 70,
+          "ms": 152.26
+        }
+      ],
+      "status": "答错"
+    },
+    {
+      "case": [
+        "店规",
+        "总店",
+        47,
+        "未过"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": 48,
+          "tokens": 66,
+          "ms": 148.98
+        },
+        {
+          "action": "相减",
+          "value": 1,
+          "tokens": 82,
+          "ms": 162.45
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 68,
+          "ms": 151.53
+        }
+      ],
+      "status": "答错"
+    },
+    {
+      "case": [
+        "店规",
+        "校内店",
+        24,
+        "临界"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": 24,
+          "tokens": 66,
+          "ms": 152.4
+        },
+        {
+          "action": "相减",
+          "value": 0,
+          "tokens": 82,
+          "ms": 165.99
+        },
+        {
+          "action": "临界",
+          "value": null,
+          "tokens": 68,
+          "ms": 149.87
+        }
+      ],
+      "status": "通过"
+    },
+    {
+      "case": [
+        "店规",
+        "北店",
+        23,
+        "待核"
+      ],
+      "trace": [
+        {
+          "action": "查规",
+          "value": "缺记录",
+          "tokens": 66,
+          "ms": 149.18
+        },
+        {
+          "action": "待核",
+          "value": null,
+          "tokens": 87,
+          "ms": 227.11
+        }
+      ],
+      "status": "通过"
+    }
+  ]
+}

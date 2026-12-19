@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 410" style="min-width:0" role="img" aria-label="两段流水线处理四个微批。GPipe 与 1F1B 都用十拍，甲段同时保留的激活分别最多四份与两份。">
+<text x="104" y="35" class="tc" style="font-size:26px">1</text>
+<text x="169" y="35" class="tc" style="font-size:26px">2</text>
+<text x="234" y="35" class="tc" style="font-size:26px">3</text>
+<text x="299" y="35" class="tc" style="font-size:26px">4</text>
+<text x="364" y="35" class="tc" style="font-size:26px">5</text>
+<text x="429" y="35" class="tc" style="font-size:26px">6</text>
+<text x="494" y="35" class="tc" style="font-size:26px">7</text>
+<text x="559" y="35" class="tc" style="font-size:26px">8</text>
+<text x="624" y="35" class="tc" style="font-size:26px">9</text>
+<text x="689" y="35" class="tc" style="font-size:26px">10</text>
+<text x="34" y="35" class="tc" style="font-size:26px">拍</text>
+<text x="135" y="77" class="tc" style="font-size:29px">GPipe</text>
+<text x="503" y="77" class="tc" style="font-size:27px">最多保留    甲 4 份    乙 4 份</text>
+<text x="34" y="131" class="tc" style="font-size:29px">甲</text>
+<rect x="74" y="95" width="60" height="53" rx="6" class="cb"/>
+<text x="104" y="131" class="tc" style="font-size:29px">F1</text>
+<rect x="139" y="95" width="60" height="53" rx="6" class="cb"/>
+<text x="169" y="131" class="tc" style="font-size:29px">F2</text>
+<rect x="204" y="95" width="60" height="53" rx="6" class="cb"/>
+<text x="234" y="131" class="tc" style="font-size:29px">F3</text>
+<rect x="269" y="95" width="60" height="53" rx="6" class="cb"/>
+<text x="299" y="131" class="tc" style="font-size:29px">F4</text>
+<rect x="334" y="95" width="60" height="53" rx="6" class="c0"/>
+<text x="364" y="131" class="tc" style="font-size:29px">·</text>
+<rect x="399" y="95" width="60" height="53" rx="6" class="c0"/>
+<text x="429" y="131" class="tc" style="font-size:29px">·</text>
+<rect x="464" y="95" width="60" height="53" rx="6" class="cw"/>
+<text x="494" y="131" class="tc" style="font-size:29px">B4</text>
+<rect x="529" y="95" width="60" height="53" rx="6" class="cw"/>
+<text x="559" y="131" class="tc" style="font-size:29px">B3</text>
+<rect x="594" y="95" width="60" height="53" rx="6" class="cw"/>
+<text x="624" y="131" class="tc" style="font-size:29px">B2</text>
+<rect x="659" y="95" width="60" height="53" rx="6" class="cw"/>
+<text x="689" y="131" class="tc" style="font-size:29px">B1</text>
+<text x="34" y="191" class="tc" style="font-size:29px">乙</text>
+<rect x="74" y="155" width="60" height="53" rx="6" class="c0"/>
+<text x="104" y="191" class="tc" style="font-size:29px">·</text>
+<rect x="139" y="155" width="60" height="53" rx="6" class="cb"/>
+<text x="169" y="191" class="tc" style="font-size:29px">F1</text>
+<rect x="204" y="155" width="60" height="53" rx="6" class="cb"/>
+<text x="234" y="191" class="tc" style="font-size:29px">F2</text>
+<rect x="269" y="155" width="60" height="53" rx="6" class="cb"/>
+<text x="299" y="191" class="tc" style="font-size:29px">F3</text>
+<rect x="334" y="155" width="60" height="53" rx="6" class="cb"/>
+<text x="364" y="191" class="tc" style="font-size:29px">F4</text>
+<rect x="399" y="155" width="60" height="53" rx="6" class="cw"/>
+<text x="429" y="191" class="tc" style="font-size:29px">B4</text>
+<rect x="464" y="155" width="60" height="53" rx="6" class="cw"/>
+<text x="494" y="191" class="tc" style="font-size:29px">B3</text>
+<rect x="529" y="155" width="60" height="53" rx="6" class="cw"/>
+<text x="559" y="191" class="tc" style="font-size:29px">B2</text>
+<rect x="594" y="155" width="60" height="53" rx="6" class="cw"/>
+<text x="624" y="191" class="tc" style="font-size:29px">B1</text>
+<rect x="659" y="155" width="60" height="53" rx="6" class="c0"/>
+<text x="689" y="191" class="tc" style="font-size:29px">·</text>
+<text x="135" y="262" class="tc" style="font-size:29px">1F1B</text>
+<text x="503" y="262" class="tc" style="font-size:27px">最多保留    甲 2 份    乙 1 份</text>
+<text x="34" y="316" class="tc" style="font-size:29px">甲</text>
+<rect x="74" y="280" width="60" height="53" rx="6" class="cb"/>
+<text x="104" y="316" class="tc" style="font-size:29px">F1</text>
+<rect x="139" y="280" width="60" height="53" rx="6" class="cb"/>
+<text x="169" y="316" class="tc" style="font-size:29px">F2</text>
+<rect x="204" y="280" width="60" height="53" rx="6" class="c0"/>
+<text x="234" y="316" class="tc" style="font-size:29px">·</text>
+<rect x="269" y="280" width="60" height="53" rx="6" class="cw"/>
+<text x="299" y="316" class="tc" style="font-size:29px">B1</text>
+<rect x="334" y="280" width="60" height="53" rx="6" class="cb"/>
+<text x="364" y="316" class="tc" style="font-size:29px">F3</text>
+<rect x="399" y="280" width="60" height="53" rx="6" class="cw"/>
+<text x="429" y="316" class="tc" style="font-size:29px">B2</text>
+<rect x="464" y="280" width="60" height="53" rx="6" class="cb"/>
+<text x="494" y="316" class="tc" style="font-size:29px">F4</text>
+<rect x="529" y="280" width="60" height="53" rx="6" class="cw"/>
+<text x="559" y="316" class="tc" style="font-size:29px">B3</text>
+<rect x="594" y="280" width="60" height="53" rx="6" class="c0"/>
+<text x="624" y="316" class="tc" style="font-size:29px">·</text>
+<rect x="659" y="280" width="60" height="53" rx="6" class="cw"/>
+<text x="689" y="316" class="tc" style="font-size:29px">B4</text>
+<text x="34" y="376" class="tc" style="font-size:29px">乙</text>
+<rect x="74" y="340" width="60" height="53" rx="6" class="c0"/>
+<text x="104" y="376" class="tc" style="font-size:29px">·</text>
+<rect x="139" y="340" width="60" height="53" rx="6" class="cb"/>
+<text x="169" y="376" class="tc" style="font-size:29px">F1</text>
+<rect x="204" y="340" width="60" height="53" rx="6" class="cw"/>
+<text x="234" y="376" class="tc" style="font-size:29px">B1</text>
+<rect x="269" y="340" width="60" height="53" rx="6" class="cb"/>
+<text x="299" y="376" class="tc" style="font-size:29px">F2</text>
+<rect x="334" y="340" width="60" height="53" rx="6" class="cw"/>
+<text x="364" y="376" class="tc" style="font-size:29px">B2</text>
+<rect x="399" y="340" width="60" height="53" rx="6" class="cb"/>
+<text x="429" y="376" class="tc" style="font-size:29px">F3</text>
+<rect x="464" y="340" width="60" height="53" rx="6" class="cw"/>
+<text x="494" y="376" class="tc" style="font-size:29px">B3</text>
+<rect x="529" y="340" width="60" height="53" rx="6" class="cb"/>
+<text x="559" y="376" class="tc" style="font-size:29px">F4</text>
+<rect x="594" y="340" width="60" height="53" rx="6" class="cw"/>
+<text x="624" y="376" class="tc" style="font-size:29px">B4</text>
+<rect x="659" y="340" width="60" height="53" rx="6" class="c0"/>
+<text x="689" y="376" class="tc" style="font-size:29px">·</text>
+</svg>

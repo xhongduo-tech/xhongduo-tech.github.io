@@ -70,70 +70,76 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - 数值监控，区分新归零、饱和越界和非有限值
 
 ## 7.3 数据并行与 ZeRO / FSDP {pace=13}
-> goal: 理解数据并行如何扩展，以及 ZeRO / FSDP 如何按阶段切分状态来省显存。
-> lab: 用 torch.distributed 手写一个 DDP（All-Reduce 梯度），再用 FSDP 训练一个超出单卡显存的模型并对比。
-### 数据并行
+> goal: 核对分店梯度怎样合并，推算分片前后的常驻状态、每步通信与展开一层时的限制。
+> lab: 本地启动两个进程，手写梯度同步，再用 DDP 与 FSDP2 对照三次更新、核对分片和存档恢复。按 7B 订单另算超出单卡容量时的通信。
+> verified: 2026-12-19
+> src: [PyTorch 的 DDP](https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html) · [DDP 设计说明](https://docs.pytorch.org/docs/2.16/notes/ddp.html) · [SyncBatchNorm 的说明](https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/batchnorm.py#L650) · [线性缩放规则的来由](https://arxiv.org/abs/1706.02677) · [ZeRO 论文](https://arxiv.org/abs/1910.02054) · [ZeRO-Offload](https://arxiv.org/abs/2101.06840) · [ZeRO-Infinity](https://arxiv.org/abs/2104.07857) · [ZeRO++](https://arxiv.org/abs/2306.10209) · [DeepSpeed 配置说明](https://www.deepspeed.ai/docs/config-json/) · [ZeRO 配置字段](https://deepspeed.readthedocs.io/en/latest/zero3.html) · [FSDP2 的 fully_shard](https://docs.pytorch.org/docs/2.16/distributed.fsdp.fully_shard.html) · [早期 FSDP 封装](https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/fully_sharded_data_parallel.py) · [官方教程](https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html) · [实现中的预取入口](https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py) · [分布式检查点文档](https://docs.pytorch.org/docs/2.16/distributed/checkpoint.html) · [状态字典接口](https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/state_dict.py) · [PyTorch 编译指南](https://docs.pytorch.org/docs/main/user_guide/torch_compiler/compile/programming_model.where_to_apply_compile.html)
+### 两家店，哪份梯度写进主账
 - 数据并行（DP）的基本思想：模型复制、数据切分
-- DDP：反向传播中的梯度 All-Reduce ~15
+- 反传中的 All-Reduce 与非等长批次的权重 ~15
 - 梯度分桶（bucket）与通信重叠 ~12
 - 同步 BN 与 DDP 的细节
 - 全局 batch 与学习率缩放
 - 梯度累积与 no_sync
 - DDP 的显存冗余问题
-### ZeRO
+### 从平分历史到按层拼回权重
 - ZeRO-1：切分优化器状态 ~15
 - ZeRO-2：再切分梯度（Reduce-Scatter）~15
 - ZeRO-3：再切分参数（按需 All-Gather）~20
-- 各阶段显存与通信量公式 ~20
+- 各阶段模型状态和环形通信的传输量公式 ~20
 - ZeRO-Offload 与 ZeRO-Infinity
 - ZeRO++：量化通信与分层分区
 - DeepSpeed 配置文件解读
-### FSDP
+### 打开本地分片，再从第二步恢复
 - FSDP 的分片—收集—释放流程 ~15
 - FSDP1 vs FSDP2（per-parameter sharding）~12
 - 自动包装策略（auto wrap policy）
 - 预取（prefetch）与通信计算重叠
 - 混合分片 HSDP：节点内分片、节点间复制 ~15
 - FSDP 与激活检查点、混合精度的配合
-- FSDP 的 checkpoint 保存与加载（full / sharded）
+- 完整与分片存档，重放第三步核对更新
 - FSDP 与 torch.compile
 - 与 TP / PP 组合：何时只用 FSDP 就够
 
 ## 7.4 张量并行 {pace=13}
-> goal: 理解 Megatron 式 TP 如何在层内切分矩阵乘法并最小化通信。
-> lab: 手写列并行 + 行并行 Linear，使 MLP 块只需一次 All-Reduce，并与单卡结果对齐。
-### 切分原理
+> goal: 根据切口判断应该拼接还是相加，让切开的权重在层与层之间衔接，核对完整前向和反向。
+> lab: 把同一组两层权重交给两个进程，手写列并行加行并行，再用 PyTorch TP 接口复核四种数值误差。
+> verified: 2026-12-19
+> src: [PyTorch 词表并行损失](https://docs.pytorch.org/docs/2.16/distributed/tensor.parallel.html) · [Megatron-LM](https://arxiv.org/abs/1909.08053) · [Megatron Core 并行策略指南](https://docs.nvidia.com/megatron/parallelism-guide) · [序列并行](https://arxiv.org/abs/2205.05198) · [异步张量并行的实现讨论](https://discuss.pytorch.org/t/distributed-w-torchtitan-introducing-async-tensor-parallelism-in-pytorch/209487) · [二维说明](https://colossalai.org/docs/features/2D_tensor_parallel/) · [三维说明](https://colossalai.org/docs/features/3D_tensor_parallel/) · [vLLM 的配置实现](https://docs.vllm.ai/en/v0.16.0/api/vllm/config/) · [PyTorch 张量并行接口](https://docs.pytorch.org/tutorials/intermediate/TP_tutorial.html)
+### 在表的中间剪一刀
 - 矩阵乘法的两种切分：按列、按行 ~15
 - MLP 块：列并行 + 行并行，前向 1 次 All-Reduce ~20
 - 注意力块：按头切分 ~15
 - 嵌入层与输出层的词表并行（vocab parallel）~15
 - 并行交叉熵
 - f / g 算子：前向与反向的通信对偶 ~15
-- TP 的通信量分析：每层 2 次前向 + 2 次反向 All-Reduce
-- TP 度数通常限于单节点（NVLink）的原因
-### 进阶
+- 经典布局下每块两次前向、两次反向的 All-Reduce
+- 为什么优先把频繁通信的组放在机内
+### 沿位置分工，核对两份梯度
 - 序列并行（Sequence Parallel）：切分 LayerNorm / Dropout 的激活 ~20
 - All-Reduce 拆为 Reduce-Scatter + All-Gather
 - 异步张量并行与通信重叠（TP overlap）~15
-- 2D / 3D 张量并行（Colossal-AI）
-- GQA 与 TP 的约束：KV 头数需可整除
+- 二维和三维切分的算法与实现支持范围
+- GQA 中查询头整分与键值头复制的条件
 - TP 在推理中的使用
 - PyTorch DTensor 与 Tensor Parallel API ~12
 
 ## 7.5 流水线并行 {pace=13}
-> goal: 理解 PP 的调度、气泡与显存权衡，并掌握 1F1B / Interleaved / ZeroBubble。
-> lab: 实现一个 2 stage 的 GPipe 与 1F1B 调度模拟器，输出时间线并计算气泡率。
-### 基本调度
+> goal: 把前向与反向排进时间线，区分实际空闲比例和相对理想工时的开销，用信息依赖评估不同排班。
+> lab: 实现 GPipe 与同步 1F1B 模拟器，逐拍核对两段四叠的空档和激活保留量，再用两类订单寻找切分点。
+> verified: 2026-12-19
+> src: [GPipe](https://arxiv.org/abs/1811.06965) · [交错式 1F1B](https://arxiv.org/abs/2104.04473) · [PyTorch 2.16 调度实现](https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/schedules.py) · [Zero Bubble Pipeline](https://arxiv.org/abs/2401.10241) · [PyTorch 的流水线接口](https://docs.pytorch.org/docs/2.16/distributed/pipelining.html) · [DeepSeek-V3 报告](https://arxiv.org/abs/2412.19437) · [公开的 DualPipe 调度示例](https://github.com/deepseek-ai/DualPipe) · [PipeDream](https://arxiv.org/abs/1806.03377) · [后续的 PipeDream-2BW 研究](https://arxiv.org/abs/2006.09503) · [可控激活内存的排班研究](https://arxiv.org/abs/2405.15362) · [PyTorch 点对点通信说明](https://docs.pytorch.org/docs/2.16/distributed.html) · [官方流水线入门](https://docs.pytorch.org/tutorials/intermediate/pipelining_tutorial.html) · [2026 年的 DFLOP 研究](https://arxiv.org/abs/2603.25120)
+### 怎样让两段工序一起开工
 - 按层切分模型成多个 stage ~12
 - 朴素流水线与设备空闲
 - GPipe：微批次与气泡 ~15
-- 气泡率公式 (p−1)/m ~15
-- 1F1B 调度：降低激活显存 ~20
+- 区分相对理想工时的开销 (p−1)/m 和实际空闲比例 (p−1)/(m+p−1) ~15
+- 同步 1F1B 与未完成反向的微批数 ~20
 - Interleaved 1F1B（虚拟 stage）~20
 - 微批次数、stage 数的选择
 - Stage 的负载均衡：嵌入层与输出头的额外负载
-### 进阶
-- Zero Bubble Pipeline：拆分 B 与 W ~20
+### 一份反馈能否分两次交
+- Zero Bubble Pipeline 分开安排输入和权重的梯度 ~20
 - DualPipe：双向流水线与计算通信重叠 ~25
 - PipeDream：权重版本与异步
 - 流水线并行与激活重计算
@@ -143,30 +149,32 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - 非均匀层切分与 profile 引导
 
 ## 7.6 序列、上下文与专家并行 {pace=13}
-> goal: 理解长序列训练所需的上下文并行，以及 MoE 的专家并行如何与其他并行组合。
-> lab: 实现 Ring Attention 的单机多进程模拟：分块 KV 在环上传递并用在线 softmax 合并。
-### 上下文并行
+> goal: 将长文和专家分别交给不同设备，核对因果注意力结果和派发次序，再读真实训练表选择设备分组。
+> lab: 三个本地进程轮流传递键和值，在线合并每块结果。比较两种排布的误差、负载和发送量，复算 Llama 3 405B 训练配置。
+> verified: 2026-12-19
+> src: [Megatron Core 的上下文并行说明](https://docs.nvidia.com/megatron/parallelism-guide/context-parallel) · [Ring Attention](https://arxiv.org/abs/2310.01889) · [条带式分配](https://arxiv.org/abs/2311.09431) · [DeepSpeed-Ulysses](https://arxiv.org/abs/2309.14509) · [USP 统一序列并行](https://arxiv.org/abs/2405.07719) · [FlashAttention](https://arxiv.org/abs/2205.14135) · [2026-12-17 提交的上下文并行研究](https://arxiv.org/abs/2612.28227) · [DeepSeek-V3 报告](https://arxiv.org/abs/2412.19437) · [DeepEP 的派发与合并实现](https://github.com/deepseek-ai/DeepEP) · [Megatron Core 的 MoE 并行配置](https://docs.nvidia.com/megatron/moe) · [Llama 3 报告表 4 与图 5](https://arxiv.org/pdf/2407.21783v3) · [Alpa](https://arxiv.org/abs/2201.12023) · [Galvatron](https://arxiv.org/abs/2211.13878) · [nnScaler](https://github.com/microsoft/nnscaler) · [torchrun 的弹性启动文档](https://docs.pytorch.org/docs/2.16/distributed/elastic/run.html) · [2026 年 Arachne 的研究](https://arxiv.org/abs/2609.34244)
+### 让目录转一圈，算对第四格
 - 长序列训练的显存瓶颈
-- 序列并行 vs 上下文并行 的区别
+- 序列并行和上下文并行分别拆了什么
 - Ring Attention：KV 环形传递 ~25
-- Striped / Zig-zag 负载均衡（因果掩码下）~15
+- 条带与折返排布的因果掩码工作量
 - DeepSpeed-Ulysses：All-to-All 切换头与序列维 ~20
-- USP：统一序列并行
+- USP 将头交换与环形传递组合起来
 - Context Parallel 与 FlashAttention 的结合
 - 通信量分析与适用范围
-### 专家并行
+### 送出十六份任务，收回八张卡
 - EP 的 All-to-All 分发与聚合 ~15
 - 专家并行与数据并行的组合
 - 通信优化：节点限制路由（DeepSeek）~15
 - 分层 All-to-All
 - 专家负载不均的影响
-- 多维并行组合：DP × TP × PP × CP × EP
-### 并行策略选择
-- 并行维度的映射：节点内 TP，节点间 PP / DP ~15
+- DP、TP、PP、CP 和 EP 能否直接相乘
+### 一万六千张卡怎样分工
+- 把高频交换和跨段传递映射到不同链路 ~15
 - 3D / 4D / 5D 并行的设计原则
-- 以 LLaMA-3 405B 并行配置为例分析 ~20
+- 复算 Llama 3 405B 的三组公开配置 ~20
 - 如何通过性能模型选择并行配置
-- 自动并行：Alpa、nnScaler、Galvatron 概览
+- Alpa、nnScaler 与 Galvatron 的编译和搜索思路
 - 弹性与异构集群并行
 
 ## 7.7 通信与网络 {pace=12}

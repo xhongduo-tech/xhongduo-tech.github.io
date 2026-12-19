@@ -1,0 +1,1472 @@
+{
+  "32": {
+    "loss": [
+      3.13831,
+      2.67213,
+      2.61293,
+      2.56725,
+      2.53185
+    ],
+    "neighbors": {
+      "book": [
+        [
+          "tent",
+          0.97895
+        ],
+        [
+          "missing",
+          0.97264
+        ],
+        [
+          "robinson",
+          0.97246
+        ],
+        [
+          "dear",
+          0.96978
+        ],
+        [
+          "arriving",
+          0.96756
+        ]
+      ],
+      "day": [
+        [
+          "week",
+          0.90115
+        ],
+        [
+          "night",
+          0.86003
+        ],
+        [
+          "weekend",
+          0.82894
+        ],
+        [
+          "down",
+          0.82871
+        ],
+        [
+          "time",
+          0.82374
+        ]
+      ],
+      "days": [
+        [
+          "3",
+          0.92972
+        ],
+        [
+          "minutes",
+          0.91885
+        ],
+        [
+          "years",
+          0.91386
+        ],
+        [
+          "ago",
+          0.91006
+        ],
+        [
+          "times",
+          0.90883
+        ]
+      ],
+      "good": [
+        [
+          "nice",
+          0.93604
+        ],
+        [
+          "food",
+          0.92141
+        ],
+        [
+          "helpful",
+          0.91657
+        ],
+        [
+          "fine",
+          0.88342
+        ],
+        [
+          "bad",
+          0.87993
+        ]
+      ],
+      "service": [
+        [
+          "staff",
+          0.87229
+        ],
+        [
+          "great",
+          0.86859
+        ],
+        [
+          "excellent",
+          0.8588
+        ],
+        [
+          "food",
+          0.83891
+        ],
+        [
+          "customer",
+          0.83273
+        ]
+      ]
+    },
+    "tasks": [
+      {
+        "kind": "plural",
+        "query": [
+          "day",
+          "days",
+          "week"
+        ],
+        "answer": "weeks",
+        "offset": {
+          "first": "couple",
+          "rank": 3
+        },
+        "base": {
+          "first": "few",
+          "rank": 144
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "day",
+          "days",
+          "month"
+        ],
+        "answer": "months",
+        "offset": {
+          "first": "ago",
+          "rank": 41
+        },
+        "base": {
+          "first": "began",
+          "rank": 284
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "day",
+          "days",
+          "year"
+        ],
+        "answer": "years",
+        "offset": {
+          "first": "ago",
+          "rank": 2
+        },
+        "base": {
+          "first": "months",
+          "rank": 9
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "week",
+          "weeks",
+          "day"
+        ],
+        "answer": "days",
+        "offset": {
+          "first": "hours",
+          "rank": 7
+        },
+        "base": {
+          "first": "night",
+          "rank": 282
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "week",
+          "weeks",
+          "month"
+        ],
+        "answer": "months",
+        "offset": {
+          "first": "old",
+          "rank": 70
+        },
+        "base": {
+          "first": "began",
+          "rank": 283
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "week",
+          "weeks",
+          "year"
+        ],
+        "answer": "years",
+        "offset": {
+          "first": "years",
+          "rank": 1
+        },
+        "base": {
+          "first": "months",
+          "rank": 8
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "month",
+          "months",
+          "day"
+        ],
+        "answer": "days",
+        "offset": {
+          "first": "week",
+          "rank": 14
+        },
+        "base": {
+          "first": "week",
+          "rank": 282
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "month",
+          "months",
+          "week"
+        ],
+        "answer": "weeks",
+        "offset": {
+          "first": "day",
+          "rank": 7
+        },
+        "base": {
+          "first": "day",
+          "rank": 145
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "month",
+          "months",
+          "year"
+        ],
+        "answer": "years",
+        "offset": {
+          "first": "years",
+          "rank": 1
+        },
+        "base": {
+          "first": "days",
+          "rank": 9
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "year",
+          "years",
+          "day"
+        ],
+        "answer": "days",
+        "offset": {
+          "first": "went",
+          "rank": 9
+        },
+        "base": {
+          "first": "week",
+          "rank": 282
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "year",
+          "years",
+          "week"
+        ],
+        "answer": "weeks",
+        "offset": {
+          "first": "weeks",
+          "rank": 1
+        },
+        "base": {
+          "first": "day",
+          "rank": 144
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "year",
+          "years",
+          "month"
+        ],
+        "answer": "months",
+        "offset": {
+          "first": "ago",
+          "rank": 15
+        },
+        "base": {
+          "first": "began",
+          "rank": 284
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "go",
+          "went",
+          "come"
+        ],
+        "answer": "came",
+        "offset": {
+          "first": "called",
+          "rank": 2
+        },
+        "base": {
+          "first": "visit",
+          "rank": 641
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "go",
+          "went",
+          "give"
+        ],
+        "answer": "gave",
+        "offset": {
+          "first": "gave",
+          "rank": 1
+        },
+        "base": {
+          "first": "send",
+          "rank": 217
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "go",
+          "went",
+          "get"
+        ],
+        "answer": "got",
+        "offset": {
+          "first": "came",
+          "rank": 57
+        },
+        "base": {
+          "first": "take",
+          "rank": 836
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "come",
+          "came",
+          "go"
+        ],
+        "answer": "went",
+        "offset": {
+          "first": "s",
+          "rank": 21
+        },
+        "base": {
+          "first": "take",
+          "rank": 356
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "come",
+          "came",
+          "give"
+        ],
+        "answer": "gave",
+        "offset": {
+          "first": "gave",
+          "rank": 1
+        },
+        "base": {
+          "first": "send",
+          "rank": 217
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "come",
+          "came",
+          "get"
+        ],
+        "answer": "got",
+        "offset": {
+          "first": "job",
+          "rank": 50
+        },
+        "base": {
+          "first": "take",
+          "rank": 836
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "give",
+          "gave",
+          "go"
+        ],
+        "answer": "went",
+        "offset": {
+          "first": "went",
+          "rank": 1
+        },
+        "base": {
+          "first": "take",
+          "rank": 357
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "give",
+          "gave",
+          "come"
+        ],
+        "answer": "came",
+        "offset": {
+          "first": "went",
+          "rank": 10
+        },
+        "base": {
+          "first": "visit",
+          "rank": 643
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "give",
+          "gave",
+          "get"
+        ],
+        "answer": "got",
+        "offset": {
+          "first": "comes",
+          "rank": 2
+        },
+        "base": {
+          "first": "take",
+          "rank": 837
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "get",
+          "got",
+          "go"
+        ],
+        "answer": "went",
+        "offset": {
+          "first": "hair",
+          "rank": 17
+        },
+        "base": {
+          "first": "take",
+          "rank": 356
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "get",
+          "got",
+          "come"
+        ],
+        "answer": "came",
+        "offset": {
+          "first": "called",
+          "rank": 55
+        },
+        "base": {
+          "first": "visit",
+          "rank": 642
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "get",
+          "got",
+          "give"
+        ],
+        "answer": "gave",
+        "offset": {
+          "first": "gave",
+          "rank": 1
+        },
+        "base": {
+          "first": "send",
+          "rank": 217
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "i",
+          "my",
+          "we"
+        ],
+        "answer": "our",
+        "offset": {
+          "first": "them",
+          "rank": 103
+        },
+        "base": {
+          "first": "they",
+          "rank": 2806
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "i",
+          "my",
+          "he"
+        ],
+        "answer": "his",
+        "offset": {
+          "first": "his",
+          "rank": 1
+        },
+        "base": {
+          "first": "she",
+          "rank": 1272
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "i",
+          "my",
+          "they"
+        ],
+        "answer": "their",
+        "offset": {
+          "first": "them",
+          "rank": 2
+        },
+        "base": {
+          "first": "we",
+          "rank": 1940
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "we",
+          "our",
+          "i"
+        ],
+        "answer": "my",
+        "offset": {
+          "first": "second",
+          "rank": 2052
+        },
+        "base": {
+          "first": "just",
+          "rank": 829
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "we",
+          "our",
+          "he"
+        ],
+        "answer": "his",
+        "offset": {
+          "first": "quoted",
+          "rank": 2
+        },
+        "base": {
+          "first": "she",
+          "rank": 1273
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "we",
+          "our",
+          "they"
+        ],
+        "answer": "their",
+        "offset": {
+          "first": "desk",
+          "rank": 4
+        },
+        "base": {
+          "first": "you",
+          "rank": 1941
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "he",
+          "his",
+          "i"
+        ],
+        "answer": "my",
+        "offset": {
+          "first": "until",
+          "rank": 323
+        },
+        "base": {
+          "first": "we",
+          "rank": 829
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "he",
+          "his",
+          "we"
+        ],
+        "answer": "our",
+        "offset": {
+          "first": "our",
+          "rank": 1
+        },
+        "base": {
+          "first": "they",
+          "rank": 2807
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "he",
+          "his",
+          "they"
+        ],
+        "answer": "their",
+        "offset": {
+          "first": "their",
+          "rank": 1
+        },
+        "base": {
+          "first": "we",
+          "rank": 1941
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "they",
+          "their",
+          "i"
+        ],
+        "answer": "my",
+        "offset": {
+          "first": "another",
+          "rank": 165
+        },
+        "base": {
+          "first": "we",
+          "rank": 829
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "they",
+          "their",
+          "we"
+        ],
+        "answer": "our",
+        "offset": {
+          "first": "another",
+          "rank": 75
+        },
+        "base": {
+          "first": "you",
+          "rank": 2807
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "they",
+          "their",
+          "he"
+        ],
+        "answer": "his",
+        "offset": {
+          "first": "his",
+          "rank": 1
+        },
+        "base": {
+          "first": "she",
+          "rank": 1273
+        }
+      }
+    ]
+  },
+  "64": {
+    "loss": [
+      3.15012,
+      2.67634,
+      2.61889,
+      2.57378,
+      2.53717
+    ],
+    "neighbors": {
+      "book": [
+        [
+          "tent",
+          0.97269
+        ],
+        [
+          "missing",
+          0.97089
+        ],
+        [
+          "robinson",
+          0.96994
+        ],
+        [
+          "inquiries",
+          0.96987
+        ],
+        [
+          "nook",
+          0.96803
+        ]
+      ],
+      "day": [
+        [
+          "week",
+          0.88961
+        ],
+        [
+          "night",
+          0.8417
+        ],
+        [
+          "year",
+          0.82863
+        ],
+        [
+          "down",
+          0.82656
+        ],
+        [
+          "few",
+          0.81009
+        ]
+      ],
+      "days": [
+        [
+          "3",
+          0.91857
+        ],
+        [
+          "minutes",
+          0.91759
+        ],
+        [
+          "years",
+          0.9041
+        ],
+        [
+          "ago",
+          0.90385
+        ],
+        [
+          "months",
+          0.90166
+        ]
+      ],
+      "good": [
+        [
+          "nice",
+          0.92933
+        ],
+        [
+          "helpful",
+          0.90768
+        ],
+        [
+          "wonderful",
+          0.88358
+        ],
+        [
+          "food",
+          0.87822
+        ],
+        [
+          "hard",
+          0.87756
+        ]
+      ],
+      "service": [
+        [
+          "staff",
+          0.88503
+        ],
+        [
+          "excellent",
+          0.8706
+        ],
+        [
+          "food",
+          0.86194
+        ],
+        [
+          "poor",
+          0.84757
+        ],
+        [
+          "friendly",
+          0.84305
+        ]
+      ]
+    },
+    "tasks": [
+      {
+        "kind": "plural",
+        "query": [
+          "day",
+          "days",
+          "week"
+        ],
+        "answer": "weeks",
+        "offset": {
+          "first": "ago",
+          "rank": 4
+        },
+        "base": {
+          "first": "few",
+          "rank": 146
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "day",
+          "days",
+          "month"
+        ],
+        "answer": "months",
+        "offset": {
+          "first": "ago",
+          "rank": 36
+        },
+        "base": {
+          "first": "minutes",
+          "rank": 111
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "day",
+          "days",
+          "year"
+        ],
+        "answer": "years",
+        "offset": {
+          "first": "3",
+          "rank": 3
+        },
+        "base": {
+          "first": "week",
+          "rank": 10
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "week",
+          "weeks",
+          "day"
+        ],
+        "answer": "days",
+        "offset": {
+          "first": "hours",
+          "rank": 24
+        },
+        "base": {
+          "first": "night",
+          "rank": 137
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "week",
+          "weeks",
+          "month"
+        ],
+        "answer": "months",
+        "offset": {
+          "first": "8",
+          "rank": 81
+        },
+        "base": {
+          "first": "minutes",
+          "rank": 110
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "week",
+          "weeks",
+          "year"
+        ],
+        "answer": "years",
+        "offset": {
+          "first": "months",
+          "rank": 3
+        },
+        "base": {
+          "first": "3",
+          "rank": 11
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "month",
+          "months",
+          "day"
+        ],
+        "answer": "days",
+        "offset": {
+          "first": "year",
+          "rank": 12
+        },
+        "base": {
+          "first": "week",
+          "rank": 138
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "month",
+          "months",
+          "week"
+        ],
+        "answer": "weeks",
+        "offset": {
+          "first": "day",
+          "rank": 10
+        },
+        "base": {
+          "first": "few",
+          "rank": 147
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "month",
+          "months",
+          "year"
+        ],
+        "answer": "years",
+        "offset": {
+          "first": "years",
+          "rank": 1
+        },
+        "base": {
+          "first": "week",
+          "rank": 11
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "year",
+          "years",
+          "day"
+        ],
+        "answer": "days",
+        "offset": {
+          "first": "hours",
+          "rank": 7
+        },
+        "base": {
+          "first": "week",
+          "rank": 137
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "year",
+          "years",
+          "week"
+        ],
+        "answer": "weeks",
+        "offset": {
+          "first": "few",
+          "rank": 2
+        },
+        "base": {
+          "first": "few",
+          "rank": 147
+        }
+      },
+      {
+        "kind": "plural",
+        "query": [
+          "year",
+          "years",
+          "month"
+        ],
+        "answer": "months",
+        "offset": {
+          "first": "ago",
+          "rank": 8
+        },
+        "base": {
+          "first": "minutes",
+          "rank": 111
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "go",
+          "went",
+          "come"
+        ],
+        "answer": "came",
+        "offset": {
+          "first": "walked",
+          "rank": 2
+        },
+        "base": {
+          "first": "visit",
+          "rank": 441
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "go",
+          "went",
+          "give"
+        ],
+        "answer": "gave",
+        "offset": {
+          "first": "gave",
+          "rank": 1
+        },
+        "base": {
+          "first": "send",
+          "rank": 108
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "go",
+          "went",
+          "get"
+        ],
+        "answer": "got",
+        "offset": {
+          "first": "came",
+          "rank": 48
+        },
+        "base": {
+          "first": "figure",
+          "rank": 941
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "come",
+          "came",
+          "go"
+        ],
+        "answer": "went",
+        "offset": {
+          "first": "love",
+          "rank": 7
+        },
+        "base": {
+          "first": "get",
+          "rank": 199
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "come",
+          "came",
+          "give"
+        ],
+        "answer": "gave",
+        "offset": {
+          "first": "gave",
+          "rank": 1
+        },
+        "base": {
+          "first": "send",
+          "rank": 108
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "come",
+          "came",
+          "get"
+        ],
+        "answer": "got",
+        "offset": {
+          "first": "love",
+          "rank": 74
+        },
+        "base": {
+          "first": "go",
+          "rank": 941
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "give",
+          "gave",
+          "go"
+        ],
+        "answer": "went",
+        "offset": {
+          "first": "went",
+          "rank": 1
+        },
+        "base": {
+          "first": "get",
+          "rank": 200
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "give",
+          "gave",
+          "come"
+        ],
+        "answer": "came",
+        "offset": {
+          "first": "went",
+          "rank": 3
+        },
+        "base": {
+          "first": "visit",
+          "rank": 443
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "give",
+          "gave",
+          "get"
+        ],
+        "answer": "got",
+        "offset": {
+          "first": "love",
+          "rank": 25
+        },
+        "base": {
+          "first": "go",
+          "rank": 942
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "get",
+          "got",
+          "go"
+        ],
+        "answer": "went",
+        "offset": {
+          "first": "hair",
+          "rank": 7
+        },
+        "base": {
+          "first": "stop",
+          "rank": 199
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "get",
+          "got",
+          "come"
+        ],
+        "answer": "came",
+        "offset": {
+          "first": "called",
+          "rank": 32
+        },
+        "base": {
+          "first": "visit",
+          "rank": 442
+        }
+      },
+      {
+        "kind": "past",
+        "query": [
+          "get",
+          "got",
+          "give"
+        ],
+        "answer": "gave",
+        "offset": {
+          "first": "gave",
+          "rank": 1
+        },
+        "base": {
+          "first": "send",
+          "rank": 108
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "i",
+          "my",
+          "we"
+        ],
+        "answer": "our",
+        "offset": {
+          "first": "them",
+          "rank": 187
+        },
+        "base": {
+          "first": "they",
+          "rank": 2617
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "i",
+          "my",
+          "he"
+        ],
+        "answer": "his",
+        "offset": {
+          "first": "his",
+          "rank": 1
+        },
+        "base": {
+          "first": "she",
+          "rank": 1593
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "i",
+          "my",
+          "they"
+        ],
+        "answer": "their",
+        "offset": {
+          "first": "their",
+          "rank": 1
+        },
+        "base": {
+          "first": "we",
+          "rank": 1633
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "we",
+          "our",
+          "i"
+        ],
+        "answer": "my",
+        "offset": {
+          "first": "sunday",
+          "rank": 503
+        },
+        "base": {
+          "first": "sure",
+          "rank": 456
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "we",
+          "our",
+          "he"
+        ],
+        "answer": "his",
+        "offset": {
+          "first": "charge",
+          "rank": 25
+        },
+        "base": {
+          "first": "she",
+          "rank": 1594
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "we",
+          "our",
+          "they"
+        ],
+        "answer": "their",
+        "offset": {
+          "first": "their",
+          "rank": 1
+        },
+        "base": {
+          "first": "things",
+          "rank": 1633
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "he",
+          "his",
+          "i"
+        ],
+        "answer": "my",
+        "offset": {
+          "first": "&",
+          "rank": 32
+        },
+        "base": {
+          "first": "we",
+          "rank": 456
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "he",
+          "his",
+          "we"
+        ],
+        "answer": "our",
+        "offset": {
+          "first": "cruise",
+          "rank": 3
+        },
+        "base": {
+          "first": "they",
+          "rank": 2618
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "he",
+          "his",
+          "they"
+        ],
+        "answer": "their",
+        "offset": {
+          "first": "their",
+          "rank": 1
+        },
+        "base": {
+          "first": "we",
+          "rank": 1633
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "they",
+          "their",
+          "i"
+        ],
+        "answer": "my",
+        "offset": {
+          "first": "another",
+          "rank": 10
+        },
+        "base": {
+          "first": "we",
+          "rank": 456
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "they",
+          "their",
+          "we"
+        ],
+        "answer": "our",
+        "offset": {
+          "first": "another",
+          "rank": 2
+        },
+        "base": {
+          "first": "you",
+          "rank": 2618
+        }
+      },
+      {
+        "kind": "possessive",
+        "query": [
+          "they",
+          "their",
+          "he"
+        ],
+        "answer": "his",
+        "offset": {
+          "first": "his",
+          "rank": 1
+        },
+        "base": {
+          "first": "she",
+          "rank": 1594
+        }
+      }
+    ]
+  }
+}

@@ -4,9 +4,11 @@ title: 编程与计算机系统基础
 subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章的代码都建立在这里
 ---
 ## 2.1 Python 核心与进阶 {pace=9}
-> goal: 写出清晰、可测试、性能合理的 Python，并读懂开源 LLM 代码库的惯用法。
-> lab: 写一个带类型注解、有单元测试的命令行工具：统计文本文件的词频并输出 Top-K。
-### 语言基础
+> goal: 用三行搜索日志学会 Python 的名字、容器、函数、对象和迭代，定位计数翻倍、漏读与并列顺序错误。
+> lab: 写一个带类型标注的词频命令，比较两种计数算法，用十三项测试验收，再构建 wheel 并装进另一套环境。
+> verified: 2026-12-19
+> src: [Python 教程](https://docs.python.org/zh-cn/3.12/tutorial/index.html) · [数据模型](https://docs.python.org/zh-cn/3.12/reference/datamodel.html) · [计数与合并](https://docs.python.org/zh-cn/3.12/library/collections.html) · [数据类](https://docs.python.org/zh-cn/3.12/library/dataclasses.html) · [协议和类型](https://docs.python.org/zh-cn/3.12/library/typing.html) · [迭代器](https://docs.python.org/zh-cn/3.12/library/itertools.html) · [缓存与包装](https://docs.python.org/zh-cn/3.12/library/functools.html) · [异步任务](https://docs.python.org/zh-cn/3.12/library/asyncio-task.html) · [线程与进程池](https://docs.python.org/zh-cn/3.12/library/concurrent.futures.html) · [计时](https://docs.python.org/zh-cn/3.12/library/timeit.html) · [剖析](https://docs.python.org/zh-cn/3.12/library/profile.html) · [内存跟踪](https://docs.python.org/zh-cn/3.12/library/tracemalloc.html) · [日志](https://docs.python.org/zh-cn/3.12/library/logging.html) · [命令行](https://docs.python.org/zh-cn/3.12/library/argparse.html) · [pickle 边界](https://docs.python.org/zh-cn/3.12/library/pickle.html) · [自由线程构建](https://docs.python.org/3/howto/free-threading-python.html) · [进程启动方式](https://docs.python.org/3/library/multiprocessing.html) · [Python 3.15 变化](https://docs.python.org/3.15/whatsnew/3.15.html) · [PEP 8](https://peps.python.org/pep-0008/) · [Python 打包](https://packaging.python.org/en/latest/tutorials/packaging-projects/) · [pytest 参数化](https://docs.pytest.org/en/stable/how-to/parametrize.html) · [mypy](https://mypy.readthedocs.io/en/stable/getting_started.html) · [Ruff](https://docs.astral.sh/ruff/tutorial/) · [词频工具和计时记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/2-1)
+### 七个词，谁排第二
 - 变量、对象与引用语义
 - 数值、字符串、布尔与 None
 - 列表、元组、字典、集合及其复杂度
@@ -19,7 +21,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 模块与包：import 机制、__init__.py、相对导入
 - 文件 I/O、pathlib 与编码（UTF-8）
 - 字符串格式化：f-string 与格式规范
-### 面向对象与协议
+### 早晚班为什么会共用一本账
 - 类、实例、类属性与实例属性
 - 继承、多重继承与 MRO
 - 特殊方法：__init__ / __repr__ / __getitem__ / __call__ 等
@@ -28,7 +30,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 抽象基类 abc 与 Protocol 结构化类型
 - 枚举 Enum
 - __slots__ 与内存
-### 函数式与元编程
+### 一个文件，第二次为什么读不到
 - 迭代器协议与可迭代对象
 - 生成器、yield 与惰性求值
 - 装饰器：原理与带参装饰器
@@ -39,7 +41,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 元类与 __init_subclass__（了解）
 - 魔法：__getattr__、动态属性、monkey patch 的风险
 - 反射：inspect、getattr、hasattr
-### 性能与并发
+### 八千个词，时间都花在哪一行
 - 时间与空间复杂度的 Python 实测：timeit、cProfile、line_profiler
 - GIL 的含义与影响
 - 多线程、多进程与 asyncio 的选择
@@ -49,7 +51,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 内存分析：tracemalloc、memray
 - Cython / numba / C 扩展的定位
 - 序列化：pickle、json、msgpack、Arrow
-### 工程实践
+### 从一段函数到一条可安装的命令
 - 项目结构与 pyproject.toml
 - 单元测试：pytest、fixture、parametrize
 - 日志：logging 配置与结构化日志
@@ -60,9 +62,11 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 打包与发布（wheel、PyPI）基础
 
 ## 2.2 Linux、Shell 与系统基础 {pace=10}
-> goal: 能在服务器上独立排查进程、内存、磁盘与网络问题。
-> lab: 在远程机器上用 top / nvidia-smi / iostat / ss 定位一个故意制造的资源瓶颈。
-### Linux 使用
+> goal: 追踪词频作业从启动、读入到发布的每一步，分清进程占用、整机余量、输入等待和过期报告。
+> lab: 在两颗逻辑 CPU 的隔离 Linux 虚拟机中制造短时单核负载，对照 top、iostat、ss 和计时结果。验证坏输入不会覆盖完整日报。另列远端与 GPU 复查方法。
+> verified: 2026-12-19
+> src: [Linux目录](https://man7.org/linux/man-pages/man7/hier.7.html) · [umask](https://man7.org/linux/man-pages/man2/umask.2.html) · [top](https://man7.org/linux/man-pages/man1/top.1.html) · [ps](https://man7.org/linux/man-pages/man1/ps.1.html) · [信号](https://man7.org/linux/man-pages/man7/signal.7.html) · [ss](https://man7.org/linux/man-pages/man8/ss.8.html) · [iostat](https://man7.org/linux/man-pages/man1/iostat.1.html) · [cron](https://man7.org/linux/man-pages/man5/crontab.5.html) · [journalctl](https://man7.org/linux/man-pages/man1/journalctl.1.html) · [systemd](https://man7.org/linux/man-pages/man5/systemd.service.5.html) · [Bash](https://www.gnu.org/software/bash/manual/bash.html) · [chmod](https://man7.org/linux/man-pages/man1/chmod.1.html) · [jq](https://jqlang.org/manual/) · [Make](https://www.gnu.org/software/make/manual/make.html) · [xargs并发](https://man7.org/linux/man-pages/man1/xargs.1.html) · [just](https://just.systems/man/en/) · [NVIDIA拓扑](https://docs.nvidia.com/deploy/nvidia-smi/index.html) · [内存概念](https://docs.kernel.org/admin-guide/mm/concepts.html) · [大页](https://docs.kernel.org/admin-guide/mm/transhuge.html) · [cgroupv2](https://docs.kernel.org/admin-guide/cgroup-v2.html) · [命名空间](https://man7.org/linux/man-pages/man7/namespaces.7.html) · [epoll](https://man7.org/linux/man-pages/man7/epoll.7.html) · [mmap](https://man7.org/linux/man-pages/man2/mmap.2.html) · [NUMA](https://man7.org/linux/man-pages/man7/numa.7.html) · [亲和性](https://man7.org/linux/man-pages/man2/sched_setaffinity.2.html) · [malloc](https://man7.org/linux/man-pages/man3/malloc.3.html) · [lscpu](https://man7.org/linux/man-pages/man1/lscpu.1.html) · [内存策略](https://www.kernel.org/doc/html/latest/admin-guide/mm/numa_memory_policy.html) · [JuiceFS](https://juicefs.com/docs/community/architecture/) · [CUDA最佳实践](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html) · [PyTorch数据加载](https://docs.pytorch.org/docs/main/data.html) · [Lustre](https://www.lustre.org/about/) · [IBM存储](https://www.ibm.com/products/storage-scale) · [虚拟机实测](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/2-2)
+### 命令没找到，处理器却很忙
 - 文件系统层级：/ /usr /etc /var /proc /dev
 - 权限模型：用户、组、chmod、chown、umask
 - 进程管理：ps、top / htop、kill、信号
@@ -72,7 +76,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 定时任务：cron
 - 日志：journalctl、/var/log
 - 压缩与归档：tar、gzip、zstd
-### Shell 脚本
+### 别让坏输入清空昨天的日报
 - 变量、引号与展开
 - 条件、循环与函数
 - 退出码与 set -euo pipefail
@@ -81,7 +85,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - jq 处理 JSON
 - 脚本里的并行：xargs -P、GNU parallel
 - Makefile 与 just：任务编排
-### 操作系统概念
+### 一条管道怎样把两道工序接起来
 - 进程与线程
 - 虚拟内存、页表与缺页
 - 页缓存与 mmap
@@ -92,7 +96,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - NUMA 架构与跨 socket 访问代价
 - 大页（HugePages）
 - 容器基础：cgroups 与 namespace
-### 硬件与存储
+### 从缓存行到整台机器，哪一步拖慢了交付
 - CPU 缓存层级：L1 / L2 / L3 与缓存行
 - 内存带宽与延迟
 - SSD / NVMe / 分布式文件系统（Lustre、GPFS、JuiceFS）
