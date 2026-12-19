@@ -25,6 +25,31 @@
       </details>
     </div>
     <a id="continue" hidden></a>
+    <details class="newbox study-path" id="advanced">
+      <summary>进阶选读 · 7 个新章与 8 个专题实验</summary>
+      {% set advanced = [
+        ('1.8', '低秩压缩与共轭梯度', '1-8/'),
+        ('2.7', '从地址推导访存冲突', '2-7/s2/#stride-banks'),
+        ('3.6', '分布式训练的梯度反转', '3-6/s1/#lab-ddp'),
+        ('4.4', '同一串文字的多条生成路径', '4-4/s1/#lab-paths'),
+        ('5.11', '注意力误差与长程记忆', '5-11/'),
+        ('6.3', '训练配比与需求转移', '6-3/s4/#mixture-control'),
+        ('7.11', '华为与英伟达服务器架构', '7-11/'),
+        ('8.13', '强化学习的偏差与纠正', '8-13/'),
+        ('9.11', 'DeepInfer 源码与性能', '9-11/'),
+        ('10.15', '检索校准与拒答', '10-15/'),
+        ('11.10', '视觉压缩丢了哪些信息', '11-10/s1/#n06'),
+        ('12.7', '序贯评测与上线风险', '12-7/'),
+        ('13.4', '区分干预效果与原始偏差', '13-4/s2/#causal-contrast'),
+        ('14.3', '逐题分配推理预算的上限', '14-3/s2/#oracle-budget'),
+        ('15.2', '并发查询的尾延迟', '15-2/s2/#fanout')
+      ] %}
+      <ul>
+        {% for number, label, path in advanced %}
+        <li><a href="{{ base }}/book/{{ path }}"><span class="cid">{{ number }}</span> {{ label }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
     {% if fresh %}
     <details class="newbox">
       <summary>资料核对记录 · {{ fresh|length }} 章</summary>

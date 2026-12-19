@@ -51,3 +51,34 @@ subtitle: 显存、通信、并行、容错 —— 把一个模型真正放到�
 - 训练与推理混部 vs 分离：权重同步、显存切换
 - rollout 引擎（vLLM / SGLang）与训练框架（Megatron / FSDP）的接口
 - 同一模型在训练侧与推理侧的数值不一致问题
+
+## 7.11 拆开 AI 服务器，读懂华为昇腾与英伟达的系统架构 {pace=14}
+> goal: 给一份专家派单画出数据路径，区分单机、托盘、机柜、超节点和集群，按最忙的设备与最窄的通路判断摆法。
+> lab: 让 64 个进程各发 1 GB，先按八台八卡机算跨机字节，再换成一个高速域。提交两种最小验证实验和一个会改变选择的故障。
+> verified: 2026-12-20
+> src: [DGX B200 系统手册](https://docs.nvidia.com/dgx/dgxb200-user-guide/introduction-to-dgxb200.html) · [GB300 NVL72 参考架构](https://docs.nvidia.com/reference-architectures/nvl72-ai-factory/components) · [Vera Rubin 系统硬件](https://docs.nvidia.com/reference-architectures/vera-rubin-nvl72-ai-factory/system-hardware) · [华为 Atlas 800T A3](https://e.huawei.com/cn/products/computing/ascend/atlas-800t-a3) · [Atlas 900 A3 SuperPoD](https://e.huawei.com/cn/products/computing/ascend/atlas-900-a3-superpod) · [Atlas 950 展示配置](https://www.huawei.com/cn/news/2026/7/atlas-950-superpod) · [昇腾 950PR 与 950DT 的设计取向](https://www.huawei.com/cn/news/2025/9/hc-xu-keynote-speech) · [Peerium 与灵衢](https://www.huawei.com/cn/news/2026/9/new-computing-architecture-peerium) · [NCCL 拓扑排查](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html) · [HCCL 通信库](https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/hccl/hcclug/hcclug_000001.html) · [DeepInfer 平台支持](https://github.com/deepseek-ai/DeepInfer/blob/cdd32f0ce5827ccdb817745d961d27c5353ec61e/README.md) · [DeepInfer 部署问答](https://github.com/deepseek-ai/DeepInfer/blob/cdd32f0ce5827ccdb817745d961d27c5353ec61e/doc/inference_deployment_qa.md)
+### 打开机箱，一行数据要走哪条路
+- 主机 CPU、系统内存、本地 NVMe 与加速器各管什么
+- HBM、PCIe、卡间直连和远端网络怎样分辨
+- 网卡、DPU、带外管理与存储流量
+- 从位速率到一次单向搬运的时间下界
+### 英伟达从 DGX B200 到 NVL72
+- DGX B200 的八颗 GPU、两颗 CPU 和两颗 NVLink 交换芯片
+- GB300 计算托盘、交换托盘与整柜 NVLink 域
+- Vera Rubin 的主板、超级芯片与 NVLink-C2C
+- 分清机柜内外的网络和可用设备数
+### 华为从 Atlas 800T A3 到超节点
+- 鲲鹏与昇腾分工，分辨总线口和 RoCE 网络口
+- Atlas 900 A3 的计算柜、总线设备柜与逻辑超节点
+- Atlas 950 与灵衢的统一编址、局部性和同步
+- 昇腾 950PR 与 950DT 的设计取向和软件支持
+### 让六十四位专家换座位
+- 根据路由矩阵统计离机字节和最忙的出口
+- 均匀派单、热点、过订阅与跨域流量
+- 在同一条时间线上区别串行、重叠和回传
+- 改变专家的放置与副本后重新算账
+### 给训练与推理集群做一次验收
+- 从训练框架到通信库再到硬件拓扑的核对顺序
+- 单机与多机对照、NUMA 亲和性和存储争用
+- 故障域、冗余、功率和有效处理量
+- 带着同一份验收表迁移到另一套硬件

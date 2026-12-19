@@ -6,8 +6,8 @@ subtitle: 怎么证明一个模型"更好" —— 指标、基准、人评、污
 ## 12.6 2026 评测：基准饱和与新一代 Agent 基准 {pace=11}
 > goal: 把订单拆成可验收的结果和过程，解释两份同分答卷的差别，判断改动带来的收益和代价。
 > lab: 让一个开放权重模型在 8 道受限文件题和自建的 20 道库存题上各跑三轮，按题号配对两种提示，复算通过率、方差、调用数和词元成本。
-> verified: 2026-12-19
-> src: [SWE-bench Verified 复查](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) · [基准区分力](https://arxiv.org/abs/2611.13541) · [SWE-Bench Pro V2](https://arxiv.org/abs/2610.24206) · [Terminal-Bench 4.0](https://www.tbench.ai/news/terminal-bench-4-0) · [τ-bench](https://arxiv.org/abs/2406.12045) · [WebArena](https://arxiv.org/abs/2307.13854) · [OSWorld 2.0](https://arxiv.org/abs/2606.29537) · [GDPval](https://openai.com/index/gdpval/) · [DeepResearch Bench](https://arxiv.org/abs/2506.11763) · [Humanity’s Last Exam](https://arxiv.org/abs/2501.14249) · [RULER](https://arxiv.org/abs/2404.06654) · [LongBench v2](https://arxiv.org/abs/2412.15204) · [METR 时间跨度](https://metr.org/time-horizons/) · [评审偏置](https://arxiv.org/abs/2306.05685) · [自动评审的长度偏置](https://arxiv.org/abs/2407.01085) · [多模型评审](https://arxiv.org/abs/2404.18796) · [成员推断的实证研究](https://arxiv.org/abs/2402.07841) · [评测意识](https://arxiv.org/abs/2603.03824) · [GPT-6.3 Astra 部署评估](https://deploymentsafety.openai.com/gpt-6-3-astra) · [Anthropic 扩展政策版本记录](https://www.anthropic.com/responsible-scaling-policy) · [运行记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/12-6)
+> verified: 2026-12-20
+> src: [SWE-bench Verified 复查](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) · [基准区分力](https://arxiv.org/abs/2611.13541) · [SWE-Bench Pro V2](https://arxiv.org/abs/2610.24206) · [Terminal-Bench 4.0](https://www.tbench.ai/news/terminal-bench-4-0) · [τ-bench](https://arxiv.org/abs/2406.12045) · [WebArena](https://arxiv.org/abs/2307.13854) · [OSWorld 2.0](https://arxiv.org/abs/2606.29537) · [GDPval](https://openai.com/index/gdpval/) · [DeepResearch Bench](https://arxiv.org/abs/2506.11763) · [Humanity’s Last Exam](https://arxiv.org/abs/2501.14249) · [RULER](https://arxiv.org/abs/2404.06654) · [LongBench v2](https://arxiv.org/abs/2412.15204) · [METR 时间跨度](https://metr.org/time-horizons/) · [评审偏置](https://arxiv.org/abs/2306.05685) · [自动评审的长度偏置](https://arxiv.org/abs/2407.01085) · [多模型评审](https://arxiv.org/abs/2404.18796) · [成员推断的实证研究](https://arxiv.org/abs/2402.07841) · [评测意识](https://arxiv.org/abs/2603.03824) · [GPT-6.3 Astra 部署评估](https://deploymentsafety.openai.com/gpt-6-3-astra) · [Anthropic 扩展政策版本记录](https://www.anthropic.com/responsible-scaling-policy) · [运行记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/12-6) · [评测误差分析](https://arxiv.org/abs/2411.00640) · [多模型比较研究](https://arxiv.org/abs/2608.22659)
 ### 一张没考满的卷子，为什么也分不出高下
 - 基准寿命与半衰期的定义、分数上限与题目区分力
 - SWE-bench Verified 一类基准：接近饱和与污染风险，区分度下降
@@ -44,3 +44,25 @@ subtitle: 怎么证明一个模型"更好" —— 指标、基准、人评、污
 - 小而硬的黄金集 + 大而广的回归集
 - 评测即 CI：每次模型 / 提示 / harness 变更都自动回归
 - 可复现性：固定种子、记录版本、保存完整轨迹
+
+## 12.7 进阶评测，怎样决定何时停止实验 {pace=17}
+> goal: 从逐题配对表推导误报率，区分换一道题与换一套模板，比较固定样本、边看边停和随时有效的序贯检验。
+> lab: 用上一章的 120 份作答复核一次提示比较。枚举一百次观察中第一次越过阈值的概率，再设计允许自动回答的独立验收集。
+> verified: 2026-12-20
+> src: [共享评测的多模型比较研究](https://arxiv.org/abs/2608.22659) · [evalci 的配对、聚类与功效分析](https://arxiv.org/abs/2607.04429) · [精确二项检验](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.binomtest.html) · [非负超鞅与时间一致界](https://arxiv.org/abs/1808.03204) · [随时有效的置信序列](https://arxiv.org/abs/1810.08240) · [Learn then Test](https://arxiv.org/abs/2110.01052) · [库存试验原始记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/12-6) · [配对复核程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/paired_book_12_6.py) · [序贯边界复算程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/monitor_book_12_7.py)
+### 提高了二十五个百分点，为什么还不敢换
+- 从两份提示的逐题结果重构配对差
+- 只在结论相反的题上做精确检验
+- 改变独立单位后证据如何变化
+### 该多跑几个种子，还是多写几套题
+- 题内相关、设计效应与有效样本量
+- 由配对差和最小有用提升反推预算
+- 多方案筛选、留出集与重复使用的代价
+### 第一次领先就停会错多少次
+- 枚举固定时刻的拒绝域与首次越界概率
+- 从条件期望构造非负检验过程
+- 停止时刻、功效与时间一致保证
+### 自动回复的错误率能否低于百分之一
+- 区分回答覆盖、回答内风险与总体事故率
+- 零错样本的一侧上界与同时检验
+- 分组、分布变化与上线回退

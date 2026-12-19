@@ -80,8 +80,8 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 
 ## 8.3 RLHF 全流程 {pace=13}
 > goal: 从同一道点积题的两种回答出发，做偏好标注，手算奖励、KL 和 PPO 更新，最后设计一次盲测。
-> verified: 2026-12-19
-> src: [InstructGPT](https://arxiv.org/abs/2203.02155) · [PPO](https://arxiv.org/abs/1707.06347) · [奖励模型过优化](https://arxiv.org/abs/2210.10760) · [DPO](https://arxiv.org/abs/2305.18290)
+> verified: 2026-12-20
+> src: [InstructGPT](https://arxiv.org/abs/2203.02155) · [PPO](https://arxiv.org/abs/1707.06347) · [奖励模型过优化](https://arxiv.org/abs/2210.10760) · [DPO](https://arxiv.org/abs/2305.18290) · [GAE 原文](https://arxiv.org/abs/1506.02438)
 > lab: 先用本章的双选例子复现三组数字，再设计等长对照和一道迁移题。进阶可在小模型上跑通 SFT、奖励模型与 PPO，对照盲评跟踪奖励、KL 和回答长度。
 ### 两份正确答案，为什么还要人来选
 - 先确定这次要教什么
@@ -158,8 +158,8 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 ## 8.5 强化学习算法在 LLM 中的应用 {pace=13}
 > goal: 从逐词策略梯度推导留一法与组内相对优势，比较裁剪、长度归一化和参考代价，排查生成与训练的差异。
 > lab: 从零实现组采样、优势、裁剪与 KL。用 GSM8K 三数字题面子集训练微型运算策略，核对有效组与单次答对率，再比较多次尝试的覆盖面。
-> verified: 2026-12-19
-> src: [PPO](https://arxiv.org/abs/1707.06347) · [留一法 RLOO](https://arxiv.org/abs/2402.14740) · [DeepSeekMath 提出的 GRPO](https://arxiv.org/abs/2402.03300) · [Dr. GRPO](https://arxiv.org/abs/2503.20783) · [DAPO](https://arxiv.org/abs/2503.14476) · [GSPO](https://arxiv.org/abs/2507.18071) · [ReMax](https://arxiv.org/abs/2310.10505) · [REINFORCE++](https://arxiv.org/abs/2501.03262) · [VAPO](https://arxiv.org/abs/2504.05118) · [MiniMax-M1 的 CISPO](https://arxiv.org/abs/2506.13585) · [TRL 的 GRPO 记录项](https://huggingface.co/docs/trl/grpo_trainer) · [AReaL](https://arxiv.org/abs/2505.24298) · [GSM8K 官方文件](https://github.com/openai/grade-school-math/tree/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data) · [2026 年关于组内分歧的研究](https://arxiv.org/abs/2610.25325) · [训练与生成路由对齐研究](https://arxiv.org/abs/2510.11370) · [2026 年的预测路由回放](https://arxiv.org/abs/2606.00395) · [GSM8K 原始数学题](https://arxiv.org/abs/2110.14168) · [SGLang](https://docs.sglang.io/docs/advanced_features/deterministic_inference) · [vLLM 的 NCCL 传输实现](https://docs.vllm.ai/en/latest/training/weight_updates/engines/nccl/) · [verl](https://github.com/verl-project/verl) · [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF) · [slime](https://github.com/THUDM/slime) · [ROLL](https://github.com/alibaba/ROLL) · [AReaL](https://github.com/areal-project/AReaL)
+> verified: 2026-12-20
+> src: [PPO](https://arxiv.org/abs/1707.06347) · [留一法 RLOO](https://arxiv.org/abs/2402.14740) · [DeepSeekMath 提出的 GRPO](https://arxiv.org/abs/2402.03300) · [Dr. GRPO](https://arxiv.org/abs/2503.20783) · [DAPO](https://arxiv.org/abs/2503.14476) · [GSPO](https://arxiv.org/abs/2507.18071) · [ReMax](https://arxiv.org/abs/2310.10505) · [REINFORCE++](https://arxiv.org/abs/2501.03262) · [VAPO](https://arxiv.org/abs/2504.05118) · [MiniMax-M1 的 CISPO](https://arxiv.org/abs/2506.13585) · [TRL 的 GRPO 记录项](https://huggingface.co/docs/trl/grpo_trainer) · [AReaL](https://arxiv.org/abs/2505.24298) · [GSM8K 官方文件](https://github.com/openai/grade-school-math/tree/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data) · [2026 年关于组内分歧的研究](https://arxiv.org/abs/2610.25325) · [训练与生成路由对齐研究](https://arxiv.org/abs/2510.11370) · [2026 年的预测路由回放](https://arxiv.org/abs/2606.00395) · [GSM8K 原始数学题](https://arxiv.org/abs/2110.14168) · [SGLang](https://docs.sglang.io/docs/advanced_features/deterministic_inference) · [vLLM 的 NCCL 传输实现](https://docs.vllm.ai/en/latest/training/weight_updates/engines/nccl/) · [verl](https://github.com/verl-project/verl) · [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF) · [slime](https://github.com/THUDM/slime) · [ROLL](https://github.com/alibaba/ROLL) · [AReaL](https://github.com/areal-project/AReaL) · [2026 年关于组间相互作用的研究](https://arxiv.org/abs/2611.02404)
 ### 四张答卷怎样改变下一笔
 - 策略梯度在 token 级的写法 ~15
 - REINFORCE 与基线
@@ -199,8 +199,8 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 ## 8.6 推理模型与 RLVR {pace=14}
 > goal: 衡量可验证奖励下的尝试次数、列式质量和改口得失。辨别 R1-Zero 与 R1 的路线、证据和适用边界。
 > lab: 用 GRPO 分别奖励最终数字与两项明细，在固定观察卷上画出准确率和长度两条曲线，统计改对与改错，再对照 GSM8K 子集的 pass@k。
-> verified: 2026-12-19
-> src: [过程监督研究](https://arxiv.org/abs/2305.20050) · [DeepSeek-R1 初版报告](https://arxiv.org/html/2501.12948v1) · [对 R1-Zero 式训练的复查](https://arxiv.org/abs/2503.20783) · [HumanEval 论文](https://arxiv.org/abs/2107.03374) · [2025 年对能力边界的研究](https://arxiv.org/abs/2504.13837) · [2026 年关于 pass@k 反转的研究](https://arxiv.org/abs/2607.20543) · [课程式强化学习的另一项实验](https://arxiv.org/abs/2606.22317) · [DeepSeek-R1 正式论文](https://www.nature.com/articles/s41586-025-09422-z) · [修订稿中的训练细节](https://arxiv.org/html/2501.12948v2) · [初版技术报告](https://arxiv.org/pdf/2501.12948v1) · [OpenAI 对 o1 的介绍](https://openai.com/index/learning-to-reason-with-llms/) · [Kimi k1.5 技术报告](https://arxiv.org/abs/2501.12599) · [QwQ-32B 的介绍](https://qwenlm.github.io/blog/qwq-32b/) · [Google 在 2025 年 2 月介绍的 Gemini 实验模型](https://blog.google/feed/gemini-app-experimental-models/) · [关于系统性验证误差的研究](https://arxiv.org/abs/2605.02909) · [HumanEval 的运行说明](https://github.com/openai/human-eval) · [Hugging Face 的 Math-Verify](https://github.com/huggingface/Math-Verify) · [s1 的实验](https://arxiv.org/abs/2501.19393) · [首批 Qwen3 的说明](https://qwenlm.github.io/blog/qwen3/) · [2026 年一项关于通用问答迁移的研究](https://arxiv.org/abs/2603.20799)
+> verified: 2026-12-20
+> src: [过程监督研究](https://arxiv.org/abs/2305.20050) · [DeepSeek-R1 初版报告](https://arxiv.org/html/2501.12948v1) · [对 R1-Zero 式训练的复查](https://arxiv.org/abs/2503.20783) · [HumanEval 论文](https://arxiv.org/abs/2107.03374) · [2025 年对能力边界的研究](https://arxiv.org/abs/2504.13837) · [2026 年关于 pass@k 反转的研究](https://arxiv.org/abs/2607.20543) · [课程式强化学习的另一项实验](https://arxiv.org/abs/2606.22317) · [DeepSeek-R1 正式论文](https://www.nature.com/articles/s41586-025-09422-z) · [修订稿中的训练细节](https://arxiv.org/html/2501.12948v2) · [初版技术报告](https://arxiv.org/pdf/2501.12948v1) · [OpenAI 对 o1 的介绍](https://openai.com/index/learning-to-reason-with-llms/) · [Kimi k1.5 技术报告](https://arxiv.org/abs/2501.12599) · [QwQ-32B 的介绍](https://qwenlm.github.io/blog/qwq-32b/) · [Google 在 2025 年 2 月介绍的 Gemini 实验模型](https://blog.google/feed/gemini-app-experimental-models/) · [关于系统性验证误差的研究](https://arxiv.org/abs/2605.02909) · [HumanEval 的运行说明](https://github.com/openai/human-eval) · [Hugging Face 的 Math-Verify](https://github.com/huggingface/Math-Verify) · [s1 的实验](https://arxiv.org/abs/2501.19393) · [首批 Qwen3 的说明](https://qwenlm.github.io/blog/qwen3/) · [2026 年一项关于通用问答迁移的研究](https://arxiv.org/abs/2603.20799) · [关于不完美验证器的研究](https://arxiv.org/abs/2510.00915)
 ### 写得更久，就会多答对吗
 - 可验证奖励 RLVR：数学、代码、逻辑 ~20
 - 结果奖励（ORM）vs 过程奖励（PRM）~15

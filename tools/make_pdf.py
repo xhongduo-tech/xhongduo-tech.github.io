@@ -14,13 +14,17 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import json
 import os
+import re
 import shutil
-import socketserver
-import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
+
+import pypdfium2 as pdfium
+from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
@@ -45,11 +49,58 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class BookServer(http.server.ThreadingHTTPServer):
+    # 打印版同时取回八篇正文，还会请求字体与样式。
+    request_queue_size = 64
+
+
+def validate_pdf(path: Path, expected: set[str]) -> None:
+    headings = set()
+    with pdfium.PdfDocument(path) as book:
+        for page in book:
+            textpage = page.get_textpage()
+            try:
+                text = re.sub(r"\s+", "", textpage.get_text_bounded())
+                headings.update(re.findall(r"第(\d+\.\d+\.\d+)节", text))
+            finally:
+                textpage.close()
+                page.close()
+        if expected - headings:
+            raise RuntimeError(f"PDF 缺少小节 {sorted(expected - headings)}")
+        print(f"PDF 已核对 {len(book)} 页，{len(expected)} 节")
+
+
+def render(chrome, url, output, budget, written):
+    index = json.loads((DIST / "reader.json").read_text(encoding="utf-8"))
+    sections = [u for u in index["units"] if u["k"] == "s" and (not written or u.get("w"))]
+    expected = {u["t"].split()[0] for u in sections}
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=chrome, args=["--disable-gpu"])
+        try:
+            page = browser.new_page()
+            page.set_default_timeout(budget)
+            page.goto(url, wait_until="domcontentloaded")
+            page.wait_for_selector('body[data-pdf-ready="1"]', state="attached")
+            status = page.locator("#pdf-status").inner_text()
+            if "加载失败" in status or page.locator(".katex-error").count():
+                raise RuntimeError(f"公式没有正确加载。{status}")
+            if page.locator("#pdf-units .pdf-unit.k-s").count() != len(sections):
+                raise RuntimeError("打印视图与目录不一致")
+            page.emulate_media(media="print")
+            page.evaluate("async () => { await document.fonts.ready }")
+            if page.evaluate("[...document.fonts].some(f => f.status === 'error')"):
+                raise RuntimeError("打印字体加载失败")
+            page.pdf(path=str(output), format="A4", print_background=True, prefer_css_page_size=True)
+        finally:
+            browser.close()
+    validate_pdf(output, expected)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(DIST / "llm-book.pdf"))
     ap.add_argument("--written", action="store_true", help="只含已写成正文的章节")
-    ap.add_argument("--budget", type=int, default=240000, help="虚拟时间预算（毫秒），页面多时调大")
+    ap.add_argument("--budget", type=int, default=240000, help="页面就绪超时（毫秒），页面多时调大")
     args = ap.parse_args()
 
     if not (DIST / "book" / "pdf" / "index.html").exists():
@@ -61,23 +112,20 @@ def main() -> int:
         return 2
 
     handler = functools.partial(Quiet, directory=str(DIST))
-    with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
+    with BookServer(("127.0.0.1", 0), handler) as httpd:
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{port}/book/pdf/?all=1" + ("&w=1" if args.written else "")
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        cmd = [chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--hide-scrollbars",
-               f"--virtual-time-budget={args.budget}", f"--print-to-pdf={out}", url]
-        if os.environ.get("CI") or os.geteuid() == 0:
-            cmd.insert(1, "--no-sandbox")
-        print("→", " ".join(cmd[:1] + cmd[1:3]), "…", url)
-        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
-        httpd.shutdown()
-    if not out.exists() or out.stat().st_size < 10_000:
-        print(res.stdout[-1500:], file=sys.stderr)
-        print("没有生成 PDF", file=sys.stderr)
-        return 1
+        try:
+            # 写入临时目录，核对全部节号后再替换，避免把半成品发布到站点。
+            with tempfile.TemporaryDirectory(dir=out.parent) as folder:
+                tmp = Path(folder) / "book.pdf"
+                render(chrome, url, tmp, args.budget, args.written)
+                tmp.replace(out)
+        finally:
+            httpd.shutdown()
     print(f"✓ {out}  ({out.stat().st_size / 1e6:.1f} MB)")
     return 0
 

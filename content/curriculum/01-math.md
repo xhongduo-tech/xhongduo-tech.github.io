@@ -5,8 +5,8 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 ---
 ## 1.1 线性代数 {pace=11}
 > goal: 能拆解线性层与注意力的矩阵运算，推算输入输出的形状与参数量。
-> verified: 2026-12-19
-> src: [Deep Learning，第 2 章](https://www.deeplearningbook.org/contents/linear_algebra.html) · [NumPy 广播规则](https://numpy.org/doc/stable/user/basics.broadcasting.html) · [NumPy 最小二乘](https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html) · [NumPy SVD](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html) · [PyTorch Linear](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html) · [LoRA](https://arxiv.org/abs/2106.09685) · [PEFT 的缩放配置](https://huggingface.co/docs/peft/v0.22.0/package_reference/lora) · [随机投影](https://scikit-learn.org/stable/modules/random_projection.html) · [K-FAC](https://arxiv.org/abs/1503.05671) · [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202)
+> verified: 2026-12-20
+> src: [Deep Learning，第 2 章](https://www.deeplearningbook.org/contents/linear_algebra.html) · [NumPy 广播规则](https://numpy.org/doc/stable/user/basics.broadcasting.html) · [NumPy 最小二乘](https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html) · [NumPy SVD](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html) · [PyTorch Linear](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html) · [LoRA](https://arxiv.org/abs/2106.09685) · [PEFT 的缩放配置](https://huggingface.co/docs/peft/v0.22.0/package_reference/lora) · [随机投影](https://scikit-learn.org/stable/modules/random_projection.html) · [K-FAC](https://arxiv.org/abs/1503.05671) · [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202) · [NumPy 步长](https://numpy.org/doc/stable/reference/generated/numpy.ndarray.strides.html) · [PyTorch 步长](https://docs.pytorch.org/docs/2.16/generated/torch.Tensor.stride.html) · [张量视图](https://docs.pytorch.org/docs/2.16/generated/torch.Tensor.view.html) · [FlashAttention](https://arxiv.org/abs/2205.14135)
 > lab: 用四本书核对注意力分数，再为一张 8 × 8 的灰度图构造奇异值分解，比较不同秩的重建误差与存储量。最后检验单条线性规则能否只改变 D 的分数。
 ### 从四本书认识向量、矩阵和张量
 - 标量、向量、矩阵、张量的定义与阶（order）
@@ -363,8 +363,8 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 ## 1.7 数值计算与浮点 {pace=11}
 > goal: 区分舍入、范围和问题本身的敏感性，定位第一次异常出现的位置，判断哪些环节应该提高精度。
 > lab: 用 FP16 与 FP32 实跑一千次小更新，复现指数溢出并修正 softmax、log-sum-exp 和交叉熵。用矩阵、随机近似和 FFT 检验计算结果。
-> verified: 2026-12-19
-> src: [浮点数与舍入](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) · [IEEE 754 与 CUDA](https://docs.nvidia.com/cuda/floating-point/index.html) · [FP8 格式](https://arxiv.org/abs/2209.05433) · [微缩放格式](https://arxiv.org/abs/2310.10537) · [MXFP8 分块](https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/mxfp8/mxfp8.html) · [NVFP4 训练比较](https://arxiv.org/abs/2610.24343) · [机器数间距](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html) · [稳定 softmax](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.softmax.html) · [混合精度示例](https://docs.pytorch.org/docs/stable/notes/amp_examples.html) · [数值精度说明](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html) · [矩阵条件数](https://numpy.org/doc/stable/reference/generated/numpy.linalg.cond.html) · [BLAS](https://www.netlib.org/blas/) · [cuBLAS](https://docs.nvidia.com/cuda/cublas/index.html) · [稀疏矩阵格式](https://docs.scipy.org/doc/scipy/reference/sparse.html) · [随机化矩阵分解](https://arxiv.org/abs/0909.4061) · [Nyström 近似](https://arxiv.org/abs/1303.1849) · [傅里叶变换](https://numpy.org/doc/stable/reference/routines.fft.html)
+> verified: 2026-12-20
+> src: [浮点数与舍入](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) · [IEEE 754 与 CUDA](https://docs.nvidia.com/cuda/floating-point/index.html) · [FP8 格式](https://arxiv.org/abs/2209.05433) · [微缩放格式](https://arxiv.org/abs/2310.10537) · [MXFP8 分块](https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/mxfp8/mxfp8.html) · [NVFP4 训练比较](https://arxiv.org/abs/2610.24343) · [机器数间距](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html) · [稳定 softmax](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.softmax.html) · [混合精度示例](https://docs.pytorch.org/docs/stable/notes/amp_examples.html) · [数值精度说明](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html) · [矩阵条件数](https://numpy.org/doc/stable/reference/generated/numpy.linalg.cond.html) · [BLAS](https://www.netlib.org/blas/) · [cuBLAS](https://docs.nvidia.com/cuda/cublas/index.html) · [稀疏矩阵格式](https://docs.scipy.org/doc/scipy/reference/sparse.html) · [随机化矩阵分解](https://arxiv.org/abs/0909.4061) · [Nyström 近似](https://arxiv.org/abs/1303.1849) · [傅里叶变换](https://numpy.org/doc/stable/reference/routines.fft.html) · [cuDNN 块缩放](https://docs.nvidia.com/cudnn/operations/BlockScaling/)
 ### 浮点数，更新一千次为什么还是 1
 - IEEE 754：符号位、指数位、尾数位
 - FP32、FP16、BF16 的取值范围与精度对比 ~15
@@ -393,3 +393,21 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 随机化 SVD 与 Nyström 近似
 - 结构化矩阵：Toeplitz、循环、Kronecker
 - 快速傅里叶变换（FFT）与卷积
+
+## 1.8 进阶计算，模型压缩到底该保留哪个方向 {pace=19}
+> goal: 推导病态最小二乘的误差放大，用输入分布决定保留哪个方向，再只用矩阵向量积求一次带约束的修正。
+> lab: 在同一层上比较按权重和按输出压缩的误差。交换校准集与测试集，记录结论反转的边界。用共轭梯度复核未压缩的岭回归解。
+> verified: 2026-12-20
+> src: [正规方程与条件数](https://fncbook.com/normaleqns/) · [NumPy 最小二乘](https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html) · [SVD-LLM](https://arxiv.org/abs/2403.07378) · [共轭梯度的适用条件](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.cg.html) · [PyTorch 的 Hessian 向量积](https://docs.pytorch.org/docs/stable/generated/torch.autograd.functional.hvp.html)
+### 残差很小，为什么权重还能相差很远
+- 从最小二乘的方向导数得到正规方程
+- 通过奇异值推导条件数平方和弱方向的误差
+- 用增广最小二乘实现岭回归并检查留出方向
+### 从权重的截断误差到输出的截断误差
+- 一层的输入二阶矩和真实输出误差
+- 用 Cholesky 分解把加权低秩问题化成普通截断
+- 分布改变、秩亏与正则化改变的目标
+### 只问曲率，不造整张表
+- Hessian 向量积的维度和计算次序
+- 共轭方向、残差正交与两步求解
+- 阻尼、预条件和失去正定性的反例

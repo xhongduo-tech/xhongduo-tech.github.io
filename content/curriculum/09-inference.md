@@ -5,7 +5,7 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 ---
 ## 9.1 自回归推理原理 {pace=12}
 > goal: 从一张逐片段的时间表算出首个片段延迟、间隔与达标率，用计算峰值和带宽判断什么限制了生成速度。
-> verified: 2026-12-19
+> verified: 2026-12-20
 > src: [Transformers 的缓存原理](https://huggingface.co/docs/transformers/en/cache_explanation) · [A100 80GB SXM](https://www.nvidia.com/en-us/data-center/a100/) · [H100 SXM](https://resources.nvidia.com/en-us-gpu-resources/h100-datasheet-24306?xs=443990) · [DistServe](https://arxiv.org/abs/2401.09670) · [vLLM 的 bench serve](https://docs.vllm.ai/en/stable/cli/bench/serve/) · [GenAI-Perf 维护说明](https://github.com/triton-inference-server/perf_analyzer/blob/main/genai-perf/README.md) · [AIPerf 指标说明](https://docs.nvidia.com/aiperf/reference/ai-perf-metrics-reference) · [GuideLLM 的测试配置](https://github.com/vllm-project/guidellm/blob/main/docs/en/getting-started/benchmark.md) · [Crossflow 的研究](https://arxiv.org/abs/2609.27085) · [vLLM 的引擎参数](https://docs.vllm.ai/en/stable/configuration/engine_args/) · [Orca 论文](https://www.usenix.org/conference/osdi22/presentation/yu)
 > lab: 用 Roofline 估算 7B 模型在 A100 与 H100 上的单条解码上界，模拟长短请求调度。有 GPU 时再用 Transformers 和 vLLM 实测对照。
 ### 一次回答的两阶段与速度上界

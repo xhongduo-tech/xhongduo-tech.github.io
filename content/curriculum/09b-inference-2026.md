@@ -59,3 +59,34 @@ subtitle: 从 KV cache 到连续批处理，从量化到推测解码 —— 让�
 - 弹性与成本：自动扩缩容、抢占式实例、冷启动
 - 可观测性：TTFT、TPOT、缓存命中率、专家负载直方图
 - 模型热更新与灰度：RL 训练出的新权重如何安全上线
+
+## 9.11 DeepInfer 进阶，从一条请求读到推理引擎源码 {pace=16}
+> goal: 结合固定版本的代码与生产问答，解释一条多模态请求的路由、缓存恢复、专家放置和草稿核验，复核吞吐图里哪些数字经过了估算。
+> lab: 用 Python 复跑上游绘图函数，改变草稿接受率，判断一个部署建议是否仍成立。再为 SM100 与昇腾分别写出可复测的最小对照。
+> verified: 2026-12-20
+> src: [DeepInfer 固定提交与支持清单](https://github.com/deepseek-ai/DeepInfer/blob/cdd32f0ce5827ccdb817745d961d27c5353ec61e/README.md) · [生产部署问答](https://github.com/deepseek-ai/DeepInfer/blob/cdd32f0ce5827ccdb817745d961d27c5353ec61e/doc/inference_deployment_qa.md) · [离线实验与压测参数](https://github.com/deepseek-ai/DeepInfer/blob/cdd32f0ce5827ccdb817745d961d27c5353ec61e/examples/README.md) · [官方绘图源码](https://github.com/deepseek-ai/DeepInfer/blob/cdd32f0ce5827ccdb817745d961d27c5353ec61e/examples/sweep/plot_pareto.py) · [DeepSeek Recipe](https://github.com/deepseek-ai/deepseek-recipe) · [本书的复算记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/9-11)
+### 引擎跑通了，离线上服务还有几步
+- DeepInfer 的版本、模型、离线入口与生产系统边界
+- 从 API 消息经 DeepSeek Recipe 到词元与视觉输入
+- E/P/D 三段分离与首项时延关键路径
+- 三类队列分别按什么负载分配
+### 一份命中记录，两种缓存
+- 块缓存、滑动窗口状态与在途数据各在哪里
+- 128 位置对齐和预填充末尾的保留位
+- 有界重放的截断误差与代价
+- 版本、权限与缓存失效的交叉测试
+### 为什么预填充用小组，解码用大组
+- Attention DP 与 MoE EP 怎样共用一组设备
+- 路由热点、冗余专家、移动成本和 EPLB 统计窗口
+- Engram 的词表分片、主存卸载与平台差异
+- 异步调度的一步延迟与同步边界
+### 读懂 DSpark 和一张吞吐曲线
+- 连续接受概率、边际收益与变长核验
+- 从压测步速到固定草稿的估计吞吐
+- 复跑上游绘图函数并检查重复折算
+- 从并发变化找出结论翻转的条件
+### 从可复现到可上线
+- 固定权重、分词器、后端与设备范围
+- 批次不变、采样种子和结构化输出测试
+- 比较冷启动、热前缀和恢复时的逐请求轨迹
+- 对照模型正确性、时限与完整集群成本

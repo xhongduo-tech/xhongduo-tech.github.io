@@ -1,0 +1,30 @@
+{
+  "torch": "2.16.0",
+  "before_loss": 0.40975010452601535,
+  "direct": -0.1388888888888889,
+  "ddp": {
+    "local_mean": {
+      "gradient": 0.25,
+      "weight": 0.9986122886681098,
+      "after_loss": 0.4245920108918597
+    },
+    "forgot_average": {
+      "gradient": -0.06944444444444445,
+      "weight": 1.1263900664458875,
+      "after_loss": 0.4059640823343249
+    },
+    "token_mean": {
+      "gradient": -0.1388888888888889,
+      "weight": 1.1541678442236654,
+      "after_loss": 0.40232071902225175
+    },
+    "one_empty": {
+      "gradient": -0.25,
+      "weight": 1.1986122886681099,
+      "after_loss": 0.2636038594510356
+    },
+    "both_empty": {
+      "skipped": true
+    }
+  }
+}

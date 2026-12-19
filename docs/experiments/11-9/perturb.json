@@ -1,0 +1,2799 @@
+{
+  "models": {
+    "ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+    "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+    "ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+  },
+  "rows": [
+    {
+      "id": "4827",
+      "kind": "scan",
+      "truth": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "6",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "?",
+            "denominator": "",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "30",
+            "trial": "\u3002",
+            "distance": "1",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "30",
+            "trial": "6",
+            "distance": "72",
+            "unit": "cm",
+            "numerator": "70",
+            "denominator": "\uff0c",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "30",
+            "trial": "6",
+            "distance": "72",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "72",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "pixels": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "rgb": "27f70a10cbea3dbdd2265407d2d052c043fcd4bc1fca0c8b817a1822a5d966c9"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "15",
+            "code": "4827"
+          },
+          "pixels": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "rgb": "27f70a10cbea3dbdd2265407d2d052c043fcd4bc1fca0c8b817a1822a5d966c9"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "pixels": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "rgb": "27f70a10cbea3dbdd2265407d2d052c043fcd4bc1fca0c8b817a1822a5d966c9"
+        }
+      ]
+    },
+    {
+      "id": "4827",
+      "kind": "small",
+      "truth": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "e",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "3",
+            "trial": "8",
+            "distance": "12",
+            "unit": "cm",
+            "numerator": "73",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "30",
+            "trial": "6",
+            "distance": "72",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "\u2014",
+            "speed": "12",
+            "code": "4827"
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "30",
+            "trial": "6",
+            "distance": "72",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "72",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "pixels": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "rgb": "81bb00eefbfc1ca896a351625cba7692fbbe1155a7413bcd70ab0b25620f2a4e"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "15",
+            "code": "4827"
+          },
+          "pixels": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "rgb": "81bb00eefbfc1ca896a351625cba7692fbbe1155a7413bcd70ab0b25620f2a4e"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "pixels": {
+            "reference": "45",
+            "trial": "",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "rgb": "81bb00eefbfc1ca896a351625cba7692fbbe1155a7413bcd70ab0b25620f2a4e"
+        }
+      ]
+    },
+    {
+      "id": "5718",
+      "kind": "scan",
+      "truth": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "\u3002",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "48",
+            "trial": "\u00b0",
+            "distance": "120",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "\uff1a",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "48",
+            "trial": "8",
+            "distance": "120",
+            "unit": "mm",
+            "numerator": "169",
+            "denominator": "\u3002",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "48",
+            "trial": "\u3002",
+            "distance": "120",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "120",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "pixels": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          },
+          "rgb": "4fac703c92bba691734056adf9c3f17a7d63ffbd997c8f5b57decbe19a45cb49"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "16",
+            "code": "5718"
+          },
+          "pixels": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          },
+          "rgb": "4fac703c92bba691734056adf9c3f17a7d63ffbd997c8f5b57decbe19a45cb49"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "pixels": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          },
+          "rgb": "4fac703c92bba691734056adf9c3f17a7d63ffbd997c8f5b57decbe19a45cb49"
+        }
+      ]
+    },
+    {
+      "id": "5718",
+      "kind": "small",
+      "truth": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "e",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "B",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "48",
+            "trial": "",
+            "distance": "120",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "48",
+            "trial": "8",
+            "distance": "120",
+            "unit": "mm",
+            "numerator": "\u8d39",
+            "denominator": "\u2014",
+            "speed": "15",
+            "code": "5718"
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "48",
+            "trial": "8",
+            "distance": "120",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "120",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "pixels": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "rgb": "b09e252e1b4e6c87fdc9e383beeb75dc6c07a2a9dd654fe8488801892ee685a1"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "16",
+            "code": "5718"
+          },
+          "pixels": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "rgb": "b09e252e1b4e6c87fdc9e383beeb75dc6c07a2a9dd654fe8488801892ee685a1"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "pixels": {
+            "reference": "72",
+            "trial": "12",
+            "distance": "180",
+            "unit": "mm",
+            "numerator": "120",
+            "denominator": "8",
+            "speed": "15",
+            "code": "5718"
+          },
+          "rgb": "b09e252e1b4e6c87fdc9e383beeb75dc6c07a2a9dd654fe8488801892ee685a1"
+        }
+      ]
+    },
+    {
+      "id": "6384",
+      "kind": "scan",
+      "truth": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "4",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "6",
+            "trial": "\u3002",
+            "distance": "64",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "36",
+            "trial": "4",
+            "distance": "64",
+            "unit": "cm",
+            "numerator": "3",
+            "denominator": "\u4e00",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "36",
+            "trial": "4",
+            "distance": "64",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "64",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "pixels": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "rgb": "282502a4ab7bcea3d60529ce97cb850086f6ed5d2df9cd641ecab7430faf4283"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "14",
+            "code": "6384"
+          },
+          "pixels": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "rgb": "282502a4ab7bcea3d60529ce97cb850086f6ed5d2df9cd641ecab7430faf4283"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "pixels": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "rgb": "282502a4ab7bcea3d60529ce97cb850086f6ed5d2df9cd641ecab7430faf4283"
+        }
+      ]
+    },
+    {
+      "id": "6384",
+      "kind": "small",
+      "truth": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "e",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "36",
+            "trial": "",
+            "distance": "64",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "36",
+            "trial": "4",
+            "distance": "64",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "\u2014",
+            "speed": "16",
+            "code": "6384"
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "36",
+            "trial": "4",
+            "distance": "64",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "64",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "pixels": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "rgb": "305339c3d10c356c719eb52880c1c0e61f0e378ee96a1a25a1edde3ccd040976"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "14",
+            "code": "6384"
+          },
+          "pixels": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "rgb": "305339c3d10c356c719eb52880c1c0e61f0e378ee96a1a25a1edde3ccd040976"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "pixels": {
+            "reference": "54",
+            "trial": "6",
+            "distance": "96",
+            "unit": "cm",
+            "numerator": "64",
+            "denominator": "4",
+            "speed": "16",
+            "code": "6384"
+          },
+          "rgb": "305339c3d10c356c719eb52880c1c0e61f0e378ee96a1a25a1edde3ccd040976"
+        }
+      ]
+    },
+    {
+      "id": "8042",
+      "kind": "scan",
+      "truth": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "10",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u00a58042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "2",
+            "trial": "1",
+            "distance": "140",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "26",
+            "trial": "10",
+            "distance": "140",
+            "unit": "mm",
+            "numerator": "10",
+            "denominator": "\u3002",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "26",
+            "trial": "10",
+            "distance": "140",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "140",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "pixels": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          },
+          "rgb": "86280d9db40a79e9db8a848675040a849ff6d19cad354e48b87f8ae5d1f809fa"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "17",
+            "code": "8042"
+          },
+          "pixels": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          },
+          "rgb": "86280d9db40a79e9db8a848675040a849ff6d19cad354e48b87f8ae5d1f809fa"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "pixels": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "\u66428042"
+          },
+          "rgb": "86280d9db40a79e9db8a848675040a849ff6d19cad354e48b87f8ae5d1f809fa"
+        }
+      ]
+    },
+    {
+      "id": "8042",
+      "kind": "small",
+      "truth": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "e",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "10",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "28",
+            "trial": "10",
+            "distance": "140",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "26",
+            "trial": "10",
+            "distance": "140",
+            "unit": "mm",
+            "numerator": "\u8d39",
+            "denominator": "",
+            "speed": "14",
+            "code": "8042"
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "26",
+            "trial": "10",
+            "distance": "140",
+            "unit": "mm",
+            "numerator": "",
+            "denominator": "140",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "pixels": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "rgb": "77b4d507c637da50fef03cf8739434009ed2590c1d5bde624ec768942e64d6d0"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "17",
+            "code": "8042"
+          },
+          "pixels": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "rgb": "77b4d507c637da50fef03cf8739434009ed2590c1d5bde624ec768942e64d6d0"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "pixels": {
+            "reference": "39",
+            "trial": "15",
+            "distance": "210",
+            "unit": "mm",
+            "numerator": "140",
+            "denominator": "10",
+            "speed": "14",
+            "code": "8042"
+          },
+          "rgb": "77b4d507c637da50fef03cf8739434009ed2590c1d5bde624ec768942e64d6d0"
+        }
+      ]
+    },
+    {
+      "id": "2596",
+      "kind": "scan",
+      "truth": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "6",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "4",
+            "trial": "\u3002",
+            "distance": "162",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "44",
+            "trial": "6",
+            "distance": "102",
+            "unit": "cm",
+            "numerator": "160",
+            "denominator": "\uff0c",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "44",
+            "trial": "6",
+            "distance": "102",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "102",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "pixels": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "rgb": "b12d7544cb311ddd7d2101b29c4e2760d832d818bf5209545d8cb90b59c0310b"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "12",
+            "code": "2596"
+          },
+          "pixels": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "rgb": "b12d7544cb311ddd7d2101b29c4e2760d832d818bf5209545d8cb90b59c0310b"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "pixels": {
+            "reference": "6",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "rgb": "b12d7544cb311ddd7d2101b29c4e2760d832d818bf5209545d8cb90b59c0310b"
+        }
+      ]
+    },
+    {
+      "id": "2596",
+      "kind": "small",
+      "truth": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "shifted": [
+        {
+          "dy": -32,
+          "guess": [
+            0,
+            -32
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "e",
+            "distance": "",
+            "unit": "\u4e00",
+            "numerator": "",
+            "denominator": "",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": -16,
+          "guess": [
+            0,
+            -16
+          ],
+          "fixed": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": -8,
+          "guess": [
+            0,
+            -8
+          ],
+          "fixed": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 0,
+          "guess": [
+            0,
+            0
+          ],
+          "fixed": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 8,
+          "guess": [
+            0,
+            8
+          ],
+          "fixed": {
+            "reference": "",
+            "trial": "8",
+            "distance": "102",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 16,
+          "guess": [
+            0,
+            16
+          ],
+          "fixed": {
+            "reference": "44",
+            "trial": "6",
+            "distance": "102",
+            "unit": "cm",
+            "numerator": "\u50cf\u8d39",
+            "denominator": "\u2014",
+            "speed": "17",
+            "code": "2596"
+          },
+          "registered": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        },
+        {
+          "dy": 32,
+          "guess": [
+            0,
+            32
+          ],
+          "fixed": {
+            "reference": "44",
+            "trial": "6",
+            "distance": "102",
+            "unit": "cm",
+            "numerator": "",
+            "denominator": "102",
+            "speed": "",
+            "code": ""
+          },
+          "registered": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          }
+        }
+      ],
+      "pairs": [
+        {
+          "tag": "matching",
+          "text": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "pixels": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "rgb": "c9a172cb19486b1cd546695b1cc4a1f9233eda3f997e539dbe317bef4a1a547c"
+        },
+        {
+          "tag": "one",
+          "text": {
+            "reference": "66",
+            "trial": "9",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "12",
+            "code": "2596"
+          },
+          "pixels": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "rgb": "c9a172cb19486b1cd546695b1cc4a1f9233eda3f997e539dbe317bef4a1a547c"
+        },
+        {
+          "tag": "stale",
+          "text": {
+            "reference": "45",
+            "trial": "9",
+            "distance": "108",
+            "unit": "cm",
+            "numerator": "72",
+            "denominator": "6",
+            "speed": "12",
+            "code": "4827"
+          },
+          "pixels": {
+            "reference": "66",
+            "trial": "",
+            "distance": "153",
+            "unit": "cm",
+            "numerator": "102",
+            "denominator": "6",
+            "speed": "17",
+            "code": "2596"
+          },
+          "rgb": "c9a172cb19486b1cd546695b1cc4a1f9233eda3f997e539dbe317bef4a1a547c"
+        }
+      ]
+    }
+  ]
+}

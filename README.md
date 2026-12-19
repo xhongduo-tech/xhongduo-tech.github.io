@@ -1,9 +1,9 @@
 # xhongduo-tech.github.io — 把博客写成一本书
 
-> [**LLM 全书 · From Zero to Frontier**](https://xhongduo-tech.github.io/book/) 共五卷、15 个部分、138 章、443 节，涵盖 3,527 个知识点。
+> [**LLM 全书 · From Zero to Frontier**](https://xhongduo-tech.github.io/book/) 共五卷、15 个部分、145 章、472 节，涵盖 3,655 个知识点。
 > 站点：<https://xhongduo-tech.github.io>
 
-[各卷正文与知识点覆盖情况](docs/BOOK_PROGRESS.md) 由 `python tools/book_progress.py` 更新。
+[各卷正文与知识点覆盖情况](docs/BOOK_PROGRESS.md) 由 `python tools/book_progress.py` 更新。另见[全书进阶审校与复现入口](docs/BOOK_REVIEW.md)。
 
 ## 特性
 
@@ -53,9 +53,11 @@ python -m pip install numpy==2.3.5 "pydantic>=2,<3"  # Python 3.12 示例，10.2
 # 如需一并运行使用 PyTorch 的可选对照，另装 torch。大型实验按各章说明单独配置。
 
 python tools/build.py --check   # 校验大纲并打印统计
+python tools/audit_manuscript.py # 检查节间链接、来源、环境、输出与练习
 python tools/verify_notes.py     # 仅对可信的本地稿件运行，会执行带 ran 的 Python 示例
 python tools/build.py           # 构建到 dist/，自动检查链接和索引
 python tools/check_links.py      # 可选，单独复查已生成的站点
+python -m pip install -r requirements-pdf.txt  # 仅在本机导出时需要
 python tools/make_pdf.py        # （可选）生成 dist/llm-book.pdf，需要本机有 Chrome 且能联网加载 KaTeX
 python -m http.server -d dist 8000
 ```

@@ -47,8 +47,8 @@ subtitle: 文本如何变成数字：分词、词向量、语言模型、序列�
 ## 4.2 分词与 Tokenization {pace=12}
 > goal: 给出一条留言的词元预算，解释半个汉字、模板和续写边界怎样改变实际编号与开销。
 > lab: 手写字节级 BPE，训练三张中英配比不同的词表，逐号与 tiktoken 比对，再核算两种语言各自的长度。
-> verified: 2026-12-19
-> src: [BPE 与开放词表](https://aclanthology.org/P16-1162/) · [WordPiece 教学近似](https://huggingface.co/learn/llm-course/en/chapter6/6) · [Unigram 与采样](https://arxiv.org/abs/1804.10959) · [BPE-dropout](https://arxiv.org/abs/1910.13267) · [SentencePiece](https://arxiv.org/abs/1808.06226) · [规范化配置](https://github.com/google/sentencepiece) · [tiktoken](https://github.com/openai/tiktoken) · [Tokenizers 1.0](https://pypi.org/project/tokenizers/1.0.0/) · [算术分组](https://arxiv.org/abs/2402.14903) · [书写系统与长度](https://arxiv.org/abs/2602.11174) · [词表扩充](https://huggingface.co/docs/transformers/main_classes/tokenizer) · [调整嵌入表](https://huggingface.co/docs/transformers/main_classes/model) · [对话模板](https://huggingface.co/docs/transformers/chat_templating) · [生成选项](https://huggingface.co/docs/transformers/main_classes/text_generation) · [ByT5](https://arxiv.org/abs/2105.13626) · [Charformer](https://arxiv.org/abs/2106.12672) · [BLT](https://arxiv.org/abs/2412.09871) · [VQ-VAE](https://arxiv.org/abs/1711.00937) · [EnCodec](https://arxiv.org/abs/2210.13438)
+> verified: 2026-12-20
+> src: [BPE 与开放词表](https://aclanthology.org/P16-1162/) · [WordPiece 教学近似](https://huggingface.co/learn/llm-course/en/chapter6/6) · [Unigram 与采样](https://arxiv.org/abs/1804.10959) · [BPE-dropout](https://arxiv.org/abs/1910.13267) · [SentencePiece](https://arxiv.org/abs/1808.06226) · [规范化配置](https://github.com/google/sentencepiece) · [tiktoken](https://github.com/openai/tiktoken) · [Tokenizers 1.0](https://pypi.org/project/tokenizers/1.0.0/) · [算术分组](https://arxiv.org/abs/2402.14903) · [书写系统与长度](https://arxiv.org/abs/2602.11174) · [词表扩充](https://huggingface.co/docs/transformers/main_classes/tokenizer) · [调整嵌入表](https://huggingface.co/docs/transformers/main_classes/model) · [对话模板](https://huggingface.co/docs/transformers/chat_templating) · [生成选项](https://huggingface.co/docs/transformers/main_classes/text_generation) · [ByT5](https://arxiv.org/abs/2105.13626) · [Charformer](https://arxiv.org/abs/2106.12672) · [BLT](https://arxiv.org/abs/2412.09871) · [VQ-VAE](https://arxiv.org/abs/1711.00937) · [EnCodec](https://arxiv.org/abs/2210.13438) · [V4.1-Flash-1214](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214) · [编码约定](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/encoding/README.md) · [1214 模型配置](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/config.json) · [补位符](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/1589ebaad349c28fa53ee02584ff0b48c1728522/tokenizer_config.json) · [增量 BPE](https://arxiv.org/abs/2605.30813)
 ### 两步能写完「点积」吗
 - 词级、字符级、字节级的取舍
 - OOV 问题与开放词表
@@ -116,8 +116,8 @@ subtitle: 文本如何变成数字：分词、词向量、语言模型、序列�
 ## 4.4 传统语言模型 {pace=11}
 > goal: 为一段完整留言分配概率，解释遇到新搭配怎样留出概率，以及哪些条件不同就不能直接比困惑度。
 > lab: 手算八张便条的插值 Kneser–Ney，在 17,901 个位置上比较三元模型和两种神经网络，并从三元模型采样。
-> verified: 2026-12-19
-> src: [n-gram 与平滑](https://web.stanford.edu/~jurafsky/slp3/old_feb24/3.pdf) · [平滑对照研究](https://aclanthology.org/P96-1041/) · [Kneser–Ney](https://www.nltk.org/api/nltk.lm.smoothing.html) · [Web 1T](https://catalog.ldc.upenn.edu/LDC2006T13) · [KenLM](https://aclanthology.org/W11-2123/) · [Infini-gram](https://arxiv.org/abs/2401.17377) · [连续缓存](https://arxiv.org/abs/1612.04426) · [前馈语言模型](https://jmlr.org/papers/v3/bengio03a.html) · [循环语言模型](https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.html) · [LSTM 正则化](https://arxiv.org/abs/1409.2329) · [自适应 softmax](https://arxiv.org/abs/1609.04309) · [采样 softmax](https://www.tensorflow.org/api_docs/python/tf/nn/sampled_softmax_loss) · [ULMFiT](https://aclanthology.org/P18-1031/) · [长程依赖](https://arxiv.org/abs/1211.5063) · [PTB](https://catalog.ldc.upenn.edu/LDC99T42) · [WikiText](https://arxiv.org/abs/1609.07843) · [十亿词基准](https://arxiv.org/abs/1312.3005) · [困惑度与任务表现](https://aclanthology.org/2026.emnlp-main.110/) · [英语 EWT](https://universaldependencies.org/treebanks/en_ewt/index.html)
+> verified: 2026-12-20
+> src: [n-gram 与平滑](https://web.stanford.edu/~jurafsky/slp3/old_feb24/3.pdf) · [平滑对照研究](https://aclanthology.org/P96-1041/) · [Kneser–Ney](https://www.nltk.org/api/nltk.lm.smoothing.html) · [Web 1T](https://catalog.ldc.upenn.edu/LDC2006T13) · [KenLM](https://aclanthology.org/W11-2123/) · [Infini-gram](https://arxiv.org/abs/2401.17377) · [连续缓存](https://arxiv.org/abs/1612.04426) · [前馈语言模型](https://jmlr.org/papers/v3/bengio03a.html) · [循环语言模型](https://www.isca-archive.org/interspeech_2010/mikolov10_interspeech.html) · [LSTM 正则化](https://arxiv.org/abs/1409.2329) · [自适应 softmax](https://arxiv.org/abs/1609.04309) · [采样 softmax](https://www.tensorflow.org/api_docs/python/tf/nn/sampled_softmax_loss) · [ULMFiT](https://aclanthology.org/P18-1031/) · [长程依赖](https://arxiv.org/abs/1211.5063) · [PTB](https://catalog.ldc.upenn.edu/LDC99T42) · [WikiText](https://arxiv.org/abs/1609.07843) · [十亿词基准](https://arxiv.org/abs/1312.3005) · [困惑度与任务表现](https://aclanthology.org/2026.emnlp-main.110/) · [英语 EWT](https://universaldependencies.org/treebanks/en_ewt/index.html) · [GPT-2 固定权重](https://huggingface.co/openai-community/gpt2/tree/607a30d783dfa663caf39e06633721c8d4cfcd7e) · [边缘似然与切分](https://aclanthology.org/2021.emnlp-main.161/) · [多种切分的实证](https://aclanthology.org/2023.acl-short.1/) · [非标准切分的信号](https://aclanthology.org/2024.emnlp-main.230/)
 ### 给没见过的搭配留多少概率
 - 语言模型的定义：P(w1…wn) 的建模
 - 链式法则与马尔可夫假设
@@ -125,7 +125,7 @@ subtitle: 文本如何变成数字：分词、词向量、语言模型、序列�
 - 极大似然估计与稀疏性问题
 - 平滑：加一、Good–Turing、插值、回退
 - Kneser–Ney 平滑 ~15
-- 困惑度的计算与解读 ~12
+- 困惑度的计算与解读，切分路径与文本概率的区别 ~12
 - 大规模 n-gram：Google Web 1T、KenLM
 - 采样与生成：n-gram 的「胡说」
 - 缓存与主题自适应模型（了解）

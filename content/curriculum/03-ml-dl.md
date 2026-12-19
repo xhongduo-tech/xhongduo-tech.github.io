@@ -179,15 +179,15 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 ## 3.6 优化器与训练技巧 {pace=11}
 > goal: 在同样的训练预算下比较 SGD 与 AdamW，定位训练失败的步骤，再为只能部署一个小模型的分店选方案。
 > lab: 在 CIFAR-10 的 1,500 张图上比较优化器、学习率、预热和权重衰减共 24 种配置，画热力图并换种子做配对复查。
-> verified: 2026-12-19
-> src: [CIFAR-10 原始数据](https://www.cs.toronto.edu/~kriz/cifar.html) · [学习率范围测试](https://arxiv.org/abs/1506.01186) · [余弦退火](https://arxiv.org/abs/1608.03983) · [解耦权重衰减](https://arxiv.org/abs/1711.05101) · [AdamW](https://docs.pytorch.org/docs/2.16/generated/torch.optim.AdamW.html) · [批量与学习率](https://arxiv.org/abs/1706.02677) · [混合精度](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html) · [Karpathy 训练笔记](https://karpathy.github.io/2019/04/25/recipe/) · [权重平均工具](https://docs.pytorch.org/docs/2.16/optim.html) · [SWA](https://arxiv.org/abs/1803.05407) · [模型汤](https://arxiv.org/abs/2203.05482) · [知识蒸馏](https://arxiv.org/abs/1503.02531) · [量化感知训练](https://arxiv.org/abs/1712.05877)
+> verified: 2026-12-20
+> src: [CIFAR-10 原始数据](https://www.cs.toronto.edu/~kriz/cifar.html) · [学习率范围测试](https://arxiv.org/abs/1506.01186) · [余弦退火](https://arxiv.org/abs/1608.03983) · [解耦权重衰减](https://arxiv.org/abs/1711.05101) · [AdamW](https://docs.pytorch.org/docs/2.16/generated/torch.optim.AdamW.html) · [批量与学习率](https://arxiv.org/abs/1706.02677) · [混合精度](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html) · [Karpathy 训练笔记](https://karpathy.github.io/2019/04/25/recipe/) · [权重平均工具](https://docs.pytorch.org/docs/2.16/optim.html) · [SWA](https://arxiv.org/abs/1803.05407) · [模型汤](https://arxiv.org/abs/2203.05482) · [知识蒸馏](https://arxiv.org/abs/1503.02531) · [量化感知训练](https://arxiv.org/abs/1712.05877) · [PyTorch 2.16 分布式数据并行](https://docs.pytorch.org/docs/2.16/generated/torch.nn.parallel.DistributedDataParallel.html) · [变长序列的梯度累积](https://huggingface.co/docs/accelerate/usage_guides/gradient_accumulation)
 ### CIFAR-10 上的二十四次训练
 - Mini-batch 训练流程
 - 学习率的选取：LR range test ~12
 - warmup + cosine decay 标准配方
 - 权重衰减的作用与取值
 - batch size 与泛化
-- 梯度累积
+- 梯度累积，按有效目标合并两进程的反馈
 - 提前停止与检查点选择
 - 训练 / 验证曲线诊断：过拟合、欠拟合、学习率过大
 - 先过拟合一个小 batch（sanity check）

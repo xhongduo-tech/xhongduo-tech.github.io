@@ -5,7 +5,7 @@ subtitle: Prompt、RAG、工具调用到多智能体 —— 把模型变成可�
 ---
 ## 10.12 Agent 标准与生态（2026） {pace=11}
 > goal: 区分工作说明、工具操作、跨助手委托和项目约定，能判断同一次查询在不同授权范围下是否可以执行。
-> verified: 2026-12-19
+> verified: 2026-12-20
 > src: [2026-07-28 修订记录](https://modelcontextprotocol.io/specification/2026-07-28/changelog) · [2025-11-25 版](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) · [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports) · [MCP 授权规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) · [结构化内容](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) · [Linux 基金会 2025 年 12 月的公告](https://aaif.io/news/linux-foundation-announces-formation-of-aaif) · [A2A 1.0 规范](https://a2a-protocol.org/latest/specification/) · [A2A 于 2025 年加入 Linux 基金会项目体系](https://www.linuxfoundation.org/press/linux-foundation-launches-the-agent2agent-protocol-project-to-enable-secure-intelligent-communication-between-ai-agents) · [AAIF 2026 年 10 月公告](https://aaif.io/news/agentic-ai-foundation-announces-four-new-projects) · [完整练习目录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/10-12/check-delivery) · [Agent Skills 格式](https://agentskills.io/specification) · [技能入口](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-12/check-delivery/SKILL.md) · [Claude Code 技能文档](https://code.claude.com/docs/en/skills) · [开放格式与客户端说明](https://agentskills.io/home) · [本地 MCP 服务](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/mcp_book_10_12.py) · [实验程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_12.py) · [逐次记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-12/cpu.json) · [AGENTS.md](https://agents.md/) · [GitHub Copilot 的仓库说明](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions) · [Claude Code 插件](https://code.claude.com/docs/en/plugins) · [把同一枚令牌原样转交](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) · [Claude Code 的钩子说明](https://code.claude.com/docs/en/hooks) · [全量回放](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/gate_book_10_12.py) · [官方 MCP Registry](https://modelcontextprotocol.io/registry/about)
 > lab: 编写带脚本与资料的查卡技能，接通同领域 MCP 服务。用十六题对比三种入口的触发、误查、查对与用量，回放三种授权范围。
 ### 同一个读卡工具，为什么给出两种回答
@@ -73,8 +73,8 @@ subtitle: Prompt、RAG、工具调用到多智能体 —— 把模型变成可�
 - 成本—质量曲线：不同模型 / 努力程度在同一 harness 中的表现
 ## 10.14 检索增强的 2026 实践 {pace=10}
 > goal: 对同一份图表材料比较一次阅读、检索和补查，分开衡量选页、答题、引用与计算代价。
-> verified: 2026-12-19
-> src: [十二页练习报表](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-14/returns.pdf) · [LongRAG](https://arxiv.org/abs/2406.15319) · [一项文档位置复现实验](https://arxiv.org/abs/2605.27105) · [用工具做检索的开发示例](https://docs.langchain.com/oss/python/deepagents/rag) · [Search-R1](https://arxiv.org/html/2503.09516v1) · [R1-Searcher](https://arxiv.org/html/2503.05592v1) · [多助手研究系统的案例](https://www.anthropic.com/research/multi-agent-research-system) · [实测记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-14/cpu.json) · [Tesseract 英文识别模型](https://github.com/tesseract-ocr/tessdata_fast) · [MiniLM 的量化版](https://huggingface.co/Xenova/all-MiniLM-L6-v2) · [ColPali](https://arxiv.org/abs/2407.01449) · [ModernVBERT 论文](https://arxiv.org/abs/2510.01149) · [ColModernVBERT 的 ONNX 导出](https://huggingface.co/Qdrant/colmodernvbert) · [PULSAR 的生产案例](https://aclanthology.org/2026.emnlp-industry.39/) · [原文的两组对照](https://aclanthology.org/2026.emnlp-industry.39.pdf) · [《Evaluating Modern RAG》预印本](https://arxiv.org/pdf/2608.23176) · [按身份标识过滤可见文档的例子](https://learn.microsoft.com/azure/search/search-security-trimming-for-azure-search) · [基于对象事件的持续摄取示例](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/intelligent-ingestion-s3.html) · [增量索引说明](https://learn.microsoft.com/en-us/azure/search/search-howto-run-reset-indexers) · [重跑办法](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-14/README.md) · [实验程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_14.py) · [生成这十二页报表的代码](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/make_book_10_14.py) · [间接提示注入](https://genai.owasp.org/llm2026/llm012026-prompt-injection/)
+> verified: 2026-12-20
+> src: [十二页练习报表](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-14/returns.pdf) · [LongRAG](https://arxiv.org/abs/2406.15319) · [一项文档位置复现实验](https://arxiv.org/abs/2605.27105) · [用工具做检索的开发示例](https://docs.langchain.com/oss/python/deepagents/rag) · [Search-R1](https://arxiv.org/html/2503.09516v1) · [R1-Searcher](https://arxiv.org/html/2503.05592v1) · [多助手研究系统的案例](https://www.anthropic.com/research/multi-agent-research-system) · [实测记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-14/cpu.json) · [Tesseract 英文识别模型](https://github.com/tesseract-ocr/tessdata_fast) · [MiniLM 的量化版](https://huggingface.co/Xenova/all-MiniLM-L6-v2) · [ColPali](https://arxiv.org/abs/2407.01449) · [ModernVBERT 论文](https://arxiv.org/abs/2510.01149) · [ColModernVBERT 的 ONNX 导出](https://huggingface.co/Qdrant/colmodernvbert) · [PULSAR 的生产案例](https://aclanthology.org/2026.emnlp-industry.39/) · [原文的两组对照](https://aclanthology.org/2026.emnlp-industry.39.pdf) · [《Evaluating Modern RAG》预印本](https://arxiv.org/pdf/2608.23176) · [按身份标识过滤可见文档的例子](https://learn.microsoft.com/azure/search/search-security-trimming-for-azure-search) · [基于对象事件的持续摄取示例](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/intelligent-ingestion-s3.html) · [增量索引说明](https://learn.microsoft.com/en-us/azure/search/search-howto-run-reset-indexers) · [重跑办法](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-14/README.md) · [实验程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_14.py) · [生成这十二页报表的代码](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/make_book_10_14.py) · [间接提示注入](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) · [按原页配对的脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/pairs_book_15_4.py)
 > lab: 在同一组十二页 PDF、二十四题上实测 OCR 加文字向量、ColModernVBERT 多向量和智能体检索，再增加池化、分步决策与固定颜色过滤对照。
 ### 读得下整本，还需要检索吗
 - 检索与长上下文协作：先选相关文档，再留足阅读空间
@@ -103,3 +103,32 @@ subtitle: Prompt、RAG、工具调用到多智能体 —— 把模型变成可�
 - 新鲜度与增量索引：事件驱动的摄取流水线
 - 成本模型：嵌入、索引、查询、重排、生成各自占比
 - 提示注入进入 RAG：检索内容是不可信输入（见 13.8）
+## 10.15 检索不确定性、共形预测与拒答 {pace=12}
+> goal: 从一张标准公告的排名推导候选集，解释有限样本覆盖的条件，按读者用语、阅读预算和书类检查遗漏，判断何时需要澄清或拒答。
+> verified: 2026-12-20
+> src: [BGE 中文小模型](https://huggingface.co/BAAI/bge-small-zh-v1.5) · [ONNX 量化版](https://huggingface.co/Xenova/bge-small-zh-v1.5) · [检索程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/calibrate_book_10_15.py) · [逐题记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-15/calibration.json) · [拆分共形预测](https://arxiv.org/abs/2107.07511) · [条件覆盖的限制](https://arxiv.org/abs/1903.04684) · [分布发生变化时的共形预测](https://arxiv.org/abs/2202.13415) · [Mondrian 共形方法](https://proceedings.mlr.press/v152/bostrom21a.html) · [双向共形证据集预印本](https://arxiv.org/abs/2611.10335) · [TRAQ](https://arxiv.org/abs/2307.04642) · [分组程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/groups_book_10_15.py) · [剩余 752 题的记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-15/grouped.json) · [重新编码的步骤](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-15/README.md)
+> lab: 在一万份模拟公告上运行固定的 BGE 检索器，成对改写五百问，用未参与前次比较的七百五十二个组合复核分组与查表规则。
+### 正确公告排在第六，该多读几段
+- 明确证据段号与覆盖事件，区分命中和生成正确
+- 在可见且生效的公告里定义唯一标准段与有解题
+- 实测向量相似度、第一名领先量和正确段名次
+- 把固定名次与相对最高分的差距写成候选集合
+- 从逐题记录算出纳入标准段所需的最小余量
+### 用洗牌推导共形预测的阈值
+- 从十张藏一张推导边界与全留规则
+- 拆分共形预测的有限样本秩、可交换性和并列处理
+- 在与检验题不重叠的校准题上按名次或分差确定上限
+- 实跑五百道书面题，对照固定前三和按分差选择的阅读量
+- 区分边际覆盖、单次验收和条件覆盖，冻结打分方法
+### 问法变了，什么时候应该暂停回答
+- 同题成对改写与分布变化，复查原阈值
+- 用新问法重新校准，计算每多命中一道的代价
+- 比较截短、转交与不限长度的覆盖和分母
+- 唯一候选的选择偏差，缺失资料与权限不足的反例
+- 核对实体与书类，按类别追查遗漏
+### 整体过线，为什么套装还漏了一半
+- 用可观察的条件分组校准，处理小组样本不足
+- 在新组合里复核每组的命中、阅读量与最长请求
+- 对照唯一键查表，判断是否需要向量检索
+- 多段充分证据、反证和候选答案各自的保证
+- 重放两轮实测，按每类最低覆盖与单问预算验收

@@ -41,3 +41,15 @@ cmp "$D/motion.json" docs/experiments/11-10/motion.json
 `cases` 包含四个起点、三种速度、四条按键计划的笛卡尔积。每一条轨迹都从给定起点开始，后续六步沿各自预测继续。每步记录位置与速度。`truth` 按模拟器真值，`push_only` 只学过加速，`varied` 学过三个键，`known_wall` 在第三种动作都覆盖的拟合模型外加模拟器的真实挡板规则。报告里的相同数与平均绝对误差只看位置。正文另查同时满足位置和速度的条数。
 
 `python3.12 tools/make_figs_11_10.py` 根据留档结果重建两张 SVG，会覆盖同名文件。
+
+## 进阶实验　同一块内改变墨点的位置
+
+沿用实验一的环境。第一行只读记录，后两行使用实验一的 PY 与 D，可将 --local 目录附在第二行末尾，沿用实验一的 Gemma 配置。未指定本地目录时只下载该配置并检验摘要。
+
+```sh
+python3.12 tools/collisions_book_11_10.py
+"$PY" -B tools/collisions_book_11_10.py --out "$D/collisions.json"
+cmp "$D/collisions.json" docs/experiments/11-10/collisions.json
+```
+
+固定随机种子 1110。cells 列出 64 个点所在的行列，从 0 开始。其余列是每张图在对应表示下的分组编号。raw 使用原始图块，数字列表示每边按几格取均值，embedded 表示随机入口逐行投影后乘一万取整。组号只在同一列内部有意义。浮点差异可能改变分组编号的排序，跨平台应先看哪些样本被归到同组，再核对报告的各项上限。位置固定，不使用预训练权重，也不测试问答正确率。

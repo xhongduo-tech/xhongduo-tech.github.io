@@ -4,13 +4,13 @@
 
 | 卷 | 章节 | 正文小节 | 对应知识点 | 下一个未写小节 |
 |---|---:|---:|---:|---|
-| Vol. I 数学与编程 | 14/14 | 57/57 | 540/540 | 已成文 |
-| Vol. II 语言与模型 | 28/28 | 88/88 | 728/728 | 已成文 |
-| Vol. III 训练与对齐 | 33/33 | 112/112 | 861/861 | 已成文 |
-| Vol. IV 推理与应用 | 34/34 | 102/102 | 781/781 | 已成文 |
-| Vol. V 评测与实践 | 29/29 | 84/84 | 617/617 | 已成文 |
+| Vol. I 数学与编程 | 15/15 | 60/60 | 549/549 | 已成文 |
+| Vol. II 语言与模型 | 29/29 | 92/92 | 752/752 | 已成文 |
+| Vol. III 训练与对齐 | 35/35 | 121/121 | 904/904 | 已成文 |
+| Vol. IV 推理与应用 | 36/36 | 111/111 | 821/821 | 已成文 |
+| Vol. V 评测与实践 | 30/30 | 88/88 | 629/629 | 已成文 |
 
-共 138 章，443/443 节已有正文，剩余 0 节。
+共 145 章，472/472 节已有正文，剩余 0 节。
 
 ## Vol. I 数学与编程
 
@@ -21,6 +21,7 @@
 - 1.5 信息论（4/4）　[1.5.1](../content/book/1-5/1.md) · [1.5.2](../content/book/1-5/2.md) · [1.5.3](../content/book/1-5/3.md) · [1.5.4](../content/book/1-5/4.md)
 - 1.6 优化理论（4/4）　[1.6.1](../content/book/1-6/1.md) · [1.6.2](../content/book/1-6/2.md) · [1.6.3](../content/book/1-6/3.md) · [1.6.4](../content/book/1-6/4.md)
 - 1.7 数值计算与浮点（3/3）　[1.7.1](../content/book/1-7/1.md) · [1.7.2](../content/book/1-7/2.md) · [1.7.3](../content/book/1-7/3.md)
+- 1.8 进阶计算，模型压缩到底该保留哪个方向（3/3）　[1.8.1](../content/book/1-8/1.md) · [1.8.2](../content/book/1-8/2.md) · [1.8.3](../content/book/1-8/3.md)
 - 2.1 Python 核心与进阶（5/5）　[2.1.1](../content/book/2-1/1.md) · [2.1.2](../content/book/2-1/2.md) · [2.1.3](../content/book/2-1/3.md) · [2.1.4](../content/book/2-1/4.md) · [2.1.5](../content/book/2-1/5.md)
 - 2.2 Linux、Shell 与系统基础（4/4）　[2.2.1](../content/book/2-2/1.md) · [2.2.2](../content/book/2-2/2.md) · [2.2.3](../content/book/2-2/3.md) · [2.2.4](../content/book/2-2/4.md)
 - 2.3 网络与分布式系统基础（3/3）　[2.3.1](../content/book/2-3/1.md) · [2.3.2](../content/book/2-3/2.md) · [2.3.3](../content/book/2-3/3.md)
@@ -59,6 +60,7 @@
 - 5.8 手写 Transformer：从零到 GPT（4/4）　[5.8.1](../content/book/5-8/1.md) · [5.8.2](../content/book/5-8/2.md) · [5.8.3](../content/book/5-8/3.md) · [5.8.4](../content/book/5-8/4.md)
 - 5.9 经典架构变体速览（2/2）　[5.9.1](../content/book/5-9/1.md) · [5.9.2](../content/book/5-9/2.md)
 - 5.10 2026 架构全景：稀疏、线性与混合注意力（6/6）　[5.10.1](../content/book/5-10/1.md) · [5.10.2](../content/book/5-10/2.md) · [5.10.3](../content/book/5-10/3.md) · [5.10.4](../content/book/5-10/4.md) · [5.10.5](../content/book/5-10/5.md) · [5.10.6](../content/book/5-10/6.md)
+- 5.11 进阶实验：删掉历史，答案还一样吗（4/4）　[5.11.1](../content/book/5-11/1.md) · [5.11.2](../content/book/5-11/2.md) · [5.11.3](../content/book/5-11/3.md) · [5.11.4](../content/book/5-11/4.md)
 
 ## Vol. III 训练与对齐
 
@@ -83,6 +85,7 @@
 - 7.8 内核与算子优化（3/3）　[7.8.1](../content/book/7-8/1.md) · [7.8.2](../content/book/7-8/2.md) · [7.8.3](../content/book/7-8/3.md)
 - 7.9 训练框架与实践（4/4）　[7.9.1](../content/book/7-9/1.md) · [7.9.2](../content/book/7-9/2.md) · [7.9.3](../content/book/7-9/3.md) · [7.9.4](../content/book/7-9/4.md)
 - 7.10 2026 硬件与低精度训练系统（6/6）　[7.10.1](../content/book/7-10/1.md) · [7.10.2](../content/book/7-10/2.md) · [7.10.3](../content/book/7-10/3.md) · [7.10.4](../content/book/7-10/4.md) · [7.10.5](../content/book/7-10/5.md) · [7.10.6](../content/book/7-10/6.md)
+- 7.11 拆开 AI 服务器，读懂华为昇腾与英伟达的系统架构（5/5）　[7.11.1](../content/book/7-11/1.md) · [7.11.2](../content/book/7-11/2.md) · [7.11.3](../content/book/7-11/3.md) · [7.11.4](../content/book/7-11/4.md) · [7.11.5](../content/book/7-11/5.md)
 - 8.1 监督微调 SFT（3/3）　[8.1.1](../content/book/8-1/1.md) · [8.1.2](../content/book/8-1/2.md) · [8.1.3](../content/book/8-1/3.md)
 - 8.2 参数高效微调 PEFT（4/4）　[8.2.1](../content/book/8-2/1.md) · [8.2.2](../content/book/8-2/2.md) · [8.2.3](../content/book/8-2/3.md) · [8.2.4](../content/book/8-2/4.md)
 - 8.3 RLHF 全流程（6/6）　[8.3.1](../content/book/8-3/1.md) · [8.3.2](../content/book/8-3/2.md) · [8.3.3](../content/book/8-3/3.md) · [8.3.4](../content/book/8-3/4.md) · [8.3.5](../content/book/8-3/5.md) · [8.3.6](../content/book/8-3/6.md)
@@ -95,6 +98,7 @@
 - 8.10 后训练工程与评估闭环（3/3）　[8.10.1](../content/book/8-10/1.md) · [8.10.2](../content/book/8-10/2.md) · [8.10.3](../content/book/8-10/3.md)
 - 8.11 2026 RL 系统与环境工程（5/5）　[8.11.1](../content/book/8-11/1.md) · [8.11.2](../content/book/8-11/2.md) · [8.11.3](../content/book/8-11/3.md) · [8.11.4](../content/book/8-11/4.md) · [8.11.5](../content/book/8-11/5.md)
 - 8.12 2026 专家 + 合并：多专家 RL 与在线蒸馏（4/4）　[8.12.1](../content/book/8-12/1.md) · [8.12.2](../content/book/8-12/2.md) · [8.12.3](../content/book/8-12/3.md) · [8.12.4](../content/book/8-12/4.md)
+- 8.13 研究课：哪一步把颠倒的账单教成了满分（4/4）　[8.13.1](../content/book/8-13/1.md) · [8.13.2](../content/book/8-13/2.md) · [8.13.3](../content/book/8-13/3.md) · [8.13.4](../content/book/8-13/4.md)
 
 ## Vol. IV 推理与应用
 
@@ -108,6 +112,7 @@
 - 9.8 服务化、成本与可靠性（3/3）　[9.8.1](../content/book/9-8/1.md) · [9.8.2](../content/book/9-8/2.md) · [9.8.3](../content/book/9-8/3.md)
 - 9.9 端侧与边缘部署（2/2）　[9.9.1](../content/book/9-9/1.md) · [9.9.2](../content/book/9-9/2.md)
 - 9.10 2026 推理系统前沿（7/7）　[9.10.1](../content/book/9-10/1.md) · [9.10.2](../content/book/9-10/2.md) · [9.10.3](../content/book/9-10/3.md) · [9.10.4](../content/book/9-10/4.md) · [9.10.5](../content/book/9-10/5.md) · [9.10.6](../content/book/9-10/6.md) · [9.10.7](../content/book/9-10/7.md)
+- 9.11 DeepInfer 进阶，从一条请求读到推理引擎源码（5/5）　[9.11.1](../content/book/9-11/1.md) · [9.11.2](../content/book/9-11/2.md) · [9.11.3](../content/book/9-11/3.md) · [9.11.4](../content/book/9-11/4.md) · [9.11.5](../content/book/9-11/5.md)
 - 10.1 提示工程（4/4）　[10.1.1](../content/book/10-1/1.md) · [10.1.2](../content/book/10-1/2.md) · [10.1.3](../content/book/10-1/3.md) · [10.1.4](../content/book/10-1/4.md)
 - 10.2 结构化输出与工具调用（3/3）　[10.2.1](../content/book/10-2/1.md) · [10.2.2](../content/book/10-2/2.md) · [10.2.3](../content/book/10-2/3.md)
 - 10.3 检索增强生成 RAG（5/5）　[10.3.1](../content/book/10-3/1.md) · [10.3.2](../content/book/10-3/2.md) · [10.3.3](../content/book/10-3/3.md) · [10.3.4](../content/book/10-3/4.md) · [10.3.5](../content/book/10-3/5.md)
@@ -122,6 +127,7 @@
 - 10.12 Agent 标准与生态（2026）（4/4）　[10.12.1](../content/book/10-12/1.md) · [10.12.2](../content/book/10-12/2.md) · [10.12.3](../content/book/10-12/3.md) · [10.12.4](../content/book/10-12/4.md)
 - 10.13 Harness 工程与长程 Agent（5/5）　[10.13.1](../content/book/10-13/1.md) · [10.13.2](../content/book/10-13/2.md) · [10.13.3](../content/book/10-13/3.md) · [10.13.4](../content/book/10-13/4.md) · [10.13.5](../content/book/10-13/5.md)
 - 10.14 检索增强的 2026 实践（4/4）　[10.14.1](../content/book/10-14/1.md) · [10.14.2](../content/book/10-14/2.md) · [10.14.3](../content/book/10-14/3.md) · [10.14.4](../content/book/10-14/4.md)
+- 10.15 检索不确定性、共形预测与拒答（4/4）　[10.15.1](../content/book/10-15/1.md) · [10.15.2](../content/book/10-15/2.md) · [10.15.3](../content/book/10-15/3.md) · [10.15.4](../content/book/10-15/4.md)
 - 11.1 视觉编码与 ViT（2/2）　[11.1.1](../content/book/11-1/1.md) · [11.1.2](../content/book/11-1/2.md)
 - 11.2 对比学习与图文对齐（1/1）　[11.2.1](../content/book/11-2/1.md)
 - 11.3 视觉语言大模型 VLM（3/3）　[11.3.1](../content/book/11-3/1.md) · [11.3.2](../content/book/11-3/2.md) · [11.3.3](../content/book/11-3/3.md)
@@ -141,6 +147,7 @@
 - 12.4 污染、可复现与评测工程（2/2）　[12.4.1](../content/book/12-4/1.md) · [12.4.2](../content/book/12-4/2.md)
 - 12.5 能力与风险评估（2/2）　[12.5.1](../content/book/12-5/1.md) · [12.5.2](../content/book/12-5/2.md)
 - 12.6 2026 评测：基准饱和与新一代 Agent 基准（5/5）　[12.6.1](../content/book/12-6/1.md) · [12.6.2](../content/book/12-6/2.md) · [12.6.3](../content/book/12-6/3.md) · [12.6.4](../content/book/12-6/4.md) · [12.6.5](../content/book/12-6/5.md)
+- 12.7 进阶评测，怎样决定何时停止实验（4/4）　[12.7.1](../content/book/12-7/1.md) · [12.7.2](../content/book/12-7/2.md) · [12.7.3](../content/book/12-7/3.md) · [12.7.4](../content/book/12-7/4.md)
 - 13.1 幻觉与可信性（3/3）　[13.1.1](../content/book/13-1/1.md) · [13.1.2](../content/book/13-1/2.md) · [13.1.3](../content/book/13-1/3.md)
 - 13.2 越狱、提示注入与安全防御（2/2）　[13.2.1](../content/book/13-2/1.md) · [13.2.2](../content/book/13-2/2.md)
 - 13.3 对齐理论与方法（3/3）　[13.3.1](../content/book/13-3/1.md) · [13.3.2](../content/book/13-3/2.md) · [13.3.3](../content/book/13-3/3.md)
