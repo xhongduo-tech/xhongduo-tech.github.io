@@ -38,10 +38,11 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 注意力计算量 O(T²·d) 与序列长度的关系 ~12
 
 ## 5.2 自注意力机制 {pace=14}
-> goal: 把 Scaled Dot-Product Attention 吃透：直觉、公式、实现、反向与变体。
-> src: [Attention Is All You Need，第 3.2 节](https://arxiv.org/html/1706.03762v7)
-> lab: 用 PyTorch 手写 multi-head causal self-attention（不使用 nn.MultiheadAttention），与 F.scaled_dot_product_attention 数值对齐。
-### 直觉与公式
+> goal: 手算一个位置的注意力输出，画出追加两行时的可见范围，用多头程序和梯度检验核对结果。
+> verified: 2026-12-19
+> src: [Attention Is All You Need，第 3.2、4 节](https://arxiv.org/html/1706.03762v7) · [PyTorch 2.16 之 SDPA](https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.scaled_dot_product_attention.html) · [多头接口](https://docs.pytorch.org/docs/2.16/generated/torch.nn.MultiheadAttention.html) · [FlexAttention](https://docs.pytorch.org/docs/2.16/nn.attention.flex_attention.html) · [前缀与文档掩码](https://pytorch.org/blog/flexattention/) · [注意力头的专门化](https://arxiv.org/abs/1905.09418) · [多头剪枝](https://arxiv.org/abs/1905.10650) · [归纳头](https://arxiv.org/abs/2209.11895) · [FlashAttention](https://arxiv.org/abs/2205.14135) · [QKNorm](https://arxiv.org/abs/2010.04245) · [Qwen3 的实现](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py) · [StreamingLLM](https://arxiv.org/abs/2309.17453) · [权重与解释](https://arxiv.org/abs/1902.10186)
+> lab: 用两批书卡验证手写的多头因果自注意力。改动最后一张卡，检查其他样本和较早位置是否不变，再用 PyTorch 的 scaled_dot_product_attention 核对完整与增量输出。
+### 从四个点积到一张新卡
 - 查询（Q）、键（K）、值（V）的检索类比
 - 为什么要三套投影矩阵 W_Q / W_K / W_V ~12
 - 注意力公式 softmax(QK^T / √d_k)V 逐项拆解 ~15
@@ -53,7 +54,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 无位置编码、无掩码时自注意力的置换等变性
 - 对比分数平移与缩放：softmax 不变性、温度与熵
 - 用不同的 Q、K 构造一个不对称的注意力打分矩阵
-### 因果与掩码
+### 让每个位置只读当时可见的资料
 - 因果掩码（causal mask）：下三角
 - 填充掩码（padding mask）
 - 掩码加到 logits 上的做法：-inf
@@ -64,7 +65,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 块稀疏与自定义掩码
 - 训练时的并行性与「teacher forcing」
 - 文档边界掩码（packing 时防止跨文档注意）~12
-### 多头注意力
+### 多头注意力怎样分工与合并
 - 多头的动机：多个子空间同时关注不同关系
 - 头维度 d_h = d_model / n_heads
 - 拼接与输出投影 W_O
@@ -73,7 +74,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 头的冗余与剪枝研究
 - 头数的选择与效果
 - 多头注意力的 einsum 实现
-### 实现与验证
+### 手写自注意力并验证前向与梯度
 - 单头注意力的朴素实现
 - 批量化多头因果注意力的完整实现 ~25
 - F.scaled_dot_product_attention 与后端选择
@@ -88,7 +89,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 > goal: 理解为何需要位置编码，并掌握从绝对到 RoPE 再到长度外推的完整脉络。
 > lab: 实现 RoPE，并验证 q_m·k_n 只依赖相对位置 m−n；再实现 ALiBi 做对比。
 ### 为什么需要
-- 自注意力的置换不变性
+- 无位置依赖、无掩码、关闭随机性时，自注意力对位置重排具有置换等变性
 - 位置信息的必要性
 - 绝对位置 vs 相对位置
 - 位置编码的评价标准：外推性、相对性、可学习性

@@ -6,7 +6,9 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 ## 12.1 评测基础 {pace=10}
 > goal: 建立评测思维：目标、指标、数据、协议与统计可靠性。
 > lab: 为一个自选任务设计评测方案：任务定义、数据集规模、指标、判分方式、置信区间，并写成 1 页文档。
-### 原则
+> verified: 2026-12-19
+> src: [HumanEval 与 pass@k](https://arxiv.org/html/2107.03374) · [MT-Bench 的评审偏差](https://arxiv.org/abs/2306.05685) · [Anthropic 的智能体评测实践](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · [代码评测中的噪声与污染](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)
+### 同一批题，为什么总分会误导我们
 - 评测的目的：选型、迭代、回归、对外宣传 ~12
 - 好评测的性质：有效性、可靠性、区分度、可复现 ~12
 - 能力评测 vs 行为评测 vs 安全评测
@@ -16,7 +18,7 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 - Goodhart 定律与基准过拟合 ~12
 - 评测协议的敏感性：提示格式、shot 数、解码参数 ~15
 - 评测的不确定性：置信区间与显著性 ~15
-### 评测方法
+### 五次回答里，哪一次算数
 - 对数似然式评测（多选题的 logprob 比较）~15
 - 生成式评测与答案抽取
 - 精确匹配、归一化与等价性判断

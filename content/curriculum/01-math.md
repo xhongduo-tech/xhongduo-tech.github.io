@@ -5,8 +5,9 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 ---
 ## 1.1 线性代数 {pace=11}
 > goal: 能拆解线性层与注意力的矩阵运算，推算输入输出的形状与参数量。
-> src: [Deep Learning，第 2 章](https://www.deeplearningbook.org/contents/linear_algebra.html) · [NumPy 广播规则](https://numpy.org/doc/stable/user/basics.broadcasting.html) · [LoRA](https://arxiv.org/abs/2106.09685) · [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202)
-> lab: 先为四本书算出两行分数，用注意力实验核对。学完本章后，用 NumPy 从零实现 SVD 求低秩近似，并用它压缩一张图片，画出误差随秩变化的曲线。
+> verified: 2026-12-19
+> src: [Deep Learning，第 2 章](https://www.deeplearningbook.org/contents/linear_algebra.html) · [NumPy 广播规则](https://numpy.org/doc/stable/user/basics.broadcasting.html) · [NumPy 最小二乘](https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html) · [NumPy SVD](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html) · [PyTorch Linear](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Linear.html) · [LoRA](https://arxiv.org/abs/2106.09685) · [PEFT 的缩放配置](https://huggingface.co/docs/peft/v0.22.0/package_reference/lora) · [随机投影](https://scikit-learn.org/stable/modules/random_projection.html) · [K-FAC](https://arxiv.org/abs/1503.05671) · [GLU Variants Improve Transformer](https://arxiv.org/abs/2002.05202)
+> lab: 用四本书核对注意力分数，再为一张 8 × 8 的灰度图构造奇异值分解，比较不同秩的重建误差与存储量。最后检验单条线性规则能否只改变 D 的分数。
 ### 从四本书认识向量、矩阵和张量
 - 标量、向量、矩阵、张量的定义与阶（order）
 - 行向量与列向量、转置

@@ -17,7 +17,7 @@
         {% set read_path = "/book/" ~ chapter.slug ~ "/" %}{% include "_readtools.html" %}
       </div>
       <header class="ch-open book-open">
-        <div class="ch-label">第 {{ chapter.id }} 章{% if chapter.verified %}<span class="stamp" title="本章内容于 {{ chapter.verified }} 对照资料核对">2026 · 核对 {{ chapter.verified }}</span>{% endif %}</div>
+        <div class="ch-label">第 {{ chapter.id }} 章{% if chapter.verified %}<span class="stamp" title="本章内容于 {{ chapter.verified }} 对照资料核对">资料核对 {{ chapter.verified }}</span>{% endif %}</div>
         <h1>{{ chapter.title }}</h1>
       </header>
 

@@ -33,13 +33,14 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 同步等待最长序列
 
 ## 9.2 KV Cache 与显存管理 {pace=13}
-> goal: 透彻理解 KV Cache 的大小、布局与管理，掌握 PagedAttention 与前缀缓存。
-> src: [PagedAttention](https://arxiv.org/abs/2309.06180) · [GQA](https://arxiv.org/abs/2305.13245) · [DeepSeek-V2，第 2.1 节](https://arxiv.org/html/2405.04434v5)
-> lab: 实现一个简化的 PagedAttention 块分配器（block table、copy-on-write），并演示共享前缀的内存节省。
-### KV Cache
+> goal: 从配置算出每个位置的缓存成本，用块表解释共享与分支，再用带宽和质量对照判断能否压缩或卸载。
+> verified: 2026-12-19
+> src: [Transformers 缓存原理](https://huggingface.co/docs/transformers/en/cache_explanation) · [Llama 3 70B 配置副本](https://huggingface.co/NousResearch/Meta-Llama-3-70B-Instruct/blob/main/config.json) · [Llama 3.1 70B 配置副本](https://huggingface.co/NousResearch/Meta-Llama-3.1-70B-Instruct/blob/main/config.json) · [GQA](https://arxiv.org/abs/2305.13245) · [DeepSeek-V2，第 2.1 节](https://arxiv.org/html/2405.04434v5) · [混合模型缓存](https://docs.vllm.ai/en/latest/design/hybrid_kv_cache_manager/) · [PagedAttention](https://arxiv.org/abs/2309.06180) · [vLLM 前缀缓存](https://docs.vllm.ai/en/latest/design/prefix_caching/) · [SGLang 与 RadixAttention](https://arxiv.org/abs/2312.07104) · [KIVI](https://arxiv.org/abs/2402.02750) · [vLLM 缓存量化](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/) · [H₂O](https://arxiv.org/abs/2306.14048) · [SnapKV](https://arxiv.org/abs/2404.14469) · [StreamingLLM](https://arxiv.org/abs/2309.17453) · [Quest](https://arxiv.org/abs/2406.10774) · [LMCache](https://docs.lmcache.ai/) · [Mooncake](https://arxiv.org/abs/2407.00079) · [Transformers 缓存卸载](https://huggingface.co/docs/transformers/en/kv_cache) · [跨层注意力 CLA](https://arxiv.org/abs/2405.12981)
+> lab: 在第二节的分页分配器中分别用 6 行和 8 行输入分叉，记录两条块表、尾块引用与释放后的空闲块。改变块大小，预测并核验尾部浪费。
+### 留下哪些数字，缓存要占多大空间
 - 缓存 K、V 避免重复计算 ~15
 - KV cache 大小公式：2·L·n_kv·d_h·T·B·bytes ~15
-- 以 LLaMA-3 70B 为例的 KV 占用估算 ~12
+- 对照 Llama 3 与 3.1 的 70B 配置估算缓存容量 ~12
 - MQA / GQA / MLA 对 KV cache 的压缩 ~12
 - KV cache 的内存布局与访问模式
 - prefill 阶段 KV 的写入与 decode 阶段的追加
@@ -47,7 +48,7 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 非等长请求按实际驻留 token 求和，区分逻辑占用与预分配
 - 反推缓存预算下可容纳的最大并发，计入生成长度余量 ~15
 - 滑窗层与全局层分别计费：窗口饱和后的增长斜率
-### PagedAttention 与前缀复用
+### PagedAttention 与前缀复用，三位读者如何共享一份书单
 - 连续分配的碎片与浪费 ~12
 - PagedAttention：块表与非连续存储 ~25
 - 块大小的选择与内部碎片
@@ -59,8 +60,8 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 跨请求 KV 共享与隐私风险
 - 手算共享整块、私有尾块与内部碎片的物理占用 ~15
 - 前缀缓存命中率与实际节省的 prefill token 比例
-### KV 压缩与卸载
-- KV cache 量化：INT8 / FP8 / INT4 ~15
+### KV 压缩与卸载，怎样检验节省的代价
+- KV 量化的尺度与额外开销，比较 INT8、FP8、INT4 和 NVFP4 ~15
 - KV 淘汰：H2O、SnapKV、StreamingLLM ~15
 - Token 稀疏选择与检索式注意力（Quest）
 - KV 卸载到 CPU / SSD / 远端（LMCache、Mooncake）~15

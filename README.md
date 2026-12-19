@@ -3,6 +3,8 @@
 > **LLM 全书 · From Zero to Frontier**：按五卷组织 15 个部分，涵盖 138 章。目录分别标注正文和学习大纲。
 > 站点：<https://xhongduo-tech.github.io>
 
+[各卷正文与下一节](docs/BOOK_PROGRESS.md) 由 `python tools/book_progress.py` 更新。
+
 ## 特性
 
 - **大纲即数据**：`content/curriculum/*.md` 是唯一事实来源（同一 Part 可拆成 `05-*.md` + `05b-*.md` 多个文件，按文件名合并）。每个 `- 知识点` 自动生成章节页里的一个要点、搜索索引条目，以及学习计划里的时间块。

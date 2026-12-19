@@ -27,9 +27,9 @@
     <a id="continue" hidden></a>
     {% if fresh %}
     <details class="newbox">
-      <summary>新版大纲 · {{ fresh|length }} 章　/　{{ book.verified }} 核对</summary>
+      <summary>资料核对记录 · {{ fresh|length }} 章</summary>
       <ul>
-        {% for ch in fresh %}<li><a href="{{ base }}/book/{{ ch.slug }}/"><span class="cid">{{ ch.id }}</span> {{ ch.title }}</a></li>{% endfor %}
+        {% for ch in fresh %}<li><a href="{{ base }}/book/{{ ch.slug }}/"><span class="cid">{{ ch.id }}</span> {{ ch.title }}</a> · <time>{{ ch.verified }}</time></li>{% endfor %}
       </ul>
     </details>
     {% endif %}
@@ -76,7 +76,7 @@
         <li data-chapter="{{ ch.slug }}" data-name="{{ ch.id }} {{ ch.title }}">
           <a href="{{ base }}/book/{{ ch.slug }}/">
             <span class="cn">{{ ch.id }}</span>
-            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">2026</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">{{ w }} 节正文</sup>{% endif %}</span>
+            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">{{ ch.verified[:4] }}</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">{{ w }} 节正文</sup>{% endif %}</span>
             <span class="lead-dots" aria-hidden="true"></span>
             <span class="pg">{{ ch.sections|length }} 节</span>
           </a>
@@ -89,7 +89,7 @@
     </div>
     {% endfor %}
   </div>
-  <footer class="toc-foot"><sup class="tag-new">2026</sup> 本版新增或重写</footer>
+  <footer class="toc-foot"><sup class="tag-new">2026</sup> 标注资料核对年份</footer>
 </section>
 {% endblock %}
 {% block scripts %}<script defer src="{{ base }}/static/js/catalogue.js"></script>{% endblock %}

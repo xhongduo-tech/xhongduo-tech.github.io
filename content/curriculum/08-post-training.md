@@ -116,36 +116,38 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 做一次有依据的选择
 
 ## 8.4 直接偏好优化 DPO 及变体 {pace=13}
-> goal: 理解 DPO 如何绕过显式奖励模型，推导其目标并掌握 IPO / KTO / SimPO 等变体的差异。
-> lab: 手推 DPO 损失并实现，在偏好数据上训练 7B 模型，监控 chosen / rejected 的对数概率变化。
-### DPO
+> goal: 从十二张偏好票推导 DPO，找出正例概率下降的原因，比较不同训练目标并设计盲测。
+> lab: 手推一次 DPO 更新，用 Python 对比能看到和看不到请求的两种策略。进阶可在 7B 模型上训练，追踪胜负双方的对数概率与分组胜率。
+> verified: 2026-12-19
+> src: [DPO](https://arxiv.org/abs/2305.18290) · [IPO](https://arxiv.org/abs/2310.12036) · [KTO](https://arxiv.org/abs/2402.01306) · [ORPO](https://arxiv.org/abs/2403.07691) · [SimPO](https://arxiv.org/abs/2405.14734) · [CPO](https://arxiv.org/abs/2401.08417) · [RRHF](https://arxiv.org/abs/2304.05302) · [SLiC-HF](https://arxiv.org/abs/2305.10425) · [rDPO](https://arxiv.org/abs/2403.00409) · [Self-Rewarding](https://arxiv.org/abs/2401.10020) · [RPO](https://arxiv.org/abs/2405.16436) · [DPOP](https://arxiv.org/abs/2402.13228) · [数据覆盖](https://arxiv.org/abs/2406.01462) · [UltraFeedback](https://arxiv.org/abs/2310.01377) · [HelpSteer](https://arxiv.org/abs/2311.09528) · [HH-RLHF](https://arxiv.org/abs/2204.05862) · [Constitutional AI](https://arxiv.org/abs/2212.08073) · [长度控制胜率](https://arxiv.org/abs/2404.04475) · [LSC-DPO](https://arxiv.org/abs/2610.07592) · [偏好奖励归一化](https://arxiv.org/abs/2607.16240) · [cDPO](https://ericmitchell.ai/cdpo.pdf) · [TRL v1.20.0](https://huggingface.co/docs/trl/v1.20.0/en/dpo_trainer) · [DPOTrainer 实现](https://github.com/huggingface/trl/blob/v1.20.0/trl/trainer/dpo_trainer.py)
+### 从十二张票推导 DPO
 - 从 RLHF 目标的闭式最优策略出发 ~25
 - 奖励与策略的重参数化：r = β log π/π_ref + C ~20
 - DPO 损失的推导 ~25
-- DPO 梯度的直观：提升 chosen、压低 rejected，按隐式奖励误差加权 ~15
+- DPO 梯度的方向与权重，区分局部信号和实际概率变化 ~15
 - β 的作用
-- 参考模型的作用与显存（预计算 ref log-prob）~12
+- 参考模型的作用与显存（预计算 ref log-prob） ~12
 - DPO 的训练超参与常见现象
 - chosen 概率下降问题 ~15
 - 长度偏好与长度归一化
-### 变体
-- IPO：避免过拟合的平方损失 ~12
+### 怎样选择偏好优化方法
+- IPO：带有限目标间隔的平方损失 ~12
 - KTO：基于前景理论，只需二元信号 ~15
 - ORPO：把偏好并入 SFT，无参考模型 ~12
 - SimPO：长度归一化的无参考奖励 ~15
 - CPO、RRHF、SLiC
-- cDPO / rDPO：标签噪声鲁棒
+- cDPO 的标签平滑与 rDPO 的噪声修正
 - 在线 DPO、迭代 DPO、Self-Rewarding ~15
-- RPO、DPOP / Smaug：解决 chosen 降概率
+- RPO、DPOP / Smaug：为正例概率下降提供额外约束
 - 偏好优化的统一视角：损失函数族比较 ~15
-### 数据与实践
+### 从偏好记录到训练和盲评
 - 偏好数据构造：多个模型采样 + 打分 ~12
-- On-policy 偏好数据的重要性 ~15
+- 同策略采样与离线数据覆盖 ~15
 - 用 LLM 评审（RLAIF）构造偏好
 - UltraFeedback、HelpSteer、HH-RLHF 等数据集
-- Constitutional AI：用原则替代人类标注 ~15
+- Constitutional AI：用人制定的原则指导修改和比较 ~15
 - DPO vs PPO：何时选择哪一个 ~12
-- TRL DPOTrainer 与调参经验
+- 双策略对照实验与 TRL DPOTrainer 的实现细节
 - 偏好优化后的评估：胜率、长度控制胜率
 
 ## 8.5 强化学习算法在 LLM 中的应用 {pace=13}
