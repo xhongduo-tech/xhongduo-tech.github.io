@@ -39,8 +39,10 @@ CANDIDATES = [
 
 def find_chrome() -> str | None:
     for c in CANDIDATES:
-        if c and (Path(c).exists() or shutil.which(c)):
-            return c
+        # Playwright 的 executable_path 不会像命令行那样在 PATH 中搜索。
+        binary = shutil.which(c) if c else None
+        if binary:
+            return str(Path(binary).absolute())
     return None
 
 
@@ -118,6 +120,7 @@ def main() -> int:
         url = f"http://127.0.0.1:{port}/book/pdf/?all=1" + ("&w=1" if args.written else "")
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
+        print(f"正在使用 {chrome} 导出 {url}", flush=True)
         try:
             # 写入临时目录，核对全部节号后再替换，避免把半成品发布到站点。
             with tempfile.TemporaryDirectory(dir=out.parent) as folder:
