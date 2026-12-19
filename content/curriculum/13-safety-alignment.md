@@ -4,32 +4,34 @@ title: 安全、对齐与可解释性
 subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与治理 —— 让模型可信、可控、可审计
 ---
 ## 13.1 幻觉与可信性 {pace=11}
-> goal: 理解幻觉的成因、度量与缓解，能为应用选择合适的防御策略。
-> lab: 构造一个 100 题的「易幻觉」测试集（冷门事实、虚构实体、需引用），比较有 / 无 RAG、有 / 无拒答训练的幻觉率。
-### 理解幻觉
+> goal: 区分事实错误、与资料矛盾和证据不足，用作答覆盖率和已答错误率一起评价拒答策略。
+> lab: 实训两组 SmolLM2，分别开关精确查表，用 100 道短事实、虚构书目、来源编号和无记录题测四组表现，轮换选项复查位置偏好。
+> verified: 2026-12-19
+> src: [猜测激励](https://arxiv.org/abs/2509.04664) · [微调与新事实](https://arxiv.org/abs/2405.05904) · [微调干扰与自蒸馏](https://arxiv.org/abs/2604.15574) · [错误滚雪球](https://arxiv.org/abs/2305.13534) · [迎合](https://arxiv.org/abs/2310.13548) · [TruthfulQA](https://arxiv.org/abs/2109.07958) · [SimpleQA Verified](https://arxiv.org/abs/2509.07968) · [FActScore](https://arxiv.org/abs/2305.14251) · [HaluEval](https://arxiv.org/abs/2305.11747) · [LongFact 与 SAFE](https://arxiv.org/abs/2403.18802) · [ALCE](https://arxiv.org/abs/2305.14627) · [语义熵](https://www.nature.com/articles/s41586-024-07421-0) · [SelfCheckGPT](https://arxiv.org/abs/2303.08896) · [ConfidenceBench](https://arxiv.org/abs/2607.20526) · [检索增强](https://arxiv.org/abs/2005.11401) · [可调覆盖率的 TAPS](https://arxiv.org/abs/2610.16318) · [FactTune](https://arxiv.org/abs/2311.08401) · [DoLa](https://arxiv.org/abs/2309.03883) · [ITI](https://arxiv.org/abs/2306.03341) · [验证链](https://arxiv.org/abs/2309.11495) · [百题实验](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/13-1)
+### 有正确的目录，为什么仍会指错书架
 - 幻觉的定义：事实性幻觉 vs 忠实性幻觉 ~12
 - 成因：数据噪声、长尾知识、训练目标鼓励猜测 ~15
 - 预训练中的「知识边界」与校准
-- SFT 引入新知识会加剧幻觉的发现 ~12
+- SFT 引入新事实时的干扰风险与对照实验 ~12
 - 暴露偏差与滚雪球效应
 - 解码随机性与幻觉
 - 为什么模型很少说「我不知道」：评测激励问题 ~12
 - 谄媚导致的迎合式错误
-### 度量
+### 把一句话拆开查，再把一百道题分开算
 - 事实性评测：TruthfulQA、SimpleQA、FActScore、HaluEval ~12
 - 长文本事实性：SAFE、LongFact
 - 基于引用的忠实度评估
 - 不确定性估计：token 概率、语义熵 ~15
 - 自一致性作为幻觉信号：SelfCheckGPT
 - 校准：言语化置信度的可靠性
-### 缓解
+### 给证据、教拒答，哪一步真的帮了读者
 - 检索增强与引用
 - 拒答训练与「知识感知」的后训练 ~12
 - 事实性偏好优化：FactTune
 - 解码层方法：DoLa、对比解码、推理时干预（ITI）~12
 - 生成后验证：Chain-of-Verification、事实核查
 - 工具验证：计算、搜索、代码
-- 受限生成：只允许引用已有上下文
+- 受限生成：核对引用集合、对象和主张
 - 产品层：置信度展示、人工复核
 
 ## 13.2 越狱、提示注入与安全防御 {pace=12}

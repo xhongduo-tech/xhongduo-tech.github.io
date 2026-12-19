@@ -133,6 +133,14 @@
       h('p', {}, '已知点了 D，D 在首位的概率为 ' + fmt(100*a/(a+b), 1) + '%。' +
         (first === 25 ? '两个位置一样可能。' : '更可能排在第' + (first > 25 ? '一' : '二') + '位。')));
   });
+  W.roundStep = m => sliders(m, [['指数 k', 5, 28, 1, 12]], k => {
+    // 1 - 2^(-k) is in [0.5,1). The first midpoint rounds to the even endpoint 1.
+    const step = 2**(-k);
+    return h('div', {}, h('p', {}, '从 1 减去 2 的负 ' + k + ' 次方，改动约为 ' + step.toPrecision(4) + '。'),
+      h('div', { class: 'lab-stats' }, ['BF16', 'FP16', 'FP32'].map((name, i) =>
+        h('div', {}, name, h('strong', {}, k <= [8, 11, 24][i] ? '变小' : '仍为 1')))),
+      h('p', {}, '按最近值舍入，正好居中时选末位为偶数的结果。'));
+  });
   W.repeatLoss = m => sliders(m, [['预测重复概率 (%)', 1, 99, 1, 90]], percent => {
     const loss = q => -0.75*Math.log2(q) - 0.25*Math.log2(1-q);
     const ce = loss(percent/100), extra = ce - loss(0.75);

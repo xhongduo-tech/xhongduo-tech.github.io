@@ -4,30 +4,32 @@ title: 大规模训练系统
 subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真正塞进几千张卡里跑起来
 ---
 ## 7.1 显存与算力账本 {pace=12}
-> goal: 对任意模型 + 训练配置，能在 10 分钟内估算出显存、FLOPs、吞吐与所需 GPU 数。
-> lab: 写一个 Python 估算器：输入模型超参 / 并行配置，输出各部分显存、MFU 预测与训练天数。
-### 显存构成
+> goal: 拿到模型、序列和设备配置，能分别估算每卡显存、有效吞吐、工期与费用。
+> lab: 为书店的 7B 订单设计估算器，从一次计时反推 MFU，核算八张卡能否在五十天内交卷。
+> verified: 2026-12-19
+> src: [ZeRO 论文](https://arxiv.org/abs/1910.02054) · [FlashAttention](https://arxiv.org/abs/2205.14135) · [PyTorch 的显存说明](https://docs.pytorch.org/docs/stable/notes/cuda.html) · [A100 80GB 数据表](https://www.nvidia.com/content/dam/en-zz/Solutions/Data-Center/a100/pdf/a100-80gb-datasheet-update-a4-nvidia-1485612-r12-web.pdf) · [PaLM 报告](https://arxiv.org/abs/2204.02311) · [Llama 3 报告表 4](https://arxiv.org/pdf/2407.21783v3) · [Roofline 模型](https://docs.nvidia.com/deeplearning/performance/dl-performance-gpu-background/) · [PyTorch 的检查点文档](https://docs.pytorch.org/docs/stable/checkpoint.html) · [选择性重计算](https://arxiv.org/abs/2205.05198) · [ZeRO-Offload](https://arxiv.org/abs/2101.06840) · [ZeRO-Infinity](https://arxiv.org/abs/2104.07857) · [八位优化器](https://arxiv.org/abs/2110.02861) · [ActNN](https://arxiv.org/abs/2104.14129) · [2026 年的 BitSparse](https://arxiv.org/abs/2610.22256)
+### 七十亿个参数要占几张卡
 - 模型参数（bf16：2 字节 / 参数）
-- 梯度（2 字节 / 参数）
+- 低精度梯度与实际存储类型
 - 优化器状态：Adam 的 m、v 与 fp32 主权重（12 字节 / 参数）~12
 - 混合精度下每参数 16 字节的经典账本 ~15
-- 激活值显存：与 B·T·D·L 成正比 ~15
-- 注意力激活的 T² 项与 FlashAttention 的消除
+- 随批量、长度、宽度和层数增长的同宽激活 ~15
+- 注意力激活的平方项与 FlashAttention 的分块处理
 - 临时 buffer、通信 buffer 与碎片
 - CUDA context 与框架开销
 - 以 7B / 70B / 405B 为例的显存估算 ~15
 - 推理显存：权重 + KV cache（预览）
-### 算力与效率
+### 八张卡，五十天够不够
 - 理论峰值 FLOPs：dense / sparse、各精度
 - MFU（Model FLOPs Utilization）的定义与计算 ~15
 - HFU 与重计算的关系
 - 训练吞吐 tokens/s/GPU
-- 典型 MFU：35%–55% 的含义
+- 比较不同口径的 MFU 和工期门槛
 - 训练时间估算：6ND / (GPU 数 × 峰值 × MFU) ~15
 - 成本估算：GPU 小时 × 单价
 - 算术强度与 memory-bound / compute-bound 判定
 - Roofline 分析大模型各算子
-### 内存优化手段
+### 怎样把第一步装进显存
 - 激活重计算（gradient checkpointing）~15
 - 选择性重计算（selective recomputation）
 - CPU / NVMe 卸载（offload）
@@ -37,18 +39,20 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - 激活压缩与量化
 
 ## 7.2 混合精度与低精度训练 {pace=12}
-> goal: 理解 FP16 / BF16 / FP8 训练的原理、风险与最佳实践。
-> lab: 对同一小模型分别用 fp32、fp16+scaler、bf16、fp8（若硬件支持）训练，比较速度、显存与最终 loss。
-### 混合精度
+> goal: 追踪一个小更新从反传到写入主权重的过程，找出舍入、缩放和累加各自可能造成的误差。
+> lab: 实跑 FP32、FP16 加缩放和 BF16 的同题训练，比较计时、进程内存与留出损失。模拟 FP8 与 FP4 编码，另列 GPU 复核步骤。
+> verified: 2026-12-19
+> src: [混合精度训练论文](https://arxiv.org/abs/1710.03740) · [PyTorch AMP](https://docs.pytorch.org/docs/stable/amp.html) · [AMP 多步累积示例](https://docs.pytorch.org/docs/main/notes/amp_examples.html) · [FSDP 的混合精度设置](https://docs.pytorch.org/docs/stable/fsdp.html) · [FP8 格式提案](https://arxiv.org/abs/2209.05433) · [Transformer Engine 入门](https://docs.nvidia.com/deeplearning/transformer-engine/examples/fp8_primer.html) · [现行接口](https://docs.nvidia.com/deeplearning/transformer-engine/api/pytorch.html) · [DeepSeek-V3 技术报告第 3.3 节](https://arxiv.org/abs/2412.19437) · [FP8-LM](https://arxiv.org/abs/2310.18313) · [GeoFP8 的梯度通信研究](https://arxiv.org/abs/2607.07494) · [NVFP4 定义](https://developer.nvidia.com/nvfp4) · [Jetfire](https://arxiv.org/abs/2403.12422) · [BitNet b1.58](https://arxiv.org/abs/2402.17764) · [2B4T 报告](https://arxiv.org/abs/2504.12285) · [gpt-oss 模型卡](https://arxiv.org/abs/2508.10925) · [精度与规模的研究](https://arxiv.org/abs/2411.04330) · [2026 年的 NVFP4 配方比较](https://arxiv.org/abs/2610.24343)
+### 主账记到厘，价签只印到分
 - FP32 主权重 + 低精度计算 ~12
 - FP16 的动态范围问题与 loss scaling ~15
 - BF16：与 FP32 相同的指数范围 ~12
-- autocast 的算子白名单 / 黑名单
-- 哪些算子必须保持 fp32：softmax、norm、loss、累加
+- autocast 按设备与算子选择精度
+- softmax、归一化、损失与累加的精度检查
 - 梯度累积与通信的精度选择：fp32 reduce
 - 随机舍入（stochastic rounding）
 - Kahan 补偿累加
-### FP8 训练
+### 只给八位，怎样留住小数
 - E4M3 与 E5M2 的取舍 ~12
 - 张量级 / 块级 / 行列级缩放 ~15
 - 延迟缩放 vs 即时缩放
@@ -57,13 +61,13 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - FP8 训练中的累加精度问题
 - FP8 优化器状态与激活存储
 - FP8 通信
-### 更低精度
+### 每个数真的只占四位吗
 - MXFP8 / MXFP4 / NVFP4 微缩放格式 ~15
 - INT8 训练的尝试
 - 1-bit / 1.58-bit 训练（BitNet）~15
 - 量化感知训练在预训练中的位置
 - 低精度训练的 scaling law
-- 数值稳定性与监控：下溢率、上溢率统计
+- 数值监控，区分新归零、饱和越界和非有限值
 
 ## 7.3 数据并行与 ZeRO / FSDP {pace=13}
 > goal: 理解数据并行如何扩展，以及 ZeRO / FSDP 如何按阶段切分状态来省显存。

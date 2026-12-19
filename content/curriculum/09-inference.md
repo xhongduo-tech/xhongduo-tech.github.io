@@ -254,18 +254,20 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 模型与服务的灰度和回归测试
 
 ## 9.9 端侧与边缘部署 {pace=11}
-> goal: 理解手机 / PC / 嵌入式设备上运行 LLM 的约束与方案。
-> lab: 用 llama.cpp 在笔记本上运行 4-bit 量化的 7B / 3B 模型，测量不同量化与线程数下的 tokens/s 与内存。
-### 约束与方案
+> goal: 从分店断网时要完成的任务出发，核对电脑与手机能装下的权重和历史，并区分下载、运行、持续工作与离线使用的限制。
+> verified: 2026-12-19
+> src: [Qwen2.5-7B-Instruct 官方 GGUF 的一个固定版本](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct-GGUF/tree/bb5d59e06d9551d752d08b292a50eb208b07ab1f) · [模型配置](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json) · [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) · [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) · [Phi-4-mini-instruct](https://huggingface.co/microsoft/Phi-4-mini-instruct) · [Gemma 4 E2B、E4B](https://huggingface.co/google/gemma-4-E2B-it) · [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) · [GGUF 的格式说明](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md) · [llama.cpp 的构建文档](https://github.com/ggml-org/llama.cpp/blob/b13368/docs/build.md) · [MLX 的统一内存说明](https://github.com/ml-explore/mlx/blob/main/docs/src/usage/unified_memory.rst) · [MLC-LLM 的 iOS 部署示例](https://llm.mlc.ai/docs/deploy/ios.html) · [ExecuTorch 的 Core ML 后端](https://docs.pytorch.org/executorch/stable/backends-coreml.html) · [ONNX Runtime 的生成接口](https://onnxruntime.ai/docs/genai/) · [ExecuTorch 的 Qualcomm AI Engine 后端](https://docs.pytorch.org/executorch/stable/backends-qualcomm.html) · [MediaTek 后端](https://docs.pytorch.org/executorch/stable/backends-mediatek.html) · [Core ML 的计算单元选项](https://developer.apple.com/documentation/coreml/mlcomputeunits) · [WebGPU 的适配器说明](https://developer.mozilla.org/en-US/docs/Web/API/GPU/requestAdapter) · [WebLLM](https://github.com/mlc-ai/web-llm) · [缓存示例](https://github.com/mlc-ai/web-llm/blob/main/examples/cache-usage/README.md) · [ELIAS 的 2026 年预印本](https://arxiv.org/abs/2612.13901) · [PicoSpec](https://arxiv.org/abs/2603.19133) · [llama.cpp 的量化工具](https://github.com/ggml-org/llama.cpp/blob/b13368/tools/quantize/README.md) · [具体选用的张量类型](https://github.com/ggml-org/llama.cpp/blob/b13368/src/llama-quant.cpp) · [Qwen2.5-0.5B-Instruct 官方 GGUF](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) · [原配置](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/main/config.json) · [GGML 类型编号](https://github.com/ggml-org/llama.cpp/blob/b13368/ggml/include/ggml.h) · [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) · [工具文档](https://github.com/ggml-org/llama.cpp/blob/b13368/tools/llama-bench/README.md) · [Apple 的文件映射说明](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/FileSystem/Articles/MappingFiles.html) · [块的定义](https://github.com/ggml-org/llama.cpp/blob/b13368/ggml/src/ggml-common.h) · [Android 的热状态说明](https://developer.android.com/games/optimize/adpf/thermal) · [MLX LM 的适配示例](https://github.com/ml-explore/mlx-lm/blob/main/mlx_lm/LORA.md) · [手机 NPU 研究](https://arxiv.org/abs/2610.24816) · [另一项手机持续训练实验](https://arxiv.org/abs/2610.06325) · [本次构建的服务文档](https://github.com/ggml-org/llama.cpp/blob/b13368/tools/server/README.md)
+> lab: 用 llama.cpp 在笔记本上测量量化模型的输入与生成速度、峰值驻留内存，核对缓存分组与文件计数，再让本地服务回答四份不同的目录快照。
+### 把书店助手带到断网的书展
 - 端侧的约束：内存容量、带宽、功耗、散热 ~12
-- 适合端侧的模型：0.5B–8B、Phi、Gemma、Qwen-Mini
+- 端侧候选：0.5B–8B 的 Qwen、Phi、Gemma，分清有效与总参数
 - llama.cpp：GGUF、Metal / CUDA / Vulkan 后端 ~15
 - MLX：Apple Silicon 的统一内存 ~12
 - MLC-LLM、ExecuTorch、ONNX Runtime
 - 手机 NPU：高通、联发科、苹果 ANE 的支持现状
 - 浏览器内推理：WebGPU、WebLLM
 - 投机解码与小模型协作（云端协同）
-### 优化
+### 在一台电脑上测量量化、内存和回答
 - 端侧量化选择：Q4_K_M / Q5 / IQ 系列 ~12
 - 内存映射加载与启动速度
 - KV cache 在端侧的压缩

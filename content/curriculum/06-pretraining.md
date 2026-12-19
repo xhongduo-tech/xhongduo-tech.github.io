@@ -291,25 +291,27 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 识别「没说的部分」
 
 ## 6.9 小模型、蒸馏与高效预训练 {pace=12}
-> goal: 理解在有限算力下训练强小模型的方法，以及端侧模型的设计空间。
-> lab: 用一个 7B 教师通过 logits 蒸馏训练 0.5B 学生，并与同 token 预算的直接预训练对比。
-### 小模型策略
+> goal: 为 16 GiB 的分店选择小助手，区分模型缩小、蒸馏和减少训练开销的不同条件。
+> lab: 估算 7B 教师与 0.5B 学生的预算，在两参数学生上实跑同阅读量的直接训练和蒸馏，并测试过期教师。
+> verified: 2026-12-19
+> src: [SmolLM2 报告第 6 节](https://arxiv.org/abs/2502.02737) · [Qwen2 表 1](https://arxiv.org/abs/2407.10671) · [Phi-1](https://arxiv.org/abs/2306.11644) · [MobileLLM](https://arxiv.org/abs/2402.14905) · [公开的 SmolLM2-135M 配置](https://huggingface.co/HuggingFaceTB/SmolLM2-135M/blob/93efa2f097d58c2a74874c7e644dbc9b0cee75a2/config.json) · [Minitron 的研究](https://arxiv.org/abs/2407.14679) · [Sheared LLaMA](https://arxiv.org/abs/2310.06694) · [Gemma 2](https://arxiv.org/abs/2408.00118) · [Llama 3.2 官方模型卡](https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md) · [知识蒸馏](https://arxiv.org/abs/1503.02531) · [序列级蒸馏](https://arxiv.org/abs/1606.07947) · [中间层和注意力蒸馏](https://arxiv.org/abs/1909.10351) · [在策略蒸馏](https://arxiv.org/abs/2306.13649) · [2026 年一项预训练研究](https://arxiv.org/abs/2611.11598) · [2026 年的预训练对照](https://arxiv.org/abs/2605.23857) · [2026 年的字节前缀方法](https://arxiv.org/abs/2607.22334) · [LoRA](https://arxiv.org/abs/2106.09685) · [GaLore](https://arxiv.org/abs/2403.03507) · [模型增长研究](https://arxiv.org/abs/2303.00980) · [关于深度增长与层重复的研究](https://arxiv.org/abs/2610.31421) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437) · [Nemotron 3 Super](https://docs.nvidia.com/nemotron/nightly/nemotron/super3/pretrain.html)
+### 分店的小助手怎样省下空间
 - 小模型的价值：端侧、低成本、专用
 - 过训练小模型：SmolLM、Qwen-0.5B、Phi
-- 高质量数据主导：教科书与合成数据
+- 高质量数据、教材与合成样例
 - 深而窄 vs 浅而宽（MobileLLM）
 - 词表大小对小模型的比例问题
-- 剪枝 + 蒸馏：Minitron / Sheared LLaMA ~15
+- 结构化剪枝与恢复训练：Minitron、Sheared LLaMA ~15
 - 预训练中的蒸馏：Gemma-2 / LLaMA-3.2 ~15
-### 蒸馏
+### 老师只说第一名，学生会丢掉什么
 - Logits 蒸馏（KL）
 - 序列级蒸馏
 - 中间层 / 注意力蒸馏
-- 在线策略蒸馏 on-policy distillation ~15
+- 在策略蒸馏与学生生成的前文 ~15
 - 师生容量差距问题
 - 跨 tokenizer 蒸馏
-### 高效训练
-- 参数高效的预训练：低秩、稀疏
+### 同样看一百遍，费用算给谁
+- 低秩与稀疏分别节省什么
 - 渐进式增长：先小后大（模型增长）
 - 权重继承与模型扩展（深度堆叠）~12
 - 低精度训练：FP8 / FP4 预训练 ~15

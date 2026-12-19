@@ -311,9 +311,11 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 纠错码的直觉（了解）
 
 ## 1.6 优化理论 {pace=12}
-> goal: 理解 SGD、Adam 等优化器背后的假设，能分析学习率、batch size 对训练的影响。
-> lab: 在二维非凸函数上实现并可视化 GD / Momentum / RMSProp / Adam 的轨迹。
-### 凸优化基础
+> goal: 用一次借还柜校准说明最优性的条件，手推更新，判断批量、学习率、梯度合并和裁剪次序会怎样改变结果。
+> lab: 在同一张二维非凸损失表上实跑 GD、Momentum、RMSProp、Adam 各 24 步并绘制路径，再用两家分店找出梯度方向翻转的原因。
+> verified: 2026-12-19
+> src: [凸优化教材](https://web.stanford.edu/~boyd/cvxbook/) · [近端算法](https://web.stanford.edu/~boyd/papers/prox_algs.html) · [机器学习系统中的优化](https://www.cs.cornell.edu/courses/cs4787/2019sp/) · [深度学习优化](https://www.deeplearningbook.org/contents/optimization.html) · [线性缩放及预热](https://arxiv.org/abs/1706.02677) · [Adam](https://arxiv.org/abs/1412.6980) · [AdamW](https://arxiv.org/abs/1711.05101) · [Lion](https://arxiv.org/abs/2302.06675) · [Adafactor](https://arxiv.org/abs/1804.04235) · [Sophia](https://arxiv.org/abs/2305.14342) · [Shampoo](https://arxiv.org/abs/1802.09568) · [Muon 扩展实验](https://arxiv.org/abs/2502.16982) · [固定时间与固定数据的对照](https://arxiv.org/abs/2610.21555) · [高维鞍点](https://arxiv.org/abs/1406.2572) · [损失地形可视化](https://arxiv.org/abs/1712.09913) · [模式连通性](https://arxiv.org/abs/1802.10026) · [尺度对尖锐程度的影响](https://arxiv.org/abs/1703.04933) · [SAM](https://arxiv.org/abs/2010.01412) · [WSD](https://arxiv.org/abs/2410.05192) · [梯度噪声尺度](https://arxiv.org/abs/1812.06162) · [NTK](https://arxiv.org/abs/1806.07572) · [μP 超参迁移](https://arxiv.org/abs/2203.03466) · [PyTorch 分布式数据并行](https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html) · [LARS](https://arxiv.org/abs/1708.03888) · [LAMB](https://arxiv.org/abs/1904.00962) · [联邦平均](https://arxiv.org/abs/1602.05629) · [压缩与误差反馈](https://arxiv.org/abs/1901.09847)
+### 凸优化，怎样证明六成已经是最好的设置
 - 凸集与凸函数的定义
 - 凸函数的一阶、二阶判别
 - 局部最优即全局最优
@@ -323,13 +325,13 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 线性规划与二次规划（了解）
 - 次梯度与非光滑优化
 - 近端梯度法（Proximal GD）与 L1 正则
-### 梯度下降家族
+### 梯度下降家族，每一步的方向和长度从哪里来
 - 梯度下降（GD）的更新公式
 - 学习率对收敛的影响：太大发散，太小太慢
 - 凸光滑函数上 GD 的收敛率 ~15
 - 条件数与收敛速度
 - 随机梯度下降（SGD）与小批量
-- SGD 噪声的作用：逃离鞍点与平坦极小
+- SGD 噪声与逃离鞍点的条件、平坦极小的局限
 - 批量大小与学习率的线性缩放规则 ~15
 - 动量（Momentum）与 Nesterov 加速 ~15
 - AdaGrad
@@ -338,11 +340,11 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - AdamW：解耦权重衰减 ~15
 - Lion、Adafactor、Sophia 等优化器
 - 二阶方法：牛顿法与拟牛顿（BFGS / L-BFGS）
-- Shampoo 与 Muon：预条件优化器（了解） ~20
+- Shampoo 预条件与 Muon 近似正交化（了解） ~20
 - 梯度裁剪与全局范数
-### 非凸优化与损失地形
+### 非凸优化，四种方法会停在同一个地方吗
 - 非凸损失的鞍点、平坦与尖锐极小
-- 高维空间鞍点比局部极小更常见
+- 高维空间下鞍点与局部极小的判别条件
 - 损失地形可视化与线性模式连通性 ~15
 - 平坦极小与泛化（SAM 等）
 - 学习率 warmup 的动机 ~15
@@ -351,7 +353,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 神经正切核（NTK）与无限宽极限（了解）
 - 特征学习 vs 懒惰训练（lazy regime）
 - μP（Maximal Update Parametrization）与超参迁移 ~25
-### 分布式与大批量优化
+### 分布式优化，两家分店的平均数怎样合并
 - 同步 / 异步 SGD
 - 大批量训练：LARS / LAMB
 - 梯度累积的等价性与细节
@@ -359,9 +361,11 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 梯度压缩与稀疏化通信
 
 ## 1.7 数值计算与浮点 {pace=11}
-> goal: 理解为什么训练会 NaN / 溢出，以及混合精度为何能工作。
-> lab: 实现数值稳定的 softmax、log-sum-exp 与交叉熵，并构造会让朴素实现溢出的输入作对比。
-### 浮点数
+> goal: 区分舍入、范围和问题本身的敏感性，定位第一次异常出现的位置，判断哪些环节应该提高精度。
+> lab: 用 FP16 与 FP32 实跑一千次小更新，复现指数溢出并修正 softmax、log-sum-exp 和交叉熵。用矩阵、随机近似和 FFT 检验计算结果。
+> verified: 2026-12-19
+> src: [浮点数与舍入](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) · [IEEE 754 与 CUDA](https://docs.nvidia.com/cuda/floating-point/index.html) · [FP8 格式](https://arxiv.org/abs/2209.05433) · [微缩放格式](https://arxiv.org/abs/2310.10537) · [MXFP8 分块](https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/mxfp8/mxfp8.html) · [NVFP4 训练比较](https://arxiv.org/abs/2610.24343) · [机器数间距](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html) · [稳定 softmax](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.softmax.html) · [混合精度示例](https://docs.pytorch.org/docs/stable/notes/amp_examples.html) · [数值精度说明](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html) · [矩阵条件数](https://numpy.org/doc/stable/reference/generated/numpy.linalg.cond.html) · [BLAS](https://www.netlib.org/blas/) · [cuBLAS](https://docs.nvidia.com/cuda/cublas/index.html) · [稀疏矩阵格式](https://docs.scipy.org/doc/scipy/reference/sparse.html) · [随机化矩阵分解](https://arxiv.org/abs/0909.4061) · [Nyström 近似](https://arxiv.org/abs/1303.1849) · [傅里叶变换](https://numpy.org/doc/stable/reference/routines.fft.html)
+### 浮点数，更新一千次为什么还是 1
 - IEEE 754：符号位、指数位、尾数位
 - FP32、FP16、BF16 的取值范围与精度对比 ~15
 - FP8（E4M3 / E5M2）与 FP4 / MXFP 微缩放格式 ~20
@@ -370,7 +374,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 次正规数（denormal）与下溢
 - 浮点加法不满足结合律：非确定性的来源
 - Kahan 求和与高精度累加
-### 数值稳定技巧
+### 数值稳定，追到第一个坏掉的中间量
 - 上溢与下溢
 - Softmax 的减最大值技巧 ~15
 - log-sum-exp 技巧
@@ -381,7 +385,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 梯度爆炸与消失的数值视角
 - Loss scaling 与动态损失缩放 ~15
 - NaN / Inf 的排查流程
-### 线性代数数值
+### 线性代数计算，两张账单为何让权重变号
 - 病态问题与条件数
 - 矩阵乘法的分块与缓存友好性
 - BLAS / cuBLAS / GEMM

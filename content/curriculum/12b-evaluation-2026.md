@@ -4,34 +4,34 @@ title: 评估与基准
 subtitle: 怎么证明一个模型"更好" —— 指标、基准、人评、污染与统计
 ---
 ## 12.6 2026 评测：基准饱和与新一代 Agent 基准 {pace=11}
-> goal: 理解为什么大量经典基准在 2026 年失效，并掌握 Agent 时代评测的新范式：长程任务、成本/效率维度、时间跨度、基准寿命。
-> lab: 选一个开源模型，在 Terminal-Bench 类终端任务与一个你自己的 20 题私有任务集上各跑 3 次，报告通过率均值 ± 方差、平均步数与成本，并讨论二者排名是否一致。
-> verified: 2026-12-07
-> src: Terminal-Bench（Merrill 等） · Agent Benchmarks Stop Ranking Before They Run Out of Tasks（arXiv，2026-11） · Agentic AI Safety: A Structured Review of Open Problems（2026-08） · 各基准官方排行榜
-### 基准的寿命与饱和
-- 基准半衰期：前沿模型把一个基准推到天花板的时间越来越短
+> goal: 把订单拆成可验收的结果和过程，解释两份同分答卷的差别，判断改动带来的收益和代价。
+> lab: 让一个开放权重模型在 8 道受限文件题和自建的 20 道库存题上各跑三轮，按题号配对两种提示，复算通过率、方差、调用数和词元成本。
+> verified: 2026-12-19
+> src: [SWE-bench Verified 复查](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) · [基准区分力](https://arxiv.org/abs/2611.13541) · [SWE-Bench Pro V2](https://arxiv.org/abs/2610.24206) · [Terminal-Bench 4.0](https://www.tbench.ai/news/terminal-bench-4-0) · [τ-bench](https://arxiv.org/abs/2406.12045) · [OSWorld 2.0](https://arxiv.org/abs/2606.29537) · [GDPval](https://openai.com/index/gdpval/) · [DeepResearch Bench](https://arxiv.org/abs/2506.11763) · [METR 时间跨度](https://metr.org/time-horizons/) · [评审偏置](https://arxiv.org/abs/2306.05685) · [多模型评审](https://arxiv.org/abs/2404.18796) · [评测意识](https://arxiv.org/abs/2603.03824) · [运行记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/12-6)
+### 一张没考满的卷子，为什么也分不出高下
+- 基准寿命与半衰期的定义、分数上限与题目区分力
 - SWE-bench Verified 一类基准：接近饱和与污染风险，区分度下降
 - 为什么"榜单排名在任务耗尽前就不再稳定"：噪声、选择性提交与评测设置差异
 - 评测设置即变量：脚手架、工具、重试次数、思考预算都会改变分数
 - 报告规范：同一 harness、同一预算下比较，并给出多次运行的置信区间
 - 私有留出集 / 动态基准 / 持续刷新的任务池
-### Agent 基准谱系
+### 从改代码到写报告，交卷时检查什么
 - 软件工程：SWE-bench 系列的演进，面向真实仓库与更长任务的新基准
 - 终端任务：Terminal-Bench，在命令行里完成复杂、真实的工作
-- 工具使用：多工具、多步骤的真实 API 任务基准
+- 工具使用：工具接口、用户模拟与多步操作的终态检查
 - 浏览器与计算机使用：真实网页 / 桌面环境任务
 - 办公与专业工作：面向经济价值任务的评测（如按职业划分的任务集）
 - 深度研究类基准：开放式检索与报告质量
 - 科学与数学前沿题库：HLE 等带工具与不带工具的两种设置
-- 长上下文：RULER 之外的多跳聚合、真实文档问答
-### 新维度：时间跨度、成本与效率
+- 长上下文：RULER 的多跳聚合与真实文档问答
+### 人的一小时与机器的三分钟
 - 任务时间跨度（time horizon）：以人类完成任务所需时长度量模型自主能力
 - 时间跨度的增长趋势与外推：倍增周期的估计及其不确定性
 - 成本与 token 效率作为一等指标：同分数下谁更省
 - 速度 / 延迟作为产品指标
 - 综合指数：把多个基准合成单一"智能指数"的利弊
 - 竞技场式人类偏好：风格偏置、长度偏置与可操控性
-### 评测方法学（2026 版）
+### 怎样发现评委和题目也会犯错
 - LLM-as-judge 的偏置与校准：位置、长度、自我偏好
 - 评审团与多评审模型：降低单评审偏置
 - 轨迹级与过程级评测：检测作弊与奖励黑客
@@ -39,7 +39,7 @@ subtitle: 怎么证明一个模型"更好" —— 指标、基准、人评、污
 - 评测中的 eval awareness：模型察觉自己被测试时的行为变化
 - 统计：多次采样的 pass@k / pass^k（可靠性）、显著性检验与效应量
 - 安全与能力评估的合并：系统卡里的"能力阈值"评测
-### 实践：搭建你的评测体系
+### 从一张错单到一套可重跑的检查
 - 从线上失败案例反推评测集
 - 小而硬的黄金集 + 大而广的回归集
 - 评测即 CI：每次模型 / 提示 / harness 变更都自动回归

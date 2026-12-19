@@ -4,19 +4,21 @@ title: 应用层：Prompt、RAG、Agent 与上下文工程
 subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索增强、智能体、工具协议、记忆与评估
 ---
 ## 10.1 提示工程 {pace=10}
-> goal: 把提示词当作「程序」来设计、测试与版本化，理解各技巧背后的机制。
-> lab: 在同一任务上系统比较 zero-shot / few-shot / CoT / 自一致性 / 角色设定，并用评测集量化差异。
-### 基础
+> goal: 在同一组目录快照上比较指令、角色、示例、逐步核对和多次采样。把能解析、答得对、证据充分和适合上线分别验证。
+> verified: 2026-12-19
+> src: [一项角色提示实验](https://arxiv.org/abs/2311.10054) · [所用接口的说明](https://developers.openai.com/api/docs/guides/prompt-engineering/) · [提示编排指引](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview) · [Lost in the Middle](https://arxiv.org/abs/2307.03172) · [GPT-3 的研究](https://arxiv.org/abs/2005.14165) · [按相似度选例的研究](https://arxiv.org/abs/2101.06804) · [顺序敏感性](https://arxiv.org/abs/2104.08786) · [对某些标签的偏好](https://arxiv.org/abs/2102.09690) · [归纳头研究](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html) · [线性注意力的一项构造](https://arxiv.org/abs/2212.07677) · [一组分类和选择实验](https://arxiv.org/abs/2202.12837) · [多样本上下文学习](https://arxiv.org/abs/2404.11018) · [思维链提示研究](https://arxiv.org/abs/2201.11903) · [零样本研究](https://arxiv.org/abs/2205.11916) · [自一致性方法](https://arxiv.org/abs/2203.11171) · [树式问题求解](https://arxiv.org/abs/2305.10601) · [图式方法](https://arxiv.org/abs/2308.09687) · [由简到繁的提示方法](https://arxiv.org/abs/2205.10625) · [Program of Thoughts](https://arxiv.org/abs/2211.12588) · [PAL](https://arxiv.org/abs/2211.10435) · [ReAct](https://arxiv.org/abs/2210.03629) · [Reflexion](https://arxiv.org/abs/2303.11366) · [Step-Back](https://arxiv.org/abs/2310.06117) · [验证链](https://arxiv.org/abs/2309.11495) · [OpenAI 的推理模型指南](https://developers.openai.com/api/docs/guides/reasoning-best-practices) · [逐题原始记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-1/qwen-05b-q4.json) · [APE](https://arxiv.org/abs/2211.01910) · [OPRO](https://arxiv.org/abs/2309.03409) · [DSPy](https://arxiv.org/abs/2310.03714) · [面向智能体应用的防护说明](https://developers.openai.com/api/docs/guides/agent-builder-safety/) · [对话模板文档](https://huggingface.co/docs/transformers/chat_templating) · [当前接口说明](https://developers.openai.com/api/docs/guides/prompt-caching/) · [实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_1.py)
+> lab: 在十二张卡上比较六种提示与采样设置，包括两种示例顺序。复算 Qwen2.5-0.5B-Instruct 的九十六份答卷，找出总分相同却在不同题目上出错的版本，再改变评分规则复核。
+### 两行换个顺序，助手还找得到再版吗
 - 提示词的组成：指令、上下文、示例、输入、输出格式 ~12
 - 清晰、具体、可验证的指令写法
 - 角色设定与系统提示词的作用
 - 分隔符与结构化提示（XML 标签、Markdown）
 - 输出格式约束：JSON、表格、枚举
-- 正向指令优于否定指令
-- 提供「不知道」的退出选项以减少幻觉
+- 给出可执行的正向要求，说明禁止项和替代动作
+- 缺记录时允许回答未知，分开检查错报和漏答
 - 提示词的位置效应：开头、结尾、中间
 - 提示的长度与成本
-### In-Context Learning
+### 给三张带答案的卡示范
 - 零样本、单样本、少样本 ~12
 - 示例的选择：相似度检索 vs 随机
 - 示例顺序与标签偏差
@@ -24,7 +26,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 标签错误对 ICL 影响的发现
 - 多样本 ICL（many-shot）与长上下文 ~12
 - 动态示例选择（kNN few-shot）
-### 推理引导
+### 让助手拿出能核对的证据
 - 思维链 CoT：「Let's think step by step」~15
 - Few-shot CoT 与 Zero-shot CoT
 - Self-Consistency：多路径多数投票 ~15
@@ -35,7 +37,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - Reflexion 与自我修正
 - Step-Back、Chain-of-Verification ~12
 - 推理模型时代：CoT 提示的边际效用变化 ~12
-### 工程化
+### 把提示修改变成可以重放的实验
 - 提示词模板化与变量注入
 - 提示词版本管理与 diff
 - 提示词回归测试与评测集 ~12
@@ -46,9 +48,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 元提示：让模型帮你写提示
 
 ## 10.2 结构化输出与工具调用 {pace=11}
-> goal: 让模型稳定地产出机器可读结果，并可靠地调用外部函数。
-> lab: 为一个「订单查询」场景定义 3 个工具，处理并行调用、参数校验失败与重试，并统计调用成功率。
-### 结构化输出
+> goal: 从一份 JSON 快照查到订单 R7，分开验证格式、事实、工具选择和业务权限，收到重复请求也能判断库存究竟变过几次。
+> verified: 2026-12-19
+> src: [本次构建的接口说明](https://github.com/ggml-org/llama.cpp/blob/b13368/tools/server/README.md) · [Outlines](https://github.com/dottxt-ai/outlines) · [XGrammar](https://github.com/mlc-ai/xgrammar) · [llguidance](https://github.com/guidance-ai/llguidance) · [LM Format Enforcer](https://github.com/noamgat/lm-format-enforcer) · [对象规则说明](https://json-schema.org/understanding-json-schema/reference/object) · [Pydantic 的严格校验](https://docs.pydantic.dev/latest/concepts/strict_mode/) · [OpenAI 的结构化输出文档](https://developers.openai.com/api/docs/guides/structured-outputs/) · [Claude 的结构化输出说明](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Gemini 的字段规则说明](https://aistudio.google.com/docs/structured-output) · [GBNF 文法](https://github.com/ggml-org/llama.cpp/blob/b13368/grammars/README.md) · [不同接口的函数调用协议](https://developers.openai.com/api/docs/guides/function-calling/) · [Claude 的客户端工具](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) · [JSON Schema 注解说明](https://json-schema.org/understanding-json-schema/reference/annotations) · [Python 线程池](https://docs.python.org/3/library/concurrent.futures.html) · [ToolLLM](https://arxiv.org/abs/2307.16789) · [BFCL](https://gorilla.cs.berkeley.edu/leaderboard.html) · [实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_2.py) · [前一份](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_1.py) · [二十四份模型答卷](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-2/stock-json.json) · [OWASP 的授权检查建议](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [幂等请求的一个接口实例](https://docs.stripe.com/api/idempotent_requests) · [间接提示注入](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) · [OWASP 日志建议](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+> lab: 复算二十四份本地模型答卷，再重放三个只读工具的六个固定调用。并行读取备货与到货信息，分别检查参数错误、越权和超时重试，按不同分母统计成功率。
+### 能读懂一份 JSON，就找对了库存吗
 - 为什么 JSON 输出不稳定
 - 提示式约束 vs 解码层约束 ~12
 - 约束解码：基于 FSM / CFG 的 logits 掩码 ~20
@@ -58,7 +62,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 厂商的 Structured Outputs / JSON mode
 - 正则、语法（GBNF）约束
 - 流式结构化输出的解析
-### 函数调用
+### 查一张订单，需要调几次工具
 - Function calling 的协议：tools 定义、tool_calls、tool 结果回传 ~15
 - 工具描述（description）对选择准确率的影响 ~12
 - 参数 schema 设计：枚举、必填、默认值
@@ -69,7 +73,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 大工具集的检索与分层选择
 - 模型如何被训练做函数调用（预览）
 - 工具调用的评测：BFCL、ToolBench
-### 安全
+### 一份留书请求发了两次
 - 最小权限与工具沙箱
 - 幂等性与副作用工具的二次确认
 - 参数校验与注入防护

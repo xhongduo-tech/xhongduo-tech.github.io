@@ -271,9 +271,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 神经网络的纹理偏好 vs 形状偏好
 
 ## 3.9 循环神经网络 {pace=11}
-> goal: 理解序列建模的早期方案及其瓶颈，看清 Transformer 的诞生动机。
-> lab: 实现字符级 RNN / LSTM 语言模型，在莎士比亚文本上生成并对比困惑度。
-### RNN 家族
+> goal: 区分谁追谁，追踪早先的字怎样影响末尾的选择，判断哪些逐字任务能看到后文、哪些计算可以并行。
+> lab: 手算并核查穿过三步的梯度，用 Tiny Shakespeare 训练字符级 RNN 和 LSTM，比较两次初始化下的验证困惑度和生成台词。
+> verified: 2026-12-19
+> src: [Tiny Shakespeare](https://github.com/karpathy/char-rnn) · [LSTM](https://pubmed.ncbi.nlm.nih.gov/9377276/) · [遗忘门](https://pubmed.ncbi.nlm.nih.gov/11032042/) · [PyTorch RNN](https://docs.pytorch.org/docs/2.16/generated/torch.nn.RNN.html) · [LSTM 参数](https://docs.pytorch.org/docs/2.16/generated/torch.nn.LSTM.html) · [GRU 实现](https://docs.pytorch.org/docs/2.16/generated/torch.nn.GRU.html) · [变长序列打包](https://docs.pytorch.org/docs/2.16/generated/torch.nn.utils.rnn.pack_padded_sequence.html) · [梯度裁剪](https://arxiv.org/abs/1211.5063) · [GRU](https://arxiv.org/abs/1406.1078) · [Seq2Seq](https://arxiv.org/abs/1409.3215) · [曝光偏差与采样](https://arxiv.org/abs/1506.03099) · [注意力](https://arxiv.org/abs/1409.0473) · [TCN](https://arxiv.org/abs/1803.01271) · [RWKV](https://arxiv.org/abs/2305.13048) · [Mamba](https://arxiv.org/abs/2312.00752) · [Mamba-2](https://arxiv.org/abs/2405.21060) · [Mamba-3](https://arxiv.org/abs/2603.15569)
+### 读到最后一个字，还记得谁在追吗
 - 序列建模的基本问题：变长、顺序、依赖
 - 朴素 RNN 与按时间展开
 - BPTT 与截断 BPTT ~12
@@ -284,7 +286,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 深层 RNN 与残差
 - 梯度裁剪在 RNN 中的必要性
 - 序列填充、打包与掩码
-### 序列任务
+### 用莎士比亚的剧本训练逐字预测器
 - 语言模型：预测下一个字符 / 词
 - 序列标注：词性、NER
 - Seq2Seq 编码器–解码器结构
@@ -296,15 +298,17 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 现代回归：RWKV、Mamba 等线性循环模型（预览）
 
 ## 3.10 生成模型基础 {pace=12}
-> goal: 掌握 AE / VAE / GAN / 流 / 扩散的核心思想，理解「生成」的几种数学路径。
-> lab: 实现 VAE 与一个最小 DDPM 在 MNIST 上生成数字，对比两者的样本质量与训练稳定性。
-### 生成模型总览
+> goal: 从手写书签出发，比较逐格预测、潜变量、对抗训练、可逆变换和逐步去噪怎样生成新图，识别验收时会漏掉的问题。
+> lab: 在 MNIST 手写数字上训练 VAE 和 DDPM，对照两次初始化、16 与 64 轮训练的验证损失、样本可辨性与预测类别分布。
+> verified: 2026-12-19
+> src: [MNIST 发行文件与校验值](https://github.com/pytorch/vision/blob/main/torchvision/datasets/mnist.py) · [去噪自编码器](https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf) · [PixelRNN](https://arxiv.org/abs/1601.06759) · [能量模型](https://arxiv.org/abs/1903.08689) · [IS](https://arxiv.org/abs/1606.03498) · [FID](https://arxiv.org/abs/1706.08500) · [FID评估局限](https://arxiv.org/abs/2401.09603) · [VAE](https://arxiv.org/abs/1312.6114) · [β-VAE](https://arxiv.org/abs/1804.03599) · [解耦的假设](https://arxiv.org/abs/1811.12359) · [后验坍缩](https://arxiv.org/abs/1901.05534) · [VQ-VAE](https://arxiv.org/abs/1711.00937) · [GAN](https://arxiv.org/abs/1406.2661) · [WGAN](https://arxiv.org/abs/1701.07875) · [梯度惩罚](https://arxiv.org/abs/1704.00028) · [谱归一化](https://arxiv.org/abs/1802.05957) · [StyleGAN](https://arxiv.org/abs/1812.04948) · [条件GAN](https://arxiv.org/abs/1411.1784) · [归一化流](https://arxiv.org/abs/1505.05770) · [RealNVP](https://arxiv.org/abs/1605.08803) · [Glow](https://arxiv.org/abs/1807.03039) · [MAF](https://arxiv.org/abs/1705.07057) · [IAF](https://arxiv.org/abs/1606.04934) · [DDPM](https://arxiv.org/abs/2006.11239) · [余弦日程](https://arxiv.org/abs/2102.09672) · [速度参数化](https://arxiv.org/abs/2202.00512) · [得分匹配](https://arxiv.org/abs/1907.05600) · [SDE与ODE](https://arxiv.org/abs/2011.13456) · [DDIM](https://arxiv.org/abs/2010.02502) · [无分类器引导](https://arxiv.org/abs/2207.12598) · [潜在扩散](https://arxiv.org/abs/2112.10752) · [FiST](https://arxiv.org/abs/2609.32376)
+### 只用两格纸试印手写数字
 - 显式密度 vs 隐式密度模型
 - 自回归模型：链式分解
 - 潜变量模型
 - 能量模型
 - 评估生成模型：Likelihood、FID、IS、人类评估
-### 自编码器与 VAE
+### 从还原一张图到画出新图
 - 自编码器与瓶颈
 - 去噪自编码器
 - VAE 的概率图模型 ~15
@@ -314,7 +318,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - β-VAE 与解耦表示
 - 后验坍缩（posterior collapse）
 - VQ-VAE 与离散潜变量 ~15
-### GAN 与流
+### 请人挑错，还是让画法可逆
 - GAN 的博弈目标
 - 训练不稳定与模式坍缩
 - WGAN、谱归一化与梯度惩罚
@@ -323,7 +327,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 归一化流：可逆变换与变量替换
 - RealNVP / Glow
 - 自回归流
-### 扩散模型入门
+### 从噪声中画出一批手写数字
 - 前向加噪过程
 - 反向去噪过程
 - DDPM 的训练目标 ~25
@@ -335,15 +339,17 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 潜在扩散（LDM）
 
 ## 3.11 表征学习与自监督 {pace=11}
-> goal: 理解「预训练」的本质：从无标注数据学到可迁移表征。
-> lab: 用 SimCLR 风格的对比学习在 CIFAR-10 上预训练，并用线性探测评估表征质量。
-### 表征学习
+> goal: 区分能认出同一张照片和能认出同一类主体，选择预训练任务，判断表征能否迁移到新图和新店。
+> lab: 在 CIFAR-10 上实跑 SimCLR 风格的预训练，对照三次随机初始化和四个预训练检查点，用冻结特征做线性探测。
+> verified: 2026-12-19
+> src: [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) · [特征迁移](https://arxiv.org/abs/1411.1792) · [拼图](https://arxiv.org/abs/1603.09246) · [旋转预测](https://arxiv.org/abs/1803.07728) · [InfoNCE](https://arxiv.org/abs/1807.03748) · [SimCLR](https://arxiv.org/abs/2002.05709) · [MoCo](https://arxiv.org/abs/1911.05722) · [BYOL](https://arxiv.org/abs/2006.07733) · [SimSiam](https://arxiv.org/abs/2011.10566) · [SwAV](https://arxiv.org/abs/2006.09882) · [DINO](https://arxiv.org/abs/2104.14294) · [DINOv3](https://arxiv.org/abs/2508.10104) · [BERT](https://arxiv.org/abs/1810.04805) · [MAE](https://arxiv.org/abs/2111.06377) · [GPT-3](https://arxiv.org/abs/2005.14165) · [I-JEPA](https://arxiv.org/abs/2301.08243) · [JEPADepth](https://arxiv.org/abs/2607.26600) · [CLIP](https://arxiv.org/abs/2103.00020) · [域适应](https://arxiv.org/abs/1505.07818) · [领域泛化](https://arxiv.org/abs/2007.01434) · [原型网络](https://arxiv.org/abs/1703.05175) · [MAML](https://arxiv.org/abs/1703.03400) · [持续学习](https://arxiv.org/abs/1612.00796) · [PCGrad](https://arxiv.org/abs/2001.06782)
+### 图卡的哪一列值得留下
 - 好的表示是什么：可迁移、可解耦、紧凑
 - 嵌入空间与度量学习
 - 线性探测与微调评估
 - 预训练–微调范式的历史
 - 表征坍缩问题
-### 自监督方法
+### 给裁剪过的照片找搭档
 - 前置任务（pretext）：拼图、旋转预测
 - 对比学习：InfoNCE 与负样本 ~15
 - SimCLR、MoCo
@@ -353,7 +359,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 自回归预训练：GPT 式
 - JEPA：在表征空间预测 ~15
 - 多模态对比：CLIP（预览）
-### 迁移与适配
+### 分店只有四张标好类别的照片
 - 特征提取与微调
 - 域适应与领域泛化
 - 少样本学习与元学习：MAML、原型网络
@@ -361,9 +367,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 多任务学习与梯度冲突
 
 ## 3.12 强化学习基础 {pace=12}
-> goal: 理解 MDP、价值函数与策略梯度，为 RLHF / RLVR 打下基础。
-> lab: 用 PyTorch 实现 REINFORCE 与 PPO 解决 CartPole，并画出回报曲线与方差对比。
-### 从六张试读单里选一条规则
+> goal: 从六张试读单走到会移动的书架，计算动作的长期价值，再判断怎样为逐字生成的回答分配奖励。
+> lab: 用 PyTorch 和 Gymnasium 训练 REINFORCE 与 PPO 平衡 CartPole，比较五个种子下的回报曲线、方差与实际交互步数。
+> verified: 2026-12-19
+> src: [Sutton 与 Barto 教材](http://incompleteideas.net/book/the-book-2nd.html) · [策略梯度定理](https://proceedings.neurips.cc/paper/1999/hash/464d828b85b0bed98e80ade0a5c43b0f-Abstract.html) · [REINFORCE](https://people.cs.umass.edu/~barto/courses/cs687/williams92simple.pdf) · [CartPole](https://gymnasium.farama.org/environments/classic_control/cart_pole/) · [时限与终止](https://gymnasium.farama.org/tutorials/gymnasium_basics/handling_time_limits/) · [逆强化学习](https://people.eecs.berkeley.edu/~russell/papers/ml00-irl.pdf) · [奖励塑形](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf) · [赛船案例](https://openai.com/index/faulty-reward-functions/) · [AlphaGo](https://www.nature.com/articles/nature16961) · [DQN](https://arxiv.org/abs/1312.5602) · [Double-DQN](https://arxiv.org/abs/1509.06461) · [Dueling](https://arxiv.org/abs/1511.06581) · [优先回放](https://arxiv.org/abs/1511.05952) · [致命三元组](https://arxiv.org/abs/1812.02648) · [GAE](https://arxiv.org/abs/1506.02438) · [TRPO](https://arxiv.org/abs/1502.05477) · [PPO](https://arxiv.org/abs/1707.06347) · [DDPG](https://arxiv.org/abs/1509.02971) · [TD3](https://arxiv.org/abs/1802.09477) · [SAC](https://arxiv.org/abs/1801.01290) · [Dreamer](https://arxiv.org/abs/1912.01603) · [离线强化学习](https://arxiv.org/abs/2005.01643) · [CQL](https://arxiv.org/abs/2006.04779) · [多智能体](https://arxiv.org/abs/1706.02275) · [AlphaZero](https://arxiv.org/abs/1712.01815) · [可验证奖励的缺口](https://arxiv.org/abs/2604.15149) · [Mu-GRPO](https://arxiv.org/abs/2605.17570)
+### 六张试读单能替店员选行动吗
 - 智能体、环境、状态、动作、奖励
 - 马尔可夫决策过程（MDP）
 - 回报、折扣因子与回合
@@ -372,7 +380,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 贝尔曼方程（期望与最优） ~15
 - 探索与利用：ε-greedy、UCB、Thompson 采样
 - 同策略（on-policy）与异策略（off-policy）
-### 价值方法
+### 一天只见三步，怎样估计长期价值
 - 动态规划：策略评估、策略迭代、价值迭代
 - 蒙特卡洛方法
 - 时序差分（TD）与 TD(λ)
@@ -380,7 +388,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 函数逼近与 DQN
 - Double DQN、Dueling、优先经验回放
 - 致命三元组：函数逼近 + bootstrapping + off-policy
-### 策略梯度
+### 从一次抽签走到平衡小车
 - 策略梯度定理 ~20
 - REINFORCE
 - 基线与方差缩减
@@ -390,7 +398,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - PPO：裁剪目标 ~20
 - 熵正则与探索
 - 连续动作：DDPG、TD3、SAC
-### 进阶话题
+### 让会行动的助手学到正确目标
 - 模型基 RL 与世界模型
 - 离线强化学习
 - 逆强化学习与模仿学习

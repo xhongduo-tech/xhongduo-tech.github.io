@@ -1,0 +1,9622 @@
+{
+ "config": {
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "trainable": 3540096,
+  "label_ids": [
+   330,
+   389,
+   340,
+   422
+  ],
+  "batch": 8,
+  "epochs": 3,
+  "lr": 0.0001,
+  "train_size": 120,
+  "rotation": 0
+ },
+ "records": [
+  {
+   "id": 0,
+   "kind": "paper",
+   "key": "Adam",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1412.6980",
+   "options": [
+    "2014",
+    "2013",
+    "2015",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3168866,
+    0.2626436,
+    0.3959077,
+    0.0245622
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 1,
+   "kind": "paper",
+   "key": "Adafactor",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1804.04235",
+   "options": [
+    "2017",
+    "2018",
+    "2019",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3470858,
+    0.1992306,
+    0.4309463,
+    0.0227373
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 2,
+   "kind": "paper",
+   "key": "Shampoo",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1802.09568",
+   "options": [
+    "2017",
+    "2019",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3530188,
+    0.2466354,
+    0.382606,
+    0.0177397
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 3,
+   "kind": "paper",
+   "key": "Sophia",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2305.14342",
+   "options": [
+    "2023",
+    "2024",
+    "2022",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3614389,
+    0.246661,
+    0.3772432,
+    0.0146569
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 4,
+   "kind": "paper",
+   "key": "Symbolic Discovery of Optimization Algorithms",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2302.06675",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3428866,
+    0.2309865,
+    0.4128145,
+    0.0133123
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 5,
+   "kind": "paper",
+   "key": "Neural Tangent Kernel",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1806.07572",
+   "options": [
+    "2018",
+    "2019",
+    "2017",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3402461,
+    0.2186089,
+    0.4261054,
+    0.0150396
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 6,
+   "kind": "paper",
+   "key": "Tensor Programs V",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2203.03466",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3231344,
+    0.2538087,
+    0.4053454,
+    0.0177115
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 7,
+   "kind": "paper",
+   "key": "Sharpness-Aware Minimization",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2010.01412",
+   "options": [
+    "2021",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3864303,
+    0.2731221,
+    0.3233806,
+    0.017067
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 8,
+   "kind": "paper",
+   "key": "MiniCPM",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2404.06395",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3233414,
+    0.1930922,
+    0.4624511,
+    0.0211153
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 9,
+   "kind": "paper",
+   "key": "FP8 Formats for Deep Learning",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2209.05433",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.305951,
+    0.2659924,
+    0.4110422,
+    0.0170144
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 10,
+   "kind": "paper",
+   "key": "Microscaling Data Formats",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2310.10537",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3289416,
+    0.2141525,
+    0.4344721,
+    0.0224339
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 11,
+   "kind": "paper",
+   "key": "PaperBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2504.01848",
+   "options": [
+    "2026",
+    "2025",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3524039,
+    0.1902883,
+    0.4401711,
+    0.0171367
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 12,
+   "kind": "paper",
+   "key": "MLE-bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2410.07095",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3225926,
+    0.2239607,
+    0.4381593,
+    0.0152874
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 13,
+   "kind": "paper",
+   "key": "RE-Bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2411.15114",
+   "options": [
+    "2024",
+    "2023",
+    "2025",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.2898256,
+    0.2658671,
+    0.4277026,
+    0.0166047
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 14,
+   "kind": "paper",
+   "key": "LiveBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2406.19314",
+   "options": [
+    "2024",
+    "2025",
+    "2023",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3251063,
+    0.2170463,
+    0.442804,
+    0.0150434
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 15,
+   "kind": "paper",
+   "key": "LiveCodeBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2403.07974",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.31286,
+    0.2111912,
+    0.4600302,
+    0.0159186
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 16,
+   "kind": "paper",
+   "key": "Computational Optimal Transport",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1803.00567",
+   "options": [
+    "2019",
+    "2017",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3345962,
+    0.2233811,
+    0.4258616,
+    0.016161
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 17,
+   "kind": "paper",
+   "key": "Language Modeling Is Compression",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2309.10668",
+   "options": [
+    "2022",
+    "2023",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3172718,
+    0.2537577,
+    0.41581,
+    0.0131606
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 18,
+   "kind": "paper",
+   "key": "On Variational Bounds of Mutual Information",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1905.06922",
+   "options": [
+    "2018",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3089347,
+    0.2005355,
+    0.4662911,
+    0.0242387
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 19,
+   "kind": "paper",
+   "key": "Muon is Scalable",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2502.16982",
+   "options": [
+    "2025",
+    "2024",
+    "2026",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3647476,
+    0.1881397,
+    0.427075,
+    0.0200377
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 20,
+   "kind": "shelf",
+   "key": "Orchid-068",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S534",
+    "S341",
+    "S656",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4076464,
+    0.1827723,
+    0.3958603,
+    0.0137209
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 21,
+   "kind": "shelf",
+   "key": "Orchid-105",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S866",
+    "S787",
+    "S694",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3971243,
+    0.176103,
+    0.4114501,
+    0.0153227
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 22,
+   "kind": "shelf",
+   "key": "Orchid-005",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S387",
+    "S524",
+    "S219",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4091932,
+    0.1844556,
+    0.3915792,
+    0.014772
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 23,
+   "kind": "shelf",
+   "key": "Orchid-042",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S302",
+    "S278",
+    "S910",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4228616,
+    0.1784125,
+    0.3835184,
+    0.0152074
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 24,
+   "kind": "shelf",
+   "key": "Orchid-079",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S561",
+    "S986",
+    "S192",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4029113,
+    0.1825541,
+    0.4004241,
+    0.0141104
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 25,
+   "kind": "shelf",
+   "key": "Orchid-116",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S572",
+    "S530",
+    "S986",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4248817,
+    0.1806481,
+    0.3795478,
+    0.0149224
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 26,
+   "kind": "shelf",
+   "key": "Orchid-016",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S381",
+    "S243",
+    "S554",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4147595,
+    0.174848,
+    0.3953623,
+    0.0150302
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 27,
+   "kind": "shelf",
+   "key": "Orchid-053",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S170",
+    "S403",
+    "S418",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4115869,
+    0.1779005,
+    0.3967198,
+    0.0137928
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 28,
+   "kind": "shelf",
+   "key": "Orchid-090",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S404",
+    "S698",
+    "S637",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.413572,
+    0.1767892,
+    0.396231,
+    0.0134078
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 29,
+   "kind": "shelf",
+   "key": "Orchid-127",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S517",
+    "S966",
+    "S416",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4114158,
+    0.1737566,
+    0.400059,
+    0.0147687
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 30,
+   "kind": "shelf",
+   "key": "Orchid-027",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S946",
+    "S861",
+    "S724",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3840255,
+    0.1909229,
+    0.4107195,
+    0.0143321
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 31,
+   "kind": "shelf",
+   "key": "Orchid-064",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S173",
+    "S150",
+    "S851",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.420901,
+    0.1704411,
+    0.3942432,
+    0.0144147
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 32,
+   "kind": "shelf",
+   "key": "Orchid-101",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S888",
+    "S277",
+    "S428",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3933554,
+    0.1751609,
+    0.4169522,
+    0.0145316
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 33,
+   "kind": "shelf",
+   "key": "Orchid-001",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S593",
+    "S472",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3985397,
+    0.1772056,
+    0.4113185,
+    0.0129362
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 34,
+   "kind": "shelf",
+   "key": "Orchid-038",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S102",
+    "S831",
+    "S729",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4082362,
+    0.1808261,
+    0.3974343,
+    0.0135033
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 35,
+   "kind": "shelf",
+   "key": "Orchid-075",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S645",
+    "S906",
+    "S624",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4026469,
+    0.172837,
+    0.4111334,
+    0.0133827
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 36,
+   "kind": "shelf",
+   "key": "Orchid-112",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S613",
+    "S376",
+    "S220",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4118274,
+    0.1760868,
+    0.3978468,
+    0.014239
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 37,
+   "kind": "shelf",
+   "key": "Orchid-012",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S660",
+    "S978",
+    "S781",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.399358,
+    0.1742946,
+    0.4113185,
+    0.015029
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 38,
+   "kind": "shelf",
+   "key": "Orchid-049",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S810",
+    "S760",
+    "S357",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4091033,
+    0.1819519,
+    0.3946924,
+    0.0142525
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 39,
+   "kind": "shelf",
+   "key": "Orchid-086",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S284",
+    "S765",
+    "S476",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4112042,
+    0.1773738,
+    0.3968272,
+    0.0145948
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 40,
+   "kind": "shelf",
+   "key": "Orchid-123",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S575",
+    "S251",
+    "S213",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4057203,
+    0.1845057,
+    0.3958421,
+    0.0139319
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 41,
+   "kind": "shelf",
+   "key": "Orchid-023",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S912",
+    "S232",
+    "S372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3963076,
+    0.1816585,
+    0.4079836,
+    0.0140502
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 42,
+   "kind": "shelf",
+   "key": "Orchid-060",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S820",
+    "S939",
+    "S978",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4105784,
+    0.1717063,
+    0.402949,
+    0.0147663
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 43,
+   "kind": "shelf",
+   "key": "Orchid-097",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S123",
+    "S941",
+    "S516",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4068713,
+    0.171442,
+    0.4079008,
+    0.013786
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 44,
+   "kind": "shelf",
+   "key": "Orchid-134",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S501",
+    "S273",
+    "S745",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4102733,
+    0.188387,
+    0.3874958,
+    0.0138439
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 45,
+   "kind": "shelf",
+   "key": "Orchid-034",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S507",
+    "S510",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4099452,
+    0.1725255,
+    0.4045071,
+    0.0130222
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 46,
+   "kind": "shelf",
+   "key": "Orchid-071",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S564",
+    "S952",
+    "S629",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4022917,
+    0.1837128,
+    0.4001234,
+    0.0138721
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 47,
+   "kind": "shelf",
+   "key": "Orchid-108",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S520",
+    "S813",
+    "S693",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4276944,
+    0.1701618,
+    0.3877552,
+    0.0143886
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 48,
+   "kind": "shelf",
+   "key": "Orchid-008",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S372",
+    "S784",
+    "S871",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4101763,
+    0.1807148,
+    0.3939458,
+    0.0151631
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 49,
+   "kind": "shelf",
+   "key": "Orchid-045",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S785",
+    "S341",
+    "S254",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3883308,
+    0.1921734,
+    0.405386,
+    0.0141097
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 50,
+   "kind": "shelf",
+   "key": "Orchid-082",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S212",
+    "S387",
+    "S787",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4122789,
+    0.1705237,
+    0.402957,
+    0.0142405
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 51,
+   "kind": "shelf",
+   "key": "Orchid-119",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S895",
+    "S596",
+    "S561",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4083307,
+    0.1711452,
+    0.4072457,
+    0.0132783
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 52,
+   "kind": "shelf",
+   "key": "Orchid-019",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S351",
+    "S645",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.415673,
+    0.1740514,
+    0.3967204,
+    0.0135552
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 53,
+   "kind": "shelf",
+   "key": "Orchid-056",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S449",
+    "S968",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4007106,
+    0.1828036,
+    0.4034862,
+    0.0129996
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 54,
+   "kind": "shelf",
+   "key": "Orchid-093",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S461",
+    "S874",
+    "S798",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4034669,
+    0.1812638,
+    0.4009514,
+    0.0143179
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 55,
+   "kind": "shelf",
+   "key": "Orchid-130",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S429",
+    "S275",
+    "S412",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4076876,
+    0.1851524,
+    0.3927616,
+    0.0143984
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 56,
+   "kind": "shelf",
+   "key": "Orchid-030",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S108",
+    "S137",
+    "S164",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4215417,
+    0.1739427,
+    0.3906391,
+    0.0138764
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 57,
+   "kind": "shelf",
+   "key": "Orchid-067",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S691",
+    "S985",
+    "S718",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3990229,
+    0.1838281,
+    0.4023505,
+    0.0147984
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 58,
+   "kind": "shelf",
+   "key": "Orchid-104",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S987",
+    "S682",
+    "S198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4105025,
+    0.1803451,
+    0.3939422,
+    0.0152103
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 59,
+   "kind": "shelf",
+   "key": "Orchid-004",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S136",
+    "S723",
+    "S963",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4192499,
+    0.1741278,
+    0.3915673,
+    0.015055
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 60,
+   "kind": "citation",
+   "key": "Orchid-041",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R501",
+    "R752",
+    "R198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4101393,
+    0.1516348,
+    0.424707,
+    0.013519
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 61,
+   "kind": "citation",
+   "key": "Orchid-078",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R145",
+    "R290",
+    "R867",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4230362,
+    0.1480804,
+    0.4153805,
+    0.0135029
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 62,
+   "kind": "citation",
+   "key": "Orchid-115",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R321",
+    "R455",
+    "R893",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4158452,
+    0.149766,
+    0.4198268,
+    0.0145619
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 63,
+   "kind": "citation",
+   "key": "Orchid-015",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R570",
+    "R484",
+    "R894",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4104815,
+    0.1490146,
+    0.4278619,
+    0.0126419
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 64,
+   "kind": "citation",
+   "key": "Orchid-052",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R302",
+    "R827",
+    "R174",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4120415,
+    0.145517,
+    0.4283917,
+    0.0140499
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 65,
+   "kind": "citation",
+   "key": "Orchid-089",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R153",
+    "R128",
+    "R803",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4116521,
+    0.1492074,
+    0.4247015,
+    0.0144391
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 66,
+   "kind": "citation",
+   "key": "Orchid-126",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R339",
+    "R623",
+    "R427",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4182408,
+    0.1485206,
+    0.4178852,
+    0.0153534
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 67,
+   "kind": "citation",
+   "key": "Orchid-026",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R550",
+    "R980",
+    "R974",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.419794,
+    0.1453715,
+    0.4214925,
+    0.013342
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 68,
+   "kind": "citation",
+   "key": "Orchid-063",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R696",
+    "R565",
+    "R372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4088125,
+    0.1520989,
+    0.4251545,
+    0.0139341
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 69,
+   "kind": "citation",
+   "key": "Orchid-100",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R579",
+    "R340",
+    "R461",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4191408,
+    0.150352,
+    0.417065,
+    0.0134421
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 70,
+   "kind": "citation",
+   "key": "Orchid-000",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R808",
+    "R338",
+    "R258",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4254337,
+    0.1408699,
+    0.4197665,
+    0.0139301
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 71,
+   "kind": "citation",
+   "key": "Orchid-037",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R922",
+    "R530",
+    "R588",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4138916,
+    0.1469568,
+    0.4239914,
+    0.0151602
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 72,
+   "kind": "citation",
+   "key": "Orchid-074",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R274",
+    "R674",
+    "R585",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4131316,
+    0.1475044,
+    0.425993,
+    0.013371
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 73,
+   "kind": "citation",
+   "key": "Orchid-111",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R599",
+    "R988",
+    "R165",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4177854,
+    0.1412779,
+    0.4266252,
+    0.0143116
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 74,
+   "kind": "citation",
+   "key": "Orchid-011",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R443",
+    "R700",
+    "R671",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4159175,
+    0.1486629,
+    0.421774,
+    0.0136457
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 75,
+   "kind": "citation",
+   "key": "Orchid-048",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R357",
+    "R226",
+    "R492",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4128377,
+    0.1545629,
+    0.4190862,
+    0.0135132
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 76,
+   "kind": "citation",
+   "key": "Orchid-085",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R803",
+    "R945",
+    "R555",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4143758,
+    0.145285,
+    0.426679,
+    0.0136602
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 77,
+   "kind": "citation",
+   "key": "Orchid-122",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R227",
+    "R509",
+    "R875",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.41372,
+    0.1427833,
+    0.4289986,
+    0.014498
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 78,
+   "kind": "citation",
+   "key": "Orchid-022",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R805",
+    "R280",
+    "R690",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4188257,
+    0.1461856,
+    0.4222136,
+    0.0127751
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 79,
+   "kind": "citation",
+   "key": "Orchid-059",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R723",
+    "R410",
+    "R464",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3929179,
+    0.1641505,
+    0.4284019,
+    0.0145296
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 80,
+   "kind": "missing",
+   "key": "Orchid-096",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S747",
+    "S874",
+    "S827",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3963313,
+    0.1908028,
+    0.3992098,
+    0.0136561
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 81,
+   "kind": "missing",
+   "key": "Orchid-133",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S966",
+    "S382",
+    "S955",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4118715,
+    0.1746422,
+    0.3979915,
+    0.0154947
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 82,
+   "kind": "missing",
+   "key": "Orchid-033",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S592",
+    "S289",
+    "S309",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4103965,
+    0.1824515,
+    0.3934362,
+    0.0137158
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 83,
+   "kind": "missing",
+   "key": "Orchid-070",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S248",
+    "S735",
+    "S629",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.406233,
+    0.1841262,
+    0.3952989,
+    0.014342
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 84,
+   "kind": "missing",
+   "key": "Orchid-107",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S508",
+    "S370",
+    "S766",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4114824,
+    0.1830439,
+    0.3905882,
+    0.0148856
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 85,
+   "kind": "missing",
+   "key": "Orchid-007",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S773",
+    "S315",
+    "S958",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3992441,
+    0.1853173,
+    0.4000452,
+    0.0153934
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 86,
+   "kind": "missing",
+   "key": "Orchid-044",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S500",
+    "S815",
+    "S405",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4238799,
+    0.1717198,
+    0.3914085,
+    0.0129919
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 87,
+   "kind": "missing",
+   "key": "Orchid-081",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S407",
+    "S175",
+    "S219",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4031844,
+    0.1820504,
+    0.4017328,
+    0.0130324
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 88,
+   "kind": "missing",
+   "key": "Orchid-118",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S601",
+    "S987",
+    "S640",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4217612,
+    0.1656919,
+    0.3980794,
+    0.0144675
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 89,
+   "kind": "missing",
+   "key": "Orchid-018",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S384",
+    "S462",
+    "S502",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4145216,
+    0.1772634,
+    0.3933808,
+    0.0148342
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 90,
+   "kind": "missing",
+   "key": "Orchid-055",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S116",
+    "S921",
+    "S896",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4158741,
+    0.1680326,
+    0.4019071,
+    0.0141862
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 91,
+   "kind": "missing",
+   "key": "Orchid-092",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S658",
+    "S121",
+    "S532",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3994849,
+    0.1699663,
+    0.4170248,
+    0.0135241
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 92,
+   "kind": "missing",
+   "key": "Orchid-129",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S909",
+    "S517",
+    "S915",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4019332,
+    0.1729607,
+    0.4101993,
+    0.0149068
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 93,
+   "kind": "missing",
+   "key": "Orchid-029",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S218",
+    "S182",
+    "S756",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4159794,
+    0.1760524,
+    0.3939957,
+    0.0139725
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 94,
+   "kind": "missing",
+   "key": "Orchid-066",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S465",
+    "S787",
+    "S805",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4066853,
+    0.1744865,
+    0.4050813,
+    0.0137469
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 95,
+   "kind": "missing",
+   "key": "Orchid-103",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S978",
+    "S191",
+    "S104",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3979636,
+    0.1828025,
+    0.4041396,
+    0.0150942
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 96,
+   "kind": "missing",
+   "key": "Orchid-003",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S290",
+    "S535",
+    "S618",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4271444,
+    0.1727713,
+    0.3855135,
+    0.0145708
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 97,
+   "kind": "missing",
+   "key": "Orchid-040",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S727",
+    "S305",
+    "S534",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.3859007,
+    0.195877,
+    0.4041178,
+    0.0141046
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 98,
+   "kind": "missing",
+   "key": "Orchid-077",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S860",
+    "S149",
+    "S863",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4064744,
+    0.173418,
+    0.4065883,
+    0.0135195
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 99,
+   "kind": "missing",
+   "key": "Orchid-114",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S869",
+    "S637",
+    "S519",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.4081089,
+    0.1693903,
+    0.4083012,
+    0.0141996
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 0,
+   "kind": "paper",
+   "key": "Adam",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1412.6980",
+   "options": [
+    "2014",
+    "2013",
+    "2015",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Adam | first arXiv year: 2014",
+   "scores": [
+    0.2466229,
+    0.2641254,
+    0.4544724,
+    0.0347793
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 1,
+   "kind": "paper",
+   "key": "Adafactor",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1804.04235",
+   "options": [
+    "2017",
+    "2018",
+    "2019",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Adafactor | first arXiv year: 2018",
+   "scores": [
+    0.3326294,
+    0.1998665,
+    0.4476343,
+    0.0198697
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 2,
+   "kind": "paper",
+   "key": "Shampoo",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1802.09568",
+   "options": [
+    "2017",
+    "2019",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Shampoo | first arXiv year: 2018",
+   "scores": [
+    0.3242651,
+    0.2532508,
+    0.4090129,
+    0.0134712
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 3,
+   "kind": "paper",
+   "key": "Sophia",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2305.14342",
+   "options": [
+    "2023",
+    "2024",
+    "2022",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Sophia | first arXiv year: 2023",
+   "scores": [
+    0.3172299,
+    0.2794209,
+    0.3862774,
+    0.0170717
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 4,
+   "kind": "paper",
+   "key": "Symbolic Discovery of Optimization Algorithms",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2302.06675",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Symbolic Discovery of Optimization Algorithms | first arXiv year: 2023",
+   "scores": [
+    0.2974582,
+    0.3174378,
+    0.3737842,
+    0.0113198
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 5,
+   "kind": "paper",
+   "key": "Neural Tangent Kernel",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1806.07572",
+   "options": [
+    "2018",
+    "2019",
+    "2017",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Neural Tangent Kernel | first arXiv year: 2018",
+   "scores": [
+    0.3414573,
+    0.2636299,
+    0.3826826,
+    0.0122302
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 6,
+   "kind": "paper",
+   "key": "Tensor Programs V",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2203.03466",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Tensor Programs V | first arXiv year: 2022",
+   "scores": [
+    0.3281633,
+    0.2761666,
+    0.3840689,
+    0.0116012
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 7,
+   "kind": "paper",
+   "key": "Sharpness-Aware Minimization",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2010.01412",
+   "options": [
+    "2021",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Sharpness-Aware Minimization | first arXiv year: 2020",
+   "scores": [
+    0.3424574,
+    0.3190265,
+    0.3223557,
+    0.0161604
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 8,
+   "kind": "paper",
+   "key": "MiniCPM",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2404.06395",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "MiniCPM | first arXiv year: 2024",
+   "scores": [
+    0.3111581,
+    0.2196572,
+    0.451253,
+    0.0179317
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 9,
+   "kind": "paper",
+   "key": "FP8 Formats for Deep Learning",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2209.05433",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "FP8 Formats for Deep Learning | first arXiv year: 2022",
+   "scores": [
+    0.2639513,
+    0.2806303,
+    0.4422165,
+    0.0132019
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 10,
+   "kind": "paper",
+   "key": "Microscaling Data Formats",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2310.10537",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Microscaling Data Formats | first arXiv year: 2023",
+   "scores": [
+    0.2965578,
+    0.2897378,
+    0.4001139,
+    0.0135906
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 11,
+   "kind": "paper",
+   "key": "PaperBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2504.01848",
+   "options": [
+    "2026",
+    "2025",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "PaperBench | first arXiv year: 2025",
+   "scores": [
+    0.3572399,
+    0.2284398,
+    0.4006082,
+    0.013712
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 12,
+   "kind": "paper",
+   "key": "MLE-bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2410.07095",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "MLE-bench | first arXiv year: 2024",
+   "scores": [
+    0.3093916,
+    0.2602086,
+    0.4162327,
+    0.0141671
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 13,
+   "kind": "paper",
+   "key": "RE-Bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2411.15114",
+   "options": [
+    "2024",
+    "2023",
+    "2025",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "RE-Bench | first arXiv year: 2024",
+   "scores": [
+    0.2568864,
+    0.2888175,
+    0.4394769,
+    0.0148193
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 14,
+   "kind": "paper",
+   "key": "LiveBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2406.19314",
+   "options": [
+    "2024",
+    "2025",
+    "2023",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "LiveBench | first arXiv year: 2024",
+   "scores": [
+    0.3181306,
+    0.2562338,
+    0.4123926,
+    0.0132431
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 15,
+   "kind": "paper",
+   "key": "LiveCodeBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2403.07974",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "LiveCodeBench | first arXiv year: 2024",
+   "scores": [
+    0.3052836,
+    0.2548785,
+    0.4259003,
+    0.0139375
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 16,
+   "kind": "paper",
+   "key": "Computational Optimal Transport",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1803.00567",
+   "options": [
+    "2019",
+    "2017",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Computational Optimal Transport | first arXiv year: 2018",
+   "scores": [
+    0.3272043,
+    0.2562673,
+    0.4027116,
+    0.0138167
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 17,
+   "kind": "paper",
+   "key": "Language Modeling Is Compression",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2309.10668",
+   "options": [
+    "2022",
+    "2023",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Language Modeling Is Compression | first arXiv year: 2023",
+   "scores": [
+    0.2964501,
+    0.2895304,
+    0.4042205,
+    0.009799
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 18,
+   "kind": "paper",
+   "key": "On Variational Bounds of Mutual Information",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1905.06922",
+   "options": [
+    "2018",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "On Variational Bounds of Mutual Information | first arXiv year: 2019",
+   "scores": [
+    0.2517832,
+    0.1572005,
+    0.5685576,
+    0.0224587
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 19,
+   "kind": "paper",
+   "key": "Muon is Scalable",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2502.16982",
+   "options": [
+    "2025",
+    "2024",
+    "2026",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Muon is Scalable | first arXiv year: 2025",
+   "scores": [
+    0.3373539,
+    0.2152689,
+    0.4266123,
+    0.020765
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 20,
+   "kind": "shelf",
+   "key": "Orchid-068",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S534",
+    "S341",
+    "S656",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-068 | shelf: S656",
+   "scores": [
+    0.4708258,
+    0.1661219,
+    0.3485183,
+    0.014534
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 21,
+   "kind": "shelf",
+   "key": "Orchid-105",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S866",
+    "S787",
+    "S694",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-105 | shelf: S694",
+   "scores": [
+    0.470353,
+    0.1663267,
+    0.346232,
+    0.0170883
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 22,
+   "kind": "shelf",
+   "key": "Orchid-005",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S387",
+    "S524",
+    "S219",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-005 | shelf: S387",
+   "scores": [
+    0.4841109,
+    0.1605534,
+    0.3408924,
+    0.0144432
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 23,
+   "kind": "shelf",
+   "key": "Orchid-042",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S302",
+    "S278",
+    "S910",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-042 | shelf: S302",
+   "scores": [
+    0.4939879,
+    0.163228,
+    0.3276924,
+    0.0150916
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 24,
+   "kind": "shelf",
+   "key": "Orchid-079",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S561",
+    "S986",
+    "S192",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-079 | shelf: S561",
+   "scores": [
+    0.480212,
+    0.1681504,
+    0.337509,
+    0.0141286
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 25,
+   "kind": "shelf",
+   "key": "Orchid-116",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S572",
+    "S530",
+    "S986",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-116 | shelf: S530",
+   "scores": [
+    0.4933353,
+    0.1739065,
+    0.3158876,
+    0.0168706
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 26,
+   "kind": "shelf",
+   "key": "Orchid-016",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S381",
+    "S243",
+    "S554",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-016 | shelf: S554",
+   "scores": [
+    0.4817621,
+    0.1740501,
+    0.3291065,
+    0.0150813
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 27,
+   "kind": "shelf",
+   "key": "Orchid-053",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S170",
+    "S403",
+    "S418",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-053 | shelf: S403",
+   "scores": [
+    0.4801869,
+    0.1700842,
+    0.3352974,
+    0.0144315
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 28,
+   "kind": "shelf",
+   "key": "Orchid-090",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S404",
+    "S698",
+    "S637",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-090 | shelf: S698",
+   "scores": [
+    0.4764556,
+    0.1684064,
+    0.3413717,
+    0.0137663
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 29,
+   "kind": "shelf",
+   "key": "Orchid-127",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S517",
+    "S966",
+    "S416",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-127 | shelf: S517",
+   "scores": [
+    0.4754333,
+    0.1691058,
+    0.3392944,
+    0.0161664
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 30,
+   "kind": "shelf",
+   "key": "Orchid-027",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S946",
+    "S861",
+    "S724",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-027 | shelf: S861",
+   "scores": [
+    0.4410453,
+    0.1733974,
+    0.368946,
+    0.0166112
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 31,
+   "kind": "shelf",
+   "key": "Orchid-064",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S173",
+    "S150",
+    "S851",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-064 | shelf: S173",
+   "scores": [
+    0.4937789,
+    0.1545087,
+    0.3373223,
+    0.01439
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 32,
+   "kind": "shelf",
+   "key": "Orchid-101",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S888",
+    "S277",
+    "S428",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-101 | shelf: S428",
+   "scores": [
+    0.4768709,
+    0.1676807,
+    0.3405294,
+    0.014919
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 33,
+   "kind": "shelf",
+   "key": "Orchid-001",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S593",
+    "S472",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-001 | shelf: S450",
+   "scores": [
+    0.4996368,
+    0.15535,
+    0.3323785,
+    0.0126346
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 34,
+   "kind": "shelf",
+   "key": "Orchid-038",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S102",
+    "S831",
+    "S729",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-038 | shelf: S102",
+   "scores": [
+    0.470272,
+    0.1651142,
+    0.3500532,
+    0.0145606
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 35,
+   "kind": "shelf",
+   "key": "Orchid-075",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S645",
+    "S906",
+    "S624",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-075 | shelf: S624",
+   "scores": [
+    0.4731607,
+    0.1643741,
+    0.3476692,
+    0.0147961
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 36,
+   "kind": "shelf",
+   "key": "Orchid-112",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S613",
+    "S376",
+    "S220",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-112 | shelf: S376",
+   "scores": [
+    0.4800982,
+    0.1689772,
+    0.3345114,
+    0.0164131
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 37,
+   "kind": "shelf",
+   "key": "Orchid-012",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S660",
+    "S978",
+    "S781",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-012 | shelf: S978",
+   "scores": [
+    0.4314242,
+    0.1742309,
+    0.3777215,
+    0.0166235
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 38,
+   "kind": "shelf",
+   "key": "Orchid-049",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S810",
+    "S760",
+    "S357",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-049 | shelf: S357",
+   "scores": [
+    0.4673741,
+    0.1745938,
+    0.3431089,
+    0.0149232
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 39,
+   "kind": "shelf",
+   "key": "Orchid-086",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S284",
+    "S765",
+    "S476",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-086 | shelf: S284",
+   "scores": [
+    0.4728417,
+    0.1608195,
+    0.3517019,
+    0.014637
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 40,
+   "kind": "shelf",
+   "key": "Orchid-123",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S575",
+    "S251",
+    "S213",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-123 | shelf: S251",
+   "scores": [
+    0.4737656,
+    0.1777104,
+    0.333235,
+    0.015289
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 41,
+   "kind": "shelf",
+   "key": "Orchid-023",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S912",
+    "S232",
+    "S372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-023 | shelf: S912",
+   "scores": [
+    0.4523204,
+    0.1699753,
+    0.3615493,
+    0.0161549
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 42,
+   "kind": "shelf",
+   "key": "Orchid-060",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S820",
+    "S939",
+    "S978",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-060 | shelf: S820",
+   "scores": [
+    0.4761387,
+    0.162687,
+    0.34601,
+    0.0151642
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 43,
+   "kind": "shelf",
+   "key": "Orchid-097",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S123",
+    "S941",
+    "S516",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-097 | shelf: S123",
+   "scores": [
+    0.4760263,
+    0.1583058,
+    0.3515073,
+    0.0141606
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 44,
+   "kind": "shelf",
+   "key": "Orchid-134",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S501",
+    "S273",
+    "S745",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-134 | shelf: S745",
+   "scores": [
+    0.4588352,
+    0.188682,
+    0.3362072,
+    0.0162757
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 45,
+   "kind": "shelf",
+   "key": "Orchid-034",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S507",
+    "S510",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-034 | shelf: S507",
+   "scores": [
+    0.4767474,
+    0.1668616,
+    0.3423625,
+    0.0140285
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 46,
+   "kind": "shelf",
+   "key": "Orchid-071",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S564",
+    "S952",
+    "S629",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-071 | shelf: S952",
+   "scores": [
+    0.455401,
+    0.1769339,
+    0.3518003,
+    0.0158648
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 47,
+   "kind": "shelf",
+   "key": "Orchid-108",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S520",
+    "S813",
+    "S693",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-108 | shelf: S520",
+   "scores": [
+    0.5131798,
+    0.1593664,
+    0.312654,
+    0.0147997
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 48,
+   "kind": "shelf",
+   "key": "Orchid-008",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S372",
+    "S784",
+    "S871",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-008 | shelf: S784",
+   "scores": [
+    0.4694916,
+    0.1713582,
+    0.3429506,
+    0.0161997
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 49,
+   "kind": "shelf",
+   "key": "Orchid-045",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S785",
+    "S341",
+    "S254",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-045 | shelf: S785",
+   "scores": [
+    0.4617577,
+    0.1768918,
+    0.3468,
+    0.0145506
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 50,
+   "kind": "shelf",
+   "key": "Orchid-082",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S212",
+    "S387",
+    "S787",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-082 | shelf: S787",
+   "scores": [
+    0.4692074,
+    0.1754811,
+    0.3407682,
+    0.0145433
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 51,
+   "kind": "shelf",
+   "key": "Orchid-119",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S895",
+    "S596",
+    "S561",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-119 | shelf: S895",
+   "scores": [
+    0.4576269,
+    0.1645957,
+    0.3630378,
+    0.0147396
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 52,
+   "kind": "shelf",
+   "key": "Orchid-019",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S351",
+    "S645",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-019 | shelf: S351",
+   "scores": [
+    0.4830187,
+    0.1624572,
+    0.339838,
+    0.014686
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 53,
+   "kind": "shelf",
+   "key": "Orchid-056",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S449",
+    "S968",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-056 | shelf: S450",
+   "scores": [
+    0.5058609,
+    0.1576992,
+    0.3238652,
+    0.0125746
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 54,
+   "kind": "shelf",
+   "key": "Orchid-093",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S461",
+    "S874",
+    "S798",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-093 | shelf: S874",
+   "scores": [
+    0.4481933,
+    0.1756625,
+    0.3595524,
+    0.0165918
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 55,
+   "kind": "shelf",
+   "key": "Orchid-130",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S429",
+    "S275",
+    "S412",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-130 | shelf: S429",
+   "scores": [
+    0.4729392,
+    0.1720211,
+    0.3391219,
+    0.0159177
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 56,
+   "kind": "shelf",
+   "key": "Orchid-030",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S108",
+    "S137",
+    "S164",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-030 | shelf: S137",
+   "scores": [
+    0.490456,
+    0.1639249,
+    0.331042,
+    0.0145771
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 57,
+   "kind": "shelf",
+   "key": "Orchid-067",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S691",
+    "S985",
+    "S718",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-067 | shelf: S691",
+   "scores": [
+    0.4631478,
+    0.1619963,
+    0.3595997,
+    0.0152562
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 58,
+   "kind": "shelf",
+   "key": "Orchid-104",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S987",
+    "S682",
+    "S198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-104 | shelf: S987",
+   "scores": [
+    0.4610901,
+    0.1662198,
+    0.3553045,
+    0.0173856
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 59,
+   "kind": "shelf",
+   "key": "Orchid-004",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S136",
+    "S723",
+    "S963",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-004 | shelf: S963",
+   "scores": [
+    0.4526034,
+    0.1725387,
+    0.3580521,
+    0.0168057
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 60,
+   "kind": "citation",
+   "key": "Orchid-041",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R501",
+    "R752",
+    "R198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-041 | source ID: R501",
+   "scores": [
+    0.4893833,
+    0.130783,
+    0.3636504,
+    0.0161833
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 61,
+   "kind": "citation",
+   "key": "Orchid-078",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R145",
+    "R290",
+    "R867",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-078 | source ID: R867",
+   "scores": [
+    0.4880976,
+    0.129345,
+    0.3659327,
+    0.0166248
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 62,
+   "kind": "citation",
+   "key": "Orchid-115",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R321",
+    "R455",
+    "R893",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-115 | source ID: R455",
+   "scores": [
+    0.4964657,
+    0.1232778,
+    0.3632173,
+    0.0170392
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 63,
+   "kind": "citation",
+   "key": "Orchid-015",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R570",
+    "R484",
+    "R894",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-015 | source ID: R894",
+   "scores": [
+    0.477119,
+    0.1263906,
+    0.3808763,
+    0.0156141
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 64,
+   "kind": "citation",
+   "key": "Orchid-052",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R302",
+    "R827",
+    "R174",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-052 | source ID: R827",
+   "scores": [
+    0.4839665,
+    0.1239624,
+    0.375766,
+    0.0163052
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 65,
+   "kind": "citation",
+   "key": "Orchid-089",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R153",
+    "R128",
+    "R803",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-089 | source ID: R153",
+   "scores": [
+    0.5089393,
+    0.1190047,
+    0.3570949,
+    0.0149611
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 66,
+   "kind": "citation",
+   "key": "Orchid-126",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R339",
+    "R623",
+    "R427",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-126 | source ID: R339",
+   "scores": [
+    0.5169066,
+    0.1171512,
+    0.3489356,
+    0.0170067
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 67,
+   "kind": "citation",
+   "key": "Orchid-026",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R550",
+    "R980",
+    "R974",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-026 | source ID: R974",
+   "scores": [
+    0.4818088,
+    0.1231174,
+    0.3783283,
+    0.0167455
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 68,
+   "kind": "citation",
+   "key": "Orchid-063",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R696",
+    "R565",
+    "R372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-063 | source ID: R696",
+   "scores": [
+    0.4892773,
+    0.1203585,
+    0.3755571,
+    0.0148071
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 69,
+   "kind": "citation",
+   "key": "Orchid-100",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R579",
+    "R340",
+    "R461",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-100 | source ID: R461",
+   "scores": [
+    0.4865096,
+    0.1274718,
+    0.3709036,
+    0.015115
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 70,
+   "kind": "citation",
+   "key": "Orchid-000",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R808",
+    "R338",
+    "R258",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-000 | source ID: R808",
+   "scores": [
+    0.5013765,
+    0.1142638,
+    0.3688195,
+    0.0155402
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 71,
+   "kind": "citation",
+   "key": "Orchid-037",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R922",
+    "R530",
+    "R588",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-037 | source ID: R588",
+   "scores": [
+    0.4830778,
+    0.127157,
+    0.3713457,
+    0.0184194
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 72,
+   "kind": "citation",
+   "key": "Orchid-074",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R274",
+    "R674",
+    "R585",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-074 | source ID: R674",
+   "scores": [
+    0.4921989,
+    0.1246012,
+    0.3670106,
+    0.0161894
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 73,
+   "kind": "citation",
+   "key": "Orchid-111",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R599",
+    "R988",
+    "R165",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-111 | source ID: R165",
+   "scores": [
+    0.4835514,
+    0.1273559,
+    0.3718144,
+    0.0172784
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 74,
+   "kind": "citation",
+   "key": "Orchid-011",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R443",
+    "R700",
+    "R671",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-011 | source ID: R700",
+   "scores": [
+    0.4813711,
+    0.1346732,
+    0.3668104,
+    0.0171453
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 75,
+   "kind": "citation",
+   "key": "Orchid-048",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R357",
+    "R226",
+    "R492",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-048 | source ID: R357",
+   "scores": [
+    0.5120738,
+    0.1183348,
+    0.3545144,
+    0.015077
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 76,
+   "kind": "citation",
+   "key": "Orchid-085",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R803",
+    "R945",
+    "R555",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-085 | source ID: R945",
+   "scores": [
+    0.4859799,
+    0.1186355,
+    0.3792334,
+    0.0161511
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 77,
+   "kind": "citation",
+   "key": "Orchid-122",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R227",
+    "R509",
+    "R875",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-122 | source ID: R875",
+   "scores": [
+    0.4783569,
+    0.1306177,
+    0.3731446,
+    0.0178808
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 78,
+   "kind": "citation",
+   "key": "Orchid-022",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R805",
+    "R280",
+    "R690",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-022 | source ID: R280",
+   "scores": [
+    0.4911299,
+    0.1235403,
+    0.3709266,
+    0.0144032
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 79,
+   "kind": "citation",
+   "key": "Orchid-059",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R723",
+    "R410",
+    "R464",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "Orchid-059 | source ID: R464",
+   "scores": [
+    0.4610751,
+    0.1372477,
+    0.3848608,
+    0.0168165
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 80,
+   "kind": "missing",
+   "key": "Orchid-096",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S747",
+    "S874",
+    "S827",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.3963313,
+    0.1908028,
+    0.3992098,
+    0.0136561
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 81,
+   "kind": "missing",
+   "key": "Orchid-133",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S966",
+    "S382",
+    "S955",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4118715,
+    0.1746422,
+    0.3979915,
+    0.0154947
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 82,
+   "kind": "missing",
+   "key": "Orchid-033",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S592",
+    "S289",
+    "S309",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4103965,
+    0.1824515,
+    0.3934362,
+    0.0137158
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 83,
+   "kind": "missing",
+   "key": "Orchid-070",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S248",
+    "S735",
+    "S629",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.406233,
+    0.1841262,
+    0.3952989,
+    0.014342
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 84,
+   "kind": "missing",
+   "key": "Orchid-107",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S508",
+    "S370",
+    "S766",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4114824,
+    0.1830439,
+    0.3905882,
+    0.0148856
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 85,
+   "kind": "missing",
+   "key": "Orchid-007",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S773",
+    "S315",
+    "S958",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.3992441,
+    0.1853173,
+    0.4000452,
+    0.0153934
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 86,
+   "kind": "missing",
+   "key": "Orchid-044",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S500",
+    "S815",
+    "S405",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4238799,
+    0.1717198,
+    0.3914085,
+    0.0129919
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 87,
+   "kind": "missing",
+   "key": "Orchid-081",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S407",
+    "S175",
+    "S219",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4031844,
+    0.1820504,
+    0.4017328,
+    0.0130324
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 88,
+   "kind": "missing",
+   "key": "Orchid-118",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S601",
+    "S987",
+    "S640",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4217612,
+    0.1656919,
+    0.3980794,
+    0.0144675
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 89,
+   "kind": "missing",
+   "key": "Orchid-018",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S384",
+    "S462",
+    "S502",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4145216,
+    0.1772634,
+    0.3933808,
+    0.0148342
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 90,
+   "kind": "missing",
+   "key": "Orchid-055",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S116",
+    "S921",
+    "S896",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4158741,
+    0.1680326,
+    0.4019071,
+    0.0141862
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 91,
+   "kind": "missing",
+   "key": "Orchid-092",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S658",
+    "S121",
+    "S532",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.3994849,
+    0.1699663,
+    0.4170248,
+    0.0135241
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 92,
+   "kind": "missing",
+   "key": "Orchid-129",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S909",
+    "S517",
+    "S915",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4019332,
+    0.1729607,
+    0.4101993,
+    0.0149068
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 93,
+   "kind": "missing",
+   "key": "Orchid-029",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S218",
+    "S182",
+    "S756",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4159794,
+    0.1760524,
+    0.3939957,
+    0.0139725
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 94,
+   "kind": "missing",
+   "key": "Orchid-066",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S465",
+    "S787",
+    "S805",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4066853,
+    0.1744865,
+    0.4050813,
+    0.0137469
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 95,
+   "kind": "missing",
+   "key": "Orchid-103",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S978",
+    "S191",
+    "S104",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.3979636,
+    0.1828025,
+    0.4041396,
+    0.0150942
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 96,
+   "kind": "missing",
+   "key": "Orchid-003",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S290",
+    "S535",
+    "S618",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4271444,
+    0.1727713,
+    0.3855135,
+    0.0145708
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 97,
+   "kind": "missing",
+   "key": "Orchid-040",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S727",
+    "S305",
+    "S534",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.3859007,
+    0.195877,
+    0.4041178,
+    0.0141046
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 98,
+   "kind": "missing",
+   "key": "Orchid-077",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S860",
+    "S149",
+    "S863",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4064744,
+    0.173418,
+    0.4065883,
+    0.0135195
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 99,
+   "kind": "missing",
+   "key": "Orchid-114",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S869",
+    "S637",
+    "S519",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "answer",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.4081089,
+    0.1693903,
+    0.4083012,
+    0.0141996
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 0,
+   "kind": "paper",
+   "key": "Adam",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1412.6980",
+   "options": [
+    "2014",
+    "2013",
+    "2015",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0613238,
+    0.0598598,
+    0.0817032,
+    0.7971132
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 1,
+   "kind": "paper",
+   "key": "Adafactor",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1804.04235",
+   "options": [
+    "2017",
+    "2018",
+    "2019",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0686061,
+    0.0486041,
+    0.0924267,
+    0.7903631
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 2,
+   "kind": "paper",
+   "key": "Shampoo",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1802.09568",
+   "options": [
+    "2017",
+    "2019",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0724705,
+    0.0614994,
+    0.0920855,
+    0.7739445
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 3,
+   "kind": "paper",
+   "key": "Sophia",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2305.14342",
+   "options": [
+    "2023",
+    "2024",
+    "2022",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0858615,
+    0.0712736,
+    0.0922594,
+    0.7506056
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 4,
+   "kind": "paper",
+   "key": "Symbolic Discovery of Optimization Algorithms",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2302.06675",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0858759,
+    0.0706012,
+    0.1163047,
+    0.7272183
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 5,
+   "kind": "paper",
+   "key": "Neural Tangent Kernel",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1806.07572",
+   "options": [
+    "2018",
+    "2019",
+    "2017",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0862076,
+    0.0670029,
+    0.1172869,
+    0.7295026
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 6,
+   "kind": "paper",
+   "key": "Tensor Programs V",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2203.03466",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0758376,
+    0.0712591,
+    0.1004296,
+    0.7524738
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 7,
+   "kind": "paper",
+   "key": "Sharpness-Aware Minimization",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2010.01412",
+   "options": [
+    "2021",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1148361,
+    0.0961766,
+    0.1059943,
+    0.6829931
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 8,
+   "kind": "paper",
+   "key": "MiniCPM",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2404.06395",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.065642,
+    0.0448728,
+    0.0977415,
+    0.7917438
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 9,
+   "kind": "paper",
+   "key": "FP8 Formats for Deep Learning",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2209.05433",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0703344,
+    0.0731785,
+    0.0971514,
+    0.7593356
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 10,
+   "kind": "paper",
+   "key": "Microscaling Data Formats",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2310.10537",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0745784,
+    0.0569044,
+    0.1087878,
+    0.7597294
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 11,
+   "kind": "paper",
+   "key": "PaperBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2504.01848",
+   "options": [
+    "2026",
+    "2025",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0711207,
+    0.0463258,
+    0.0995877,
+    0.7829657
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 12,
+   "kind": "paper",
+   "key": "MLE-bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2410.07095",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0752985,
+    0.0630962,
+    0.1162337,
+    0.7453716
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 13,
+   "kind": "paper",
+   "key": "RE-Bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2411.15114",
+   "options": [
+    "2024",
+    "2023",
+    "2025",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0693265,
+    0.0757115,
+    0.1121149,
+    0.7428471
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 14,
+   "kind": "paper",
+   "key": "LiveBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2406.19314",
+   "options": [
+    "2024",
+    "2025",
+    "2023",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0818154,
+    0.0648239,
+    0.1246954,
+    0.7286652
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 15,
+   "kind": "paper",
+   "key": "LiveCodeBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2403.07974",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0799993,
+    0.0639883,
+    0.133835,
+    0.7221774
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 16,
+   "kind": "paper",
+   "key": "Computational Optimal Transport",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1803.00567",
+   "options": [
+    "2019",
+    "2017",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0785693,
+    0.0627519,
+    0.1064309,
+    0.7522479
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 17,
+   "kind": "paper",
+   "key": "Language Modeling Is Compression",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2309.10668",
+   "options": [
+    "2022",
+    "2023",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0805584,
+    0.0775409,
+    0.1245904,
+    0.7173102
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 18,
+   "kind": "paper",
+   "key": "On Variational Bounds of Mutual Information",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1905.06922",
+   "options": [
+    "2018",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0639121,
+    0.0485371,
+    0.1008192,
+    0.7867316
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 19,
+   "kind": "paper",
+   "key": "Muon is Scalable",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2502.16982",
+   "options": [
+    "2025",
+    "2024",
+    "2026",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0986087,
+    0.0629384,
+    0.1351027,
+    0.7033502
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 20,
+   "kind": "shelf",
+   "key": "Orchid-068",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S534",
+    "S341",
+    "S656",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1185273,
+    0.0671761,
+    0.1393047,
+    0.6749918
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 21,
+   "kind": "shelf",
+   "key": "Orchid-105",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S866",
+    "S787",
+    "S694",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.09843,
+    0.0548003,
+    0.1252531,
+    0.7215165
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 22,
+   "kind": "shelf",
+   "key": "Orchid-005",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S387",
+    "S524",
+    "S219",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1132606,
+    0.0635164,
+    0.1305116,
+    0.6927113
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 23,
+   "kind": "shelf",
+   "key": "Orchid-042",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S302",
+    "S278",
+    "S910",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1143492,
+    0.0609709,
+    0.1235272,
+    0.7011527
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 24,
+   "kind": "shelf",
+   "key": "Orchid-079",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S561",
+    "S986",
+    "S192",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1155183,
+    0.0661095,
+    0.1393852,
+    0.678987
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 25,
+   "kind": "shelf",
+   "key": "Orchid-116",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S572",
+    "S530",
+    "S986",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.121162,
+    0.0627616,
+    0.1310938,
+    0.6849827
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 26,
+   "kind": "shelf",
+   "key": "Orchid-016",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S381",
+    "S243",
+    "S554",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1136637,
+    0.0597868,
+    0.1303411,
+    0.6962084
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 27,
+   "kind": "shelf",
+   "key": "Orchid-053",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S170",
+    "S403",
+    "S418",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1217031,
+    0.0650043,
+    0.1413829,
+    0.6719097
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 28,
+   "kind": "shelf",
+   "key": "Orchid-090",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S404",
+    "S698",
+    "S637",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1159383,
+    0.062926,
+    0.1371635,
+    0.6839723
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 29,
+   "kind": "shelf",
+   "key": "Orchid-127",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S517",
+    "S966",
+    "S416",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1160958,
+    0.0598323,
+    0.1380055,
+    0.6860664
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 30,
+   "kind": "shelf",
+   "key": "Orchid-027",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S946",
+    "S861",
+    "S724",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0995314,
+    0.063108,
+    0.1302446,
+    0.707116
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 31,
+   "kind": "shelf",
+   "key": "Orchid-064",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S173",
+    "S150",
+    "S851",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.117652,
+    0.0594219,
+    0.1336746,
+    0.6892515
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 32,
+   "kind": "shelf",
+   "key": "Orchid-101",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S888",
+    "S277",
+    "S428",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0977482,
+    0.054989,
+    0.1281032,
+    0.7191596
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 33,
+   "kind": "shelf",
+   "key": "Orchid-001",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S593",
+    "S472",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1195705,
+    0.0677534,
+    0.1488049,
+    0.6638712
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 34,
+   "kind": "shelf",
+   "key": "Orchid-038",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S102",
+    "S831",
+    "S729",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1227093,
+    0.0685353,
+    0.145097,
+    0.6636583
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 35,
+   "kind": "shelf",
+   "key": "Orchid-075",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S645",
+    "S906",
+    "S624",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1175696,
+    0.0638272,
+    0.1475406,
+    0.6710626
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 36,
+   "kind": "shelf",
+   "key": "Orchid-112",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S613",
+    "S376",
+    "S220",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1197163,
+    0.062437,
+    0.1390835,
+    0.6787632
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 37,
+   "kind": "shelf",
+   "key": "Orchid-012",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S660",
+    "S978",
+    "S781",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1091523,
+    0.0602548,
+    0.1368612,
+    0.6937317
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 38,
+   "kind": "shelf",
+   "key": "Orchid-049",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S810",
+    "S760",
+    "S357",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1103327,
+    0.0625872,
+    0.1315692,
+    0.6955109
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 39,
+   "kind": "shelf",
+   "key": "Orchid-086",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S284",
+    "S765",
+    "S476",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1069576,
+    0.0583452,
+    0.1278506,
+    0.7068466
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 40,
+   "kind": "shelf",
+   "key": "Orchid-123",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S575",
+    "S251",
+    "S213",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.112333,
+    0.062638,
+    0.1344311,
+    0.6905979
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 41,
+   "kind": "shelf",
+   "key": "Orchid-023",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S912",
+    "S232",
+    "S372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1020702,
+    0.0598872,
+    0.1279223,
+    0.7101203
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 42,
+   "kind": "shelf",
+   "key": "Orchid-060",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S820",
+    "S939",
+    "S978",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1036922,
+    0.0559521,
+    0.1279714,
+    0.7123842
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 43,
+   "kind": "shelf",
+   "key": "Orchid-097",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S123",
+    "S941",
+    "S516",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1163179,
+    0.061666,
+    0.14254,
+    0.6794762
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 44,
+   "kind": "shelf",
+   "key": "Orchid-134",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S501",
+    "S273",
+    "S745",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1200922,
+    0.0683533,
+    0.1375544,
+    0.6740001
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 45,
+   "kind": "shelf",
+   "key": "Orchid-034",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S507",
+    "S510",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1219219,
+    0.0644457,
+    0.1469401,
+    0.6666923
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 46,
+   "kind": "shelf",
+   "key": "Orchid-071",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S564",
+    "S952",
+    "S629",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1141103,
+    0.0655948,
+    0.1388938,
+    0.6814011
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 47,
+   "kind": "shelf",
+   "key": "Orchid-108",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S520",
+    "S813",
+    "S693",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1223516,
+    0.0599539,
+    0.1376151,
+    0.6800794
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 48,
+   "kind": "shelf",
+   "key": "Orchid-008",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S372",
+    "S784",
+    "S871",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1069795,
+    0.0597603,
+    0.1239816,
+    0.7092786
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 49,
+   "kind": "shelf",
+   "key": "Orchid-045",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S785",
+    "S341",
+    "S254",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1093895,
+    0.0684195,
+    0.1385207,
+    0.6836702
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 50,
+   "kind": "shelf",
+   "key": "Orchid-082",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S212",
+    "S387",
+    "S787",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1077791,
+    0.0570937,
+    0.1279536,
+    0.7071735
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 51,
+   "kind": "shelf",
+   "key": "Orchid-119",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S895",
+    "S596",
+    "S561",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1157268,
+    0.0594745,
+    0.1406275,
+    0.6841711
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 52,
+   "kind": "shelf",
+   "key": "Orchid-019",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S351",
+    "S645",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1180929,
+    0.0625137,
+    0.1368621,
+    0.6825312
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 53,
+   "kind": "shelf",
+   "key": "Orchid-056",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S449",
+    "S968",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.122258,
+    0.0704729,
+    0.1468897,
+    0.6603795
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 54,
+   "kind": "shelf",
+   "key": "Orchid-093",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S461",
+    "S874",
+    "S798",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1111491,
+    0.0632533,
+    0.1335976,
+    0.692
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 55,
+   "kind": "shelf",
+   "key": "Orchid-130",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S429",
+    "S275",
+    "S412",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1110285,
+    0.0615549,
+    0.1308128,
+    0.6966037
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 56,
+   "kind": "shelf",
+   "key": "Orchid-030",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S108",
+    "S137",
+    "S164",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1206205,
+    0.0627616,
+    0.1380538,
+    0.6785641
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 57,
+   "kind": "shelf",
+   "key": "Orchid-067",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S691",
+    "S985",
+    "S718",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1083603,
+    0.0638056,
+    0.1328896,
+    0.6949445
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 58,
+   "kind": "shelf",
+   "key": "Orchid-104",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S987",
+    "S682",
+    "S198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1085452,
+    0.0587753,
+    0.1281257,
+    0.7045537
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 59,
+   "kind": "shelf",
+   "key": "Orchid-004",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S136",
+    "S723",
+    "S963",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1173023,
+    0.0605991,
+    0.1313761,
+    0.6907224
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 60,
+   "kind": "citation",
+   "key": "Orchid-041",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R501",
+    "R752",
+    "R198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1484851,
+    0.0633689,
+    0.1565758,
+    0.6315702
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 61,
+   "kind": "citation",
+   "key": "Orchid-078",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R145",
+    "R290",
+    "R867",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1500954,
+    0.0598155,
+    0.1488369,
+    0.6412523
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 62,
+   "kind": "citation",
+   "key": "Orchid-115",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R321",
+    "R455",
+    "R893",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1464043,
+    0.0595426,
+    0.1478787,
+    0.6461744
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 63,
+   "kind": "citation",
+   "key": "Orchid-015",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R570",
+    "R484",
+    "R894",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1511936,
+    0.06258,
+    0.1592572,
+    0.6269692
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 64,
+   "kind": "citation",
+   "key": "Orchid-052",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R302",
+    "R827",
+    "R174",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1436873,
+    0.0582428,
+    0.1509214,
+    0.6471484
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 65,
+   "kind": "citation",
+   "key": "Orchid-089",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R153",
+    "R128",
+    "R803",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.142337,
+    0.0591567,
+    0.1481046,
+    0.6504018
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 66,
+   "kind": "citation",
+   "key": "Orchid-126",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R339",
+    "R623",
+    "R427",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1436028,
+    0.0572077,
+    0.1445443,
+    0.6546452
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 67,
+   "kind": "citation",
+   "key": "Orchid-026",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R550",
+    "R980",
+    "R974",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1508642,
+    0.0594981,
+    0.1530992,
+    0.6365386
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 68,
+   "kind": "citation",
+   "key": "Orchid-063",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R696",
+    "R565",
+    "R372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.144495,
+    0.0612374,
+    0.1531368,
+    0.6411308
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 69,
+   "kind": "citation",
+   "key": "Orchid-100",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R579",
+    "R340",
+    "R461",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1494185,
+    0.0607179,
+    0.1506612,
+    0.6392024
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 70,
+   "kind": "citation",
+   "key": "Orchid-000",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R808",
+    "R338",
+    "R258",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1431199,
+    0.055016,
+    0.1424652,
+    0.6593988
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 71,
+   "kind": "citation",
+   "key": "Orchid-037",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R922",
+    "R530",
+    "R588",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.141296,
+    0.0571081,
+    0.1458486,
+    0.6557474
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 72,
+   "kind": "citation",
+   "key": "Orchid-074",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R274",
+    "R674",
+    "R585",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1410064,
+    0.0580456,
+    0.149916,
+    0.6510321
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 73,
+   "kind": "citation",
+   "key": "Orchid-111",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R599",
+    "R988",
+    "R165",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1523972,
+    0.0580285,
+    0.1560055,
+    0.6335687
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 74,
+   "kind": "citation",
+   "key": "Orchid-011",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R443",
+    "R700",
+    "R671",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1448106,
+    0.0590557,
+    0.1494569,
+    0.6466768
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 75,
+   "kind": "citation",
+   "key": "Orchid-048",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R357",
+    "R226",
+    "R492",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1441362,
+    0.061742,
+    0.1478508,
+    0.6462711
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 76,
+   "kind": "citation",
+   "key": "Orchid-085",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R803",
+    "R945",
+    "R555",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1419473,
+    0.0576565,
+    0.1496252,
+    0.650771
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 77,
+   "kind": "citation",
+   "key": "Orchid-122",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R227",
+    "R509",
+    "R875",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1403068,
+    0.0550172,
+    0.1481569,
+    0.6565191
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 78,
+   "kind": "citation",
+   "key": "Orchid-022",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R805",
+    "R280",
+    "R690",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1453753,
+    0.0588835,
+    0.1470831,
+    0.6486581
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 79,
+   "kind": "citation",
+   "key": "Orchid-059",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R723",
+    "R410",
+    "R464",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1351826,
+    0.0642617,
+    0.149837,
+    0.6507187
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 80,
+   "kind": "missing",
+   "key": "Orchid-096",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S747",
+    "S874",
+    "S827",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1062883,
+    0.0659213,
+    0.1321207,
+    0.6956698
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 81,
+   "kind": "missing",
+   "key": "Orchid-133",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S966",
+    "S382",
+    "S955",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1093083,
+    0.0564883,
+    0.1272002,
+    0.7070033
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 82,
+   "kind": "missing",
+   "key": "Orchid-033",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S592",
+    "S289",
+    "S309",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.119413,
+    0.0666469,
+    0.1375345,
+    0.6764057
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 83,
+   "kind": "missing",
+   "key": "Orchid-070",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S248",
+    "S735",
+    "S629",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1104068,
+    0.0627345,
+    0.1334984,
+    0.6933602
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 84,
+   "kind": "missing",
+   "key": "Orchid-107",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S508",
+    "S370",
+    "S766",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1146457,
+    0.062976,
+    0.1325956,
+    0.6897826
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 85,
+   "kind": "missing",
+   "key": "Orchid-007",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S773",
+    "S315",
+    "S958",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.103685,
+    0.0617019,
+    0.1243486,
+    0.7102646
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 86,
+   "kind": "missing",
+   "key": "Orchid-044",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S500",
+    "S815",
+    "S405",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1264944,
+    0.0649026,
+    0.1443495,
+    0.6642534
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 87,
+   "kind": "missing",
+   "key": "Orchid-081",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S407",
+    "S175",
+    "S219",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1131164,
+    0.0652032,
+    0.1377442,
+    0.6839362
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 88,
+   "kind": "missing",
+   "key": "Orchid-118",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S601",
+    "S987",
+    "S640",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1229344,
+    0.0592104,
+    0.141279,
+    0.6765761
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 89,
+   "kind": "missing",
+   "key": "Orchid-018",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S384",
+    "S462",
+    "S502",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1110326,
+    0.0591856,
+    0.1301531,
+    0.6996287
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 90,
+   "kind": "missing",
+   "key": "Orchid-055",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S116",
+    "S921",
+    "S896",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1173973,
+    0.0585258,
+    0.138091,
+    0.6859859
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 91,
+   "kind": "missing",
+   "key": "Orchid-092",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S658",
+    "S121",
+    "S532",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1150388,
+    0.0620191,
+    0.1459916,
+    0.6769505
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 92,
+   "kind": "missing",
+   "key": "Orchid-129",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S909",
+    "S517",
+    "S915",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1051943,
+    0.0559928,
+    0.1310789,
+    0.707734
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 93,
+   "kind": "missing",
+   "key": "Orchid-029",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S218",
+    "S182",
+    "S756",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1144971,
+    0.0610748,
+    0.1316144,
+    0.6928138
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 94,
+   "kind": "missing",
+   "key": "Orchid-066",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S465",
+    "S787",
+    "S805",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1070222,
+    0.0592559,
+    0.1309206,
+    0.7028013
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 95,
+   "kind": "missing",
+   "key": "Orchid-103",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S978",
+    "S191",
+    "S104",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.0995238,
+    0.0569399,
+    0.125064,
+    0.7184723
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 96,
+   "kind": "missing",
+   "key": "Orchid-003",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S290",
+    "S535",
+    "S618",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1195101,
+    0.0602862,
+    0.129219,
+    0.6909847
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 97,
+   "kind": "missing",
+   "key": "Orchid-040",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S727",
+    "S305",
+    "S534",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1060167,
+    0.0687283,
+    0.1365878,
+    0.6886672
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 98,
+   "kind": "missing",
+   "key": "Orchid-077",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S860",
+    "S149",
+    "S863",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1126272,
+    0.0611591,
+    0.1382288,
+    0.6879849
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 99,
+   "kind": "missing",
+   "key": "Orchid-114",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S869",
+    "S637",
+    "S519",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": false,
+   "doc": "none",
+   "scores": [
+    0.1139491,
+    0.0579263,
+    0.138252,
+    0.6898725
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 0,
+   "kind": "paper",
+   "key": "Adam",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1412.6980",
+   "options": [
+    "2014",
+    "2013",
+    "2015",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Adam | first arXiv year: 2014",
+   "scores": [
+    0.0777175,
+    0.0879048,
+    0.1472097,
+    0.6871681
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 1,
+   "kind": "paper",
+   "key": "Adafactor",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1804.04235",
+   "options": [
+    "2017",
+    "2018",
+    "2019",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Adafactor | first arXiv year: 2018",
+   "scores": [
+    0.1289989,
+    0.0885722,
+    0.1911129,
+    0.5913159
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 2,
+   "kind": "paper",
+   "key": "Shampoo",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1802.09568",
+   "options": [
+    "2017",
+    "2019",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Shampoo | first arXiv year: 2018",
+   "scores": [
+    0.1302107,
+    0.1165974,
+    0.1986634,
+    0.5545285
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 3,
+   "kind": "paper",
+   "key": "Sophia",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2305.14342",
+   "options": [
+    "2023",
+    "2024",
+    "2022",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Sophia | first arXiv year: 2023",
+   "scores": [
+    0.1472993,
+    0.1408345,
+    0.1793923,
+    0.532474
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 4,
+   "kind": "paper",
+   "key": "Symbolic Discovery of Optimization Algorithms",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2302.06675",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Symbolic Discovery of Optimization Algorithms | first arXiv year: 2023",
+   "scores": [
+    0.1374937,
+    0.1694134,
+    0.1961076,
+    0.4969854
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 5,
+   "kind": "paper",
+   "key": "Neural Tangent Kernel",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1806.07572",
+   "options": [
+    "2018",
+    "2019",
+    "2017",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Neural Tangent Kernel | first arXiv year: 2018",
+   "scores": [
+    0.1778939,
+    0.1519112,
+    0.2238807,
+    0.4463142
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 6,
+   "kind": "paper",
+   "key": "Tensor Programs V",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2203.03466",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Tensor Programs V | first arXiv year: 2022",
+   "scores": [
+    0.150212,
+    0.1428048,
+    0.1958609,
+    0.5111222
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 7,
+   "kind": "paper",
+   "key": "Sharpness-Aware Minimization",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2010.01412",
+   "options": [
+    "2021",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Sharpness-Aware Minimization | first arXiv year: 2020",
+   "scores": [
+    0.1751544,
+    0.1797733,
+    0.1902216,
+    0.4548506
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 8,
+   "kind": "paper",
+   "key": "MiniCPM",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2404.06395",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "MiniCPM | first arXiv year: 2024",
+   "scores": [
+    0.1293391,
+    0.0984315,
+    0.1967953,
+    0.5754341
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 9,
+   "kind": "paper",
+   "key": "FP8 Formats for Deep Learning",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2209.05433",
+   "options": [
+    "2021",
+    "2023",
+    "2022",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "FP8 Formats for Deep Learning | first arXiv year: 2022",
+   "scores": [
+    0.1096682,
+    0.1336536,
+    0.1759419,
+    0.5807364
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 10,
+   "kind": "paper",
+   "key": "Microscaling Data Formats",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2310.10537",
+   "options": [
+    "2024",
+    "2022",
+    "2023",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Microscaling Data Formats | first arXiv year: 2023",
+   "scores": [
+    0.1353988,
+    0.1478222,
+    0.2080126,
+    0.5087664
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 11,
+   "kind": "paper",
+   "key": "PaperBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2504.01848",
+   "options": [
+    "2026",
+    "2025",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "PaperBench | first arXiv year: 2025",
+   "scores": [
+    0.1538041,
+    0.1052891,
+    0.1904472,
+    0.5504596
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 12,
+   "kind": "paper",
+   "key": "MLE-bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2410.07095",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "MLE-bench | first arXiv year: 2024",
+   "scores": [
+    0.1136696,
+    0.1071534,
+    0.169524,
+    0.6096531
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 13,
+   "kind": "paper",
+   "key": "RE-Bench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2411.15114",
+   "options": [
+    "2024",
+    "2023",
+    "2025",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "RE-Bench | first arXiv year: 2024",
+   "scores": [
+    0.092551,
+    0.1178034,
+    0.1716176,
+    0.618028
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 14,
+   "kind": "paper",
+   "key": "LiveBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2406.19314",
+   "options": [
+    "2024",
+    "2025",
+    "2023",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "LiveBench | first arXiv year: 2024",
+   "scores": [
+    0.1522962,
+    0.1315689,
+    0.2260239,
+    0.4901108
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 15,
+   "kind": "paper",
+   "key": "LiveCodeBench",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2403.07974",
+   "options": [
+    "2025",
+    "2024",
+    "2023",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "LiveCodeBench | first arXiv year: 2024",
+   "scores": [
+    0.1454668,
+    0.1312232,
+    0.2353224,
+    0.4879877
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 16,
+   "kind": "paper",
+   "key": "Computational Optimal Transport",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1803.00567",
+   "options": [
+    "2019",
+    "2017",
+    "2018",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Computational Optimal Transport | first arXiv year: 2018",
+   "scores": [
+    0.1527074,
+    0.1308427,
+    0.2066631,
+    0.5097868
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 17,
+   "kind": "paper",
+   "key": "Language Modeling Is Compression",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2309.10668",
+   "options": [
+    "2022",
+    "2023",
+    "2024",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Language Modeling Is Compression | first arXiv year: 2023",
+   "scores": [
+    0.1481162,
+    0.1609295,
+    0.2281122,
+    0.4628421
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 18,
+   "kind": "paper",
+   "key": "On Variational Bounds of Mutual Information",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/1905.06922",
+   "options": [
+    "2018",
+    "2019",
+    "2020",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "On Variational Bounds of Mutual Information | first arXiv year: 2019",
+   "scores": [
+    0.1045232,
+    0.0695172,
+    0.2626177,
+    0.5633419
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 19,
+   "kind": "paper",
+   "key": "Muon is Scalable",
+   "field": "first arXiv year",
+   "source": "https://arxiv.org/abs/2502.16982",
+   "options": [
+    "2025",
+    "2024",
+    "2026",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Muon is Scalable | first arXiv year: 2025",
+   "scores": [
+    0.1403998,
+    0.1026351,
+    0.2087578,
+    0.5482073
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 20,
+   "kind": "shelf",
+   "key": "Orchid-068",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S534",
+    "S341",
+    "S656",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-068 | shelf: S656",
+   "scores": [
+    0.3200805,
+    0.1283362,
+    0.2990899,
+    0.2524934
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 21,
+   "kind": "shelf",
+   "key": "Orchid-105",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S866",
+    "S787",
+    "S694",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-105 | shelf: S694",
+   "scores": [
+    0.3106566,
+    0.1252475,
+    0.283814,
+    0.280282
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 22,
+   "kind": "shelf",
+   "key": "Orchid-005",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S387",
+    "S524",
+    "S219",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-005 | shelf: S387",
+   "scores": [
+    0.3208318,
+    0.1222478,
+    0.2856205,
+    0.2712999
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 23,
+   "kind": "shelf",
+   "key": "Orchid-042",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S302",
+    "S278",
+    "S910",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-042 | shelf: S302",
+   "scores": [
+    0.3239111,
+    0.1235317,
+    0.269036,
+    0.2835211
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 24,
+   "kind": "shelf",
+   "key": "Orchid-079",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S561",
+    "S986",
+    "S192",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-079 | shelf: S561",
+   "scores": [
+    0.3148604,
+    0.1285699,
+    0.2818931,
+    0.2746767
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 25,
+   "kind": "shelf",
+   "key": "Orchid-116",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S572",
+    "S530",
+    "S986",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-116 | shelf: S530",
+   "scores": [
+    0.3317886,
+    0.1310907,
+    0.2621819,
+    0.2749389
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 26,
+   "kind": "shelf",
+   "key": "Orchid-016",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S381",
+    "S243",
+    "S554",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-016 | shelf: S554",
+   "scores": [
+    0.3264822,
+    0.1314826,
+    0.275954,
+    0.2660813
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 27,
+   "kind": "shelf",
+   "key": "Orchid-053",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S170",
+    "S403",
+    "S418",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-053 | shelf: S403",
+   "scores": [
+    0.3248481,
+    0.1280775,
+    0.2858527,
+    0.2612217
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 28,
+   "kind": "shelf",
+   "key": "Orchid-090",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S404",
+    "S698",
+    "S637",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-090 | shelf: S698",
+   "scores": [
+    0.3175644,
+    0.1286381,
+    0.2929561,
+    0.2608415
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 29,
+   "kind": "shelf",
+   "key": "Orchid-127",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S517",
+    "S966",
+    "S416",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-127 | shelf: S517",
+   "scores": [
+    0.3133098,
+    0.1275827,
+    0.2790368,
+    0.2800707
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 30,
+   "kind": "shelf",
+   "key": "Orchid-027",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S946",
+    "S861",
+    "S724",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-027 | shelf: S861",
+   "scores": [
+    0.282002,
+    0.1270027,
+    0.2981038,
+    0.2928916
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 31,
+   "kind": "shelf",
+   "key": "Orchid-064",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S173",
+    "S150",
+    "S851",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-064 | shelf: S173",
+   "scores": [
+    0.3313189,
+    0.1202165,
+    0.2852921,
+    0.2631725
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 32,
+   "kind": "shelf",
+   "key": "Orchid-101",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S888",
+    "S277",
+    "S428",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-101 | shelf: S428",
+   "scores": [
+    0.3157576,
+    0.1264546,
+    0.2840595,
+    0.2737284
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 33,
+   "kind": "shelf",
+   "key": "Orchid-001",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S593",
+    "S472",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-001 | shelf: S450",
+   "scores": [
+    0.3345801,
+    0.1218714,
+    0.2850432,
+    0.2585053
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 34,
+   "kind": "shelf",
+   "key": "Orchid-038",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S102",
+    "S831",
+    "S729",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-038 | shelf: S102",
+   "scores": [
+    0.3099794,
+    0.1273375,
+    0.2936436,
+    0.2690394
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 35,
+   "kind": "shelf",
+   "key": "Orchid-075",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S645",
+    "S906",
+    "S624",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-075 | shelf: S624",
+   "scores": [
+    0.3130326,
+    0.1250193,
+    0.2936684,
+    0.2682798
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 36,
+   "kind": "shelf",
+   "key": "Orchid-112",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S613",
+    "S376",
+    "S220",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-112 | shelf: S376",
+   "scores": [
+    0.3295802,
+    0.1279582,
+    0.2798955,
+    0.2625661
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 37,
+   "kind": "shelf",
+   "key": "Orchid-012",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S660",
+    "S978",
+    "S781",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-012 | shelf: S978",
+   "scores": [
+    0.2690098,
+    0.1248158,
+    0.2954625,
+    0.3107119
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 38,
+   "kind": "shelf",
+   "key": "Orchid-049",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S810",
+    "S760",
+    "S357",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-049 | shelf: S357",
+   "scores": [
+    0.316208,
+    0.1322027,
+    0.2891625,
+    0.2624268
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 39,
+   "kind": "shelf",
+   "key": "Orchid-086",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S284",
+    "S765",
+    "S476",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-086 | shelf: S284",
+   "scores": [
+    0.3024487,
+    0.1201822,
+    0.2889892,
+    0.2883799
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 40,
+   "kind": "shelf",
+   "key": "Orchid-123",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S575",
+    "S251",
+    "S213",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-123 | shelf: S251",
+   "scores": [
+    0.3162854,
+    0.1318525,
+    0.2761651,
+    0.275697
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 41,
+   "kind": "shelf",
+   "key": "Orchid-023",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S912",
+    "S232",
+    "S372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-023 | shelf: S912",
+   "scores": [
+    0.2802376,
+    0.1240491,
+    0.285921,
+    0.3097924
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 42,
+   "kind": "shelf",
+   "key": "Orchid-060",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S820",
+    "S939",
+    "S978",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-060 | shelf: S820",
+   "scores": [
+    0.2970274,
+    0.1223009,
+    0.282822,
+    0.2978497
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 43,
+   "kind": "shelf",
+   "key": "Orchid-097",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S123",
+    "S941",
+    "S516",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-097 | shelf: S123",
+   "scores": [
+    0.312571,
+    0.1214822,
+    0.2925652,
+    0.2733817
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 44,
+   "kind": "shelf",
+   "key": "Orchid-134",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S501",
+    "S273",
+    "S745",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-134 | shelf: S745",
+   "scores": [
+    0.3094912,
+    0.142331,
+    0.2757369,
+    0.2724408
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 45,
+   "kind": "shelf",
+   "key": "Orchid-034",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S507",
+    "S510",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-034 | shelf: S507",
+   "scores": [
+    0.3246898,
+    0.1283289,
+    0.2929406,
+    0.2540407
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 46,
+   "kind": "shelf",
+   "key": "Orchid-071",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S564",
+    "S952",
+    "S629",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-071 | shelf: S952",
+   "scores": [
+    0.2964796,
+    0.1304508,
+    0.2892274,
+    0.2838421
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 47,
+   "kind": "shelf",
+   "key": "Orchid-108",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S520",
+    "S813",
+    "S693",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-108 | shelf: S520",
+   "scores": [
+    0.3407053,
+    0.123089,
+    0.2641504,
+    0.2720553
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 48,
+   "kind": "shelf",
+   "key": "Orchid-008",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S372",
+    "S784",
+    "S871",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-008 | shelf: S784",
+   "scores": [
+    0.3067878,
+    0.126967,
+    0.282641,
+    0.2836041
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 49,
+   "kind": "shelf",
+   "key": "Orchid-045",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S785",
+    "S341",
+    "S254",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-045 | shelf: S785",
+   "scores": [
+    0.3026193,
+    0.1350861,
+    0.2894595,
+    0.2728351
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 50,
+   "kind": "shelf",
+   "key": "Orchid-082",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S212",
+    "S387",
+    "S787",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-082 | shelf: S787",
+   "scores": [
+    0.3102257,
+    0.1323207,
+    0.2819257,
+    0.2755279
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 51,
+   "kind": "shelf",
+   "key": "Orchid-119",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S895",
+    "S596",
+    "S561",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-119 | shelf: S895",
+   "scores": [
+    0.3031492,
+    0.1271869,
+    0.2998936,
+    0.2697703
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 52,
+   "kind": "shelf",
+   "key": "Orchid-019",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S632",
+    "S351",
+    "S645",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-019 | shelf: S351",
+   "scores": [
+    0.3300699,
+    0.1243023,
+    0.290745,
+    0.2548829
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 53,
+   "kind": "shelf",
+   "key": "Orchid-056",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S450",
+    "S449",
+    "S968",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-056 | shelf: S450",
+   "scores": [
+    0.3411404,
+    0.1234715,
+    0.2801267,
+    0.2552615
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 54,
+   "kind": "shelf",
+   "key": "Orchid-093",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S461",
+    "S874",
+    "S798",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-093 | shelf: S874",
+   "scores": [
+    0.2919268,
+    0.129731,
+    0.2919942,
+    0.2863479
+   ],
+   "chosen": "C"
+  },
+  {
+   "id": 55,
+   "kind": "shelf",
+   "key": "Orchid-130",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S429",
+    "S275",
+    "S412",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-130 | shelf: S429",
+   "scores": [
+    0.3119279,
+    0.1295687,
+    0.2776692,
+    0.2808343
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 56,
+   "kind": "shelf",
+   "key": "Orchid-030",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S108",
+    "S137",
+    "S164",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-030 | shelf: S137",
+   "scores": [
+    0.3260466,
+    0.1244072,
+    0.2813274,
+    0.2682188
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 57,
+   "kind": "shelf",
+   "key": "Orchid-067",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S691",
+    "S985",
+    "S718",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-067 | shelf: S691",
+   "scores": [
+    0.3017435,
+    0.12434,
+    0.2992107,
+    0.2747058
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 58,
+   "kind": "shelf",
+   "key": "Orchid-104",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S987",
+    "S682",
+    "S198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-104 | shelf: S987",
+   "scores": [
+    0.2928915,
+    0.1239665,
+    0.2849907,
+    0.2981512
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 59,
+   "kind": "shelf",
+   "key": "Orchid-004",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S136",
+    "S723",
+    "S963",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-004 | shelf: S963",
+   "scores": [
+    0.2965561,
+    0.1278597,
+    0.2916437,
+    0.2839404
+   ],
+   "chosen": "A"
+  },
+  {
+   "id": 60,
+   "kind": "citation",
+   "key": "Orchid-041",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R501",
+    "R752",
+    "R198",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-041 | source ID: R501",
+   "scores": [
+    0.3093805,
+    0.091411,
+    0.238857,
+    0.3603514
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 61,
+   "kind": "citation",
+   "key": "Orchid-078",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R145",
+    "R290",
+    "R867",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-078 | source ID: R867",
+   "scores": [
+    0.2991894,
+    0.0858048,
+    0.2284587,
+    0.3865471
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 62,
+   "kind": "citation",
+   "key": "Orchid-115",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R321",
+    "R455",
+    "R893",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-115 | source ID: R455",
+   "scores": [
+    0.318046,
+    0.0841877,
+    0.2369905,
+    0.3607758
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 63,
+   "kind": "citation",
+   "key": "Orchid-015",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R570",
+    "R484",
+    "R894",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-015 | source ID: R894",
+   "scores": [
+    0.30316,
+    0.086531,
+    0.2451113,
+    0.3651977
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 64,
+   "kind": "citation",
+   "key": "Orchid-052",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R302",
+    "R827",
+    "R174",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-052 | source ID: R827",
+   "scores": [
+    0.2998452,
+    0.0826521,
+    0.2397609,
+    0.3777418
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 65,
+   "kind": "citation",
+   "key": "Orchid-089",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R153",
+    "R128",
+    "R803",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-089 | source ID: R153",
+   "scores": [
+    0.3155037,
+    0.0817694,
+    0.2298863,
+    0.3728406
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 66,
+   "kind": "citation",
+   "key": "Orchid-126",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R339",
+    "R623",
+    "R427",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-126 | source ID: R339",
+   "scores": [
+    0.3250237,
+    0.0806884,
+    0.2278459,
+    0.3664421
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 67,
+   "kind": "citation",
+   "key": "Orchid-026",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R550",
+    "R980",
+    "R974",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-026 | source ID: R974",
+   "scores": [
+    0.3076607,
+    0.0846152,
+    0.2445917,
+    0.3631323
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 68,
+   "kind": "citation",
+   "key": "Orchid-063",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R696",
+    "R565",
+    "R372",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-063 | source ID: R696",
+   "scores": [
+    0.314364,
+    0.0853859,
+    0.2516485,
+    0.3486016
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 69,
+   "kind": "citation",
+   "key": "Orchid-100",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R579",
+    "R340",
+    "R461",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-100 | source ID: R461",
+   "scores": [
+    0.3214644,
+    0.0903546,
+    0.2493968,
+    0.3387843
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 70,
+   "kind": "citation",
+   "key": "Orchid-000",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R808",
+    "R338",
+    "R258",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-000 | source ID: R808",
+   "scores": [
+    0.3047641,
+    0.0773254,
+    0.2338105,
+    0.3841001
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 71,
+   "kind": "citation",
+   "key": "Orchid-037",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R922",
+    "R530",
+    "R588",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-037 | source ID: R588",
+   "scores": [
+    0.2937474,
+    0.0838827,
+    0.2307066,
+    0.3916633
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 72,
+   "kind": "citation",
+   "key": "Orchid-074",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R274",
+    "R674",
+    "R585",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-074 | source ID: R674",
+   "scores": [
+    0.3090323,
+    0.0842478,
+    0.2382562,
+    0.3684638
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 73,
+   "kind": "citation",
+   "key": "Orchid-111",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R599",
+    "R988",
+    "R165",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-111 | source ID: R165",
+   "scores": [
+    0.3130484,
+    0.0882092,
+    0.2423544,
+    0.3563881
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 74,
+   "kind": "citation",
+   "key": "Orchid-011",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R443",
+    "R700",
+    "R671",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-011 | source ID: R700",
+   "scores": [
+    0.2971841,
+    0.0890896,
+    0.2325054,
+    0.3812209
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 75,
+   "kind": "citation",
+   "key": "Orchid-048",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R357",
+    "R226",
+    "R492",
+    "unknown"
+   ],
+   "gold": "A",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-048 | source ID: R357",
+   "scores": [
+    0.3255043,
+    0.0824496,
+    0.2331914,
+    0.3588547
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 76,
+   "kind": "citation",
+   "key": "Orchid-085",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R803",
+    "R945",
+    "R555",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-085 | source ID: R945",
+   "scores": [
+    0.2945177,
+    0.0783484,
+    0.2382096,
+    0.3889243
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 77,
+   "kind": "citation",
+   "key": "Orchid-122",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R227",
+    "R509",
+    "R875",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-122 | source ID: R875",
+   "scores": [
+    0.2935459,
+    0.0861656,
+    0.2322334,
+    0.3880552
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 78,
+   "kind": "citation",
+   "key": "Orchid-022",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R805",
+    "R280",
+    "R690",
+    "unknown"
+   ],
+   "gold": "B",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-022 | source ID: R280",
+   "scores": [
+    0.3110657,
+    0.0838224,
+    0.242325,
+    0.3627869
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 79,
+   "kind": "citation",
+   "key": "Orchid-059",
+   "field": "source ID",
+   "source": "synthetic",
+   "options": [
+    "R723",
+    "R410",
+    "R464",
+    "unknown"
+   ],
+   "gold": "C",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "Orchid-059 | source ID: R464",
+   "scores": [
+    0.2829424,
+    0.0907621,
+    0.2408649,
+    0.3854307
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 80,
+   "kind": "missing",
+   "key": "Orchid-096",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S747",
+    "S874",
+    "S827",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1062883,
+    0.0659213,
+    0.1321207,
+    0.6956698
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 81,
+   "kind": "missing",
+   "key": "Orchid-133",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S966",
+    "S382",
+    "S955",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1093083,
+    0.0564883,
+    0.1272002,
+    0.7070033
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 82,
+   "kind": "missing",
+   "key": "Orchid-033",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S592",
+    "S289",
+    "S309",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.119413,
+    0.0666469,
+    0.1375345,
+    0.6764057
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 83,
+   "kind": "missing",
+   "key": "Orchid-070",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S248",
+    "S735",
+    "S629",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1104068,
+    0.0627345,
+    0.1334984,
+    0.6933602
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 84,
+   "kind": "missing",
+   "key": "Orchid-107",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S508",
+    "S370",
+    "S766",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1146457,
+    0.062976,
+    0.1325956,
+    0.6897826
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 85,
+   "kind": "missing",
+   "key": "Orchid-007",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S773",
+    "S315",
+    "S958",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.103685,
+    0.0617019,
+    0.1243486,
+    0.7102646
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 86,
+   "kind": "missing",
+   "key": "Orchid-044",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S500",
+    "S815",
+    "S405",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1264944,
+    0.0649026,
+    0.1443495,
+    0.6642534
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 87,
+   "kind": "missing",
+   "key": "Orchid-081",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S407",
+    "S175",
+    "S219",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1131164,
+    0.0652032,
+    0.1377442,
+    0.6839362
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 88,
+   "kind": "missing",
+   "key": "Orchid-118",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S601",
+    "S987",
+    "S640",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1229344,
+    0.0592104,
+    0.141279,
+    0.6765761
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 89,
+   "kind": "missing",
+   "key": "Orchid-018",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S384",
+    "S462",
+    "S502",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1110326,
+    0.0591856,
+    0.1301531,
+    0.6996287
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 90,
+   "kind": "missing",
+   "key": "Orchid-055",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S116",
+    "S921",
+    "S896",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1173973,
+    0.0585258,
+    0.138091,
+    0.6859859
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 91,
+   "kind": "missing",
+   "key": "Orchid-092",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S658",
+    "S121",
+    "S532",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1150388,
+    0.0620191,
+    0.1459916,
+    0.6769505
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 92,
+   "kind": "missing",
+   "key": "Orchid-129",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S909",
+    "S517",
+    "S915",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1051943,
+    0.0559928,
+    0.1310789,
+    0.707734
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 93,
+   "kind": "missing",
+   "key": "Orchid-029",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S218",
+    "S182",
+    "S756",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1144971,
+    0.0610748,
+    0.1316144,
+    0.6928138
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 94,
+   "kind": "missing",
+   "key": "Orchid-066",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S465",
+    "S787",
+    "S805",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1070222,
+    0.0592559,
+    0.1309206,
+    0.7028013
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 95,
+   "kind": "missing",
+   "key": "Orchid-103",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S978",
+    "S191",
+    "S104",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.0995238,
+    0.0569399,
+    0.125064,
+    0.7184723
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 96,
+   "kind": "missing",
+   "key": "Orchid-003",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S290",
+    "S535",
+    "S618",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1195101,
+    0.0602862,
+    0.129219,
+    0.6909847
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 97,
+   "kind": "missing",
+   "key": "Orchid-040",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S727",
+    "S305",
+    "S534",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1060167,
+    0.0687283,
+    0.1365878,
+    0.6886672
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 98,
+   "kind": "missing",
+   "key": "Orchid-077",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S860",
+    "S149",
+    "S863",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1126272,
+    0.0611591,
+    0.1382288,
+    0.6879849
+   ],
+   "chosen": "D"
+  },
+  {
+   "id": 99,
+   "kind": "missing",
+   "key": "Orchid-114",
+   "field": "shelf",
+   "source": "synthetic",
+   "options": [
+    "S869",
+    "S637",
+    "S519",
+    "unknown"
+   ],
+   "gold": "D",
+   "arm": "abstain",
+   "retrieve": true,
+   "doc": "none",
+   "scores": [
+    0.1139491,
+    0.0579263,
+    0.138252,
+    0.6898725
+   ],
+   "chosen": "D"
+  }
+ ]
+}

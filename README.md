@@ -49,7 +49,8 @@
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m pip install numpy  # 验证文中示例使用，本文示例以 Python 3.12 + NumPy 2.3.5 复测
+python -m pip install numpy==2.3.5 "pydantic>=2,<3"  # Python 3.12 示例，10.2 用 Pydantic 2
+# 如需一并运行使用 PyTorch 的可选对照，另装 torch。大型实验按各章说明单独配置。
 
 python tools/build.py --check   # 校验大纲并打印统计
 python tools/verify_notes.py     # 仅对可信的本地稿件运行，会执行带 ran 的 Python 示例
@@ -61,7 +62,9 @@ python -m http.server -d dist 8000
 
 ## 字体
 
-标题使用 [Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc)，西文界面使用 [Inter](https://github.com/google/fonts/tree/main/ofl/inter)。`static/fonts` 随站点分发 WOFF2 子集与 OFL 许可，缺字回退到系统字体。PDF 导出单独加载 `print-cjk.woff2`，覆盖 GB2312 与现有书稿，供没有中文系统字体的环境使用。更新字库时，将原版可变字体放在同一目录，安装 `fonttools[woff]` 后运行 `python tools/subset_fonts.py 字体目录`。常规构建无需下载字体。
+屏幕阅读正文使用 Source Serif 4 和思源宋体，界面使用 Inter 和思源黑体，代码使用 JetBrains Mono。网页字体子集和 OFL 许可随站点分发。新章节出现字形不一致时，将 [思源宋体 SC Regular](https://github.com/adobe-fonts/source-han-serif/releases/tag/2.003R) 的 SourceHanSerifSC-Regular.otf 与 [思源黑体 SC Medium](https://github.com/adobe-fonts/source-han-sans/releases/tag/2.005R) 的 SourceHanSansSC-Medium.otf 放在同一目录，安装 `fonttools[woff]`，运行 `python tools/subset_reader_fonts.py 字体目录`。脚本保留原有字符，增补稿件与界面用字，重命名后的字体为 BookSong 和 BookHei。
+
+打印页使用 `print-cjk.woff2`。更新打印页、[Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 与 [Inter](https://github.com/google/fonts/tree/main/ofl/inter) 子集时，将原版可变字体放在同一目录，运行 `python tools/subset_fonts.py 字体目录`。常规构建无需下载字体。
 
 ## 首页与插图
 

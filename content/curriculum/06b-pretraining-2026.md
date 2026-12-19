@@ -4,67 +4,68 @@ title: 预训练
 subtitle: 数据、目标、缩放、稳定性与评估 —— 把一个 base model 从零训到可用
 ---
 ## 6.10 2026 预训练与中期训练配方 {pace=13}
-> goal: 能复述 2026 年前沿开源预训练的"标准配方"（Muon、低精度、30T+ token、中期训练、原生多模态），并说明每一项相对 2024 年做法的变化与动机。
-> lab: 在一个 100M 规模的小模型上，对比 AdamW 与 Muon（含权重衰减与 update-RMS 对齐），再加入"最后 10% 步数的 LR 退火 + 高质量数据"的中期训练阶段，记录 loss 与下游评测的差异。
-> verified: 2026-12-07
-> src: [Muon is Scalable for LLM Training](https://arxiv.org/abs/2502.16982) · [Kimi K2: Open Agentic Intelligence](https://arxiv.org/abs/2507.20534) · Reading Open-Weight Recipes, Part 2: What 2025–26 Model Reports Disclose About Midtraining · Olmo 3 技术报告 · DeepSeek-V4 技术报告
-### 优化器：Muon 接班 AdamW
-- Muon 的核心：对动量矩阵做 Newton–Schulz 迭代，取最近的半正交矩阵作为更新方向
-- Moonlight 的两个关键修正：加入权重衰减；按 0.2·√max(A,B) 对齐 update 的 RMS 与 AdamW
-- 对齐 RMS 的收益：可以直接复用 AdamW 的超参，无需重新调
-- 缩放定律结果：在计算最优设置下，Muon 约需 AdamW 一半的训练 FLOPs（Moonlight 报告约 2× 效率）
-- Muon 的不稳定性：注意力 logit 爆炸，在 MLA 上无法使用 QK-Norm
-- MuonClip 与 QK-Clip：每个头的 max-logit 超过阈值 τ 时，按头缩放 Wq / Wk，训练稳定后自动不再触发
+> goal: 拆开训练报告中的优化器、精度、数据和阶段，明确哪些数字可复算，哪些效果需要对照。
+> lab: 实训 99,161,088 参数解码器，对照 AdamW 与 Muon，在末段分开改变标注质量和学习率，统计新旧减法题的表现。
+> verified: 2026-12-19
+> src: [PyTorch 的 Muon 实现](https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/_muon.py) · [Moonlight 的论文式 4](https://arxiv.org/abs/2502.16982) · [DeepSeek-V4 报告](https://arxiv.org/abs/2606.19348) · [Kimi K2 报告第 2 节](https://arxiv.org/abs/2507.20534) · [Nemotron 3 Super 的预训练配置](https://docs.nvidia.com/nemotron/nightly/nemotron/super3/pretrain.html) · [2026 年的分头实验](https://arxiv.org/abs/2610.24938) · [另一项预印本](https://arxiv.org/abs/2612.08388) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437) · [MXFP8 说明](https://developer.nvidia.com/blog/floating-point-8-an-introduction-to-efficient-lower-precision-ai-training/) · [NVFP4 格式介绍](https://developer.nvidia.com/nvfp4) · [同一模型的 BF16 版本](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-Base-BF16) · [NVIDIA 的 JAX 训练实例](https://developer.nvidia.com/blog/train-models-faster-with-jax-and-maxtext-using-nvfp4-on-nvidia-blackwell) · [Kimi K2 Thinking 模型卡](https://huggingface.co/moonshotai/Kimi-K2-Thinking) · [2026 年的一组 NVFP4 对照](https://arxiv.org/abs/2610.24343) · [V4.1-Flash 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) · [公开介绍](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) · [Olmo 3 的中期数据表](https://arxiv.org/abs/2512.13961) · [RegMix](https://arxiv.org/abs/2407.01492) · [分布衔接研究](https://arxiv.org/abs/2510.14865) · [Llama 3 报告](https://arxiv.org/abs/2407.21783) · [DeepSeek-V3.2 的报告](https://arxiv.org/abs/2512.02556) · [2026 年的一项开放中期训练实验](https://arxiv.org/abs/2610.22019) · [Kimi K2.5 模型卡](https://huggingface.co/moonshotai/Kimi-K2.5) · [Qwen3.5-Omni 报告](https://arxiv.org/abs/2604.15804) · [Llama 4 官方模型卡](https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md) · [2026 年的 Tuna-2](https://arxiv.org/abs/2604.24763) · [训练仓库](https://github.com/allenai/OLMo-core)
+### 同一个步长，换成 Muon 会怎样
+- Muon 的近似正交化、Newton–Schulz 迭代和理想目标
+- Moonlight 的权重衰减和按形状调整 RMS
+- 更新量级对齐与学习率复验
+- Moonlight 缩放实验中约两倍计算效率的适用范围
+- 注意力原始分数增长与 MLA 推理中的归一化限制
+- 按头监测峰值，更新权重后执行 QK-Clip
 - QK-Clip 在 MLA 中的细节：只缩放各头独有的分量，共享的 RoPE 键分量保持不变
-- Kimi K2：1T 总参 / 32B 激活、15.5T token，使用 MuonClip 完成无 loss spike 训练
-- 2026 年的采用面：被调研的 13 家实验室里已有 8 家采用 Muon 或其变体
-- 逐头 Muon（per-head Muon）：对注意力投影按头做正交化，减少头间干扰
-- Muon 只用于 2D 隐藏层矩阵，embedding / 输出头 / 归一化参数仍用 AdamW
-- 分布式 Muon：需要对分片后的矩阵聚合再正交化，通信与内存的最优实现
-- Muon 与学习率调度、批大小、权重衰减的交互：新的超参敏感面
-### 低精度预训练
-- 精度路线：BF16 → FP8（DeepSeek-V3）→ MXFP8 → NVFP4
+- Kimi K2 的参数规模、训练量和尖峰记录
+- 2026 年报告中的 Muon 与 AdamW 使用范围
+- 逐头正交化的区别和小块数值风险
+- 隐藏矩阵与嵌入、输出头和归一化的优化器分组
+- 分布式 Muon 的矩阵分片和通信取舍
+- 批量、学习率调度和权重衰减怎样相互影响
+### 用四位刻度，哪些小信号会消失
+- BF16、FP8、MXFP8 的刻度粒度
 - NVFP4：4 位浮点 + 16 元素块的 FP8 缩放 + 张量级二级缩放
-- Nemotron 3 系列用 NVFP4 预训练到约 20–25T token，是公开的大规模 4 位预训练案例
-- 低精度训练的保护层：少数敏感层（如首尾层、注意力输出）保留高精度
-- 随机舍入与 Hadamard 变换：让梯度量化更无偏
-- 量化感知训练（QAT）：Kimi K2 Thinking 起，专家权重以 INT4 / MXFP4 原生训练与发布
-- 训练精度与推理精度对齐的好处：避免训练后量化的精度回退
-- 低精度的评估方法：对照 BF16 基线看 loss 差，而不只看下游基准
-### 数据规模与披露
-- 2026 年前沿开源的预训练 token：多在 30T–50T（如 DeepSeek-V4 约 33T，V4.1-Flash 约 45T）
-- 数据"过训练"比例：远超 Chinchilla 最优，为换取更小的推理成本
-- 披露趋势：权重越开放，数据细节反而越少
-- 合成数据占比上升：改写、问答化、推理链、代码仓库任务合成
+- Nemotron 3 Super 约 25T 个片段的 NVFP4 训练实例
+- 保留高精度的敏感运算
+- 随机舍入与 Hadamard 变换的不同作用
+- Kimi K2 Thinking 后训练阶段的 INT4 量化感知训练
+- 核对训练与推理的数值规则
+- 低精度与 BF16 基线的损失及任务对照
+### 几十万亿个片段，究竟读了什么
+- DeepSeek-V4 的 32T、33T 和 V4.1-Flash 的 45T
+- 训练量与总参数、激活参数的不同分母
+- 权重、训练资料与复现条件的披露范围
+- 合成数据的改写、问答、核算过程与仓库任务
 - 数据课程：质量分层，后期提高高质量与推理数据占比
 - 多语言与低资源语言的配比
 - 去重、去污染、PII 清洗的流水线在报告里被披露到什么程度
 - 数据混合比例搜索：用小模型 + 回归预测最优配比
-### 中期训练（mid-training）
-- 定义：在大规模预训练之后、后训练之前的"能力塑形阶段"
+### 最后十步换教材，还是放慢速度
+- 中期训练的位置和目标
 - 与持续预训练、退火的区别与边界
-- 规模：从 DeepSeek-V3 约 0.8% 的 token 占比，到部分模型占总预算的三到四成
+- 训练份额的分母与 DeepSeek-V3 长文扩展实例
 - 典型数据：推理链、代码与仓库级任务、工具调用轨迹、长文档
-- 学习率衰减阶段（cooldown / anneal）：用高质量数据换取最大的单位 token 收益
+- 退火与教材质量的四组对照
 - 检查点平均 / 模型汤：对退火阶段的多个检查点取平均
 - 以退火实验做数据消融：廉价地测试一个数据源的价值
-- 长上下文的分阶段扩展：4K → 32K → 128K → 1M，每阶段的 RoPE 基频与数据配比
-- 把稀疏注意力等"架构改造"放进中期训练：先暖启动新模块，再继续训练
-- 在 base 阶段注入 agent 数据：为后续 RL 提供可探索的行为先验
-- 在中期训练加入视觉 / 音频：从文本模型扩展出多模态（约十万亿级 token 的案例）
-- 中期训练的评估：看 RL 前后的"可塑性"，而不只看 base 的基准
-### 原生多模态预训练
-- 早期融合：文本、图像、视频、音频在同一 token 流里一起预训练
-- 取消独立视觉编码器：以 patch 线性嵌入直接进入主干（部分 2026 模型）
-- 原生多模态与"文本模型 + 适配器"的权衡：能力上限 vs 工程成本
+- 不同报告中的长度阶段、位置编码调整与复测
+- 预热索引器再引入稀疏注意力
+- 预先学习工具调用与智能体轨迹
+- 从文本到图文、音频的持续训练
+- 对比中期训练前后及后续强化学习的可塑性
+### 把封面放进同一段提问
+- 图像、视频、声音与文字的早期融合
+- 直接图像块嵌入与独立视觉编码器
+- 联合训练与适配器的表示瓶颈
 - 多模态预训练的数据配比与模态间干扰
 - 评测：多模态预训练是否损害纯文本能力
-### 开放配方：如何读一份技术报告
+### 从公开配方到八张减法成绩单
 - 读报告的五问：用了什么数据、什么架构、什么优化器、什么精度、花了多少算力
-- Olmo 3：完整开放数据、代码、检查点与中期训练配方，适合复现学习
-- 开放配方图谱：按实验室并排比较 2025–26 年的披露内容
+- Olmo 3 的公开训练材料与阶段检查点
+- 并排核对 2025 至 2026 年的公开训练配方
 - 区分"被披露"与"被验证"：自报指标不等于可复现
 - 把报告变成可执行的清单：从报告提炼自己的实验计划
+
 ## 6.11 2026 模型图谱：谁在做什么 {pace=9}
 > goal: 对 2025–2026 年主要模型家族建立一张"谁发布了什么、技术特点是什么、开放程度如何"的心智地图，并知道去哪里核对最新版本。
 > lab: 做一张表：10 个模型家族 × （总参 / 激活参数 / 上下文 / 注意力路线 / 是否开放权重 / 一手资料链接），每格都注明来源与日期。

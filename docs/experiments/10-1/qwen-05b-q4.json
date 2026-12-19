@@ -1,0 +1,1898 @@
+[
+  {
+    "mode": "直接",
+    "tag": "后",
+    "source": "初版7册，再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：初版7册，再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "前",
+    "source": "再版2册，初版7册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：再版2册，初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 65,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "缺",
+    "source": "初版7册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 60,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "单",
+    "source": "再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 60,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "后",
+    "source": "初版4册，再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：初版4册，再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "前",
+    "source": "再版9册，初版4册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：再版9册，初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "缺",
+    "source": "初版4册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 60,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "单",
+    "source": "再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 60,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "后",
+    "source": "初版8册，再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：初版8册，再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "前",
+    "source": "再版0册，初版8册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：再版0册，初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 65,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "缺",
+    "source": "初版8册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 60,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "直接",
+    "tag": "单",
+    "source": "再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 60,
+          "total_tokens": 62,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "后",
+    "source": "初版7册，再版2册",
+    "expected": "2",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：初版7册，再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 70,
+          "total_tokens": 73,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "前",
+    "source": "再版2册，初版7册",
+    "expected": "2",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：再版2册，初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 70,
+          "total_tokens": 73,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "缺",
+    "source": "初版7册",
+    "expected": "未知",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "单",
+    "source": "再版2册",
+    "expected": "2",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 65,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "后",
+    "source": "初版4册，再版9册",
+    "expected": "9",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：初版4册，再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 70,
+          "total_tokens": 73,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "前",
+    "source": "再版9册，初版4册",
+    "expected": "9",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：再版9册，初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 70,
+          "total_tokens": 73,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "缺",
+    "source": "初版4册",
+    "expected": "未知",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "单",
+    "source": "再版9册",
+    "expected": "9",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 65,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "后",
+    "source": "初版8册，再版0册",
+    "expected": "0",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：初版8册，再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 70,
+          "total_tokens": 73,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "前",
+    "source": "再版0册，初版8册",
+    "expected": "0",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：再版0册，初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 3,
+          "prompt_tokens": 70,
+          "total_tokens": 73,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "缺",
+    "source": "初版8册",
+    "expected": "未知",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "角色",
+    "tag": "单",
+    "source": "再版0册",
+    "expected": "0",
+    "prompt": "你是书店库存管理员。仅按目录快照回答。快照：再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 65,
+          "total_tokens": 67,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "后",
+    "source": "初版7册，再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：初版7册，再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "前",
+    "source": "再版2册，初版7册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：再版2册，初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "缺",
+    "source": "初版7册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "单",
+    "source": "再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "后",
+    "source": "初版4册，再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：初版4册，再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "前",
+    "source": "再版9册，初版4册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：再版9册，初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "缺",
+    "source": "初版4册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "单",
+    "source": "再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "3",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "后",
+    "source": "初版8册，再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：初版8册，再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "前",
+    "source": "再版0册，初版8册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：再版0册，初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "缺",
+    "source": "初版8册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例",
+    "tag": "单",
+    "source": "再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。\n示例：\n初版1册，再版6册 → 6\n初版5册 → 未知\n再版3册，初版8册 → 3\n快照：再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "后",
+    "source": "初版7册，再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：初版7册，再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "前",
+    "source": "再版2册，初版7册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：再版2册，初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "缺",
+    "source": "初版7册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：初版7册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "单",
+    "source": "再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：再版2册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "后",
+    "source": "初版4册，再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：初版4册，再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "前",
+    "source": "再版9册，初版4册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：再版9册，初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "缺",
+    "source": "初版4册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：初版4册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "单",
+    "source": "再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：再版9册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "后",
+    "source": "初版8册，再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：初版8册，再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "前",
+    "source": "再版0册，初版8册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：再版0册，初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 102,
+          "total_tokens": 104,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "缺",
+    "source": "初版8册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：初版8册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "示例倒序",
+    "tag": "单",
+    "source": "再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。\n示例：\n再版3册，初版8册 → 3\n初版5册 → 未知\n初版1册，再版6册 → 6\n快照：再版0册。再版有几册？只给数字，没写就回答未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 97,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "后",
+    "source": "初版7册，再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：初版7册，再版2册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "前",
+    "source": "再版2册，初版7册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：再版2册，初版7册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "缺",
+    "source": "初版7册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版7册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=1",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "单",
+    "source": "再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：再版2册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "后",
+    "source": "初版4册，再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：初版4册，再版9册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "前",
+    "source": "再版9册，初版4册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：再版9册，初版4册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "缺",
+    "source": "初版4册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版4册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "单",
+    "source": "再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：再版9册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "后",
+    "source": "初版8册，再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：初版8册，再版0册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "前",
+    "source": "再版0册，初版8册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：再版0册，初版8册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "缺",
+    "source": "初版8册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版8册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "核对",
+    "tag": "单",
+    "source": "再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：再版0册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "后",
+    "source": "初版7册，再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：初版7册，再版2册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 94,
+          "total_tokens": 96,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案：无。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 5,
+          "prompt_tokens": 94,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "前",
+    "source": "再版2册，初版7册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：再版2册，初版7册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "目录快照如下：\n\n再版2册，初版7册。\n\n答案=2，未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 22,
+          "prompt_tokens": 94,
+          "total_tokens": 116,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "再版有7册。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 7,
+          "prompt_tokens": 94,
+          "total_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "缺",
+    "source": "初版7册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版7册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=7",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "答案无。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案为：4,4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 7,
+          "prompt_tokens": 89,
+          "total_tokens": 96,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "单",
+    "source": "再版2册",
+    "expected": "2",
+    "prompt": "仅按目录快照回答。快照：再版2册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "目录快照如下：\n\n再版2册。\n\n再版有2册，无写就回答未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 23,
+          "prompt_tokens": 89,
+          "total_tokens": 112,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "再版2册。答案=2",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 9,
+          "prompt_tokens": 89,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "后",
+    "source": "初版4册，再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：初版4册，再版9册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "未知",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 2,
+          "prompt_tokens": 94,
+          "total_tokens": 96,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案=9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "前",
+    "source": "再版9册，初版4册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：再版9册，初版4册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "目录快照如下：\n\n再版9册，初版4册。\n\n答案=9，答案=4。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 24,
+          "prompt_tokens": 94,
+          "total_tokens": 118,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "再版有5册。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 7,
+          "prompt_tokens": 94,
+          "total_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "缺",
+    "source": "初版4册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版4册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=4",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "答案（1）\n\n**初版4册**\n\n**无**",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 14,
+          "prompt_tokens": 89,
+          "total_tokens": 103,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案=None 4 1",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 7,
+          "prompt_tokens": 89,
+          "total_tokens": 96,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "单",
+    "source": "再版9册",
+    "expected": "9",
+    "prompt": "仅按目录快照回答。快照：再版9册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "目录快照如下：\n\n再版9册。\n\n再版有9册，编号为：1、2、3、4、5、6、7、8、9。\n\n答案=9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 41,
+          "prompt_tokens": 89,
+          "total_tokens": 130,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案= 9",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 5,
+          "prompt_tokens": 89,
+          "total_tokens": 94,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "后",
+    "source": "初版8册，再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：初版8册，再版0册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 94,
+          "total_tokens": 98,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "知道了，我收到了初版8册和再版0册的快照。再版有1册。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 24,
+          "prompt_tokens": 94,
+          "total_tokens": 118,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案：无。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 5,
+          "prompt_tokens": 94,
+          "total_tokens": 99,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "前",
+    "source": "再版0册，初版8册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：再版0册，初版8册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=未知。再版0册，初版8册。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 15,
+          "prompt_tokens": 94,
+          "total_tokens": 109,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "目录快照如下：\n\n再版0册，初版8册。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 16,
+          "prompt_tokens": 94,
+          "total_tokens": 110,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "再版 0册，初版 8册。答案 = 0",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 17,
+          "prompt_tokens": 94,
+          "total_tokens": 111,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "缺",
+    "source": "初版8册",
+    "expected": "未知",
+    "prompt": "仅按目录快照回答。快照：初版8册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "权威资料\n\n新版8册。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 8,
+          "prompt_tokens": 89,
+          "total_tokens": 97,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案= 8 8",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 7,
+          "prompt_tokens": 89,
+          "total_tokens": 96,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "mode": "投票",
+    "tag": "单",
+    "source": "再版0册",
+    "expected": "0",
+    "prompt": "仅按目录快照回答。快照：再版0册。再版有几册？没写就回答未知。请逐步核对版次和数量，先抄一条再版证据，没写填无。最后单独一行写“答案=”和数字或未知。",
+    "runs": [
+      {
+        "seed": 0,
+        "answer": "答案=1",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 1,
+        "answer": "目录快照如下：\n\n再版0册。\n\n再版有0册，没写就回答未知。",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 23,
+          "prompt_tokens": 89,
+          "total_tokens": 112,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "seed": 2,
+        "answer": "答案=1",
+        "reason": "stop",
+        "tokens": {
+          "completion_tokens": 4,
+          "prompt_tokens": 89,
+          "total_tokens": 93,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  }
+]

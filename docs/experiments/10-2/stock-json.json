@@ -1,0 +1,338 @@
+[
+  {
+    "mode": "提示",
+    "source": "初版7册，再版2册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 2\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "再版2册，初版7册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 2\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "初版7册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 7\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "再版2册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 2\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "初版4册，再版9册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 9\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "再版9册，初版4册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 9\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "初版4册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 4\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "再版9册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 9\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "初版8册，再版0册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 0\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "再版0册，初版8册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 0\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "初版8册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 8\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "提示",
+    "source": "再版0册",
+    "answer": "```json\n{\n  \"edition\": \"再版\",\n  \"count\": 0\n}\n```",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "初版7册，再版2册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 2\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "再版2册，初版7册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 2\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "初版7册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 7\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "再版2册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 2\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "初版4册，再版9册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 9\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "再版9册，初版4册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 9\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "初版4册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 4\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "再版9册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 9\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "初版8册，再版0册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 0\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "再版0册，初版8册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 0\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 79,
+      "total_tokens": 101,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "初版8册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 8\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  },
+  {
+    "mode": "约束",
+    "source": "再版0册",
+    "answer": "{\n  \"edition\": \"再版\",\n  \"count\": 0\n}",
+    "finish": "stop",
+    "usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 74,
+      "total_tokens": 96,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    }
+  }
+]
