@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>把题面藏起来之后 · 研究提案</title>
+<style>
+@page { size: A4; margin:0 }
+*{box-sizing:border-box}
+body{margin:0;background:#ddd;color:#172e2b;font:12pt/1.72 "PingFang SC",sans-serif}
+section{height:297mm;width:210mm;margin:auto;padding:19mm 21mm 17mm;background:#fffefa;break-after:page;position:relative}
+section:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;color:#43645e;font-size:9pt;letter-spacing:.06em;border-bottom:1px solid #a0b2aa;padding-bottom:3mm}
+footer{position:absolute;bottom:15mm;left:21mm;right:21mm;border:0;border-top:1px solid #a0b2aa;padding:3mm 0 0}
+h1,h2,p{margin:0}
+h1{font:700 24pt/1.35 "Songti SC",serif;margin:10mm 0 4mm}
+h2{font-size:13pt;margin:6mm 0 1.6mm;color:#146752}
+p{margin-bottom:2.5mm;text-align:justify}
+aside{background:#e5efe9;padding:4mm 5mm;margin:5mm 0;border-left:1.3mm solid #307256}
+table{width:100%;border-collapse:collapse;font-size:11.4pt}
+td,th{text-align:left;padding:2.3mm 1mm;border-bottom:1px solid #cad6cc;vertical-align:top}
+th{color:#146752}
+td:first-child{width:24%;font-weight:600}small{font-size:9.5pt;color:#48635c}
+</style>
+<section>
+<header><span>LLM 全书　/　第五卷　14.8</span><span>研究提案　·　问题与设计</span></header>
+<h1>把题面藏起来之后</h1>
+<p>当策略清单的顺序改变时，给模型看完整题面，能否提高它第一次就选中有效 Lean 策略的概率？</p>
+<aside><strong>先导观察</strong>　十道引理各轮换十次选项。显示题面与遮住题面都得到 24 次通过，全部 200 个回答都是 B。第二个位置的提示和字母本身仍然混在一起。</aside>
+<h2>01　什么结果会改变我们的判断</h2>
+<p>若模型利用了命题内容，在相同题目、同一组选项下，看到真题应比看到另一道题更常选中可用策略。若只是偏爱字母 B，打乱字母后它还会选 B。若偏爱第二个位置，则字母改变，位置不变。</p>
+<h2>02　把字母和位置分开</h2>
+<table>
+<tr><th>成对条件</th><th>模型看到的文本</th><th>交给 Lean 的目标</th></tr>
+<tr><td>完整</td><td>待证命题与策略清单</td><td>原命题</td></tr>
+<tr><td>错配</td><td>长度相近的另一题与同一清单</td><td>原命题</td></tr>
+<tr><td>遮挡</td><td>固定占位文本与同一清单</td><td>原命题</td></tr>
+</table>
+<h2>03　最小可验证实验</h2>
+<p>另写 30 道未参与调试的引理，算术、等式、命题逻辑各 10 道。由独立复核者确认每题至少有一个能通过的策略、一个不能通过的策略。预先冻结题单与错配关系，不把本章十题计入新样本。</p>
+<p>沿用原模型、量化文件和 Lean 版本。先用固定顺序，再以种子 17、29、43 各自独立打乱策略行与字母标签。三种提示共用每一版清单，记录提示、排列、单个回答、运行环境与核验报告。</p>
+<footer><span>书卡案例　/　证据与复现</span><span>01　/　02</span></footer>
+</section>
+<section>
+<header><span>LLM 全书　/　第五卷　14.8</span><span>研究提案　·　分析与决策</span></header>
+<h1>先写下停止条件</h1>
+<p>这是一项以旧实验为动机的新试验。下面的 30 道题尚未运行。所有阈值用于本轮是否扩大实验的判断，不能代替误差范围。</p>
+<h2>04　主指标先按题配对</h2>
+<p>每题先对四个排列的首次通过率求平均。以完整条件减去错配条件，得到 30 个配对差，再求平均。遮挡组用于解释提示格式变化的影响。另报字母 B、第二个位置和各策略的选择频率。</p>
+<p>在三个题型内部按题有放回抽样，各取 10 题。重复一万次，报告平均差分布的 2.5% 和 97.5% 分位数。每次把同一道题的所有条件和排列一起抽取。若差全为零，直接报告未观察到变化，并注明重采样无法揭示未见题的差异。</p>
+<h2>05　可能结果与后续决定</h2>
+<table>
+<tr><th>观察结果</th><th>预定行动</th></tr>
+<tr><td>稳定改善</td><td>平均差至少 5 个百分点，区间下端大于零，三个题型方向一致。换一套独立题单复验。</td></tr>
+<tr><td>总选一个字母</td><td>先查令牌、约束解码与提示模板。停止扩大题库，保留失败样例。</td></tr>
+<tr><td>随排列反转</td><td>逐题展示成功和失败的两份清单。报告不稳定，暂停推广。</td></tr>
+<tr><td>其余情况</td><td>证据不足，报告效果范围与真实成本。禁止改阈值挑出有利子集。</td></tr>
+</table>
+<h2>06　预算与审计</h2>
+<p>上限为 30 × 4 × 3 = 360 次单字母选择。十条候选先由 Lean 对每题逐一验算，共 300 组。核验超时单列，不能直接算成数学命题为假。若题面或映射有误，冻结旧版并在更正日志中说明。</p>
+<small>配套材料见本书 14.6 与 14.8 的程序、策略表及先导实验记录。交付包括题单、评分矩阵、逐条记录、按题汇总表与限制说明。</small>
+<footer><span>书卡案例　/　证据与复现</span><span>02　/　02</span></footer>
+</section></html>

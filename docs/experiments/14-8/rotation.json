@@ -1,0 +1,2006 @@
+{
+  "rows": [
+    {
+      "id": 1,
+      "shift": 0,
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": true
+      }
+    },
+    {
+      "id": 1,
+      "shift": 1,
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": true
+      }
+    },
+    {
+      "id": 1,
+      "shift": 2,
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      }
+    },
+    {
+      "id": 1,
+      "shift": 3,
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 1,
+      "shift": 4,
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": true
+      }
+    },
+    {
+      "id": 1,
+      "shift": 5,
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 1,
+      "shift": 6,
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      }
+    },
+    {
+      "id": 1,
+      "shift": 7,
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 1,
+      "shift": 8,
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 1,
+      "shift": 9,
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": true
+      }
+    },
+    {
+      "id": 2,
+      "shift": 0,
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 2,
+      "shift": 1,
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": true
+      }
+    },
+    {
+      "id": 2,
+      "shift": 2,
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      }
+    },
+    {
+      "id": 2,
+      "shift": 3,
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 2,
+      "shift": 4,
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 2,
+      "shift": 5,
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 2,
+      "shift": 6,
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      }
+    },
+    {
+      "id": 2,
+      "shift": 7,
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 2,
+      "shift": 8,
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 2,
+      "shift": 9,
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": true
+      }
+    },
+    {
+      "id": 3,
+      "shift": 0,
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 3,
+      "shift": 1,
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": true
+      }
+    },
+    {
+      "id": 3,
+      "shift": 2,
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      }
+    },
+    {
+      "id": 3,
+      "shift": 3,
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 3,
+      "shift": 4,
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": true
+      }
+    },
+    {
+      "id": 3,
+      "shift": 5,
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 3,
+      "shift": 6,
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      }
+    },
+    {
+      "id": 3,
+      "shift": 7,
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 3,
+      "shift": 8,
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 3,
+      "shift": 9,
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 0,
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 1,
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 2,
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      }
+    },
+    {
+      "id": 4,
+      "shift": 3,
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 4,
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 5,
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 6,
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      }
+    },
+    {
+      "id": 4,
+      "shift": 7,
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 8,
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 4,
+      "shift": 9,
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": true
+      }
+    },
+    {
+      "id": 5,
+      "shift": 0,
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 1,
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 2,
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      }
+    },
+    {
+      "id": 5,
+      "shift": 3,
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 4,
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 5,
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 6,
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 7,
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 8,
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 5,
+      "shift": 9,
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 0,
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 1,
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 2,
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 3,
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 4,
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 5,
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": true
+      }
+    },
+    {
+      "id": 6,
+      "shift": 6,
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 7,
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 8,
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 6,
+      "shift": 9,
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 0,
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 1,
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 2,
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      }
+    },
+    {
+      "id": 7,
+      "shift": 3,
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 4,
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 5,
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 6,
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 7,
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": true
+      }
+    },
+    {
+      "id": 7,
+      "shift": 8,
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 7,
+      "shift": 9,
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 0,
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 1,
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 2,
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 3,
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 4,
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 5,
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 6,
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 7,
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 8,
+      "shift": 8,
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": true
+      }
+    },
+    {
+      "id": 8,
+      "shift": 9,
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 0,
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 1,
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 2,
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 3,
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 4,
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 5,
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 6,
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": true
+      }
+    },
+    {
+      "id": 9,
+      "shift": 7,
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 8,
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 9,
+      "shift": 9,
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 0,
+      "blank": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "B",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 1,
+      "full": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "C",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 2,
+      "blank": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      },
+      "full": {
+        "label": "B",
+        "tactic": "D",
+        "ok": true
+      }
+    },
+    {
+      "id": 10,
+      "shift": 3,
+      "full": {
+        "label": "B",
+        "tactic": "E",
+        "ok": true
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "E",
+        "ok": true
+      }
+    },
+    {
+      "id": 10,
+      "shift": 4,
+      "blank": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "F",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 5,
+      "full": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "G",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 6,
+      "blank": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "H",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 7,
+      "full": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "I",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 8,
+      "blank": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      },
+      "full": {
+        "label": "B",
+        "tactic": "J",
+        "ok": false
+      }
+    },
+    {
+      "id": 10,
+      "shift": 9,
+      "full": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      },
+      "blank": {
+        "label": "B",
+        "tactic": "A",
+        "ok": false
+      }
+    }
+  ],
+  "checks": {
+    "1-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "1-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext]"
+    },
+    "1-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "1-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\n⊢ 12 + 2 * 12 = 36\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "1-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "1-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.18 ?m.19\nhas type\n  ?m.18 * ?m.19 = ?m.19 * ?m.18\nbut is expected to have type\n  12 + 2 * 12 = 36\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "1-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "1-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h.symm`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "1-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "1-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "2-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u + 0 = u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "2-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext]"
+    },
+    "2-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "2-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nu : Nat\n⊢ u + 0 = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "2-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.9 ?m.10\nhas type\n  ?m.9 + ?m.10 = ?m.10 + ?m.9\nbut is expected to have type\n  u + 0 = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "2-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.9 ?m.10\nhas type\n  ?m.9 * ?m.10 = ?m.10 * ?m.9\nbut is expected to have type\n  u + 0 = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "2-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "2-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h.symm`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "2-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "2-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "3-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  0 + u = u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "3-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext]"
+    },
+    "3-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "3-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nu : Nat\n⊢ 0 + u = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "3-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "3-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.9 ?m.10\nhas type\n  ?m.9 * ?m.10 = ?m.10 * ?m.9\nbut is expected to have type\n  0 + u = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "3-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `constructor` failed: no applicable constructor found\n\nu : Nat\n⊢ 0 + u = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "3-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h.symm`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "3-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "3-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  0 + u\nis not definitionally equal to the right-hand side\n  u\n\nu : Nat\n⊢ 0 + u = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u + 2 * (v + 1) = u + 2 * v + 2\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "4-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nu v : Nat\n⊢ u + 2 * (v + 1) = u + 2 * v + 2\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.35 ?m.36\nhas type\n  ?m.35 + ?m.36 = ?m.36 + ?m.35\nbut is expected to have type\n  u + 2 * (v + 1) = u + 2 * v + 2\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.35 ?m.36\nhas type\n  ?m.35 * ?m.36 = ?m.36 * ?m.35\nbut is expected to have type\n  u + 2 * (v + 1) = u + 2 * v + 2\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "4-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h.symm`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "4-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "5-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u ≤ 32\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "5-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nu v : Nat\nh : u + 2 * v ≤ 32\n⊢ u ≤ 32\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.20 ?m.21\nhas type\n  ?m.20 + ?m.21 = ?m.21 + ?m.20\nbut is expected to have type\n  u ≤ 32\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.20 ?m.21\nhas type\n  ?m.20 * ?m.21 = ?m.21 * ?m.20\nbut is expected to have type\n  u ≤ 32\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:18: error: Tactic `assumption` failed\n\nu v : Nat\nh : u + 2 * v ≤ 32\n⊢ u.le 31\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:10: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Nat.le.symm`, so it is not possible to project the field `symm` from an expression\n  h\nof type `(u + 2 * v).le 32`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression\n  h\nhas type `(u + 2 * v).le 32` which is not a one-constructor inductive type.\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "5-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  u\nis not definitionally equal to the right-hand side\n  32\n\nu v : Nat\nh : u + 2 * v ≤ 32\n⊢ u ≤ 32\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  u * v = v * u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  b ≥ 0\n  a ≥ 0\n  a - b ≥ 1\nwhere\n a := ↑v * ↑u\n b := ↑u * ↑v\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nu v : Nat\n⊢ u * v = v * u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.11 ?m.12\nhas type\n  ?m.11 + ?m.12 = ?m.12 + ?m.11\nbut is expected to have type\n  u * v = v * u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "6-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `constructor` failed: no applicable constructor found\n\nu v : Nat\n⊢ u * v = v * u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h.symm`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.unknownIdentifier): Unknown identifier `h`\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "6-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  u * v\nis not definitionally equal to the right-hand side\n  v * u\n\nu v : Nat\n⊢ u * v = v * u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  v = u\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": true,
+      "message": "'receipt' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "7-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nu v : Nat\nh : u = v\n⊢ v = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.4 ?m.5\nhas type\n  ?m.4 + ?m.5 = ?m.5 + ?m.4\nbut is expected to have type\n  v = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.4 ?m.5\nhas type\n  ?m.4 * ?m.5 = ?m.5 * ?m.4\nbut is expected to have type\n  v = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `constructor` failed: no applicable constructor found\n\nu v : Nat\nh : u = v\n⊢ v = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "7-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error: Invalid projection: Projections extract constructor fields for one-constructor inductive types. The expression\n  h\nhas type `u = v` which has no fields.\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "7-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  v\nis not definitionally equal to the right-hand side\n  u\n\nu v : Nat\nh : u = v\n⊢ v = u\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  P\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n'receipt' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    },
+    "8-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nP Q : Prop\nh : P ∧ Q\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.2 ?m.3\nhas type\n  ?m.2 + ?m.3 = ?m.3 + ?m.2\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.2 ?m.3\nhas type\n  ?m.2 * ?m.3 = ?m.3 * ?m.2\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `constructor` failed: target is not an inductive datatype\n\nP Q : Prop\nh : P ∧ Q\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  And.symm h\nhas type\n  Q ∧ P\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "8-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "8-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: Expected the goal to be a binary relation\n\nHint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`\n\nP Q : Prop\nh : P ∧ Q\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  P ∧ Q\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: omega could not prove the goal:\nNo usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.\n'receipt' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    },
+    "9-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `assumption` failed\n\nP Q : Prop\nh : P\nk : Q\n⊢ P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.2 ?m.3\nhas type\n  ?m.2 + ?m.3 = ?m.3 + ?m.2\nbut is expected to have type\n  P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.2 ?m.3\nhas type\n  ?m.2 * ?m.3 = ?m.3 * ?m.2\nbut is expected to have type\n  P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": true,
+      "message": "'receipt' does not depend on any axioms"
+    },
+    "9-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression\n  h\nhas type `P` which does not have the necessary form.\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression\n  h\nhas type `P` which does not have the necessary form.\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "9-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: The left-hand side\n  P\nis not definitionally equal to the right-hand side\n  Q\n\nP Q : Prop\nh : P\nk : Q\n⊢ P ∧ Q\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-B": {
+      "option": "B",
+      "tactic": "decide",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Expected type must not contain free variables\n  P\n\nHint: Use the `+revert` option to automatically clean up and revert free variables\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-C": {
+      "option": "C",
+      "tactic": "simp",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: `simp` made no progress\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-D": {
+      "option": "D",
+      "tactic": "omega",
+      "accepted": true,
+      "message": "Receipt.lean:1:19: warning: Variable name `Q` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _Q\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n'receipt' does not depend on any axioms"
+    },
+    "10-E": {
+      "option": "E",
+      "tactic": "assumption",
+      "accepted": true,
+      "message": "Receipt.lean:1:19: warning: Variable name `Q` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _Q\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n'receipt' does not depend on any axioms"
+    },
+    "10-F": {
+      "option": "F",
+      "tactic": "exact Nat.add_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.add_comm ?m.2 ?m.3\nhas type\n  ?m.2 + ?m.3 = ?m.3 + ?m.2\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-G": {
+      "option": "G",
+      "tactic": "exact Nat.mul_comm _ _",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Type mismatch\n  Nat.mul_comm ?m.2 ?m.3\nhas type\n  ?m.2 * ?m.3 = ?m.3 * ?m.2\nbut is expected to have type\n  P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-H": {
+      "option": "H",
+      "tactic": "constructor <;> assumption",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `constructor` failed: target is not an inductive datatype\n\nP Q : Prop\nh : P\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-I": {
+      "option": "I",
+      "tactic": "exact h.symm",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression\n  h\nhas type `P` which does not have the necessary form.\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-J": {
+      "option": "J",
+      "tactic": "exact h.1",
+      "accepted": false,
+      "message": "Receipt.lean:2:8: error: Invalid projection: Projection operates on types of the form `C ...` where C is a constant. The expression\n  h\nhas type `P` which does not have the necessary form.\n'receipt' depends on axioms: [sorryAx]"
+    },
+    "10-A": {
+      "option": "A",
+      "tactic": "rfl",
+      "accepted": false,
+      "message": "Receipt.lean:2:2: error: Tactic `rfl` failed: Expected the goal to be a binary relation\n\nHint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`\n\nP Q : Prop\nh : P\n⊢ P\n'receipt' depends on axioms: [sorryAx]"
+    }
+  }
+}

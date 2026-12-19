@@ -166,42 +166,46 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - AI 辅助芯片设计与系统优化
 
 ## 14.7 架构与训练的新方向 {pace=12}
-> goal: 跟踪架构、优化器、训练范式的新思路，培养对「什么可能成为下一个标配」的判断。
-> lab: 选择一个新方法（如 Muon、MLA、NSA、Looped Transformer），在 100M 规模上复现并做与基线的对比消融，写一页实验报告。
-### 架构
+> goal: 比较同样计算深度下参数共享的代价。用逐卡预测分辨模型结构、更新方法和反馈信号分别改变了什么。
+> lab: 在约一亿参数的基线上比较十四层与七层复用。再用三个初值比较选类别和报数取整，逐卡复算命中和绝对误差，写一页实验报告。
+> verified: 2026-12-20
+> src: [DeepSeekMoE](https://arxiv.org/abs/2401.06066) · [2026 年的一组预训练实验](https://arxiv.org/abs/2609.08690) · [差分注意力](https://arxiv.org/abs/2410.05258) · [门控注意力](https://arxiv.org/abs/2505.06708) · [多 token 预测](https://arxiv.org/abs/2404.19737) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437) · [Hyper-Connections](https://arxiv.org/abs/2409.19606) · [mHC](https://arxiv.org/abs/2512.24880) · [xHC](https://arxiv.org/abs/2607.14530) · [Universal Transformer](https://arxiv.org/abs/1807.03819) · [Mixture-of-Recursions](https://arxiv.org/abs/2507.10524) · [Attractor Models](https://arxiv.org/abs/2605.12466) · [Byte Latent Transformer](https://arxiv.org/abs/2412.09871) · [大概念模型 LCM](https://arxiv.org/abs/2412.08821) · [RETRO](https://arxiv.org/abs/2112.04426) · [Memory Layers](https://arxiv.org/abs/2412.09764) · [Mixture-of-Depths](https://arxiv.org/abs/2404.02258) · [BitNet b1.58](https://arxiv.org/abs/2402.17764) · [2B4T 技术报告](https://arxiv.org/abs/2504.12285) · [Muon](https://arxiv.org/abs/2502.16982) · [Shampoo](https://arxiv.org/abs/1802.09568) · [SOAP](https://arxiv.org/abs/2409.11321) · [PSGD](https://arxiv.org/abs/1512.04202) · [MiniCPM](https://arxiv.org/abs/2404.06395) · [对 WSD 的分析](https://arxiv.org/abs/2410.05192) · [Schedule-Free](https://arxiv.org/abs/2405.15682) · [AdamW](https://arxiv.org/abs/1711.05101) · [DoReMi](https://arxiv.org/abs/2305.10429) · [2026 年的 OP-Mix](https://arxiv.org/abs/2605.15220) · [临界批量研究](https://arxiv.org/abs/1812.06162) · [2026 年的 NVFP4 对照](https://arxiv.org/abs/2610.24343) · [DiLoCo](https://arxiv.org/abs/2311.08105) · [Decoupled DiLoCo](https://arxiv.org/abs/2604.21428) · [FedAvg](https://arxiv.org/abs/1602.05629) · [开放协作训练](https://arxiv.org/abs/2106.10207) · [2026 年的 IsoCompute Playbook](https://arxiv.org/abs/2603.12151) · [SETA](https://arxiv.org/abs/2607.10891) · [非零和谈判实验](https://arxiv.org/abs/2406.18872) · [SPIN](https://arxiv.org/abs/2401.01335) · [DeepSeek-R1 报告](https://arxiv.org/abs/2501.12948) · [关于系统性验证错误的实验](https://arxiv.org/abs/2605.02909) · [Constitutional AI](https://arxiv.org/abs/2212.08073) · [2026 年的经验回放研究](https://arxiv.org/abs/2604.08706) · [TRACE](https://arxiv.org/abs/2607.13988)
+### 同一叠七层读两遍，能学会双倍积分吗
 - 稀疏化的新路线：超稀疏 MoE 与细粒度专家 ~12
 - 注意力替代与增强：差分注意力、门控注意力 ~15
 - 多 token 预测与 MTP 模块 ~12
 - Hyper-connections / mHC：改进残差连接 ~15
-- 层共享与递归：Universal Transformer、Mixture-of-Recursions ~12
-- Byte Latent Transformer：动态 patch 的无 tokenizer 模型 ~15
+- 层共享与递归：Universal Transformer、Mixture-of-Recursions 与一亿参数对照 ~12
+- Byte Latent Transformer 用动态字节块替代固定子词表 ~15
 - 大概念模型（LCM）：句子级建模
 - 模型自带的记忆与检索：RETRO、Memory Layers
 - 参数化路由与动态深度：Mixture-of-Depths
-- 原生稀疏 / 低比特架构：BitNet b1.58 ~12
-### 训练与优化
-- Muon 优化器与谱范数思想（已成为 2026 主流，详见 6.10） ~20
-- Shampoo / SOAP / PSGD：二阶预条件 ~15
-- 学习率调度：WSD 与无调度（Schedule-Free）~12
+- BitNet b1.58 的三值权重、实际位宽与稀疏计算 ~12
+### 把总分报错两分和二十分，老师怎样改卷
+- Muon 的近似正交化与谱范数 ~20
+- Shampoo、SOAP 与 PSGD 的预条件如何利用梯度统计和曲率 ~15
+- 学习率调度：WSD 与 Schedule-Free ~12
 - 权重衰减与参数范数动态
-- 数据课程与在线数据选择
+- 数据课程与在线选择，用三个初值比较分类和回归
 - 小批量 / 大批量与 critical batch size 再探
 - FP8 / FP4 原生训练 ~12
 - 低通信分布式训练：DiLoCo、去中心化训练 ~15
 - 联邦 / 众筹训练的可行性
-### 后训练新思路
+### 柜台只回对错，六十四次试答怎样分
 - RL 的 scaling：算力与数据的配比 ~15
 - 环境扩展：大规模可验证环境与 RL gym ~15
 - 多智能体 RL 与自博弈
-- 从人类反馈到可验证反馈的转移
+- 人类反馈、可验证奖励与验证器的适用范围
 - 偏好、规则与宪法的混合监督
 - RL 的样本效率与 off-policy 改进
 - Agentic RL：长程、多轮、工具环境 ~15
 
 ## 14.8 研究方法与开放问题 {pace=10}
-> goal: 具备独立做研究的基本功：提出问题、设计实验、复现、写作与判断开放问题的价值。
-> lab: 选一个开放问题，写出 2 页研究提案：动机、假设、最小可验证实验、预期结果、失败判据。
-### 研究方法
+> goal: 把一条看似漂亮的成绩写成可反驳的假设，亲手设计对照，再把开放问题缩小到一次能做完的实验。
+> lab: 复查十道证明题的 200 次策略选择，辨认提示与位置的混淆。用一份两页研究提案预先写明新实验的动机、假设、预算和失败判据。
+> verified: 2026-12-20
+> src: [选择位置](https://arxiv.org/abs/2308.11483) · [评测稳健性](https://arxiv.org/abs/2309.03882) · [顺序敏感性](https://arxiv.org/abs/2608.11947) · [基准方差](https://arxiv.org/abs/2103.03098) · [复现实验清单](https://neurips.cc/public/guides/PaperChecklist) · [配对检验](https://aclanthology.org/P18-1128/) · [协作提案](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests) · [数据约束](https://arxiv.org/abs/2211.04325) · [保留原始数据](https://arxiv.org/abs/2404.01413) · [涌现能力](https://arxiv.org/abs/2206.07682) · [指标效应](https://arxiv.org/abs/2304.15004) · [黑白棋](https://arxiv.org/abs/2210.13382) · [后续检验](https://arxiv.org/abs/2503.04421) · [长任务](https://arxiv.org/abs/2503.14499) · [持续学习](https://arxiv.org/abs/2605.26097) · [可核查推理](https://arxiv.org/abs/2305.20050) · [稀疏表示](https://arxiv.org/abs/2606.06333) · [推理能耗](https://arxiv.org/abs/2509.20241) · [证明评分](https://arxiv.org/abs/2610.36767) · [开放定义](https://opensource.org/ai/open-source-ai-definition)
+### 它真的读题了吗
 - 如何提出好问题：从瓶颈、反例与未解释的现象出发 ~12
 - 小规模验证与外推风险
 - 实验设计：基线、消融、多种子与统计检验 ~12
@@ -211,7 +215,7 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 开源与协作：提交 PR、参与社区
 - 算力受限下的研究策略
 - 研究品味：判断可扩展性与简洁性
-### 开放问题
+### 怎样把开放问题缩到一张实验桌上
 - 缩放定律是否会触顶：数据墙与合成数据
 - 涌现与能力预测
 - 推理能力的本质：模式匹配 vs 算法执行

@@ -11,16 +11,16 @@
     <div class="eyebrow">{{ book.subtitle }}</div>
     <h1>{{ book.title }}</h1>
     <p class="edition">{{ site.author }} 著 <span>{{ book.edition }}</span></p>
-    <p class="volume-info"><span>全 {{ volumes|length }} 卷</span> · <span>{{ stats.chapters }} 章</span> · <span>{{ "{:,}".format(stats.points) }} 个知识点</span></p>
-    <p class="writing">初学从<a href="{{ first_read }}">四本书的选书题</a>开始，会算点积可直接读<a href="{{ base }}/book/8-3/s1/"> RLHF 六讲</a>。<br>已有 {{ stats.written }} 节正文，其余 {{ stats.sections - stats.written }} 节提供学习大纲。</p>
+    <p class="volume-info"><span>全 {{ volumes|length }} 卷</span> · <span>{{ stats.chapters }} 章</span> · <span>{{ stats.sections }} 节</span> · <span>{{ "{:,}".format(stats.points) }} 个知识点</span></p>
+    <p class="writing">第一次接触大模型，可以从<a href="{{ first_read }}">四本书的选书题</a>开始。<br>想知道人类偏好怎样改变模型回答，读<a href="{{ base }}/book/8-3/s1/"> RLHF 六讲</a>。{% if stats.written < stats.sections %}<br>已有 {{ stats.written }} 节正文，其余 {{ stats.sections - stats.written }} 节提供学习大纲。{% endif %}</p>
     <div class="cta">
       <a class="btn" id="start" href="{{ first_read }}">{{ icon('book') }}<span>开始阅读</span></a>
       <button type="button" class="btn btn-alt" data-rd-open="" id="open-book">{{ icon('expand',16) }}全屏阅读</button>
       <details class="pdfm pdfm-cta">
         <summary class="btn btn-alt">{{ icon('down',16) }}导出 PDF</summary>
         <div class="pdfm-menu">
-          <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>全书（含大纲）</a>
-          <a href="{{ base }}/book/pdf/?all=1&amp;w=1" target="_blank" rel="noopener">仅导出正文</a>
+          <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>全书 PDF</a>
+          <a href="{{ base }}/book/pdf/?choose=1" target="_blank" rel="noopener">按卷或章节导出</a>
         </div>
       </details>
     </div>
@@ -40,12 +40,12 @@
   <div class="list-head">
     <h2>全书目录</h2>
     <div class="book-controls" hidden>
-      <label>{{ icon('search',16) }}<input id="toc-search" type="search" placeholder="章号或标题" aria-label="按章号或标题查找"></label>
+      <label>{{ icon('search',16) }}<input id="toc-search" type="search" placeholder="章号或小节标题" aria-label="按章号或小节标题查找"></label>
       <select id="toc-part" aria-label="筛选部分">
         <option value="">全部部分</option>
         {% for part in parts %}<option value="part-{{ part.no }}">{{ part.no|roman }}　{{ part.title }}</option>{% endfor %}
       </select>
-      <button type="button" id="written-only" aria-pressed="false">仅看正文</button>
+      <button type="button" id="written-only" aria-pressed="false">展开小节</button>
     </div>
   </div>
   <nav class="volumes" aria-label="按卷浏览">
@@ -76,7 +76,7 @@
         <li data-chapter="{{ ch.slug }}" data-name="{{ ch.id }} {{ ch.title }}">
           <a href="{{ base }}/book/{{ ch.slug }}/">
             <span class="cn">{{ ch.id }}</span>
-            <span class="ct">{{ ch.title }}{% if ch.verified %}<sup class="tag-new">{{ ch.verified[:4] }}</sup>{% endif %}{% set w = ch.sections|selectattr('note')|list|length %}{% if w %}<sup class="tag-wr" title="已撰写 {{ w }}/{{ ch.sections|length }} 节正文">{{ w }} 节正文</sup>{% endif %}</span>
+            <span class="ct">{{ ch.title }}</span>
             <span class="lead-dots" aria-hidden="true"></span>
             <span class="pg">{{ ch.sections|length }} 节</span>
           </a>
@@ -89,7 +89,6 @@
     </div>
     {% endfor %}
   </div>
-  <footer class="toc-foot"><sup class="tag-new">2026</sup> 标注资料核对年份</footer>
 </section>
 {% endblock %}
 {% block scripts %}<script defer src="{{ base }}/static/js/catalogue.js"></script>{% endblock %}

@@ -1,0 +1,1150 @@
+{
+  "versions": {
+    "reportlab": "4.4.10",
+    "pypdfium2": "5.15.2",
+    "pdfplumber": "0.11.9",
+    "pdfminer.six": "20251230",
+    "Pillow": "13.0.0",
+    "rapidocr-onnxruntime": "1.4.4",
+    "opencv-python": "5.1.0.95",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.5"
+  },
+  "models": {
+    "ch_PP-OCRv4_det_infer.onnx": "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9",
+    "ch_PP-OCRv4_rec_infer.onnx": "48fc40f24f6d2a207a2b1091d3437eb3cc3eb6b676dc3ef9c37384005483683b",
+    "ch_ppocr_mobile_v2.0_cls_infer.onnx": "e47acedf663230f8863ff1ab0e64dd2d82b838fceb5957146dab185a89d6215c"
+  },
+  "rows": [
+    {
+      "id": "01-text",
+      "truth": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "text": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "whole": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "=12",
+        "code": "4827"
+      },
+      "regions": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "crops": [],
+      "ms": {
+        "text": 30.34,
+        "render": 21.72,
+        "whole_ocr": 2021.7,
+        "crop_ocr": 0.0
+      }
+    },
+    {
+      "id": "01-mixed",
+      "truth": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "text": {
+        "reference": "45",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "=12",
+        "code": "4827"
+      },
+      "regions": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "crops": [
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 5.87,
+        "render": 3.39,
+        "whole_ocr": 1977.24,
+        "crop_ocr": 73.79
+      }
+    },
+    {
+      "id": "01-scan",
+      "truth": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "=12",
+        "code": "4827"
+      },
+      "regions": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.7,
+        "render": 3.28,
+        "whole_ocr": 1977.26,
+        "crop_ocr": 84.55
+      }
+    },
+    {
+      "id": "01-small",
+      "truth": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "45",
+        "trial": "9",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "=12",
+        "code": "4827"
+      },
+      "regions": {
+        "reference": "45",
+        "trial": "",
+        "distance": "108",
+        "unit": "cm",
+        "numerator": "72",
+        "denominator": "6",
+        "speed": "12",
+        "code": "4827"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.81,
+        "render": 2.45,
+        "whole_ocr": 1929.37,
+        "crop_ocr": 85.12
+      }
+    },
+    {
+      "id": "02-text",
+      "truth": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "text": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "whole": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "=15",
+        "code": "5718"
+      },
+      "regions": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "crops": [],
+      "ms": {
+        "text": 9.16,
+        "render": 4.09,
+        "whole_ocr": 1983.45,
+        "crop_ocr": 0.0
+      }
+    },
+    {
+      "id": "02-mixed",
+      "truth": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "text": {
+        "reference": "72",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "=15",
+        "code": "5718"
+      },
+      "regions": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "",
+        "speed": "15",
+        "code": "5718"
+      },
+      "crops": [
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 6.96,
+        "render": 3.88,
+        "whole_ocr": 1975.42,
+        "crop_ocr": 72.56
+      }
+    },
+    {
+      "id": "02-scan",
+      "truth": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "=15",
+        "code": "5718"
+      },
+      "regions": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "",
+        "speed": "15",
+        "code": "5718"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.76,
+        "render": 3.72,
+        "whole_ocr": 1960.3,
+        "crop_ocr": 83.85
+      }
+    },
+    {
+      "id": "02-small",
+      "truth": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "=15",
+        "code": "5718"
+      },
+      "regions": {
+        "reference": "72",
+        "trial": "12",
+        "distance": "180",
+        "unit": "mm",
+        "numerator": "120",
+        "denominator": "8",
+        "speed": "15",
+        "code": "5718"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.76,
+        "render": 2.89,
+        "whole_ocr": 1904.22,
+        "crop_ocr": 86.64
+      }
+    },
+    {
+      "id": "03-text",
+      "truth": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "text": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "whole": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "=16",
+        "code": "6384"
+      },
+      "regions": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "crops": [],
+      "ms": {
+        "text": 8.61,
+        "render": 3.48,
+        "whole_ocr": 1964.97,
+        "crop_ocr": 0.0
+      }
+    },
+    {
+      "id": "03-mixed",
+      "truth": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "text": {
+        "reference": "54",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "=16",
+        "code": "6384"
+      },
+      "regions": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "crops": [
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 5.75,
+        "render": 3.28,
+        "whole_ocr": 1942.95,
+        "crop_ocr": 72.15
+      }
+    },
+    {
+      "id": "03-scan",
+      "truth": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "=16",
+        "code": "6384"
+      },
+      "regions": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.75,
+        "render": 3.24,
+        "whole_ocr": 1940.44,
+        "crop_ocr": 83.42
+      }
+    },
+    {
+      "id": "03-small",
+      "truth": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "=16",
+        "code": "6384"
+      },
+      "regions": {
+        "reference": "54",
+        "trial": "6",
+        "distance": "96",
+        "unit": "cm",
+        "numerator": "64",
+        "denominator": "4",
+        "speed": "16",
+        "code": "6384"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.69,
+        "render": 2.29,
+        "whole_ocr": 1887.65,
+        "crop_ocr": 77.97
+      }
+    },
+    {
+      "id": "04-text",
+      "truth": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "text": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "whole": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "=14",
+        "code": "8042"
+      },
+      "regions": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "crops": [],
+      "ms": {
+        "text": 7.92,
+        "render": 3.24,
+        "whole_ocr": 1815.12,
+        "crop_ocr": 0.0
+      }
+    },
+    {
+      "id": "04-mixed",
+      "truth": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "text": {
+        "reference": "39",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "=14",
+        "code": "8042"
+      },
+      "regions": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "時8042"
+      },
+      "crops": [
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 5.52,
+        "render": 3.28,
+        "whole_ocr": 1819.8,
+        "crop_ocr": 69.03
+      }
+    },
+    {
+      "id": "04-scan",
+      "truth": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "=14",
+        "code": "8042"
+      },
+      "regions": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "時8042"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.75,
+        "render": 3.45,
+        "whole_ocr": 1828.65,
+        "crop_ocr": 79.54
+      }
+    },
+    {
+      "id": "04-small",
+      "truth": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "=14",
+        "code": "8042"
+      },
+      "regions": {
+        "reference": "39",
+        "trial": "15",
+        "distance": "210",
+        "unit": "mm",
+        "numerator": "140",
+        "denominator": "10",
+        "speed": "14",
+        "code": "8042"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.64,
+        "render": 2.43,
+        "whole_ocr": 1820.86,
+        "crop_ocr": 87.01
+      }
+    },
+    {
+      "id": "05-text",
+      "truth": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "text": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "whole": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "=17",
+        "code": "2596"
+      },
+      "regions": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "crops": [],
+      "ms": {
+        "text": 7.9,
+        "render": 3.0,
+        "whole_ocr": 1820.84,
+        "crop_ocr": 0.0
+      }
+    },
+    {
+      "id": "05-mixed",
+      "truth": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "text": {
+        "reference": "66",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "=17",
+        "code": "2596"
+      },
+      "regions": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "crops": [
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 4.97,
+        "render": 3.1,
+        "whole_ocr": 1809.85,
+        "crop_ocr": 70.87
+      }
+    },
+    {
+      "id": "05-scan",
+      "truth": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "=17",
+        "code": "2596"
+      },
+      "regions": {
+        "reference": "6",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.69,
+        "render": 3.07,
+        "whole_ocr": 1889.16,
+        "crop_ocr": 81.83
+      }
+    },
+    {
+      "id": "05-small",
+      "truth": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "text": {
+        "reference": "",
+        "trial": "",
+        "distance": "",
+        "unit": "",
+        "numerator": "",
+        "denominator": "",
+        "speed": "",
+        "code": ""
+      },
+      "whole": {
+        "reference": "66",
+        "trial": "9",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "=17",
+        "code": "2596"
+      },
+      "regions": {
+        "reference": "66",
+        "trial": "",
+        "distance": "153",
+        "unit": "cm",
+        "numerator": "102",
+        "denominator": "6",
+        "speed": "17",
+        "code": "2596"
+      },
+      "crops": [
+        "reference",
+        "trial",
+        "distance",
+        "unit",
+        "numerator",
+        "denominator",
+        "speed",
+        "code"
+      ],
+      "ms": {
+        "text": 0.62,
+        "render": 2.15,
+        "whole_ocr": 1774.47,
+        "crop_ocr": 78.18
+      }
+    }
+  ]
+}

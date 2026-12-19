@@ -1,0 +1,222 @@
+{
+  "configs": {
+    "Qwen2.5-7B": {
+      "repo": "Qwen/Qwen2.5-7B",
+      "revision": "d149729398750b98c0af14eb82c78cfe92750796",
+      "sha256": "267ce68584c5f24c3b267d934db2de68dd21d1ca677fb78ed809eb60067f7642",
+      "source": "https://huggingface.co/Qwen/Qwen2.5-7B",
+      "advertised_b": 7.61,
+      "active_b": null
+    },
+    "DeepSeek-V3": {
+      "repo": "deepseek-ai/DeepSeek-V3",
+      "revision": "e815299b0bcbac849fa540c768ef21845365c9eb",
+      "sha256": "cbf0b95dc614de208a109bb5fd4e7eed11385e9c68411d2c17db5319443035d9",
+      "source": "https://arxiv.org/abs/2412.19437",
+      "advertised_b": 671,
+      "active_b": 37
+    },
+    "DeepSeek-V4-Flash": {
+      "repo": "deepseek-ai/DeepSeek-V4-Flash",
+      "revision": "60d8d70770c6776ff598c94bb586a859a38244f1",
+      "sha256": "b628e63398a645abc711d92207f8737dd8140f7a4ef1e0a5b3616019e0ddd818",
+      "source": "https://arxiv.org/abs/2606.19348",
+      "advertised_b": 284,
+      "active_b": 13
+    },
+    "Qwen3.8-2.4T-A95B": {
+      "repo": "Qwen/Qwen3.8-2.4T-A95B",
+      "revision": "4f885e51d6bbfee5866446d56d3f96f336c39723",
+      "sha256": "4e3819548967e319ab435d044a3a331dbe3b078590ce822e9d74b79430533987",
+      "source": "https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B",
+      "advertised_b": 2400,
+      "active_b": 95
+    },
+    "gemma-4-31B-it": {
+      "repo": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "sha256": "e967dd38bc5cfd38bd09a995a7bf4a754075df2b46aba68f7fbb5a791e6d8dd1",
+      "source": "https://huggingface.co/google/gemma-4-31B-it",
+      "advertised_b": 31,
+      "active_b": null
+    }
+  },
+  "rows": {
+    "131072": {
+      "Qwen2.5-7B": {
+        "layers": 28,
+        "width": 3584,
+        "query_heads": 28,
+        "kv_heads": 4,
+        "experts": null,
+        "picked": null,
+        "limit": 131072,
+        "inside": true,
+        "parts": {
+          "kv": 7516192768
+        },
+        "bytes": 7516192768,
+        "active_ffn_flops": 11406409728,
+        "attention_pair_flops": 52613349376
+      },
+      "DeepSeek-V3": {
+        "layers": 61,
+        "width": 7168,
+        "query_heads": 128,
+        "kv_heads": 128,
+        "experts": 256,
+        "picked": 8,
+        "limit": 163840,
+        "inside": true,
+        "parts": {
+          "latent": 9210691584
+        },
+        "bytes": 9210691584,
+        "active_ffn_flops": 48356130816,
+        "attention_pair_flops": 654982512640
+      },
+      "DeepSeek-V4-Flash": {
+        "layers": 43,
+        "width": 4096,
+        "query_heads": 64,
+        "kv_heads": 1,
+        "experts": 256,
+        "picked": 6,
+        "limit": 1048576,
+        "inside": true,
+        "parts": {
+          "window": 3170304,
+          "csa": 396361728,
+          "hca": 11796480,
+          "index": 44040192
+        },
+        "bytes": 455368704,
+        "active_ffn_flops": 15149826048,
+        "attention_pair_flops": 4815060992
+      },
+      "Qwen3.8-2.4T-A95B": {
+        "layers": 92,
+        "width": 8192,
+        "query_heads": 64,
+        "kv_heads": 4,
+        "experts": 512,
+        "picked": 10,
+        "limit": 262144,
+        "inside": true,
+        "parts": {
+          "full": 12348030976,
+          "matrix": 578813952,
+          "conv": 8478720
+        },
+        "bytes": 12935323648,
+        "active_ffn_flops": 101871255552,
+        "attention_pair_flops": 197568495616
+      },
+      "gemma-4-31B-it": {
+        "layers": 60,
+        "width": 5376,
+        "query_heads": 32,
+        "kv_heads": 16,
+        "experts": null,
+        "picked": null,
+        "limit": 262144,
+        "inside": true,
+        "parts": {
+          "full": 10737418240,
+          "local": 838860800
+        },
+        "bytes": 11576279040,
+        "active_ffn_flops": 41617981440,
+        "attention_pair_flops": 87577067520
+      }
+    },
+    "1048576": {
+      "Qwen2.5-7B": {
+        "layers": 28,
+        "width": 3584,
+        "query_heads": 28,
+        "kv_heads": 4,
+        "experts": null,
+        "picked": null,
+        "limit": 131072,
+        "inside": false,
+        "parts": {
+          "kv": 60129542144
+        },
+        "bytes": 60129542144,
+        "active_ffn_flops": 11406409728,
+        "attention_pair_flops": 420906795008
+      },
+      "DeepSeek-V3": {
+        "layers": 61,
+        "width": 7168,
+        "query_heads": 128,
+        "kv_heads": 128,
+        "experts": 256,
+        "picked": 8,
+        "limit": 163840,
+        "inside": false,
+        "parts": {
+          "latent": 73685532672
+        },
+        "bytes": 73685532672,
+        "active_ffn_flops": 48356130816,
+        "attention_pair_flops": 5239860101120
+      },
+      "DeepSeek-V4-Flash": {
+        "layers": 43,
+        "width": 4096,
+        "query_heads": 64,
+        "kv_heads": 1,
+        "experts": 256,
+        "picked": 6,
+        "limit": 1048576,
+        "inside": true,
+        "parts": {
+          "window": 3170304,
+          "csa": 3170893824,
+          "hca": 94371840,
+          "index": 352321536
+        },
+        "bytes": 3620757504,
+        "active_ffn_flops": 15149826048,
+        "attention_pair_flops": 23605542912
+      },
+      "Qwen3.8-2.4T-A95B": {
+        "layers": 92,
+        "width": 8192,
+        "query_heads": 64,
+        "kv_heads": 4,
+        "experts": 512,
+        "picked": 10,
+        "limit": 262144,
+        "inside": false,
+        "parts": {
+          "full": 98784247808,
+          "matrix": 578813952,
+          "conv": 8478720
+        },
+        "bytes": 99371540480,
+        "active_ffn_flops": 101871255552,
+        "attention_pair_flops": 1580547964928
+      },
+      "gemma-4-31B-it": {
+        "layers": 60,
+        "width": 5376,
+        "query_heads": 32,
+        "kv_heads": 16,
+        "experts": null,
+        "picked": null,
+        "limit": 262144,
+        "inside": false,
+        "parts": {
+          "full": 85899345920,
+          "local": 838860800
+        },
+        "bytes": 86738206720,
+        "active_ffn_flops": 41617981440,
+        "attention_pair_flops": 688872488960
+      }
+    }
+  }
+}

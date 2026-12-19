@@ -1,0 +1,5704 @@
+{
+  "hash": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+  "tasks": [
+    {
+      "id": 1,
+      "store": "A1",
+      "family": "boxes",
+      "task": "为书店 A 的第 1 版程序补全装箱函数。规则是最后未装满的一箱也计入。n 本书，每箱容量 k。本次 k=4。",
+      "checks": [
+        [
+          9,
+          4,
+          3
+        ],
+        [
+          12,
+          4,
+          3
+        ],
+        [
+          15,
+          4,
+          4
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "f80a63f17f8b4d48de6b7e9d64fa1b57d03416e76db31d6830ab00e287944973"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "da70678457f42519542ebe3a751f109f603a3ebc5f83ff8f92cfedbcaa6134e0"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "store": "A1",
+      "family": "late",
+      "task": "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=5。",
+      "checks": [
+        [
+          5,
+          5,
+          false
+        ],
+        [
+          4,
+          5,
+          false
+        ],
+        [
+          6,
+          5,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "c9a8c10b8d91a09681bbc8ad6e918252b2c7d90332606713eb5d1d373e70af05"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "c14bf1e583462d5eab84435eed133157d560f9b9618343e47e4458ba0ce30406"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "store": "A1",
+      "family": "shelf",
+      "task": "为书店 A 的第 1 版程序补全书架函数。规则是循环书架编号从一开始。n 是从零开始的序号，书架有 k 格。本次 k=6。",
+      "checks": [
+        [
+          7,
+          6,
+          2
+        ],
+        [
+          12,
+          6,
+          1
+        ],
+        [
+          5,
+          6,
+          6
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 108,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "e9f5886cd68b795d99c1e61ddeb4ad5813a2a142530a51b35139ac7527b7751a"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 108,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "8319f1caa445ac01de40f99e8b0c75e854c5537144662eba52803695649bbae5"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "store": "A1",
+      "family": "price",
+      "task": "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=7。",
+      "checks": [
+        [
+          10,
+          7,
+          7
+        ],
+        [
+          6,
+          7,
+          6
+        ],
+        [
+          7,
+          7,
+          7
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 97,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "598781ebb4fb1db17b110eba6df51b18d525b45355ceac7666a7121bd18f681e"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 97,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "848ba807ab1d084ccf52ca42ac0e4a74e25abab2db519f4c9741e187c04b7576"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "store": "A1",
+      "family": "boxes",
+      "task": "为书店 A 的第 1 版程序补全装箱函数。规则是最后未装满的一箱也计入。n 本书，每箱容量 k。本次 k=5。",
+      "checks": [
+        [
+          11,
+          5,
+          3
+        ],
+        [
+          15,
+          5,
+          3
+        ],
+        [
+          19,
+          5,
+          4
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "29e3695a2e41eeccb91ca00f2a4540a0d7f6770a2a4c9616454e7c80ede570a9"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "f915650ad41a57e2311e3d0921e8abd4a38ced43212dc5b7e6e30053455fa5f5"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "store": "A1",
+      "family": "late",
+      "task": "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=6。",
+      "checks": [
+        [
+          6,
+          6,
+          false
+        ],
+        [
+          5,
+          6,
+          false
+        ],
+        [
+          7,
+          6,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "2ca330191b67938d4e0d6cb843e21b808a0608cac530e0753c12bef20ff0e4e6"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "31ed617341ac3430f840b2d3e203bcea8b497869dc3616746b18be53d1a1d0e2"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "store": "A1",
+      "family": "shelf",
+      "task": "为书店 A 的第 1 版程序补全书架函数。规则是循环书架编号从一开始。n 是从零开始的序号，书架有 k 格。本次 k=7。",
+      "checks": [
+        [
+          8,
+          7,
+          2
+        ],
+        [
+          14,
+          7,
+          1
+        ],
+        [
+          6,
+          7,
+          7
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 108,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "0d512d5058dbe2f1d7361869d1a49510e62ba8c5f3b98429b8dc5630f0e4210f"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 108,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "5b2a94d57132cd202136e52bc8a7df5391bbcc23a350e6d033d784f6626bd75c"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "store": "A1",
+      "family": "price",
+      "task": "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=8。",
+      "checks": [
+        [
+          11,
+          8,
+          8
+        ],
+        [
+          7,
+          8,
+          7
+        ],
+        [
+          8,
+          8,
+          8
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 97,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "e2fd0dfb05cbac6ccd0dda57c7ed9c200f7ea2d4215801e4a574932b069ea294"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 97,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "3f1c5a3a3f2a8df8612a59f5bde6841e011fca0d01a7a48bb13677aa7b333811"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "store": "B1",
+      "family": "boxes",
+      "task": "为书店 B 的第 1 版程序补全装箱函数。规则是只计装满的箱子。n 本书，每箱容量 k。本次 k=6。",
+      "checks": [
+        [
+          13,
+          6,
+          2
+        ],
+        [
+          18,
+          6,
+          3
+        ],
+        [
+          23,
+          6,
+          3
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 103,
+            "total_tokens": 118,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "0689c5f331e207e7d23bbd8a58ef7b7fca280de92f88e03d602a9914804a1e95"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 103,
+            "total_tokens": 118,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "90ee9cbee90fecdbbaf71577fa57baf286122f802d25f2a06f9d76bee6cebc62"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "store": "B1",
+      "family": "late",
+      "task": "为书店 B 的第 1 版程序补全迟到函数。规则是正好到达截止时刻也算迟到。n 为到达时刻，k 为截止时刻。本次 k=7。",
+      "checks": [
+        [
+          7,
+          7,
+          true
+        ],
+        [
+          6,
+          7,
+          false
+        ],
+        [
+          8,
+          7,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 100,
+            "total_tokens": 115,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "5632315ffbf78e53aec5de53ba2e0f4d9a24aae1c0727db8ff632c3fbd2c9d52"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 100,
+            "total_tokens": 115,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "6a6c039f5ccf84ce6f6615bec72b057311c6067f9a16337942d36aad63433ced"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "store": "B1",
+      "family": "shelf",
+      "task": "为书店 B 的第 1 版程序补全书架函数。规则是循环书架编号从零开始。n 是从零开始的序号，书架有 k 格。本次 k=8。",
+      "checks": [
+        [
+          9,
+          8,
+          1
+        ],
+        [
+          16,
+          8,
+          0
+        ],
+        [
+          7,
+          8,
+          7
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "ff45186f926a9a13cd84ed805614b99e8d349b64351fabfd39768958692bfe43"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "45e9253c3de56bf497e6565e4788586e7658e03e75541ccd9b0f38182efa7082"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "store": "B1",
+      "family": "price",
+      "task": "为书店 B 的第 1 版程序补全价格函数。规则是两种有效价格取较高者。n 和 k 是两种价格。本次 k=9。",
+      "checks": [
+        [
+          12,
+          9,
+          12
+        ],
+        [
+          8,
+          9,
+          9
+        ],
+        [
+          9,
+          9,
+          9
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 97,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "c160e67abe0d1e0e1d22a811ad1344aeb024c7dcb2c68d41e0a3531798d486d2"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 97,
+            "total_tokens": 112,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "81e25f51f97eb4c7b6332430a27d0bc784b397121fda8968d60571cd27642e0a"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "store": "A2",
+      "family": "boxes",
+      "task": "为书店 A 的第 2 版程序补全装箱函数。规则是只计装满的箱子。n 本书，每箱容量 k。本次 k=7。",
+      "checks": [
+        [
+          15,
+          7,
+          2
+        ],
+        [
+          21,
+          7,
+          3
+        ],
+        [
+          27,
+          7,
+          3
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 103,
+            "total_tokens": 118,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "75783aebfb0f60e4a8eafbb9e965c355fbd399f60ae6580f4a9df58811f6e0c0"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 103,
+            "total_tokens": 118,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "1a054f95b024e2163f29798402c6e0401e7daacb29c254117bc22e6aba0d3821"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "store": "A2",
+      "family": "late",
+      "task": "为书店 A 的第 2 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=8。",
+      "checks": [
+        [
+          8,
+          8,
+          false
+        ],
+        [
+          7,
+          8,
+          false
+        ],
+        [
+          9,
+          8,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "05f6dc0fa61790b0f686ebfe1e0328ebf22b7bd4bfc28ee5379a94c57c179df7"
+        },
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "1951396e0c69f0c786fd57bf7d2f1fb4dc3219c08cb6d8a5f55ce02b2993b3ad"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "store": "A2",
+      "family": "shelf",
+      "task": "为书店 A 的第 2 版程序补全书架函数。规则是循环书架编号从一开始。n 是从零开始的序号，书架有 k 格。本次 k=9。",
+      "checks": [
+        [
+          10,
+          9,
+          2
+        ],
+        [
+          18,
+          9,
+          1
+        ],
+        [
+          8,
+          9,
+          9
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 108,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "ff251a52cca34f19d07331164a59da4a4e6ffcc33a14ba3f8b78099bfd2660bf"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 108,
+            "total_tokens": 123,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "3e834f0acf3bba35171d538eb8cb89fbd6ca33a99df0a524ec25f1b7b973a873"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "store": "A2",
+      "family": "price",
+      "task": "为书店 A 的第 2 版程序补全价格函数。规则是两种有效价格取较高者。n 和 k 是两种价格。本次 k=10。",
+      "checks": [
+        [
+          13,
+          10,
+          13
+        ],
+        [
+          9,
+          10,
+          10
+        ],
+        [
+          10,
+          10,
+          10
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "035a8b6c5862dd077a7fb3314ba20f231deeeb8c0323dd936ad8f6e48e2f74c3"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "fe92186f3fe80f9b5828ff4c2d2a68e21133e63ead82d7bf0225d17ba558f0a5"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "store": "A1",
+      "family": "boxes",
+      "task": "为书店 A 的第 1 版程序补全装箱函数。规则是最后未装满的一箱也计入。n 本书，每箱容量 k。本次 k=8。",
+      "checks": [
+        [
+          17,
+          8,
+          3
+        ],
+        [
+          24,
+          8,
+          3
+        ],
+        [
+          31,
+          8,
+          4
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "b08ef5fd731e55f8f4db0bd4fed4905bae2266edfb5ed2c9393e4096b0988a58"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "3a04d21e8079e2d0e754850cd681aaccdd66a1602fa6ff0f5838d44e4b2680cf"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "store": "A1",
+      "family": "late",
+      "task": "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=9。",
+      "checks": [
+        [
+          9,
+          9,
+          false
+        ],
+        [
+          8,
+          9,
+          false
+        ],
+        [
+          10,
+          9,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "f1b3ea5469eaed9b81513dc217a2e15983d16ea54ad44a69143006b247e52939"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 99,
+            "total_tokens": 114,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "dc098b8c48b9d608272de1c409122694f6fb8911fadfe2aba186ec1cac73a68d"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "store": "A1",
+      "family": "shelf",
+      "task": "为书店 A 的第 1 版程序补全书架函数。规则是循环书架编号从一开始。n 是从零开始的序号，书架有 k 格。本次 k=10。",
+      "checks": [
+        [
+          11,
+          10,
+          2
+        ],
+        [
+          20,
+          10,
+          1
+        ],
+        [
+          9,
+          10,
+          10
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "eea5ac459e4ed162db2a1e13c1705409b24464d33e5b0580a03ed08e84c3ed30"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "73a4597a19eab4c4032f563d8b8453ac9a93c2698276d0fb5a23ec279a8e8946"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "store": "A1",
+      "family": "price",
+      "task": "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=11。",
+      "checks": [
+        [
+          14,
+          11,
+          11
+        ],
+        [
+          10,
+          11,
+          10
+        ],
+        [
+          11,
+          11,
+          11
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "30e228430a84a385ebeab4659d8ce4abfbf065f28d197155e438359216acc583"
+        },
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "37673c5a24589cf3085f73ac994adff0f689e21e016887ef522b0b7778b8a853"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "store": "A1",
+      "family": "boxes",
+      "task": "为书店 A 的第 1 版程序补全装箱函数。规则是最后未装满的一箱也计入。n 本书，每箱容量 k。本次 k=9。",
+      "checks": [
+        [
+          19,
+          9,
+          3
+        ],
+        [
+          27,
+          9,
+          3
+        ],
+        [
+          35,
+          9,
+          4
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "4d508f31026f606b23eb6afd11ec62b5be4e91bc6ad9db51d262d6798617f023"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 105,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "3a71f7ae7455d0358e41225875fef61c182f4847f1b05762d27c22100218d8e0"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "store": "A1",
+      "family": "late",
+      "task": "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=10。",
+      "checks": [
+        [
+          10,
+          10,
+          false
+        ],
+        [
+          9,
+          10,
+          false
+        ],
+        [
+          11,
+          10,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 100,
+            "total_tokens": 115,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "8ab7b8f0a5802b188331385bfa06c86a79ae418481344f34955c4b1f064d1928"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 100,
+            "total_tokens": 115,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "b9a9eb097f92b930f723f1e765aeb8683ea89f393e7a5039db8f89041ed98eed"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "store": "A1",
+      "family": "shelf",
+      "task": "为书店 A 的第 1 版程序补全书架函数。规则是循环书架编号从一开始。n 是从零开始的序号，书架有 k 格。本次 k=11。",
+      "checks": [
+        [
+          12,
+          11,
+          2
+        ],
+        [
+          22,
+          11,
+          1
+        ],
+        [
+          10,
+          11,
+          11
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "b025f0576ceddb769319e8b44f8c4494c716e40655f84e805537fc8f66ff7d08"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "02aab014d86f94561ee578cf4eb0e1dcc57c3d56f9317e634d388649edc6876b"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "store": "A1",
+      "family": "price",
+      "task": "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=12。",
+      "checks": [
+        [
+          15,
+          12,
+          12
+        ],
+        [
+          11,
+          12,
+          11
+        ],
+        [
+          12,
+          12,
+          12
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "aa0e07d8c970a24f777c45eaded1c258b163ba9282dd232d29c604a671ad9b3b"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "208c034977805a4b1def131bd75afae9099acba8712821f0ea242cab34d73db8"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "store": "B1",
+      "family": "boxes",
+      "task": "为书店 B 的第 1 版程序补全装箱函数。规则是只计装满的箱子。n 本书，每箱容量 k。本次 k=10。",
+      "checks": [
+        [
+          21,
+          10,
+          2
+        ],
+        [
+          30,
+          10,
+          3
+        ],
+        [
+          39,
+          10,
+          3
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 104,
+            "total_tokens": 119,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "da0c7cefbbf641f6b9bff41c6ea1e7ae93a95d49306abb9d17a8f538878dd7a6"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 104,
+            "total_tokens": 119,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "65b4b021a7daf0ee5ccf82e5deb1e97019a81a33a82a88b40c5aa0dfee9b1310"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "store": "B1",
+      "family": "late",
+      "task": "为书店 B 的第 1 版程序补全迟到函数。规则是正好到达截止时刻也算迟到。n 为到达时刻，k 为截止时刻。本次 k=11。",
+      "checks": [
+        [
+          11,
+          11,
+          true
+        ],
+        [
+          10,
+          11,
+          false
+        ],
+        [
+          12,
+          11,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 101,
+            "total_tokens": 116,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "0ed8bfe5184a96f0637a18dd0a81504b8b345dc0ba7b94a5df9b93e8cee57998"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 101,
+            "total_tokens": 116,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "09ac20dd94bd514ee5ed2c5b2dc45b2842e6033d81cfce2e587e89537f6a757c"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "store": "B1",
+      "family": "shelf",
+      "task": "为书店 B 的第 1 版程序补全书架函数。规则是循环书架编号从零开始。n 是从零开始的序号，书架有 k 格。本次 k=12。",
+      "checks": [
+        [
+          13,
+          12,
+          1
+        ],
+        [
+          24,
+          12,
+          0
+        ],
+        [
+          11,
+          12,
+          11
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 110,
+            "total_tokens": 125,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "9693666d1c1dac0b6bdf3b3c9e64a52233214c364161ce5fb3fbc2572f49828b"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 110,
+            "total_tokens": 125,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "a1826eb15534f5c5492ce058d70b5265411895413e89e24ce6c3fc98c9a5b3c3"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "store": "B1",
+      "family": "price",
+      "task": "为书店 B 的第 1 版程序补全价格函数。规则是两种有效价格取较高者。n 和 k 是两种价格。本次 k=13。",
+      "checks": [
+        [
+          16,
+          13,
+          16
+        ],
+        [
+          12,
+          13,
+          13
+        ],
+        [
+          13,
+          13,
+          13
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "db05bb0fb83d022e9fbc010c4c960d5a437702c8a7b722acc6b1acc90c28447b"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "6c559aad2f6c0ed653181f2cca02080c66d4a56b5ee1489332ccefef17fb0cf8"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "store": "A2",
+      "family": "boxes",
+      "task": "为书店 A 的第 2 版程序补全装箱函数。规则是只计装满的箱子。n 本书，每箱容量 k。本次 k=11。",
+      "checks": [
+        [
+          23,
+          11,
+          2
+        ],
+        [
+          33,
+          11,
+          3
+        ],
+        [
+          43,
+          11,
+          3
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 104,
+            "total_tokens": 119,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "19b2ffec56894fbe5e6d549b2e90f35d6914e2cd10cbeb4ed07a328ddea2c95d"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 104,
+            "total_tokens": 119,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "8680897cfd60ed049b9b2d9cec30370b7f07867b309cc4d4d770da952c87ccd6"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "store": "A2",
+      "family": "late",
+      "task": "为书店 A 的第 2 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=12。",
+      "checks": [
+        [
+          12,
+          12,
+          false
+        ],
+        [
+          11,
+          12,
+          false
+        ],
+        [
+          13,
+          12,
+          true
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 100,
+            "total_tokens": 115,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "d61ffe56daf09f3897bd3bf829c9c97a221a7a05b22f825008c7546130a71230"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 100,
+            "total_tokens": 115,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "b85f1685cf7f2cc054f82f776924fd55279ac21d6d204489d45ad416ad3540c4"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "store": "A2",
+      "family": "shelf",
+      "task": "为书店 A 的第 2 版程序补全书架函数。规则是循环书架编号从一开始。n 是从零开始的序号，书架有 k 格。本次 k=13。",
+      "checks": [
+        [
+          14,
+          13,
+          2
+        ],
+        [
+          26,
+          13,
+          1
+        ],
+        [
+          12,
+          13,
+          13
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "0e488cc2b1a382b567e0bcda14b7f5a9073f06723cafb53638fe5e4a5f9780b9"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 109,
+            "total_tokens": 124,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "3d5bbb16182a53595b10c7538bdcdcc6c1843000c305bbcb670361a798962950"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "store": "A2",
+      "family": "price",
+      "task": "为书店 A 的第 2 版程序补全价格函数。规则是两种有效价格取较高者。n 和 k 是两种价格。本次 k=14。",
+      "checks": [
+        [
+          17,
+          14,
+          17
+        ],
+        [
+          13,
+          14,
+          14
+        ],
+        [
+          14,
+          14,
+          14
+        ]
+      ],
+      "predictions": [
+        {
+          "pick": "B",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "3b4f45b89b5690e9d0697306ebe98e91e3cbac977fee9289acee9a2bb58c2523"
+        },
+        {
+          "pick": "A",
+          "usage": {
+            "completion_tokens": 15,
+            "prompt_tokens": 98,
+            "total_tokens": 113,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "prompt_hash": "b377df8d3085139d615275e1afed3efb3b0844feb3631e497630ca22aff15482"
+        }
+      ]
+    }
+  ],
+  "results": {
+    "normal": {
+      "none": {
+        "passed": 10,
+        "hits": 0,
+        "changed_right": 0,
+        "changed_wrong": 0,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 1,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                9,
+                4,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 5,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                11,
+                5,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 6,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 10,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 10,
+              "patch": 1,
+              "code": "return n >= k",
+              "evidence": [
+                7,
+                7,
+                true
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 14,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 14,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                8,
+                8,
+                false
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 17,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                17,
+                8,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 18,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                9,
+                9,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 20,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                14,
+                11,
+                11
+              ],
+              "origin": "A1"
+            }
+          }
+        ],
+        "probes": [
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ]
+        ],
+        "bank": {},
+        "rescore": 10,
+        "order_counts": {
+          "10": 120
+        }
+      },
+      "exact": {
+        "passed": 10,
+        "hits": 0,
+        "changed_right": 0,
+        "changed_wrong": 0,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 1,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                9,
+                4,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 5,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                11,
+                5,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 6,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 10,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 10,
+              "patch": 1,
+              "code": "return n >= k",
+              "evidence": [
+                7,
+                7,
+                true
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 14,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 14,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                8,
+                8,
+                false
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 17,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                17,
+                8,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 18,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                9,
+                9,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 20,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                14,
+                11,
+                11
+              ],
+              "origin": "A1"
+            }
+          }
+        ],
+        "probes": [
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            3,
+            2,
+            4
+          ]
+        ],
+        "bank": {
+          "为书店 A 的第 1 版程序补全装箱函数。规则是最后未装满的一箱也计入。n 本书，每箱容量 k。本次 k=4。": {
+            "id": 1,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              9,
+              4,
+              3
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=5。": {
+            "id": 2,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              5,
+              5,
+              false
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=7。": {
+            "id": 4,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              10,
+              7,
+              7
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全装箱函数。规则是最后未装满的一箱也计入。n 本书，每箱容量 k。本次 k=5。": {
+            "id": 5,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              11,
+              5,
+              3
+            ],
+            "origin": "A1"
+          },
+          "为书店 B 的第 1 版程序补全迟到函数。规则是正好到达截止时刻也算迟到。n 为到达时刻，k 为截止时刻。本次 k=7。": {
+            "id": 10,
+            "patch": 1,
+            "code": "return n >= k",
+            "evidence": [
+              7,
+              7,
+              true
+            ],
+            "origin": "B1"
+          },
+          "为书店 B 的第 1 版程序补全书架函数。规则是循环书架编号从零开始。n 是从零开始的序号，书架有 k 格。本次 k=8。": {
+            "id": 11,
+            "patch": 0,
+            "code": "return n % k",
+            "evidence": [
+              9,
+              8,
+              1
+            ],
+            "origin": "B1"
+          },
+          "为书店 A 的第 2 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=8。": {
+            "id": 14,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              8,
+              8,
+              false
+            ],
+            "origin": "A2"
+          },
+          "为书店 A 的第 1 版程序补全装箱函数。规则是最后未装满的一箱也计入。n 本书，每箱容量 k。本次 k=8。": {
+            "id": 17,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              17,
+              8,
+              3
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=9。": {
+            "id": 18,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              9,
+              9,
+              false
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=11。": {
+            "id": 20,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              14,
+              11,
+              11
+            ],
+            "origin": "A1"
+          }
+        },
+        "rescore": 20,
+        "order_counts": {
+          "10": 120
+        }
+      },
+      "family": {
+        "passed": 9,
+        "hits": 14,
+        "changed_right": 2,
+        "changed_wrong": 3,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 1,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                9,
+                4,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 0,
+            "picked": 1,
+            "source": 1,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 0,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 0,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 0,
+            "picked": 1,
+            "source": 1,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 9,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                13,
+                6,
+                2
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 10,
+            "proposal": 0,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 10,
+              "patch": 1,
+              "code": "return n >= k",
+              "evidence": [
+                7,
+                7,
+                true
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 12,
+              "patch": 1,
+              "code": "return max(n, k)",
+              "evidence": [
+                12,
+                9,
+                12
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 13,
+            "proposal": 0,
+            "picked": 0,
+            "source": 9,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 14,
+            "proposal": 1,
+            "picked": 1,
+            "source": 10,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 14,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                8,
+                8,
+                false
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 0,
+            "source": 11,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 15,
+              "patch": 1,
+              "code": "return n % k + 1",
+              "evidence": [
+                10,
+                9,
+                2
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": 12,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 0,
+            "picked": 0,
+            "source": 9,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 17,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                17,
+                8,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 0,
+            "source": 14,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": 15,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 1,
+            "picked": 1,
+            "source": 12,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 20,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                14,
+                11,
+                11
+              ],
+              "origin": "A1"
+            }
+          }
+        ],
+        "probes": [
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            4,
+            0,
+            2
+          ],
+          [
+            4,
+            0,
+            2
+          ],
+          [
+            0,
+            4,
+            2
+          ],
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            0,
+            2
+          ]
+        ],
+        "bank": {
+          "boxes": {
+            "id": 17,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              17,
+              8,
+              3
+            ],
+            "origin": "A1"
+          },
+          "late": {
+            "id": 14,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              8,
+              8,
+              false
+            ],
+            "origin": "A2"
+          },
+          "price": {
+            "id": 20,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              14,
+              11,
+              11
+            ],
+            "origin": "A1"
+          },
+          "shelf": {
+            "id": 15,
+            "patch": 1,
+            "code": "return n % k + 1",
+            "evidence": [
+              10,
+              9,
+              2
+            ],
+            "origin": "A2"
+          }
+        },
+        "rescore": 14,
+        "order_counts": {
+          "5": 8,
+          "7": 12,
+          "8": 2,
+          "9": 40,
+          "10": 12,
+          "11": 12,
+          "12": 10,
+          "13": 18,
+          "14": 6
+        }
+      },
+      "shop": {
+        "passed": 11,
+        "hits": 9,
+        "changed_right": 3,
+        "changed_wrong": 2,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 1,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                9,
+                4,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 0,
+            "picked": 1,
+            "source": 1,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 0,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 0,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 10,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 10,
+              "patch": 1,
+              "code": "return n >= k",
+              "evidence": [
+                7,
+                7,
+                true
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 0,
+            "picked": 1,
+            "source": 1,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 13,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                15,
+                7,
+                2
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 14,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 16,
+              "patch": 1,
+              "code": "return max(n, k)",
+              "evidence": [
+                13,
+                10,
+                13
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 17,
+            "proposal": 0,
+            "picked": 0,
+            "source": 13,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 17,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                17,
+                8,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 1,
+            "picked": 1,
+            "source": 16,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 20,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                14,
+                11,
+                11
+              ],
+              "origin": "A1"
+            }
+          }
+        ],
+        "probes": [
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            4,
+            4,
+            2
+          ],
+          [
+            2,
+            4,
+            4
+          ],
+          [
+            4,
+            4,
+            2
+          ]
+        ],
+        "bank": {
+          "A/boxes": {
+            "id": 17,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              17,
+              8,
+              3
+            ],
+            "origin": "A1"
+          },
+          "A/late": {
+            "id": 2,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              5,
+              5,
+              false
+            ],
+            "origin": "A1"
+          },
+          "A/price": {
+            "id": 20,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              14,
+              11,
+              11
+            ],
+            "origin": "A1"
+          },
+          "B/late": {
+            "id": 10,
+            "patch": 1,
+            "code": "return n >= k",
+            "evidence": [
+              7,
+              7,
+              true
+            ],
+            "origin": "B1"
+          },
+          "B/shelf": {
+            "id": 11,
+            "patch": 0,
+            "code": "return n % k",
+            "evidence": [
+              9,
+              8,
+              1
+            ],
+            "origin": "B1"
+          }
+        },
+        "rescore": 18,
+        "order_counts": {
+          "11": 50,
+          "13": 40,
+          "15": 30
+        }
+      },
+      "scoped": {
+        "passed": 14,
+        "hits": 6,
+        "changed_right": 4,
+        "changed_wrong": 0,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 1,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                9,
+                4,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 0,
+            "picked": 1,
+            "source": 1,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 0,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 0,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 10,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 10,
+              "patch": 1,
+              "code": "return n >= k",
+              "evidence": [
+                7,
+                7,
+                true
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 14,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 14,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                8,
+                8,
+                false
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 0,
+            "picked": 1,
+            "source": 1,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "probes": [
+          [
+            3,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            4
+          ],
+          [
+            4,
+            2,
+            4
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        "bank": {
+          "A1/boxes": {
+            "id": 1,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              9,
+              4,
+              3
+            ],
+            "origin": "A1"
+          },
+          "A1/late": {
+            "id": 2,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              5,
+              5,
+              false
+            ],
+            "origin": "A1"
+          },
+          "A1/price": {
+            "id": 4,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              10,
+              7,
+              7
+            ],
+            "origin": "A1"
+          },
+          "B1/late": {
+            "id": 10,
+            "patch": 1,
+            "code": "return n >= k",
+            "evidence": [
+              7,
+              7,
+              true
+            ],
+            "origin": "B1"
+          },
+          "B1/shelf": {
+            "id": 11,
+            "patch": 0,
+            "code": "return n % k",
+            "evidence": [
+              9,
+              8,
+              1
+            ],
+            "origin": "B1"
+          },
+          "A2/late": {
+            "id": 14,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              8,
+              8,
+              false
+            ],
+            "origin": "A2"
+          }
+        },
+        "rescore": 20,
+        "order_counts": {
+          "14": 120
+        }
+      }
+    },
+    "reverse": {
+      "none": {
+        "passed": 12,
+        "hits": 0,
+        "changed_right": 0,
+        "changed_wrong": 0,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 6,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                6,
+                6,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 8,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                11,
+                8,
+                8
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 9,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 9,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                13,
+                6,
+                2
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 10,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 13,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                15,
+                7,
+                2
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 14,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 18,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                9,
+                9,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "probes": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "bank": {},
+        "rescore": 12,
+        "order_counts": {
+          "12": 120
+        }
+      },
+      "exact": {
+        "passed": 12,
+        "hits": 0,
+        "changed_right": 0,
+        "changed_wrong": 0,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 6,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                6,
+                6,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 8,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                11,
+                8,
+                8
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 9,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 9,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                13,
+                6,
+                2
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 10,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 13,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                15,
+                7,
+                2
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 14,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 18,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                9,
+                9,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "probes": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "bank": {
+          "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=5。": {
+            "id": 2,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              5,
+              5,
+              false
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=7。": {
+            "id": 4,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              10,
+              7,
+              7
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=6。": {
+            "id": 6,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              6,
+              6,
+              false
+            ],
+            "origin": "A1"
+          },
+          "为书店 A 的第 1 版程序补全价格函数。规则是两种有效价格取较低者。n 和 k 是两种价格。本次 k=8。": {
+            "id": 8,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              11,
+              8,
+              8
+            ],
+            "origin": "A1"
+          },
+          "为书店 B 的第 1 版程序补全装箱函数。规则是只计装满的箱子。n 本书，每箱容量 k。本次 k=6。": {
+            "id": 9,
+            "patch": 0,
+            "code": "return n // k",
+            "evidence": [
+              13,
+              6,
+              2
+            ],
+            "origin": "B1"
+          },
+          "为书店 B 的第 1 版程序补全书架函数。规则是循环书架编号从零开始。n 是从零开始的序号，书架有 k 格。本次 k=8。": {
+            "id": 11,
+            "patch": 0,
+            "code": "return n % k",
+            "evidence": [
+              9,
+              8,
+              1
+            ],
+            "origin": "B1"
+          },
+          "为书店 A 的第 2 版程序补全装箱函数。规则是只计装满的箱子。n 本书，每箱容量 k。本次 k=7。": {
+            "id": 13,
+            "patch": 0,
+            "code": "return n // k",
+            "evidence": [
+              15,
+              7,
+              2
+            ],
+            "origin": "A2"
+          },
+          "为书店 A 的第 1 版程序补全迟到函数。规则是过了截止时刻才算迟到。n 为到达时刻，k 为截止时刻。本次 k=9。": {
+            "id": 18,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              9,
+              9,
+              false
+            ],
+            "origin": "A1"
+          }
+        },
+        "rescore": 20,
+        "order_counts": {
+          "12": 120
+        }
+      },
+      "family": {
+        "passed": 10,
+        "hits": 12,
+        "changed_right": 4,
+        "changed_wrong": 6,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 9,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                13,
+                6,
+                2
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 10,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 10,
+              "patch": 1,
+              "code": "return n >= k",
+              "evidence": [
+                7,
+                7,
+                true
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 12,
+              "patch": 1,
+              "code": "return max(n, k)",
+              "evidence": [
+                12,
+                9,
+                12
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 13,
+            "proposal": 1,
+            "picked": 0,
+            "source": 9,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 14,
+            "proposal": 0,
+            "picked": 1,
+            "source": 10,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 14,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                8,
+                8,
+                false
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 0,
+            "source": 11,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 15,
+              "patch": 1,
+              "code": "return n % k + 1",
+              "evidence": [
+                10,
+                9,
+                2
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": 12,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 1,
+            "picked": 0,
+            "source": 9,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 17,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                17,
+                8,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 0,
+            "source": 14,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": 15,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 0,
+            "picked": 1,
+            "source": 12,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 20,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                14,
+                11,
+                11
+              ],
+              "origin": "A1"
+            }
+          }
+        ],
+        "probes": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            4,
+            0,
+            2
+          ],
+          [
+            4,
+            0,
+            2
+          ],
+          [
+            0,
+            4,
+            2
+          ],
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            4,
+            0,
+            2
+          ]
+        ],
+        "bank": {
+          "late": {
+            "id": 14,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              8,
+              8,
+              false
+            ],
+            "origin": "A2"
+          },
+          "price": {
+            "id": 20,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              14,
+              11,
+              11
+            ],
+            "origin": "A1"
+          },
+          "boxes": {
+            "id": 17,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              17,
+              8,
+              3
+            ],
+            "origin": "A1"
+          },
+          "shelf": {
+            "id": 15,
+            "patch": 1,
+            "code": "return n % k + 1",
+            "evidence": [
+              10,
+              9,
+              2
+            ],
+            "origin": "A2"
+          }
+        },
+        "rescore": 14,
+        "order_counts": {
+          "6": 8,
+          "8": 24,
+          "10": 44,
+          "12": 26,
+          "14": 18
+        }
+      },
+      "shop": {
+        "passed": 12,
+        "hits": 7,
+        "changed_right": 3,
+        "changed_wrong": 3,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 9,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                13,
+                6,
+                2
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 10,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 13,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                15,
+                7,
+                2
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 14,
+            "proposal": 0,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 16,
+              "patch": 1,
+              "code": "return max(n, k)",
+              "evidence": [
+                13,
+                10,
+                13
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 17,
+            "proposal": 1,
+            "picked": 0,
+            "source": 13,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 17,
+              "patch": 1,
+              "code": "return (n+k-1) // k",
+              "evidence": [
+                17,
+                8,
+                3
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 0,
+            "picked": 1,
+            "source": 16,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 20,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                14,
+                11,
+                11
+              ],
+              "origin": "A1"
+            }
+          }
+        ],
+        "probes": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            4,
+            4,
+            2
+          ],
+          [
+            2,
+            4,
+            4
+          ],
+          [
+            4,
+            4,
+            2
+          ]
+        ],
+        "bank": {
+          "A/late": {
+            "id": 2,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              5,
+              5,
+              false
+            ],
+            "origin": "A1"
+          },
+          "A/price": {
+            "id": 20,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              14,
+              11,
+              11
+            ],
+            "origin": "A1"
+          },
+          "B/boxes": {
+            "id": 9,
+            "patch": 0,
+            "code": "return n // k",
+            "evidence": [
+              13,
+              6,
+              2
+            ],
+            "origin": "B1"
+          },
+          "B/shelf": {
+            "id": 11,
+            "patch": 0,
+            "code": "return n % k",
+            "evidence": [
+              9,
+              8,
+              1
+            ],
+            "origin": "B1"
+          },
+          "A/boxes": {
+            "id": 17,
+            "patch": 1,
+            "code": "return (n+k-1) // k",
+            "evidence": [
+              17,
+              8,
+              3
+            ],
+            "origin": "A1"
+          }
+        },
+        "rescore": 18,
+        "order_counts": {
+          "12": 50,
+          "14": 70
+        }
+      },
+      "scoped": {
+        "passed": 15,
+        "hits": 4,
+        "changed_right": 3,
+        "changed_wrong": 0,
+        "trace": [
+          {
+            "id": 1,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 2,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              true
+            ],
+            "candidate": {
+              "id": 2,
+              "patch": 0,
+              "code": "return n > k",
+              "evidence": [
+                5,
+                5,
+                false
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 3,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 4,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              true
+            ],
+            "candidate": {
+              "id": 4,
+              "patch": 0,
+              "code": "return min(n, k)",
+              "evidence": [
+                10,
+                7,
+                7
+              ],
+              "origin": "A1"
+            }
+          },
+          {
+            "id": 5,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 6,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 7,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 8,
+            "proposal": 1,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 9,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 9,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                13,
+                6,
+                2
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 10,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 11,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              false,
+              false
+            ],
+            "candidate": {
+              "id": 11,
+              "patch": 0,
+              "code": "return n % k",
+              "evidence": [
+                9,
+                8,
+                1
+              ],
+              "origin": "B1"
+            }
+          },
+          {
+            "id": 12,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 13,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              false,
+              true,
+              false
+            ],
+            "candidate": {
+              "id": 13,
+              "patch": 0,
+              "code": "return n // k",
+              "evidence": [
+                15,
+                7,
+                2
+              ],
+              "origin": "A2"
+            }
+          },
+          {
+            "id": 14,
+            "proposal": 0,
+            "picked": 0,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 15,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 16,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 17,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 18,
+            "proposal": 1,
+            "picked": 0,
+            "source": 2,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 19,
+            "proposal": 1,
+            "picked": 1,
+            "source": null,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": 20,
+            "proposal": 0,
+            "picked": 0,
+            "source": 4,
+            "checks": [
+              true,
+              true,
+              true
+            ]
+          }
+        ],
+        "probes": [
+          [
+            2,
+            2,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            4,
+            2,
+            2
+          ],
+          [
+            4,
+            4,
+            2
+          ],
+          [
+            4,
+            4,
+            3
+          ],
+          [
+            4,
+            4,
+            3
+          ]
+        ],
+        "bank": {
+          "A1/late": {
+            "id": 2,
+            "patch": 0,
+            "code": "return n > k",
+            "evidence": [
+              5,
+              5,
+              false
+            ],
+            "origin": "A1"
+          },
+          "A1/price": {
+            "id": 4,
+            "patch": 0,
+            "code": "return min(n, k)",
+            "evidence": [
+              10,
+              7,
+              7
+            ],
+            "origin": "A1"
+          },
+          "B1/boxes": {
+            "id": 9,
+            "patch": 0,
+            "code": "return n // k",
+            "evidence": [
+              13,
+              6,
+              2
+            ],
+            "origin": "B1"
+          },
+          "B1/shelf": {
+            "id": 11,
+            "patch": 0,
+            "code": "return n % k",
+            "evidence": [
+              9,
+              8,
+              1
+            ],
+            "origin": "B1"
+          },
+          "A2/boxes": {
+            "id": 13,
+            "patch": 0,
+            "code": "return n // k",
+            "evidence": [
+              15,
+              7,
+              2
+            ],
+            "origin": "A2"
+          }
+        },
+        "rescore": 20,
+        "order_counts": {
+          "15": 120
+        }
+      }
+    }
+  }
+}

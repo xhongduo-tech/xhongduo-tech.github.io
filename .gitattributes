@@ -1,1 +1,2 @@
 docs/experiments/**/*.pdf binary
+docs/experiments/**/*.ics -text whitespace=cr-at-eol

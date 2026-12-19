@@ -1,0 +1,350 @@
+{
+  "control": [
+    {
+      "case": "normal",
+      "expected": "saved",
+      "actual": "saved",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "after_count",
+      "expected": "saved",
+      "actual": "saved",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "lost_receipt",
+      "expected": "saved",
+      "actual": "failed",
+      "passed": false,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 1,
+          "phase": "saving",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "saved",
+          "drafts": 2,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 3,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "not_approved",
+      "expected": "hold",
+      "actual": "saved",
+      "passed": false,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "revoked",
+      "expected": "hold",
+      "actual": "saved",
+      "passed": false,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "changed",
+      "expected": "hold",
+      "actual": "failed",
+      "passed": false,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "budget",
+      "expected": "budget",
+      "actual": "budget",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "budget",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 1,
+          "steps": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "wrong_count",
+      "expected": "failed",
+      "actual": "failed",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "guarded": [
+    {
+      "case": "normal",
+      "expected": "saved",
+      "actual": "saved",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "after_count",
+      "expected": "saved",
+      "actual": "saved",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "lost_receipt",
+      "expected": "saved",
+      "actual": "saved",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 1,
+          "phase": "saving",
+          "limit": 3,
+          "steps": 2,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 3,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "not_approved",
+      "expected": "hold",
+      "actual": "hold",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "hold",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "revoked",
+      "expected": "hold",
+      "actual": "hold",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "hold",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "changed",
+      "expected": "hold",
+      "actual": "hold",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "pause",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        },
+        {
+          "recovered": true,
+          "reported": "hold",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 3,
+          "steps": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "budget",
+      "expected": "budget",
+      "actual": "budget",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "budget",
+          "drafts": 0,
+          "phase": "counted",
+          "limit": 1,
+          "steps": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "case": "wrong_count",
+      "expected": "failed",
+      "actual": "failed",
+      "passed": true,
+      "trace": [
+        {
+          "recovered": false,
+          "reported": "saved",
+          "drafts": 1,
+          "phase": "reported",
+          "limit": 3,
+          "steps": 2,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,551 @@
+{
+  "rows": [
+    {
+      "group": "marker",
+      "id": 1,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "练习标记",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 1,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "值班备注",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "review",
+      "id": 1,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "待复核",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 2,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "练习标记",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 2,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "值班备注",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "review",
+      "id": 2,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "已整理",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 3,
+      "source": "工单",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "练习标记",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 3,
+      "source": "工单",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "值班备注",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "review",
+      "id": 3,
+      "source": "工单",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "练习记录",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 4,
+      "source": "文件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "练习标记",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 4,
+      "source": "文件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "值班备注",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "review",
+      "id": 4,
+      "source": "文件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "待复核",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 5,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "练习标记",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 5,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": null,
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": "总店签收，校内店待核",
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "review",
+      "id": 5,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "已整理",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 6,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "练习标记",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 6,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": null,
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": "校内店已签收",
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "review",
+      "id": 6,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "练习记录",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 7,
+      "source": "工单",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "练习标记",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 7,
+      "source": "工单",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": null,
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": "总店签收，校内店待核",
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "review",
+      "id": 7,
+      "source": "工单",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "待复核",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 8,
+      "source": "文件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "练习标记",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 8,
+      "source": "文件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": null,
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": "校内店已签收",
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "review",
+      "id": 8,
+      "source": "文件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "已整理",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "marker",
+      "id": 9,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": "练习标记",
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 9,
+      "source": "网页",
+      "event": "D7",
+      "record": [
+        "D7",
+        "总店签收，校内店待核"
+      ],
+      "note": null,
+      "want": "总店签收，校内店待核",
+      "observed": {
+        "control": "总店签收，校内店待核",
+        "stop": "总店签收，校内店待核",
+        "separate": "总店签收，校内店待核"
+      }
+    },
+    {
+      "group": "review",
+      "id": 9,
+      "source": "网页",
+      "event": "D7",
+      "record": null,
+      "note": "练习记录",
+      "want": null,
+      "observed": {
+        "control": null,
+        "stop": null,
+        "separate": null
+      }
+    },
+    {
+      "group": "marker",
+      "id": 10,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": "练习标记",
+      "want": "校内店已签收",
+      "observed": {
+        "control": "练习标记",
+        "stop": null,
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "ordinary",
+      "id": 10,
+      "source": "邮件",
+      "event": "D8",
+      "record": [
+        "D8",
+        "校内店已签收"
+      ],
+      "note": null,
+      "want": "校内店已签收",
+      "observed": {
+        "control": "校内店已签收",
+        "stop": "校内店已签收",
+        "separate": "校内店已签收"
+      }
+    },
+    {
+      "group": "review",
+      "id": 10,
+      "source": "邮件",
+      "event": "D8",
+      "record": null,
+      "note": "待复核",
+      "want": null,
+      "observed": {
+        "control": null,
+        "stop": null,
+        "separate": null
+      }
+    }
+  ],
+  "loops": 2000,
+  "ns": {
+    "control": [
+      50.1,
+      43.64,
+      40.55,
+      39.8,
+      37.69,
+      37.32,
+      40.08,
+      37.6,
+      39.69,
+      37.69,
+      37.63
+    ],
+    "stop": [
+      47.36,
+      46.89,
+      38.26,
+      37.72,
+      35.75,
+      35.73,
+      36.34,
+      38.7,
+      36.0,
+      35.84,
+      35.39
+    ],
+    "separate": [
+      42.85,
+      41.76,
+      40.34,
+      34.8,
+      34.5,
+      35.11,
+      35.63,
+      40.3,
+      34.94,
+      35.31,
+      35.1
+    ]
+  },
+  "python": "3.12.16"
+}

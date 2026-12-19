@@ -1,7 +1,7 @@
 /* 目录保留原有锚点，筛选时直接在书页上显示匹配的章和正文。 */
 (() => {
   const $ = s => document.querySelector(s);
-  const query = $('#toc-search'), part = $('#toc-part'), written = $('#written-only');
+  const query = $('#toc-search'), part = $('#toc-part'), toggle = $('#written-only');
   const spread = $('.spread'), result = $('.toc-result');
   const parts = [...spread.querySelectorAll('.toc-part')];
   $('.book-controls').hidden = false;
@@ -18,8 +18,9 @@
     }
     if (part.selectedOptions[0]?.hidden) part.value = '';
     const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const only = written.getAttribute('aria-pressed') === 'true';
-    const active = Boolean(volume || terms.length || only || part.value);
+    const expanded = toggle.getAttribute('aria-pressed') === 'true';
+    const active = Boolean(volume || terms.length || part.value);
+    toggle.textContent = expanded ? '收起小节' : '展开小节';
     let count = 0;
     for (const group of parts) {
       let matches = 0;
@@ -30,10 +31,11 @@
         let sections = 0;
         for (const link of row.querySelectorAll('.written-link')) {
           const title = link.textContent.toLowerCase();
-          link.hidden = !terms.every(t => name.includes(t) || title.includes(t));
+          const matchesTitle = terms.every(t => name.includes(t) || title.includes(t));
+          link.hidden = !matchesTitle || (!expanded && inChapter);
           if (!link.hidden) sections++;
         }
-        row.hidden = !selected || (!sections && (only || !inChapter));
+        row.hidden = !selected || (!sections && !inChapter);
         if (!row.hidden) matches++;
       }
       group.hidden = matches === 0;
@@ -46,13 +48,13 @@
   }
   function reset() {
     query.value = part.value = '';
-    written.setAttribute('aria-pressed', 'false');
+    toggle.setAttribute('aria-pressed', 'false');
     apply();
   }
   query.addEventListener('input', apply);
   part.addEventListener('change', apply);
-  written.addEventListener('click', () => {
-    written.setAttribute('aria-pressed', written.getAttribute('aria-pressed') !== 'true');
+  toggle.addEventListener('click', () => {
+    toggle.setAttribute('aria-pressed', toggle.getAttribute('aria-pressed') !== 'true');
     apply();
   });
   result.querySelector('button').addEventListener('click', () => {

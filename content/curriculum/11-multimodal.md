@@ -215,9 +215,11 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 人形机器人与基础模型的结合
 
 ## 11.9 文档理解与 OCR {pace=10}
-> goal: 理解文档智能的技术栈，并能设计高精度的文档解析流水线。
-> lab: 对 20 份复杂 PDF（表格、公式、多栏）对比三种解析方案，并计算结构化抽取的字段级准确率。
-### 技术栈
+> goal: 从字段的版面位置追到识别与结构恢复，学会保留证据、区分错字和错格，设计可复核的 PDF 解析流程。
+> verified: 2026-12-20
+> src: [第一组混合页原件](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-9/01-mixed.pdf) · [图像到数学标记的研究](https://github.com/harvardnlp/im2markup) · [Donut](https://arxiv.org/abs/2111.15664) · [Nougat](https://arxiv.org/abs/2308.13418) · [GOT](https://arxiv.org/abs/2409.01704) · [Qwen-VL](https://arxiv.org/abs/2308.12966) · [后续视觉模型](https://github.com/QwenLM/Qwen3-VL) · [InternVL](https://github.com/OpenGVLab/InternVL) · [olmOCR](https://arxiv.org/abs/2502.18443) · [MinerU2.5](https://arxiv.org/abs/2509.22186) · [olmOCR 项目](https://github.com/allenai/olmocr) · [MinerU 项目](https://github.com/opendatalab/MinerU) · [ChartQA](https://arxiv.org/abs/2203.10244) · [TrOCR](https://arxiv.org/abs/2109.10282) · [DocVQA](https://arxiv.org/abs/2007.00398) · [多页文档问答](https://arxiv.org/abs/2212.05935) · [ColPali](https://arxiv.org/abs/2407.01449) · [pdfplumber](https://github.com/jsvine/pdfplumber) · [RapidOCR 的固定版本](https://pypi.org/project/rapidocr-onnxruntime/1.4.4/) · [实验说明与失败记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-9) · [生成和评测脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_11_9.py) · [TEDS](https://arxiv.org/abs/1911.10683) · [OmniDocBench 项目](https://github.com/opendatalab/OmniDocBench) · [《中华人民共和国个人信息保护法》](https://www.spp.gov.cn/spp/zdgz/202108/t20210820_527240.shtml)
+> lab: 自制五组题，每组保存四种 PDF，共 20 份。两张表、两栏、柱图和分式共用一套模板。实跑三条路径，核对 160 个字段和全部漏读、误读。
+### 右边表格的第三行，单位究竟在哪一格
 - 传统 OCR：检测 + 识别 ~12
 - 版面分析：区域检测、阅读顺序 ~12
 - 表格结构识别与还原 ~12
@@ -228,7 +230,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 手写体与多语言 OCR
 - 文档问答：DocVQA、长文档多页
 - 视觉检索文档：ColPali ~12
-### 工程
+### 整页认对七个字段，为什么二十份都没过关
 - PDF 的类型：文本型、扫描型、混合
 - 精度与成本：何时用传统管线，何时用 VLM
 - 结构化输出：Markdown / JSON / HTML

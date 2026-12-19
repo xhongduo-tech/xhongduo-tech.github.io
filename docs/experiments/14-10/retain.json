@@ -1,0 +1,355 @@
+{
+  "torch": "2.16.0",
+  "old_train": 500,
+  "new_train": 5000,
+  "runs": [
+    {
+      "lr": 0.0002,
+      "replay_weight": 0.0,
+      "history": [
+        {
+          "epoch": 0,
+          "old": 100,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 1,
+          "old": 58,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 2,
+          "old": 45,
+          "new": {
+            "sum": 7,
+            "figures": 0,
+            "exercises": 5,
+            "compare": 0,
+            "delete": 0,
+            "exact": 12,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 3,
+          "old": 39,
+          "new": {
+            "sum": 16,
+            "figures": 0,
+            "exercises": 18,
+            "compare": 0,
+            "delete": 100,
+            "exact": 134,
+            "n": 500
+          }
+        }
+      ]
+    },
+    {
+      "lr": 0.0002,
+      "replay_weight": 0.05,
+      "history": [
+        {
+          "epoch": 0,
+          "old": 100,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 1,
+          "old": 96,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 2,
+          "old": 99,
+          "new": {
+            "sum": 8,
+            "figures": 0,
+            "exercises": 10,
+            "compare": 0,
+            "delete": 0,
+            "exact": 18,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 3,
+          "old": 99,
+          "new": {
+            "sum": 21,
+            "figures": 0,
+            "exercises": 21,
+            "compare": 0,
+            "delete": 100,
+            "exact": 142,
+            "n": 500
+          }
+        }
+      ]
+    },
+    {
+      "lr": 0.0002,
+      "replay_weight": 0.2,
+      "history": [
+        {
+          "epoch": 0,
+          "old": 100,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 1,
+          "old": 99,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 2,
+          "old": 100,
+          "new": {
+            "sum": 6,
+            "figures": 0,
+            "exercises": 10,
+            "compare": 0,
+            "delete": 0,
+            "exact": 16,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 3,
+          "old": 100,
+          "new": {
+            "sum": 23,
+            "figures": 0,
+            "exercises": 20,
+            "compare": 0,
+            "delete": 100,
+            "exact": 143,
+            "n": 500
+          }
+        }
+      ]
+    },
+    {
+      "lr": 0.002,
+      "replay_weight": 0.0,
+      "history": [
+        {
+          "epoch": 0,
+          "old": 100,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 1,
+          "old": 55,
+          "new": {
+            "sum": 23,
+            "figures": 31,
+            "exercises": 52,
+            "compare": 34,
+            "delete": 100,
+            "exact": 240,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 2,
+          "old": 64,
+          "new": {
+            "sum": 98,
+            "figures": 100,
+            "exercises": 96,
+            "compare": 80,
+            "delete": 100,
+            "exact": 474,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 3,
+          "old": 62,
+          "new": {
+            "sum": 100,
+            "figures": 100,
+            "exercises": 100,
+            "compare": 92,
+            "delete": 100,
+            "exact": 492,
+            "n": 500
+          }
+        }
+      ]
+    },
+    {
+      "lr": 0.002,
+      "replay_weight": 0.05,
+      "history": [
+        {
+          "epoch": 0,
+          "old": 100,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 1,
+          "old": 96,
+          "new": {
+            "sum": 31,
+            "figures": 35,
+            "exercises": 44,
+            "compare": 20,
+            "delete": 100,
+            "exact": 230,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 2,
+          "old": 100,
+          "new": {
+            "sum": 100,
+            "figures": 100,
+            "exercises": 96,
+            "compare": 80,
+            "delete": 100,
+            "exact": 476,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 3,
+          "old": 99,
+          "new": {
+            "sum": 100,
+            "figures": 100,
+            "exercises": 100,
+            "compare": 95,
+            "delete": 100,
+            "exact": 495,
+            "n": 500
+          }
+        }
+      ]
+    },
+    {
+      "lr": 0.002,
+      "replay_weight": 0.2,
+      "history": [
+        {
+          "epoch": 0,
+          "old": 100,
+          "new": {
+            "sum": 0,
+            "figures": 0,
+            "exercises": 0,
+            "compare": 0,
+            "delete": 0,
+            "exact": 0,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 1,
+          "old": 100,
+          "new": {
+            "sum": 35,
+            "figures": 32,
+            "exercises": 46,
+            "compare": 18,
+            "delete": 100,
+            "exact": 231,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 2,
+          "old": 100,
+          "new": {
+            "sum": 100,
+            "figures": 100,
+            "exercises": 100,
+            "compare": 81,
+            "delete": 100,
+            "exact": 481,
+            "n": 500
+          }
+        },
+        {
+          "epoch": 3,
+          "old": 100,
+          "new": {
+            "sum": 100,
+            "figures": 100,
+            "exercises": 100,
+            "compare": 99,
+            "delete": 100,
+            "exact": 499,
+            "n": 500
+          }
+        }
+      ]
+    }
+  ]
+}

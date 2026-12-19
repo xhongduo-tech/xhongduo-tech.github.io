@@ -24,7 +24,8 @@
   async function main() {
     const M = await fetch(`${BASE}/reader.json`).then(r => r.json());
     const only = P.get('w') === '1';
-    $('#pdf-w').checked = only;
+    const written = $('#pdf-w');
+    if (written) written.checked = only;
 
     // 范围下拉
     const sel = $('#pdf-scope');
@@ -35,8 +36,17 @@
     const known = new Set(opts.map(o => o[0]));
     if (!known.has(cur)) { const u = M.units.find(u => u.u === `/book/${P.get('s')}/`); opts.push([cur, u ? u.t : cur]); }
     sel.innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
-    const go = () => { const q = new URLSearchParams(sel.value); if ($('#pdf-w').checked) q.set('w', '1'); location.search = q.toString(); };
-    sel.addEventListener('change', go); $('#pdf-w').addEventListener('change', go);
+    const go = () => { const q = new URLSearchParams(sel.value); if (written?.checked) q.set('w', '1'); location.search = q.toString(); };
+    sel.addEventListener('change', go);
+    if (P.get('choose') === '1') {
+      const prompt = new Option('选择卷或章', '', true, true);
+      prompt.disabled = true;
+      sel.prepend(prompt);
+      sel.selectedIndex = 0;
+      status('选好范围后开始排版。');
+      return;
+    }
+    written?.addEventListener('change', go);
 
     // 选出单元
     let units;
@@ -56,7 +66,8 @@
     if (volume) $('.pc-sub').textContent = volume.label + ' · ' + volume.title;
     if (isAll && (only || volume)) { // 目录里去掉没有正文的章
       const keep = new Set(units.map(u => u.c));
-      $('.pc-meta').textContent = `${keep.size} 章 · ${units.length - keep.size} 节${only ? '正文' : '（含大纲）'}`;
+      const partial = units.some(u => u.k === 's' && !u.w);
+      $('.pc-meta').textContent = `${keep.size} 章 · ${units.length - keep.size} 节${partial ? '（含大纲）' : ''}`;
       $$('#pdf-toc li').forEach(li => { if (!keep.has(li.firstElementChild.getAttribute('href').slice(3))) li.remove(); });
       $$('#pdf-toc .pt-part').forEach(d => { if (!$('li', d)) d.remove(); });
     }
