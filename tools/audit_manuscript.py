@@ -45,6 +45,8 @@ def audit():
         refs = re.findall(r"\[\^([\w-]+)\](?!:)", article)
         if not definitions or len(definitions) != len(dict(definitions)) or set(refs) != set(dict(definitions)):
             errors.append(f"{sec.label} 脚注缺失、重复定义或引注不匹配")
+        elif list(dict.fromkeys(refs)) != [key for key, _ in definitions]:
+            errors.append(f"{sec.label} 请按正文首次引用顺序排列脚注定义，确保各版本编号一致")
         for key, content in definitions:
             notes += 1
             text = content.strip()

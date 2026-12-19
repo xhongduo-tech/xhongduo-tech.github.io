@@ -356,6 +356,9 @@ class Site:
         html_body = re.sub(r'(<a class="footnote-backref" [^>]*title=")([^"]+)"', r'\1\2" aria-label="\2"', html_body)
         if len(re.findall(r"^\[\^[\w-]+\]:", body, re.M)) != html_body.count('<li id="fn-'):
             raise ValueError(f"{sec.label} 脚注未完整渲染")
+        numbers = re.findall(r'<a class="footnote-ref" [^>]*>(\d+)</a>', html_body)
+        if list(dict.fromkeys(numbers)) != [str(i + 1) for i in range(len(set(numbers)))]:
+            raise ValueError(f"{sec.label} 正文脚注编号不连续，请按首次引用顺序排列定义")
         # 只从本节实际引用的来源挑选精读稿，保留原文链接。
         related = {}
         for url in re.findall(r'<a [^>]*href="(https?://[^"]+)"', html_body):
