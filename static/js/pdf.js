@@ -105,6 +105,8 @@
       math ||= o.math;
     });
 
+    // 保留控件的当前读数和图形，打印时也能独立读懂算例。
+    window.xhdMountWidgets?.(host);
     let fallback = false;
     status('排版公式…');
     if (math) { try { await ensureKatex(); window.renderMathInElement($('#pdf-doc'), MATH_OPTS); } catch { fallback = true; } }

@@ -218,9 +218,11 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 马尔可夫决策过程的概率基础
 
 ## 1.4 统计学与推断 {pace=11}
-> goal: 能正确解读实验结果，知道什么时候差异是真的、什么时候只是噪声。
-> lab: 对两个模型在同一评测集的结果做 bootstrap 置信区间与配对显著性检验。
-### 描述统计
+> goal: 看懂两组比例为什么会翻转，选择与抽样方式相符的检验，区分预测、因果和新数据上的保证。
+> lab: 将 200 道题按题号配对，重抽一万次估计分差区间，做 McNemar 精确检验。再用 600 条书店记录比较模型，设计一次独立的随机试验。
+> verified: 2026-12-19
+> src: [分位数的约定](https://numpy.org/doc/stable/reference/generated/numpy.quantile.html) · [核密度估计](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gaussian_kde.html) · [分类数据与分层](https://online.stat.psu.edu/stat504/Lesson05) · [Wilson 区间](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) · [极大似然估计](https://www.statlect.com/fundamentals-of-statistics/maximum-likelihood) · [EM 推导](https://cs229.stanford.edu/summer2022/cs229-notes8.pdf) · [变分推断与 ELBO](https://arxiv.org/abs/1601.00670) · [配对重抽](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html) · [McNemar 精确检验](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html) · [Wilcoxon 符号秩](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.wilcoxon.html) · [控制 FDR](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.false_discovery_control.html) · [两比例样本量](https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.samplesize_proportions_2indep_onetail.html) · [广义线性模型](https://www.statsmodels.org/stable/glm.html) · [统计学习导论](https://www.statlearning.com/) · [Rademacher 复杂度](https://www.jmlr.org/papers/v3/bartlett02a.html) · [双下降](https://arxiv.org/abs/1812.11118) · [梯度下降的隐式偏好](https://arxiv.org/abs/1710.10345) · [随机标签实验](https://arxiv.org/abs/1611.03530)
+### 描述统计，两行都上升，总数为何下降
 - 均值、中位数、众数
 - 分位数与箱线图
 - 方差、标准差与偏差
@@ -228,7 +230,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 相关性与因果性的区别
 - 辛普森悖论
 - 异常值检测与鲁棒统计
-### 参数估计
+### 参数估计，50 次展示能告诉我们多少
 - 点估计与区间估计
 - 极大似然估计（MLE）的定义与性质 ~20
 - MLE 例：高斯、伯努利、类别分布的闭式解
@@ -239,7 +241,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - Fisher 信息与 Cramér–Rao 界
 - EM 算法的推导与应用 ~25
 - 变分推断与 ELBO（先预习，后续在生成模型中深入） ~20
-### 假设检验
+### 假设检验，多答对一道就该换助手吗
 - 零假设、备择假设、p 值
 - 第一类 / 第二类错误与功效
 - t 检验与配对 t 检验
@@ -249,8 +251,8 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 置信区间的正确解读
 - Bootstrap 与置换检验 ~15
 - A/B 测试与样本量估计
-- 评测中的统计显著性：为什么 0.5% 的提升不一定是真的 ~15
-### 回归与分类的统计视角
+- 评测中的统计显著性：为什么提升 0.5 个百分点不一定是真的 ~15
+### 回归与分类的统计视角，把位置写进预测
 - 线性回归的最小二乘与高斯噪声假设
 - 岭回归与 Lasso 的贝叶斯解释
 - 逻辑回归与广义线性模型
@@ -259,7 +261,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 交叉验证
 - 信息准则：AIC / BIC
 - 经验风险最小化（ERM）与泛化界 ~15
-### 统计学习理论（选修深水区）
+### 统计学习理论，无限多阈值能做出多少种判断（选读）
 - PAC 学习框架
 - VC 维
 - Rademacher 复杂度
@@ -268,10 +270,12 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 神经网络泛化之谜
 
 ## 1.5 信息论 {pace=12}
-> goal: 理解交叉熵、KL 散度、困惑度（perplexity）为何成为语言模型的通用货币。
-> lab: 用一段文本分别计算字符级熵、n-gram 条件熵与一个小模型的 perplexity，并解释三者的关系。
-### 熵与互信息
-- 信息量（自信息）与「惊讶度」 
+> goal: 从八次借还记录算出前一个字值多少信息，区分预测准确率、交叉熵与困惑度，再用一段二进制码还原原文。
+> lab: 训练二元语言模型，比较字符熵、条件熵和测试困惑度，实作算术编码和前缀解码。打乱同样八个字，重算账单。
+> verified: 2026-12-19
+> src: [信息论课程与讲义](https://web.stanford.edu/class/ee276/) · [熵与链式法则](https://web.stanford.edu/class/ee276/files/lectures/lecture2.pdf) · [计算最优传输](https://arxiv.org/abs/1803.00567) · [最大均值差异](https://www.jmlr.org/papers/v13/gretton12a.html) · [滑窗与困惑度](https://huggingface.co/docs/transformers/perplexity) · [香农的猜字实验](https://www.princeton.edu/~wbialek/rome/refs/shannon_51.pdf) · [用语言模型做压缩](https://arxiv.org/abs/2309.10668) · [最小描述长度](https://homepages.cwi.nl/~pdg/book/book.html) · [互信息估计与下界](https://arxiv.org/abs/1905.06922) · [信息瓶颈](https://arxiv.org/abs/physics/0004057) · [前缀码与霍夫曼编码](https://web.stanford.edu/class/ee376a/files/2017-18/lecture_6.pdf) · [子词 BPE](https://aclanthology.org/P16-1162/)
+### 熵与互信息，前一个字值多少提示
+- 信息量（自信息）与「惊讶度」
 - 香农熵的定义与单位（bit / nat）
 - 熵的性质：非负、最大熵为均匀分布
 - 联合熵与条件熵
@@ -279,17 +283,17 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 数据处理不等式
 - 微分熵与连续变量
 - 最大熵原理与指数族
-### 散度与交叉熵
+### 交叉熵和散度，猜对同样多为何要多付
 - 交叉熵 H(p, q) 的定义 ~15
 - KL 散度的定义与非对称性 ~15
-- 前向 KL 与反向 KL：模式覆盖 vs 模式坍缩 ~20
+- 前向 KL 与反向 KL：覆盖与集中出现的条件 ~20
 - Jensen–Shannon 散度
 - f-散度家族
 - Wasserstein 距离与最优传输简介
 - 最大均值差异（MMD）
 - 交叉熵 = 熵 + KL，为何最小化交叉熵等价于最小化 KL
 - Gibbs 不等式
-### 语言模型相关
+### 从困惑度到压缩，七位怎样传八个字
 - 困惑度（perplexity）= exp(交叉熵) ~15
 - bits per character / bits per byte 与跨 tokenizer 比较 ~15
 - 语言的熵率与香农实验
@@ -300,7 +304,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 互信息与对比学习（InfoNCE 界） ~20
 - 信息瓶颈理论简介
 - 噪声信道与率失真（了解）
-### 编码
+### 前缀码，消息没发完能先读出一条吗
 - 前缀码与 Kraft 不等式
 - 霍夫曼编码
 - 哈夫曼树与 BPE 的类比（压缩视角看分词）

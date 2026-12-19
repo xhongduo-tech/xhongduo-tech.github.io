@@ -103,9 +103,11 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 - 用户行为信号作为隐式评测
 
 ## 12.4 污染、可复现与评测工程 {pace=11}
-> goal: 识别并缓解污染，搭建可复现、可追踪的评测基础设施。
-> lab: 用 lm-evaluation-harness 评测同一模型在 5 个基准上的结果，并记录所有影响结果的配置项，复现一份公开榜单数字并解释差异。
-### 污染
+> goal: 沿一道题的流转路径检查泄漏，区分训练暴露与评测时检索，能从题号、提示、判分和运行环境逐层解释分数变化。
+> lab: 用 lm-evaluation-harness 实跑 SmolLM2-135M 的五项基准，保存逐题记录，对照模型卡复算 OpenBookQA，报告仍未复现的差距。
+> verified: 2026-12-19
+> src: [改写与漏检](https://arxiv.org/abs/2311.04850) · [如何测量污染](https://arxiv.org/abs/2411.03923) · [成员推断局限](https://arxiv.org/abs/2402.07841) · [LiveBench](https://arxiv.org/abs/2406.19314) · [LiveCodeBench](https://arxiv.org/abs/2403.07974) · [训练、检索与评测流程中的泄漏](https://arxiv.org/abs/2610.05830) · [排名与绝对分数](https://arxiv.org/abs/2609.02899) · [联合筛选](https://arxiv.org/abs/2605.21543) · [SmolLM2 模型卡](https://huggingface.co/HuggingFaceTB/SmolLM2-135M/blob/93efa2f097d58c2a74874c7e644dbc9b0cee75a2/README.md) · [原作者评测说明](https://github.com/huggingface/smollm/tree/main/text/evaluation/smollm2) · [自定义任务](https://github.com/huggingface/smollm/blob/main/text/evaluation/smollm2/tasks.py) · [LightEval 默认切分](https://github.com/huggingface/lighteval/blob/ea46419a93fb390e8f694f7c6c64c1e684487c9d/src/lighteval/tasks/lighteval_task.py) · [评测框架](https://github.com/EleutherAI/lm-evaluation-harness) · [OpenCompass](https://opencompass.readthedocs.io/en/latest/) · [HELM](https://crfm.stanford.edu/helm/) · [LightEval](https://huggingface.co/docs/lighteval/index) · [Inspect](https://inspect.aisi.org.uk/) · [运行后端与复现](https://arxiv.org/abs/2605.19537) · [vLLM 复现条件](https://docs.vllm.ai/en/latest/usage/reproducibility/)
+### 这道题究竟在哪一步漏了答案
 - 数据污染的类型：直接泄漏、改写、间接泄漏 ~12
 - 检测方法：n-gram 重叠、困惑度异常、成员推断 ~15
 - 时间切分：使用训练截止日期后的新题
@@ -113,7 +115,7 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 - 私有保留集与评测服务
 - 污染对分数的影响：量化研究
 - 训练时的去污染实践
-### 工程
+### 实跑五套基准，查清两张成绩单的差异
 - lm-evaluation-harness、OpenCompass、HELM、lighteval、Inspect ~15
 - 评测的缓存与并行
 - 提示格式与 chat template 对结果的影响 ~12
@@ -125,9 +127,11 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 - 从评测到决策：看趋势而非单点
 
 ## 12.5 能力与风险评估 {pace=11}
-> goal: 了解前沿能力评估（危险能力、自主性）和科学评估的做法。
-> lab: 阅读一份前沿模型的系统卡（System Card），整理其能力评估与风险缓解部分的结构化摘要。
-### 前沿能力
+> goal: 从系统卡核对能力、测试条件与防护范围。区分百分位、成功率和时间跨度，判断一项证据能否支持扩大权限。
+> lab: 从 GPT-6.3 Astra 系统卡提取一页证据摘要，在模拟订单中计算 300 次零错误的置信上限，分别为草稿与提交权作决定。
+> verified: 2026-12-19
+> src: [GPT-6.3 Astra 系统卡](https://deploymentsafety.openai.com/gpt-6-3-astra) · [时间跨度定义](https://metr.org/time-horizons/) · [METR 时间跨度 1.1](https://metr.org/blog/2026-01-29-time-horizon-1-1/) · [RE-Bench](https://arxiv.org/abs/2411.15114) · [MLE-bench](https://arxiv.org/abs/2410.07095) · [PaperBench](https://arxiv.org/abs/2504.01848) · [AISI 人类影响研究](https://www.aisi.gov.uk/blog/what-have-we-learnt-about-how-ai-systems-can-influence-people) · [对齐伪装研究](https://arxiv.org/abs/2412.14093) · [评测意识](https://arxiv.org/abs/2603.03824) · [策略性低表现](https://arxiv.org/abs/2406.07358) · [Preparedness Framework](https://openai.com/index/updating-our-preparedness-framework/) · [RSP 及历史版本](https://www.anthropic.com/responsible-scaling-policy) · [GPT-5.5 系统卡](https://deploymentsafety.openai.com/gpt-5-5/preparedness) · [英国 AISI](https://www.aisi.gov.uk/) · [美国 NIST CAISSI](https://www.nist.gov/caissi) · [Apollo 的嵌入式评估](https://www.apolloresearch.ai/blog/scheming-assessments)
+### 读懂能力评估，97.54 到底是谁的成绩
 - 危险能力评估：CBRN、网络攻击、自我复制 ~12
 - 自主性评估：长任务 time horizon（METR）~15
 - AI 研发能力评估：RE-Bench、MLE-bench、PaperBench
@@ -135,9 +139,9 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 - 欺骗与对齐伪装评估
 - 沙袋（sandbagging）与评测意识 ~12
 - 前沿安全框架：Preparedness Framework、RSP
-### 系统卡与报告
+### 写一页系统卡摘要，再决定要不要开放权限
 - System Card 的典型结构
 - 红队测试的组织方式
-- 第三方评估机构：UK AISI、US CAISI、METR、Apollo
+- 第三方评估机构：UK AISI、美国 CAISSI（原 CAISI）、METR、Apollo
 - 评测的局限与不确定性披露
 - 模型发布前的评估流程

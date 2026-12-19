@@ -107,6 +107,24 @@
     return h('div', { class: 'lab-stats' }, ['一阶估计', '实际损失', '两者相差'].map((label, i) =>
       h('div', {}, label, h('strong', {}, fmt([approx, loss, loss-approx][i], 4)))));
   });
+  W.boxplot = m => sliders(m, [['末次耗时（秒）', 5, 25, 1, 23]], last => {
+    const mean = (22 + last) / 9, end = last > 7 ? 5 : last;
+    const x = t => 18 + 15*t;
+    const svg = s('svg', { class: 'wsvg', viewBox: '0 0 416 124', role: 'img',
+      'aria-label': '中间一半从 2 到 4 秒，中位数为 3 秒。两条须分别到 1 和 ' + end + ' 秒。' });
+    const line = (a, b, y1, y2, color = 'var(--ink)') =>
+      s('line', { x1: x(a), x2: x(b), y1, y2, stroke: color, 'stroke-width': 2 });
+    svg.append(line(0, 25, 89, 89, 'var(--ink-line)'));
+    for (let i = 0; i <= 25; i += 5)
+      svg.append(line(i, i, 89, 94), s('text', { x:x(i), y:114, 'text-anchor':'middle', fill:'var(--ink)' }, i));
+    svg.append(line(1, 2, 51, 51), line(4, end, 51, 51), line(1, 1, 41, 61), line(end, end, 41, 61),
+      s('rect', { x:x(2), y:32, width:30, height:38, fill:'var(--acc)', 'fill-opacity':0.14, stroke:'var(--acc)' }),
+      line(3, 3, 32, 70), line(mean, mean, 14, 28, 'var(--acc)'),
+      s('circle', { cx:x(mean), cy:13, r:5, fill:'var(--acc)' }));
+    if (last > 7) svg.append(s('circle', { cx:x(last), cy:51, r:5, fill:'none', stroke:'var(--ink)', 'stroke-width':2 }));
+    return h('div', {}, svg, h('p', {}, '上方实心点是均值 ', h('strong', {}, fmt(mean, 2) + ' 秒'),
+      '，箱内竖线是中位数 3 秒。', last > 7 ? '空心点是单列的 ' + last + ' 秒。' : '没有单列的观测值。'));
+  });
   W.baseRate = m => sliders(m, [['首位展示次数', 0, 100, 1, 40]], first => {
     const a = 0.6 * first, b = 0.2 * (100 - first);
     return h('div', {},
@@ -114,6 +132,16 @@
         h('div', {}, label, h('strong', {}, fmt([a, b, a + b][i], 1) + (i === 2 ? '%' : ' 次'))))),
       h('p', {}, '已知点了 D，D 在首位的概率为 ' + fmt(100*a/(a+b), 1) + '%。' +
         (first === 25 ? '两个位置一样可能。' : '更可能排在第' + (first > 25 ? '一' : '二') + '位。')));
+  });
+  W.repeatLoss = m => sliders(m, [['预测重复概率 (%)', 1, 99, 1, 90]], percent => {
+    const loss = q => -0.75*Math.log2(q) - 0.25*Math.log2(1-q);
+    const ce = loss(percent/100), extra = ce - loss(0.75);
+    return h('div', {}, h('div', { class:'lab-stats' },
+      ['每字 bit', '多付 bit', '困惑度'].map((label, i) =>
+        h('div', {}, label, h('strong', {}, fmt([ce, extra, 2**ce][i], 3))))),
+      h('p', {}, percent === 50 ? '平手。两个按键各占一半。' :
+        (percent > 50 ? '猜重复，答对 6 次。' : '猜切换，答对 2 次。') +
+        (percent === 75 ? '正好吻合这张表。' : '试试把滑块移到 75%。')));
   });
   W.penalty = m => sliders(m, [['生成 A (%)', 1, 99, 1, 80], ['系数 β', 0, 3, 0.1, 1]], (percent, beta) => {
     const p = percent / 100;
@@ -495,6 +523,7 @@
     });
   }
 
+  window.xhdMountWidgets = initWidgets;
   const boot = () => { initWidgets(); initAnim(); window.xhdFigures?.(document); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
   window.addEventListener('load', () => initFx());   // 等 KaTeX 渲染完再绑定公式动画

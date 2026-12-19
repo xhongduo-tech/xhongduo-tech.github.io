@@ -171,9 +171,11 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 上下文缓存与结果缓存、语义缓存
 
 ## 9.6 分离式与分布式推理 {pace=13}
-> goal: 理解 prefill / decode 分离、专家并行推理与大规模服务的系统设计。
-> lab: 使用两张卡分别承担 prefill 与 decode，实现 KV 传输并比较与合并部署在 TTFT / TPOT 上的差异。
-### 并行推理
+> goal: 沿一份 8192 行的书单追踪设备间要传的内容，用排队、带宽和首项与后续间隔判断是否拆开预填充与解码。
+> verified: 2026-12-19
+> src: [Megatron-LM](https://arxiv.org/abs/1909.08053) · [GPipe](https://arxiv.org/abs/1811.06965) · [vLLM 的数据并行部署说明](https://docs.vllm.ai/en/stable/serving/data_parallel_deployment/) · [vLLM 的专家并行说明](https://docs.vllm.ai/en/stable/serving/expert_parallel_deployment/) · [DeepEP](https://github.com/deepseek-ai/DeepEP) · [DeepSeek 的 EPLB](https://github.com/deepseek-ai/EPLB) · [DeepSeek-V3 技术报告第一版](https://arxiv.org/html/2412.19437v1) · [V3/R1 服务系统公开说明](https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md) · [Ring Attention](https://arxiv.org/abs/2310.01889) · [vLLM 的解码上下文并行](https://docs.vllm.ai/en/stable/serving/context_parallel_deployment/) · [vLLM 多节点部署文档](https://docs.vllm.ai/en/stable/serving/parallelism_scaling/) · [Splitwise](https://arxiv.org/abs/2311.18677) · [DistServe](https://arxiv.org/abs/2401.09670) · [Mooncake](https://arxiv.org/abs/2407.00079) · [vLLM 的 NIXL 兼容性表](https://docs.vllm.ai/en/stable/features/nixl_connector_compatibility/) · [设备互连说明](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting/gpu_troubleshooting.html) · [vLLM 的实验性分离预填充说明](https://docs.vllm.ai/en/stable/features/disagg_prefill/) · [2026 年一项负载感知调度研究](https://arxiv.org/abs/2607.02043) · [NVIDIA Dynamo 的缓存感知路由](https://docs.nvidia.com/dynamo/latest/knowledge-base/concepts/system-architecture/kv-aware-routing) · [Dynamo 的启动优化文档](https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/model-express) · [Kubernetes 水平自动扩缩说明](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) · [vLLM 的前缀缓存隔离说明](https://docs.vllm.ai/en/stable/design/prefix_caching/) · [llm-d 的流量与优先级配置](https://llm-d.ai/docs/operations/traffic/flow-control) · [Kubernetes 的部署回滚](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) · [LMCache](https://docs.lmcache.ai/) · [NIXL](https://github.com/ai-dynamo/nixl)
+> lab: 用 CPU 拆算一层和一段注意力，经本地套接字传送键值数组，模拟分离部署、缓存路由与扩容。具备双卡时按相同总卡数复测两种部署的 TTFT、TPOT、最长停顿与达标吞吐。
+### 几台机器怎样读同一本书
 - 推理中的张量并行：延迟优化 ~15
 - 流水线并行用于推理的吞吐与 bubble
 - 数据并行副本与负载均衡
@@ -181,14 +183,14 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 大规模 EP 部署（DeepSeek 推理系统）~25
 - 长上下文并行：Context Parallel / Ring Attention 推理 ~15
 - 多节点推理的网络需求
-### PD 分离
+### 预填充和解码分开后，怎样交接缓存
 - prefill 与 decode 资源需求的差异 ~12
 - 分离式架构：Splitwise、DistServe、Mooncake ~25
 - KV 在节点间传输：RDMA、NVLink、传输调度 ~15
 - 比例调节：P / D 实例数配比
 - 调度与 SLO 保证
 - 混合与分离的取舍
-### 服务架构
+### 有了多个副本，读者应该去哪一台
 - 请求路由：前缀感知路由、负载感知 ~15
 - 自动扩缩容与冷启动：权重加载加速 ~15
 - 多租户隔离与配额
@@ -198,9 +200,11 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 全局 KV 池化与缓存感知调度
 
 ## 9.7 模型压缩与结构化加速 {pace=12}
-> goal: 理解剪枝、蒸馏、低秩与结构变换等压缩方法的收益与风险。
-> lab: 用结构化剪枝（层 / 头 / 通道）压缩一个 7B 模型 30%，再用少量数据恢复训练，评估性能保留比例。
-### 剪枝
+> goal: 从分店的七成存储预算出发，分清稀疏、实际删减参数与压低位宽，用逐题变化检验压缩代价。
+> verified: 2026-12-19
+> src: [Wanda](https://arxiv.org/abs/2306.11695) · [SparseGPT](https://arxiv.org/abs/2301.00774) · [NVIDIA TensorRT 的格式文档](https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/data-formats-tensors.html) · [ShortGPT](https://arxiv.org/abs/2403.03853) · [LLM-Pruner](https://arxiv.org/abs/2305.11627) · [Sheared LLaMA](https://arxiv.org/abs/2310.06694) · [2026 年的 MoP 研究](https://arxiv.org/abs/2602.06127) · [NVIDIA 的剪枝与蒸馏研究](https://arxiv.org/abs/2407.14679) · [ASVD](https://arxiv.org/abs/2312.05821) · [SVD-LLM](https://arxiv.org/abs/2403.07378) · [GA-SVD 的 2026 年预印本](https://arxiv.org/abs/2610.15398) · [ALBERT](https://arxiv.org/abs/1909.11942) · [EACL 2026 的分词器适配研究](https://arxiv.org/abs/2512.03989) · [输入输出权重绑定](https://arxiv.org/abs/1608.05859) · [Model soups](https://arxiv.org/abs/2203.05482) · [SOLAR 的深度扩展](https://arxiv.org/abs/2312.15166) · [M-SMoE](https://arxiv.org/abs/2310.01334) · [OptEP 的 2026 年预印本](https://arxiv.org/abs/2610.27123)
+> lab: 在 CPU 上把十个通道剪到七个，用三十二张卡恢复训练，打包四位权重并逐题核对。扩展到 7B 时按实际独立参数计数删去 30%，比较剪枝前后与恢复后的质量、存储和速度。
+### 删掉三成权重，还能选对书吗
 - 非结构化剪枝与稀疏度
 - 结构化剪枝：层、头、通道、专家 ~12
 - SparseGPT 与 Wanda：一次性剪枝 ~20
@@ -208,7 +212,7 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 层剪枝与 ShortGPT：相邻层冗余
 - LLM-Pruner、Sheared-LLaMA 的剪枝 + 恢复训练
 - 剪枝后的恢复：蒸馏 + 继续训练 ~15
-### 低秩与其他
+### 保留输出形状，能否只存一部分数字
 - 权重低秩分解：SVD-LLM、ASVD
 - 嵌入层 / 输出层压缩
 - 词表裁剪
@@ -219,16 +223,18 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 评估压缩模型：能力保留、校准、鲁棒性
 
 ## 9.8 服务化、成本与可靠性 {pace=11}
-> goal: 能把一个模型做成稳定、可观测、成本可控的在线服务。
-> lab: 为一个自部署的 7B 服务设计容量规划表：QPS、并发、GPU 数量、成本，并做压测验证。
-### API 与协议
+> goal: 沿着一份预约核对流式事件、断线重试、容量与成本，在故障时区分请求成功、业务完成和重复扣减。
+> verified: 2026-12-19
+> src: [OpenAI 的 Chat Completions 定义](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) · [vLLM 的接口说明](https://docs.vllm.ai/en/stable/serving/online_serving/openai_compatible_server/) · [流式事件](https://developers.openai.com/api/docs/guides/streaming-responses) · [SSE 规范](https://html.spec.whatwg.org/multipage/server-sent-events.html) · [Responses 后台模式](https://developers.openai.com/api/docs/guides/background) · [结构化输出](https://developers.openai.com/api/docs/guides/structured-outputs) · [函数调用指南](https://developers.openai.com/api/docs/guides/function-calling) · [结构化输出配置](https://docs.vllm.ai/en/stable/features/structured_outputs/) · [工具解析器与启动参数](https://docs.vllm.ai/en/stable/features/tool_calling/) · [Batch API](https://developers.openai.com/api/docs/guides/batch) · [vLLM 压测工具](https://docs.vllm.ai/en/stable/cli/bench/serve/) · [NVIDIA 的 NVML 利用率定义](https://docs.nvidia.com/deploy/nvml-api/620/api/structnvmlUtilization__t.html) · [EC2 的预留说明](https://aws.amazon.com/ec2/faqs/) · [实例购买方式](https://docs.aws.amazon.com/decision-guides/latest/decision-guides/ec2-purchasing-options-aws-how-to-choose.html) · [OpenAI 提示缓存说明](https://developers.openai.com/api/docs/guides/prompt-caching) · [FrugalGPT](https://arxiv.org/abs/2305.05176) · [RouteLLM](https://arxiv.org/abs/2406.18665) · [2026 年的一项路由预印本](https://arxiv.org/abs/2611.15911) · [vLLM 的监控指标](https://docs.vllm.ai/en/stable/usage/metrics/) · [Downshift 的 2026 年预印本](https://arxiv.org/abs/2612.18060) · [Prometheus 的直方图说明](https://prometheus.io/docs/practices/histograms/) · [OpenTelemetry 的示例](https://opentelemetry.io/docs/concepts/signals/traces/) · [Kubernetes 的三种探针](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/) · [熔断](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker) · [AWS 的灾难恢复目标说明](https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/disaster-recovery-dr-objectives.html) · [OWASP 的接口访问控制](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) · [大模型工具权限建议](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) · [OWASP 日志指南](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [OpenAI 的数据控制说明](https://developers.openai.com/api/docs/guides/your-data)
+> lab: 实跑流式分块与内存数据库的预约去重，为假设的 7B 服务列出 QPS、并发、GPU 数及成本。重放两种到达方式，比较失去一台副本时的达标率，再按实际设备压测校准。
+### 断线以后，会重复预约吗
 - OpenAI 兼容 API 的字段与语义
 - 流式响应：SSE 的格式与断线重连
 - 并发连接、超时与取消请求
 - 结构化输出与函数调用的服务端支持
 - 批量推理接口与离线批处理
 - 异步任务队列
-### 容量与成本
+### 每秒十份请求，分店需要几台机器
 - 容量规划：从目标 QPS 与 SLO 反推 GPU 数 ~15
 - GPU 利用率与成本曲线
 - 自建 vs 调用 API 的盈亏平衡点 ~15
@@ -237,7 +243,7 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 批处理折扣与错峰
 - 模型路由：大小模型级联 ~12
 - 缓存带来的成本下降
-### 可靠性与观测
+### 监控正常，为什么仍有人没收到回答
 - 指标：QPS、延迟分位、队列长度、GPU 利用率、KV 使用率
 - 日志与链路追踪
 - 健康检查与重启策略

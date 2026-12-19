@@ -24,7 +24,7 @@
 .pdf-doc .sec-page .notes h2 { margin-top: 2rem; }
 .pdf-doc .codehilite pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }
 .pdf-doc .fig svg, .pdf-doc img { max-width: 100%; height: auto; }
-.pdf-doc .fig .w-mount:empty::before, .pdf-doc .fig .w-mount:not(:has(*))::before { content: "（交互组件，请在网页版中体验）"; display: block; padding: .9rem; font: .82rem var(--mono); color: var(--ink-dim); text-align: center; border: 1px dashed var(--ink-line); }
+.pdf-doc .fig.widget:not([data-mounted]) .w-mount::before { content: "（交互组件，请在网页版中体验）"; display: block; padding: .9rem; font: .82rem var(--mono); color: var(--ink-dim); text-align: center; border: 1px dashed var(--ink-line); }
 .pdf-doc .fig .replay, .pdf-doc .copy { display: none; }
 .pdf-doc .sec-toc .pg, .pdf-doc .sec-toc .lead-dots { display: none; }
 .pdf-doc a { color: inherit; text-decoration: none; }
@@ -73,6 +73,10 @@
   .pdf-doc h1, .pdf-doc h2, .pdf-doc h3 { break-after: avoid; }
   .pdf-doc .fig, .pdf-doc .admonition, .pdf-doc .fx, .pdf-doc table, .pdf-doc blockquote, .pdf-doc .sec-summary, .pdf-doc .callout { break-inside: avoid; }
   .pdf-doc .fig svg { max-height: 150mm; }
+  .pdf-doc .fig.widget svg { max-height: 95mm; }
+  .pdf-doc .fig.widget :is(button, .lab-slider input[type=range]) { display: none; }
+  .pdf-doc .fig.widget .lab-slider { display: flex; gap: .6em; justify-content: center; }
+  .pdf-doc .fig.widget .lab-slider output { font-weight: bold; }
   .pdf-doc .codehilite { break-inside: auto; }
   .pdf-doc .sec-page .notes h2 { margin-top: 1.4rem; }
 }

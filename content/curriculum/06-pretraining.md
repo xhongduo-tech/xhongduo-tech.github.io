@@ -147,31 +147,33 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 失败案例：外推失效、数据质量突变
 
 ## 6.5 训练配方与超参数 {pace=12}
-> goal: 拿到一个模型规模和 token 预算，能给出一份靠谱的完整训练配置。
-> lab: 为一个 1B 参数、100B token 的预训练写出完整超参表（含学习率、batch、warmup、调度、weight decay）并逐项论证。
-### 核心超参
-- 全局 batch size（按 token 计）：2M–16M 的常见范围 ~12
+> goal: 给定总阅读量，算清批量、更新次数和预热进度，再用小实验筛选候选设置。
+> lab: 核算约十亿参数、一千亿次预测的试训表，在小模型上交叉试验三种批量与五档学习率。
+> verified: 2026-12-19
+> src: [原始 OLMo](https://arxiv.org/abs/2402.00838) · [Llama 3 训练报告](https://arxiv.org/abs/2407.21783) · [WSD](https://arxiv.org/abs/2410.05192) · [初代 LLaMA 配方](https://arxiv.org/abs/2302.13971) · [AdamW 原论文](https://arxiv.org/abs/1711.05101) · [PyTorch 的 AdamW 算式](https://docs.pytorch.org/docs/2.16/generated/torch.optim.AdamW.html) · [持续预训练的对照研究](https://arxiv.org/abs/2403.08763) · [2026 年的回放研究](https://arxiv.org/abs/2609.40089) · [关于检查点合并的研究](https://arxiv.org/abs/2507.17634) · [Olmo 3 技术报告](https://arxiv.org/abs/2512.13961) · [μP](https://arxiv.org/abs/2203.03466) · [u-μP](https://arxiv.org/abs/2407.17465) · [μP 实现](https://github.com/microsoft/mup)
+### 八台机器一起读，多久改一次参数
+- 微批、梯度累积与按有效 token 计的全局批量 ~12
 - 学习率峰值与模型规模的关系
 - Warmup 步数与长度
 - 学习率衰减：cosine 到 10%、线性、WSD（warmup-stable-decay）~15
 - 最终学习率与衰减比例
 - AdamW 超参：β1=0.9、β2=0.95、ε、权重衰减 0.1 ~12
-- 梯度裁剪阈值 1.0
+- 全局梯度范数裁剪与阈值选择
 - 序列长度：先短后长的渐进策略
 - 上下文长度的分阶段扩展 ~12
-- Dropout 在预训练中通常关闭
-- 嵌入层 / 偏置 / 归一化参数不做 weight decay
-### 训练阶段
+- Dropout 的取舍与评估模式
+- 共享嵌入、偏置和归一化参数的衰减分组
+### 五万步的教材、调度和验收题
 - 主训练阶段
 - 退火 / 冷却阶段与高质量数据 ~12
 - 长上下文扩展阶段
 - 持续预训练（continued pre-training）与领域适配 ~15
 - 学习率重新 warmup 与灾难性遗忘
 - 回放（replay）数据的比例
-- 模型合并：权重平均与 WSD checkpoint 合并
+- 模型合并：权重平均、概率平均与 WSD 检查点
 - 中期训练（mid-training）概念
-### 实验方法
-- 小模型消融：固定算力、变一个变量
+### 只试一个学习率，会错过什么
+- 小模型消融：对齐阅读量与计算预算
 - 评估早期信号：loss、困惑度、few-shot 基准
 - 批量大小扫描
 - 学习率扫描与最优点位置
@@ -180,9 +182,11 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 实验记录与决策日志
 
 ## 6.6 训练稳定性与故障 {pace=12}
-> goal: 能诊断并处理大规模训练中的 loss spike、发散和硬件故障。
-> lab: 复现一个由学习率过大或 bf16 溢出导致的 loss spike，并用 z-loss / QK-Norm / 梯度裁剪分别缓解。
-### 不稳定现象
+> goal: 从异常出现的第一个时刻追查数据、更新与设备问题，验证恢复后能否继续原来的训练。
+> lab: 复现过大学习率引起的九倍损失，分别验证梯度裁剪、QK-Norm 与 Z-loss 的适用条件，再模拟一次掉线恢复。
+> verified: 2026-12-19
+> src: [注意力熵坍缩](https://arxiv.org/abs/2303.06296) · [训练中的精度与尖峰](https://arxiv.org/abs/2610.38277) · [QK-Norm](https://arxiv.org/abs/2010.04245) · [限幅与 Gemma 2](https://arxiv.org/abs/2408.00118) · [GLM-130B 的训练记录](https://arxiv.org/abs/2210.02414) · [Z-loss](https://github.com/google-research/t5x/blob/main/t5x/losses.py) · [PyTorch 混合精度示例](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html) · [数值精度说明](https://docs.pytorch.org/docs/2.16/notes/numerical_accuracy.html) · [2026 年有关有效学习率的研究](https://arxiv.org/abs/2608.24814) · [NVIDIA Xid](https://docs.nvidia.com/deploy/xid-errors/index.html) · [2026 年的 TrainSDC 研究](https://arxiv.org/abs/2608.30769) · [torchrun 的弹性启动说明](https://docs.pytorch.org/docs/2.16/distributed/elastic/run.html) · [PyTorch 分布式检查点文档](https://docs.pytorch.org/docs/2.16/distributed/checkpoint.html) · [TorchData 的状态化加载器](https://docs.pytorch.org/data/main/torchdata.stateful_dataloader.html) · [PyTorch 分布式通信说明](https://docs.pytorch.org/docs/2.16/distributed.html) · [Llama 3 技术报告](https://arxiv.org/abs/2407.21783) · [OPT-175B 的报告](https://arxiv.org/abs/2205.01068) · [BLOOM 的训练报告](https://arxiv.org/abs/2211.05100)
+### 为什么第十三步的损失变成了九倍
 - Loss spike 的典型形态与成因 ~15
 - 发散（divergence）与 NaN
 - 注意力 logits 增长与熵坍缩 ~12
@@ -192,7 +196,7 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 数据坏批次引发的尖峰
 - 损失平台与慢学习
 - 训练–推理数值不一致
-### 防御手段
+### 哪一种改动能修复这次异常
 - QK-Norm、logit soft-cap
 - 嵌入层梯度缩小
 - 更低学习率 / 更长 warmup
@@ -202,31 +206,33 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 梯度范数与参数范数监控 ~12
 - 权重衰减与参数尺度控制
 - 初始化与 μP 带来的稳定性
-### 大规模运维
-- 硬件故障率：GPU / 网卡 / 光模块 / 内存 ECC ~12
+### 八份分片只写完七份，怎样恢复
+- 硬件故障与作业中断：GPU、网卡、光模块和显存 ECC ~12
 - 静默数据错误（SDC）的检测
 - 节点掉线与弹性训练
 - 检查点策略：频率、异步、分片
-- 数据加载器状态的保存与恢复（确保不重不漏）
+- 数据加载器、预取和游标恢复，验证已提交样本不重不漏
 - 监控大盘：loss、吞吐、MFU、温度、通信时间 ~12
 - 慢节点（straggler）检测
-- 训练日志阅读：LLaMA-3、OPT-175B、BLOOM 的 chronicles ~15
+- 读训练记录：Llama 3、OPT-175B 与 BLOOM 的分母 ~15
 - 事后复盘模板
 
 ## 6.7 混合专家模型 MoE {pace=13}
-> goal: 理解 MoE 的稀疏激活原理、路由与负载均衡，并读懂 DeepSeek-V3 / Mixtral 的设计。
-> lab: 实现一个带 top-2 路由与负载均衡损失的 MoE FFN 层，并统计专家利用率与 token 掉落率。
-### 基本原理
-- 稀疏激活：总参数 vs 激活参数 ~12
+> goal: 从八张卡片的去向算出每个专家收到的任务数，核对激活参数、漏单与跨机传输。
+> lab: 实现双选前馈层和均衡损失，区分三种掉落率，穷举两台机器的六种摆法。
+> verified: 2026-12-19
+> src: [Shazeer 等人的稀疏门控层](https://arxiv.org/abs/1701.06538) · [Mixtral](https://arxiv.org/abs/2401.04088) · [Switch Transformer](https://arxiv.org/abs/2101.03961) · [GShard](https://arxiv.org/abs/2006.16668) · [GLaM](https://arxiv.org/abs/2112.06905) · [Expert Choice](https://arxiv.org/abs/2202.09368) · [DeepSeek-V3 报告第 2.1.2 节](https://arxiv.org/abs/2412.19437) · [DeepSeekMoE](https://arxiv.org/abs/2401.06066) · [DeepSeek-V4-Flash 的公开配置](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/config.json) · [参考实现](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash/blob/main/inference/model.py) · [ST-MoE](https://arxiv.org/abs/2202.08906) · [Megatron Core 的 MoE 文档](https://docs.nvidia.com/megatron/moe) · [Mixtral 配置](https://huggingface.co/mistralai/Mixtral-8x7B-v0.1/blob/main/config.json) · [稀疏升级](https://arxiv.org/abs/2212.05055) · [gpt-oss 模型卡](https://arxiv.org/abs/2508.10925) · [Grok-1](https://github.com/xai-org/grok-1/blob/main/run.py) · [DeepSeek-V3](https://huggingface.co/deepseek-ai/DeepSeek-V3/blob/main/config.json) · [Qwen3-30B-A3B](https://huggingface.co/Qwen/Qwen3-30B-A3B/blob/main/config.json) · [Kimi K2 Base](https://huggingface.co/moonshotai/Kimi-K2-Base/blob/main/config.json) · [gpt-oss-120b](https://huggingface.co/openai/gpt-oss-120b/blob/main/config.json)
+### 八张卡为什么用不满十六个空位
+- 稀疏激活与每个位置用到的参数 ~12
 - 稀疏门控 MoE（Shazeer 2017）
 - 路由器（gate）：线性层 + softmax + top-k ~15
-- 专家 = FFN；注意力通常仍是稠密
+- 前馈专家与公共注意力
 - 容量因子与 token 丢弃
 - Switch Transformer：top-1 路由
 - GShard 与 GLaM
-- MoE 的计算量与参数量：FLOPs 取决于激活参数
-- MoE 的效果：同算力更低 loss
-### 路由与均衡
+- MoE 的参数量与矩阵乘法开销
+- 比较相同计算预算与相同时间预算下的验证损失
+### 门能学会绕开队伍吗
 - 负载均衡辅助损失 ~15
 - Expert Choice 路由 ~12
 - 路由的随机性、噪声与 jitter
@@ -237,7 +243,7 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 专家专业化的分析
 - 前几层稠密、后几层 MoE 的设计
 - 路由 z-loss
-### 工程
+### 换个座位，关店时间会提前吗
 - 专家并行（EP）与 All-to-All 通信 ~20
 - 通信与计算重叠
 - 训练中的负载不均与 straggler
@@ -246,26 +252,28 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - MoE 的微调与 RLHF 的难点
 - 把稠密模型升级为 MoE（upcycling）~12
 - 细粒度量化与 MoE
-- 代表模型：Mixtral、DeepSeek-V3、Qwen-MoE、Grok、Kimi K2、GPT-OSS ~15
+- 代表模型：Mixtral、DeepSeek-V3、Qwen-MoE、Grok、Kimi K2、gpt-oss ~15
 
 ## 6.8 代表模型解剖 {pace=13}
-> goal: 读懂主流开源模型的技术报告，能复述每个模型的独特设计与训练配方。
-> lab: 精读 LLaMA-3 技术报告，列出 20 条「可直接借鉴的工程细节」并分类。
-### GPT 系列
+> goal: 分开记录训练量、激活量、评测条件与运行开销，能指出技术报告支持和没有支持的判断。
+> lab: 用 Llama 3 报告整理二十项工程检查，再为 16 GiB 的分店核算离线运行条件。
+> verified: 2026-12-19
+> src: [2018 年的 GPT](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) · [GPT-2](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) · [GPT-3](https://arxiv.org/abs/2005.14165) · [InstructGPT](https://arxiv.org/abs/2203.02155) · [GPT-4 技术报告第 3 节](https://arxiv.org/abs/2303.08774) · [OpenAI o1 系统卡](https://arxiv.org/abs/2412.16720) · [o3 与 o4-mini 系统卡](https://openai.com/index/o3-o4-mini-system-card/) · [gpt-oss 模型卡表 1](https://arxiv.org/abs/2508.10925) · [第一代 LLaMA](https://arxiv.org/abs/2302.13971) · [第二代 Llama 2](https://arxiv.org/abs/2307.09288) · [The Llama 3 Herd of Models 第三版 PDF](https://arxiv.org/pdf/2407.21783v3) · [Llama 3.1 405B 模型卡](https://huggingface.co/meta-llama/Llama-3.1-405B) · [Llama 4 的模型卡](https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct) · [Qwen](https://arxiv.org/abs/2309.16609) · [Qwen2](https://arxiv.org/abs/2407.10671) · [Qwen2.5](https://arxiv.org/abs/2412.15115) · [Qwen3](https://arxiv.org/abs/2505.09388) · [Qwen3.5-Omni](https://arxiv.org/abs/2604.15804) · [DeepSeek LLM](https://arxiv.org/abs/2401.02954) · [V2](https://arxiv.org/abs/2405.04434) · [V3](https://arxiv.org/abs/2412.19437) · [R1](https://arxiv.org/abs/2501.12948) · [Kimi K2](https://arxiv.org/abs/2507.20534) · [GLM-5](https://arxiv.org/abs/2602.15763) · [Yi](https://arxiv.org/abs/2403.04652) · [Baichuan 2](https://arxiv.org/abs/2309.10305) · [MiniMax-01](https://arxiv.org/abs/2501.08313) · [Mistral 7B v0.1](https://arxiv.org/abs/2310.06825) · [Mixtral 8×7B](https://arxiv.org/abs/2401.04088) · [Ministral 3B 与 8B 的早期版本](https://mistral.ai/news/ministraux) · [初代 Gemma](https://arxiv.org/abs/2403.08295) · [Gemma 2](https://arxiv.org/abs/2408.00118) · [Gemma 3](https://arxiv.org/abs/2503.19786) · [Phi-1](https://arxiv.org/abs/2306.11644) · [Pythia](https://arxiv.org/abs/2304.01373) · [OLMo](https://arxiv.org/abs/2402.00838) · [OLMo 2](https://arxiv.org/abs/2501.00656) · [Olmo 3](https://github.com/allenai/OLMo-core) · [Falcon](https://arxiv.org/abs/2311.16867) · [MPT-7B 的发布文章](https://www.databricks.com/blog/mpt-7b) · [StarCoder](https://arxiv.org/abs/2305.06161) · [DeepSeek-Coder](https://arxiv.org/abs/2401.14196) · [Claude 4 系统卡](https://www-cdn.anthropic.com/6d8a8055020700718b0c49369f60816ba2a7c285/Claude%204%20System%20Card.pdf) · [Gemini 1.5 报告](https://arxiv.org/abs/2403.05530) · [公开配置](https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json)
+### GPT 各代分别改了哪一项
 - GPT-1 / 2 / 3 的架构与数据
 - GPT-3 的 few-shot 评估设计 ~12
 - InstructGPT 的三阶段流程
 - GPT-4 技术报告披露的信息与可预测扩展 ~12
 - 推理模型 o1 / o3 系列的公开信息
-- GPT-OSS 的开源架构
-### LLaMA 系列
+- gpt-oss 的公开架构、总参数和激活量
+### 从 Llama 的训练记录提取二十项检查
 - LLaMA-1：公开数据训练的高效模型
 - LLaMA-2：RLHF 与 Ghost Attention
-- LLaMA-3 / 3.1：15T tokens、128K 词表、405B 稠密模型 ~20
+- Llama 3 / 3.1：405B 稠密模型的训练量、词表和窗口 ~20
 - LLaMA-3 的数据管线与后训练流程 ~15
 - LLaMA-3 的并行与故障统计
 - LLaMA-4：MoE 与原生多模态（公开信息）
-### 国产与其他开源
+### 换一份报告，哪些数字还可比
 - Qwen 1 / 2 / 2.5 / 3 的演进与数据规模 ~12
 - DeepSeek-LLM → V2 → V3 → R1 的演进 ~20
 - DeepSeek-V3 的 FP8 训练与 DualPipe ~20
@@ -273,10 +281,10 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - Mistral / Mixtral 与 Ministral
 - Gemma 1 / 2 / 3
 - Phi 系列：教科书数据 ~12
-- OLMo / OLMo-2 / Pythia：完全开放训练过程
+- OLMo、OLMo 2、Pythia 的训练材料与中间检查点
 - Falcon、MPT、StarCoder、DeepSeek-Coder
 - 闭源模型的公开信息：Claude、Gemini 技术报告要点
-### 读报告的方法
+### 给分店写一页有条件的选型意见
 - 技术报告的标准结构
 - 提取：数据、架构、训练、后训练、评测
 - 对比表的建立

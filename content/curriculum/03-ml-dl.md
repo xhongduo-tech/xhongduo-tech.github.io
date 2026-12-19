@@ -145,9 +145,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 正交初始化与 μP 初始化的联系
 
 ## 3.5 反向传播 {pace=12}
-> goal: 能徒手推导反向传播，并实现一个迷你自动微分引擎。
-> lab: 实现 micrograd 风格的标量自动微分引擎，并用它训练一个小 MLP 拟合 moons 数据集。
-### 反向传播原理
+> goal: 从两次乘法推到一整层网络，能解释权重与输入的梯度、分支累加和批量平均，并检查反向实现。
+> lab: 写一个 micrograd 风格的自动微分引擎，用月牙数据训练小网络。再手算并核对广播、卷积和层归一化的梯度。
+> verified: 2026-12-19
+> src: [PyTorch 自动微分机制](https://docs.pytorch.org/docs/2.16/notes/autograd.html) · [混合精度与梯度裁剪](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html) · [micrograd](https://github.com/karpathy/micrograd) · [月牙数据](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_moons.html) · [Unfold](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Unfold.html) · [Fold](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Fold.html) · [LayerNorm](https://docs.pytorch.org/docs/2.16/generated/torch.nn.LayerNorm.html)
+### 从两次乘法推到多层网络
 - 计算图的表示：节点、边、局部梯度
 - 链式法则在计算图上的应用
 - 前向缓存与反向复用
@@ -157,7 +159,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 批量数据下的梯度平均
 - 计算量：反向约为前向的 2 倍 ~12
 - 内存：为什么训练比推理占用更多显存
-### 梯度问题
+### 梯度消失、爆炸与检验
 - 梯度消失：成因与表现
 - 梯度爆炸：成因与表现
 - 残差连接对梯度流的帮助
@@ -166,7 +168,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 梯度检验的实现
 - 观察梯度范数与更新 / 权重比例
 - 死神经元与诊断
-### 实现练习
+### 写自动微分引擎，训练月牙分类器
 - 实现标量 Value 类与 autograd ~25
 - 实现 Tensor 级自动微分与广播反向
 - 手写 Linear / ReLU / Softmax-CE 的 forward / backward
@@ -175,9 +177,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 对比 PyTorch autograd 验证正确性
 
 ## 3.6 优化器与训练技巧 {pace=11}
-> goal: 掌握让网络「训得动、训得稳、训得好」的实践清单。
-> lab: 在 CIFAR-10 上做系统性消融：优化器 × 学习率 × warmup × weight decay，并画出热力图。
-### 训练配方
+> goal: 在同样的训练预算下比较 SGD 与 AdamW，定位训练失败的步骤，再为只能部署一个小模型的分店选方案。
+> lab: 在 CIFAR-10 的 1,500 张图上比较优化器、学习率、预热和权重衰减共 24 种配置，画热力图并换种子做配对复查。
+> verified: 2026-12-19
+> src: [CIFAR-10 原始数据](https://www.cs.toronto.edu/~kriz/cifar.html) · [学习率范围测试](https://arxiv.org/abs/1506.01186) · [余弦退火](https://arxiv.org/abs/1608.03983) · [解耦权重衰减](https://arxiv.org/abs/1711.05101) · [AdamW](https://docs.pytorch.org/docs/2.16/generated/torch.optim.AdamW.html) · [批量与学习率](https://arxiv.org/abs/1706.02677) · [混合精度](https://docs.pytorch.org/docs/2.16/notes/amp_examples.html) · [Karpathy 训练笔记](https://karpathy.github.io/2019/04/25/recipe/) · [权重平均工具](https://docs.pytorch.org/docs/2.16/optim.html) · [SWA](https://arxiv.org/abs/1803.05407) · [模型汤](https://arxiv.org/abs/2203.05482) · [知识蒸馏](https://arxiv.org/abs/1503.02531) · [量化感知训练](https://arxiv.org/abs/1712.05877)
+### CIFAR-10 上的二十四次训练
 - Mini-batch 训练流程
 - 学习率的选取：LR range test ~12
 - warmup + cosine decay 标准配方
@@ -189,14 +193,14 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 先过拟合一个小 batch（sanity check）
 - 数据打乱与采样策略
 - 课程学习（Curriculum Learning）
-### 调试与诊断
+### 从第一次异常排查训练故障
 - 损失不下降的排查清单 ~12
 - 损失出现 NaN 的排查清单
 - 梯度范数、激活分布与权重更新比的监控
 - 数据管线 bug：标签错位、增强错误
 - 学习率与 batch size 的联合调参
 - Karpathy 的「训练神经网络的配方」要点
-### 模型集成与压缩
+### 从两位老师到一个小模型
 - 集成与蒸馏的关系
 - 指数滑动平均（EMA）权重 ~12
 - 随机权重平均 SWA
@@ -206,9 +210,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 量化感知训练（预览）
 
 ## 3.7 正则化与归一化 {pace=11}
-> goal: 理解每种正则化与归一化的动机、公式与适用场景。
-> lab: 实现 BatchNorm / LayerNorm / RMSNorm，并比较它们对激活统计与训练速度的影响。
-### 正则化
+> goal: 查清分类器为什么认错了线索，同一张图为什么受其他图影响，再选择适合的训练方法与归一化轴。
+> lab: 手写 BatchNorm、LayerNorm 与 RMSNorm，比较激活的行列统计量与达到同一损失所需的更新步数。
+> verified: 2026-12-19
+> src: [PyTorch 批归一化](https://docs.pytorch.org/docs/2.16/generated/torch.nn.BatchNorm1d.html) · [AdamW](https://arxiv.org/abs/1711.05101) · [随机深度](https://arxiv.org/abs/1603.09382) · [Mixup](https://arxiv.org/abs/1710.09412) · [CutMix](https://arxiv.org/abs/1905.04899) · [RandAugment](https://arxiv.org/abs/1909.13719) · [对抗训练](https://arxiv.org/abs/1706.06083) · [批归一化](https://arxiv.org/abs/1502.03167) · [优化机制再检验](https://arxiv.org/abs/1805.11604) · [层归一化](https://arxiv.org/abs/1607.06450) · [实例归一化](https://arxiv.org/abs/1607.08022) · [组归一化](https://arxiv.org/abs/1803.08494) · [RMSNorm](https://arxiv.org/abs/1910.07467) · [权重归一化](https://arxiv.org/abs/1602.07868) · [谱归一化](https://arxiv.org/abs/1802.05957) · [QKNorm](https://arxiv.org/abs/2010.04245) · [Pre-LN与Post-LN](https://arxiv.org/abs/2002.04745) · [DeepNorm](https://arxiv.org/abs/2203.00555) · [NFNet](https://arxiv.org/abs/2102.06171) · [Dynamic Tanh](https://arxiv.org/abs/2503.10622) · [TaperNorm](https://arxiv.org/abs/2602.10408)
+### 图卡上的角标与正则化
 - L2 正则与权重衰减的区别（在 Adam 下） ~12
 - L1 正则与稀疏
 - Dropout 的原理与集成视角
@@ -218,13 +224,13 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 噪声注入
 - 早停作为正则
 - 对抗训练
-### 归一化
+### 同一张图为什么换一批就变分
 - 内部协变量偏移假说及其争议
 - Batch Normalization 公式与训练 / 推理差异 ~15
 - BN 的优势与局限（小 batch、序列）
 - Layer Normalization ~15
 - Instance / Group Normalization
-- RMSNorm 与去中心化的理由 ~12
+- RMSNorm 为什么省掉减均值 ~12
 - 权重归一化与谱归一化
 - QK-Norm 与 Transformer 稳定性
 - Pre-LN vs Post-LN 的梯度分析 ~15
@@ -232,9 +238,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 无归一化网络（NFNet、Dynamic Tanh）
 
 ## 3.8 卷积神经网络 {pace=10}
-> goal: 理解卷积的归纳偏置，为后续视觉与多模态模型打基础。
-> lab: 在 CIFAR-10 上训练一个 ResNet-18 到 93%+，并可视化第一层卷积核与特征图。
-### 卷积基础
+> goal: 从九格图推到 ResNet-18，沿着尺寸与梯度读懂卷积网络，区分模型响应与能够验证的分类线索。
+> lab: 冻结已在 CIFAR-10 上训练过的 ResNet-18，用 1200 张图重训分类头，在一万张测试图上检验能否超过 93%，画出卷积核、特征图与 Grad-CAM。
+> verified: 2026-12-19
+> src: [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) · [公开权重与预处理](https://huggingface.co/edadaltocg/resnet18_cifar10) · [PyTorch 卷积](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Conv2d.html) · [LeNet](https://doi.org/10.1109/5.726791) · [AlexNet](https://proceedings.neurips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) · [卷积尺寸](https://arxiv.org/abs/1603.07285) · [VGG](https://arxiv.org/abs/1409.1556) · [Inception](https://arxiv.org/abs/1409.4842) · [ResNet](https://arxiv.org/abs/1512.03385) · [DenseNet](https://arxiv.org/abs/1608.06993) · [MobileNet](https://arxiv.org/abs/1704.04861) · [EfficientNet](https://arxiv.org/abs/1905.11946) · [ConvNeXt](https://arxiv.org/abs/2201.03545) · [ConvNeXt V2](https://arxiv.org/abs/2301.00808) · [InceptionNeXt](https://arxiv.org/abs/2303.16900) · [U-Net](https://arxiv.org/abs/1505.04597) · [R-CNN](https://arxiv.org/abs/1311.2524) · [Faster-R-CNN](https://arxiv.org/abs/1506.01497) · [YOLO](https://arxiv.org/abs/1506.02640) · [DETR](https://arxiv.org/abs/2005.12872) · [Grad-CAM](https://arxiv.org/abs/1610.02391) · [显著图](https://arxiv.org/abs/1312.6034) · [纹理与形状偏好](https://arxiv.org/abs/1811.12231)
+### 一扇滑窗怎样读完一张图
 - 卷积的数学定义与互相关
 - 局部连接、参数共享与平移等变性
 - 步长、填充、膨胀（dilation）
@@ -245,7 +253,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 深度可分离卷积
 - 转置卷积与上采样
 - 卷积的 im2col 与 GEMM 实现
-### 经典架构
+### 从手写数字到重训 ResNet-18 分类头
 - LeNet、AlexNet
 - VGG：小卷积核堆叠
 - Inception 与多尺度并行
@@ -256,7 +264,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - U-Net 与分割
 - 目标检测概览：R-CNN 系列、YOLO、DETR
 - 迁移学习与微调
-### 可视化与理解
+### 模型从哪里认出了猫
 - 卷积核与特征图可视化
 - Grad-CAM 与显著图
 - 对抗样本与鲁棒性
