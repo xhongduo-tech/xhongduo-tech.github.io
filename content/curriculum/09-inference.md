@@ -4,28 +4,30 @@ title: 推理优化与模型部署
 subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —— 让模型又快又便宜地跑起来
 ---
 ## 9.1 自回归推理原理 {pace=12}
-> goal: 清楚解释 prefill 与 decode 的性能特征，并能计算延迟、吞吐的理论上限。
-> lab: 用 roofline 估算 7B 模型在 A100 / H100 上的 decode 理论 tokens/s，再与 HF 与 vLLM 实测对比。
-### 两阶段与性能模型
-- prefill：并行处理 prompt，计算密集 ~15
-- decode：逐 token 生成，访存密集 ~15
+> goal: 从一张逐片段的时间表算出首个片段延迟、间隔与达标率，用计算峰值和带宽判断什么限制了生成速度。
+> verified: 2026-12-19
+> src: [Transformers 的缓存原理](https://huggingface.co/docs/transformers/en/cache_explanation) · [A100 80GB SXM](https://www.nvidia.com/en-us/data-center/a100/) · [H100 SXM](https://resources.nvidia.com/en-us-gpu-resources/h100-datasheet-24306?xs=443990) · [DistServe](https://arxiv.org/abs/2401.09670) · [vLLM 的 bench serve](https://docs.vllm.ai/en/stable/cli/bench/serve/) · [GenAI-Perf 维护说明](https://github.com/triton-inference-server/perf_analyzer/blob/main/genai-perf/README.md) · [AIPerf 指标说明](https://docs.nvidia.com/aiperf/reference/ai-perf-metrics-reference) · [GuideLLM 的测试配置](https://github.com/vllm-project/guidellm/blob/main/docs/en/getting-started/benchmark.md) · [Crossflow 的研究](https://arxiv.org/abs/2609.27085) · [vLLM 的引擎参数](https://docs.vllm.ai/en/stable/configuration/engine_args/) · [Orca 论文](https://www.usenix.org/conference/osdi22/presentation/yu)
+> lab: 用 Roofline 估算 7B 模型在 A100 与 H100 上的单条解码上界，模拟长短请求调度。有 GPU 时再用 Transformers 和 vLLM 实测对照。
+### 一次回答的两阶段与速度上界
+- 预填充 prefill 并行处理输入与首次选词 ~15
+- 解码 decode 逐 token 生成，读写缓存 ~15
 - 首 token 延迟 TTFT 与 token 间延迟 TPOT / ITL ~12
 - 吞吐、延迟与并发的关系
-- decode 为什么是 memory-bound：每步读取全部权重 ~15
-- 算术强度与 batch size：增大 batch 提升利用率 ~15
+- 稠密模型的小批量解码为何容易受权重带宽限制 ~15
+- 批次大小与算术强度，权重怎样被复用 ~15
 - 解码速度上限 ≈ 显存带宽 / 模型字节数 ~15
-- 推理 FLOPs：2 × 激活参数 / token
+- 估算每个 token 的线性层 FLOP 与计算上界
 - 长上下文对 decode 的影响：KV 读取
 - 端到端延迟拆解：排队、prefill、decode、网络
-### 指标
+### 读懂压测指标，算清按时交付的回答
 - TTFT、TPOT、E2E 延迟、吞吐（tokens/s）~12
 - Goodput 与 SLO 满足率
 - P50 / P95 / P99 延迟
 - 成本指标：每百万 token 价格
 - 请求到达模型：泊松到达与突发
-- 基准工具：vLLM benchmark、GenAI-Perf、guidellm
+- 基准工具：vLLM、GenAI-Perf 与 AIPerf、GuideLLM
 - 负载特征：输入输出长度分布
-### 朴素实现的问题
+### 从重算、补齐到排队，谁在等谁
 - 每步重新计算全部上下文的浪费
 - 静态 batch 与 padding 浪费
 - 长短请求混合的队首阻塞
@@ -70,9 +72,11 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 压缩对长上下文质量的影响与评测
 
 ## 9.3 量化 {pace=13}
-> goal: 掌握权重、激活、KV 的量化原理，能够选择并评估 GPTQ / AWQ / FP8 等方案。
-> lab: 对一个 7B 模型实现 round-to-nearest 的 INT4 分组量化，再用 AWQ 与 GPTQ 对比困惑度与 MMLU 的损失。
-### 基础
+> goal: 从一次排名变化看懂量化误差，算出权重和尺度的总字节数，用两批问题比较低精度方案。
+> verified: 2026-12-19
+> src: [整数仿射量化](https://arxiv.org/abs/1712.05877) · [LLM.int8()](https://arxiv.org/abs/2208.07339) · [GPTQ](https://arxiv.org/abs/2210.17323) · [AWQ](https://arxiv.org/abs/2306.00978) · [SmoothQuant](https://arxiv.org/abs/2211.10438) · [QuIP](https://arxiv.org/abs/2307.13304) · [QuIP#](https://arxiv.org/abs/2402.04396) · [AQLM](https://arxiv.org/abs/2401.06118) · [SpQR](https://arxiv.org/abs/2306.03078) · [OWQ](https://arxiv.org/abs/2306.02272) · [QuaRot](https://arxiv.org/abs/2404.00456) · [SpinQuant](https://arxiv.org/abs/2405.16406) · [HQQ](https://github.com/dropbox/hqq) · [llama.cpp 量化工具说明](https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md) · [Transformer Engine 说明中的 FP8 格式](https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.16/user-guide/features/low_precision_training/fp8_current_scaling/fp8_current_scaling.html) · [MXFP4 的分组尺度](https://docs.vllm.ai/projects/llm-compressor/en/latest/guides/compression_schemes/) · [NVFP4 的基本布局](https://docs.nvidia.com/deeplearning/transformer-engine/features/low_precision_training/nvfp4/nvfp4.html) · [直通估计器 STE](https://arxiv.org/abs/1308.3432) · [torchao 的 QAT 流程](https://docs.pytorch.org/ao/stable/workflows/qat.html) · [BitNet b1.58](https://arxiv.org/abs/2402.17764) · [QLoRA](https://arxiv.org/abs/2305.14314) · [Marlin 原始实现](https://github.com/IST-DASLab/marlin) · [vLLM 0.13.0 的 Machete 实现](https://docs.vllm.ai/en/v0.13.0/api/vllm/model_executor/layers/quantization/kernels/mixed_precision/machete/) · [2026 年的一项分阶段量化预印本](https://arxiv.org/abs/2609.26333) · [MMLU 多学科选择题](https://arxiv.org/abs/2009.03300)
+> lab: 实现分组 INT4 的最近舍入模拟，改动大数所在组，检查点积与排名。具备硬件条件时，在同一 7B 模型上比较 RTN、AWQ 和 GPTQ 的困惑度与 MMLU。
+### 量化基础，两本书为什么打平了
 - 为什么量化：显存、带宽、算力 ~12
 - 线性量化：scale 与 zero-point ~15
 - 对称 vs 非对称量化
@@ -82,7 +86,7 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 量化的评估：困惑度、下游任务、生成质量
 - 量化与反量化的计算开销
 - 权重量化 vs 权重–激活量化（W4A16 / W8A8 / W4A8）~12
-### 训练后量化 PTQ
+### 训练后量化，哪些权重值得多留几位
 - LLM.int8()：离群维度混合精度分解 ~15
 - GPTQ：基于二阶信息的逐层逼近 ~25
 - AWQ：保护显著权重通道 ~20
@@ -93,13 +97,13 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - HQQ 等免校准量化
 - GGUF / llama.cpp 的 K-quants（Q4_K_M 等）~15
 - 校准集的选择与影响
-### 低精度浮点与量化训练
+### 低精度浮点、量化训练与部署选择
 - FP8 推理：E4M3 权重与激活 ~12
 - FP4 / NVFP4 / MXFP4 推理 ~15
 - QAT：量化感知训练与 STE ~15
-- BitNet 与三值权重
+- BitNet b1.58 与三值权重
 - 量化后的 LoRA 微调与合并（QLoRA）
-- 量化后的性能：内核支持是关键（Marlin、Machete）~15
+- Marlin、Machete 等内核的兼容条件与分阶段量化~15
 - 量化对长上下文、推理能力与安全的影响
 - 量化选型决策表
 

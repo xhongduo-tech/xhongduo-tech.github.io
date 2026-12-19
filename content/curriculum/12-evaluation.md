@@ -76,8 +76,10 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 
 ## 12.3 LLM-as-Judge 与人类评估 {pace=11}
 > goal: 理解用模型做评审的优势与偏差，并能设计可信的评判流程。
-> lab: 用两个评审模型对 200 个回答对做成对比较，测量与人工标注的一致率，并量化位置偏差与长度偏差。
-### LLM 评审
+> lab: 用 LLMBar 的两组历史评审记录复算 200 对回答与人工标签的一致率，分析换序改判与长答偏好。另为书店设计独立双评和仲裁流程。
+> verified: 2026-12-19
+> src: [LLMBar](https://arxiv.org/abs/2310.07641) · [固定数据版本](https://github.com/princeton-nlp/LLMBar/tree/900616bff90b6c6c8e1681f7d079250637c55992/Dataset/LLMBar) · [重复评审可靠性](https://arxiv.org/abs/2606.13685) · [自我偏好](https://arxiv.org/abs/2410.21819) · [多模型评审团](https://arxiv.org/abs/2404.18796) · [Prometheus 2](https://arxiv.org/abs/2405.01535) · [JudgeLM](https://arxiv.org/abs/2310.17631) · [Skywork-Critic](https://huggingface.co/Skywork/Skywork-Critic-Llama-3.1-8B) · [评审注入](https://arxiv.org/abs/2505.13348) · [Cohen 的 κ](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html) · [标注一致性](https://arxiv.org/abs/2603.06865) · [Chatbot Arena](https://arxiv.org/abs/2403.04132) · [风格控制](https://arena.ai/blog/style-control) · [LiveBench](https://arxiv.org/abs/2406.19314)
+### 模型评审，换一个位置就换了赢家吗
 - 成对比较 / 单点打分 / 参考答案对照 ~12
 - 评审提示词设计：评分细则（rubric）~12
 - 位置偏差与交换位置重复评测 ~12
@@ -88,7 +90,7 @@ subtitle: 如何知道模型到底好不好 —— 基准、LLM-as-judge、污�
 - 微调评审模型：Prometheus、JudgeLM、Skywork-Critic
 - 评审的对抗攻击（对评审注入）
 - 评审可信度的度量：与人类的 Cohen's κ ~12
-### 人类评估
+### 人类评估，两位店员为何给出不同的票
 - 标注指南与培训
 - 标注员一致性与质量控制
 - 成对比较的 Bradley–Terry / Elo 聚合 ~15

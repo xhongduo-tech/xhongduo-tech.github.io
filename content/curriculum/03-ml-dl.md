@@ -4,9 +4,11 @@ title: 机器学习与深度学习基础
 subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大模型之前必须掌握的全部范式
 ---
 ## 3.1 机器学习概论 {pace=10}
-> goal: 能把一个问题表述成「数据 + 模型 + 损失 + 优化 + 评估」五件套。
-> lab: 用 scikit-learn 跑完一个完整流程：划分数据、基线模型、交叉验证、误差分析。
-### 基本框架
+> goal: 给一张试读单确定预测时点、可用特征与标签，选择判错规则，说明为什么还需独立验收。
+> lab: 从十三张试读单中挑出时间门槛，做留一交叉验证，用 scikit-learn 对照单层树并逐张解释错单。
+> verified: 2026-12-19
+> src: [训练与数据泄漏](https://scikit-learn.org/stable/common_pitfalls.html) · [交叉验证](https://scikit-learn.org/stable/modules/cross_validation.html) · [目标编码的交叉拟合](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.TargetEncoder.html) · [词袋与 TF-IDF](https://scikit-learn.org/stable/modules/feature_extraction.html) · [Focal Loss](https://arxiv.org/abs/1708.02002)
+### 从六张试读单里选一条规则
 - 监督、无监督、半监督、自监督、强化学习的区别
 - 数据集、特征、标签、样本
 - 假设空间、模型、参数与超参数
@@ -17,7 +19,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 归纳偏置（inductive bias）的含义
 - 参数模型与非参数模型
 - 判别式模型与生成式模型
-### 泛化与模型选择
+### 泛化与模型选择，换一位读者再试
 - 偏差–方差权衡
 - 过拟合、欠拟合与学习曲线 ~12
 - 正则化：L1 / L2 / 提前停止 / 数据增强
@@ -26,7 +28,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 基线模型的重要性
 - 奥卡姆剃刀与模型复杂度
 - 分布偏移：协变量偏移、标签偏移、概念漂移
-### 特征工程
+### 特征工程与四张测试单
 - 数值特征：标准化、归一化、分箱
 - 类别特征：one-hot、目标编码、embedding
 - 缺失值处理
@@ -37,9 +39,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 数据增强的通用思想
 
 ## 3.2 经典机器学习模型 {pace=11}
-> goal: 理解经典模型的直觉与局限，这些思想在 LLM 时代仍反复出现。
-> lab: 在同一份表格数据上比较逻辑回归、随机森林、XGBoost 与小 MLP，写 1 页分析。
-### 线性模型
+> goal: 解释读者偏好和书的形式为何要一起看，能根据任务、数据和标签选择模型并说明它的局限。
+> lab: 在 800 张模拟试读单上比较手写规则、逻辑回归、随机森林、XGBoost 和小 MLP。写一页报告，解释多加一列后哪项成绩改变了。
+> verified: 2026-12-19
+> src: [线性模型](https://scikit-learn.org/stable/modules/linear_model.html) · [判别分析](https://scikit-learn.org/stable/modules/lda_qda.html) · [SVM](https://scikit-learn.org/stable/modules/svm.html) · [核近似](https://scikit-learn.org/stable/modules/kernel_approximation.html) · [高斯过程](https://scikit-learn.org/stable/modules/gaussian_process.html) · [集成方法](https://scikit-learn.org/stable/modules/ensemble.html) · [XGBoost](https://xgboost.readthedocs.io/en/stable/parameter.html) · [LightGBM](https://lightgbm.readthedocs.io/en/stable/Features.html) · [CatBoost](https://arxiv.org/abs/1706.09516) · [TabArena](https://arxiv.org/abs/2506.16791) · [TabPFN-3.5](https://arxiv.org/abs/2609.17895) · [高斯混合](https://scikit-learn.org/stable/modules/mixture.html) · [隐马尔可夫模型](https://web.stanford.edu/~jurafsky/slp3/A.pdf) · [条件随机场](https://arxiv.org/abs/1011.4088) · [主题模型](https://jmlr.org/papers/v3/blei03a.html) · [孤立森林](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)
+### 线性模型能分开哪几位读者
 - 线性回归：最小二乘与法方程
 - 逻辑回归：sigmoid、对数几率与交叉熵损失 ~12
 - 多分类逻辑回归与 softmax 回归
@@ -47,14 +51,14 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 广义线性模型
 - 感知机与线性可分
 - 线性判别分析 LDA
-### 核方法与 SVM
+### 核方法与支持向量机
 - 最大间隔分类器
 - 支持向量机的对偶形式
 - 核技巧与常用核函数
 - 软间隔与 hinge loss
 - 核岭回归与高斯过程
 - 随机傅里叶特征
-### 树模型与集成
+### 树模型、集成与四种模型的对照实验
 - 决策树：信息增益、基尼指数
 - 剪枝与过拟合
 - 随机森林与 Bagging
@@ -63,7 +67,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - XGBoost / LightGBM / CatBoost 的工程差异
 - 为什么表格数据上树模型仍很强
 - Stacking 与模型融合
-### 其他经典方法
+### 从留言、浏览顺序和借阅记录中学习
 - k 近邻与距离度量
 - 朴素贝叶斯与 NB 文本分类
 - 聚类：k-means、层次聚类、DBSCAN
@@ -347,7 +351,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 ## 3.12 强化学习基础 {pace=12}
 > goal: 理解 MDP、价值函数与策略梯度，为 RLHF / RLVR 打下基础。
 > lab: 用 PyTorch 实现 REINFORCE 与 PPO 解决 CartPole，并画出回报曲线与方差对比。
-### 基本框架
+### 从六张试读单里选一条规则
 - 智能体、环境、状态、动作、奖励
 - 马尔可夫决策过程（MDP）
 - 回报、折扣因子与回合

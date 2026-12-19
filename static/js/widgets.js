@@ -101,6 +101,12 @@
       h('tbody', {}, examples.map(([x, y], i) => h('tr', {},
         h('td', {}, 'ABCD'[i]), h('td', {}, (a*x) + ' + ' + (b*y)), cell(scores, i, 0), cell(cosine, i, 3)))));
   });
+  W.gradient = m => sliders(m, [['图解 Δx', -0.5, 1, 0.01, 0.10], ['练习 Δy', -0.5, 1, 0.01, 0.06]], (dx, dy) => {
+    const approx = 5 - 10*dx - 6*dy;
+    const loss = (2*dx + dy - 2)**2 + (dx + dy - 1)**2;
+    return h('div', { class: 'lab-stats' }, ['一阶估计', '实际损失', '两者相差'].map((label, i) =>
+      h('div', {}, label, h('strong', {}, fmt([approx, loss, loss-approx][i], 4)))));
+  });
   W.penalty = m => sliders(m, [['生成 A (%)', 1, 99, 1, 80], ['系数 β', 0, 3, 0.1, 1]], (percent, beta) => {
     const p = percent / 100;
     const kl = p * Math.log(2*p) + (1-p) * Math.log(2*(1-p));

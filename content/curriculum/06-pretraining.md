@@ -4,38 +4,42 @@ title: 预训练：数据、目标与规模定律
 subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方、Scaling Laws、MoE 与代表模型解剖
 ---
 ## 6.1 预训练范式与历史脉络 {pace=10}
-> goal: 理清 GPT-1 → GPT-4 / o 系列、BERT、T5、LLaMA、DeepSeek 的技术演进主线。
-> lab: 画一条 2017–今 的时间线，标出每个里程碑的核心创新、规模与数据量。
-### 历史主线
+> goal: 从 GPT、BERT 到 DeepSeek 和 o1，分清训练数据、参数、输入示范和推理预算各改变什么。
+> lab: 从 2017 年起做一张标明来源的年表，核算三次训练的参数与数据乘积，再给书店估一笔算力预算。
+> verified: 2026-12-19
+> src: [Transformer](https://arxiv.org/abs/1706.03762) · [GPT](https://openai.com/index/language-unsupervised/) · [BERT](https://arxiv.org/abs/1810.04805) · [GPT-2](https://openai.com/index/better-language-models/) · [T5](https://arxiv.org/abs/1910.10683) · [RoBERTa](https://arxiv.org/abs/1907.11692) · [GPT-3](https://arxiv.org/abs/2005.14165) · [Kaplan 等](https://arxiv.org/abs/2001.08361) · [Gopher](https://arxiv.org/abs/2112.11446) · [MT-NLG](https://arxiv.org/abs/2201.11990) · [2021 年发布](https://www.microsoft.com/en-us/research/blog/using-deepspeed-and-megatron-to-train-megatron-turing-nlg-530b-the-worlds-largest-and-most-powerful-generative-language-model/) · [Codex](https://arxiv.org/abs/2107.03374) · [Chinchilla](https://arxiv.org/abs/2203.15556) · [InstructGPT](https://arxiv.org/abs/2203.02155) · [ChatGPT](https://openai.com/index/chatgpt/) · [LLaMA](https://arxiv.org/abs/2302.13971) · [Mistral 7B](https://arxiv.org/abs/2310.06825) · [GPT-4](https://arxiv.org/abs/2303.08774) · [Claude](https://www.anthropic.com/news/introducing-claude) · [Llama 3](https://arxiv.org/abs/2407.21783) · [Qwen2](https://arxiv.org/abs/2407.10671) · [DeepSeek-V2](https://arxiv.org/abs/2405.04434) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437) · [o1](https://openai.com/index/learning-to-reason-with-llms/) · [DeepSeek-R1](https://arxiv.org/abs/2501.12948) · [Qwen2.5-VL](https://arxiv.org/abs/2502.13923) · [Kimi K2](https://arxiv.org/abs/2507.20534) · [Olmo-core 3](https://allenai.org/blog/olmocore3) · [语言建模与压缩](https://arxiv.org/abs/2309.10668) · [涌现能力](https://arxiv.org/abs/2206.07682) · [评分与涌现](https://arxiv.org/abs/2304.15004) · [Sutton](https://www.cs.utexas.edu/~eunsol/courses/data/bitter_lesson.pdf) · [重复语料的两个对照](https://arxiv.org/abs/2610.05591)
+### 两行例子就能答对，模型经历了哪些改变
 - 2017：Transformer 诞生
-- 2018：GPT-1 与 BERT：预训练–微调范式确立 ~12
-- 2019：GPT-2 与「零样本」的初现；T5、RoBERTa
-- 2020：GPT-3：In-context learning 与少样本 ~15
+- 2018：GPT-1 与 BERT：预训练后怎样迁移到新任务 ~12
+- 2019：GPT-2 的零样本测试、T5 与 RoBERTa
+- 2020：GPT-3：少样本上下文学习 ~15
 - 2020：Scaling Laws（Kaplan）
-- 2021：Gopher、Megatron-Turing；Codex
+- 2021：Gopher、Megatron-Turing 与 Codex
 - 2022：Chinchilla：重新校准数据与参数的比例 ~15
-- 2022：InstructGPT 与 ChatGPT：对齐的突破
-- 2023：LLaMA 开启开源浪潮；GPT-4；Claude；Mistral
-- 2024：LLaMA-3、Qwen2、DeepSeek-V2/V3、长上下文与 MoE 普及
+- 2022：InstructGPT 与 ChatGPT 的人类反馈
+- 2023：LLaMA、Mistral、GPT-4 与 Claude 的公开信息
+- 2024：Llama 3、Qwen2、DeepSeek-V2/V3 的长上下文与 MoE
 - 2024：o1：推理时计算与强化学习范式 ~12
-- 2025：DeepSeek-R1、开源推理模型、Agent 与多模态原生
-- 开源 vs 闭源：能力差距的变化
-### 范式理解
-- 预训练的本质：用海量文本做压缩，学习世界的统计规律
+- 2025：DeepSeek-R1、智能体工具与多模态输入
+- 2026：从 Olmo-core 3 的吞吐实验看怎样比较开放权重与接口模型
+### 从预测一张卡片到估算训练费用
+- 预测与压缩：给常见答案分配更短的编码
 - 自监督目标：下一个 token 预测（NTP）
-- 为什么 NTP 能学到推理、知识与代码能力（涌现争论）
+- 预测训练中的知识、推理与代码：怎样区别背诵和迁移
 - 基座模型（Base）与对话模型（Chat / Instruct）的区别
-- 预训练–后训练的分工：能力 vs 行为
-- 涌现能力：真实还是度量假象 ~15
+- 预训练与后训练的材料、反馈和能力边界
+- 涌现能力与评分门槛 ~15
 - 预训练算力的量级：FLOPs、GPU-days、成本
-- 「苦涩的教训」与规模至上主义
+- 《苦涩的教训》与多轮预训练的成本
 
 ## 6.2 预训练目标 {pace=11}
-> goal: 理解各种预训练目标的差异，特别是因果语言建模为何成为主流。
-> lab: 在小语料上分别用 CLM、MLM、Span Corruption、Prefix-LM 训练同尺寸模型，比较下游少样本表现。
-### 目标函数
+> goal: 给一张书卡画出可见范围和计分位置，找出标签错位与跨文档泄漏。
+> lab: 在同一批卡片上，按 CLM、MLM、片段恢复与 Prefix-LM 的可见条件训练四个同尺寸小模型，比较两例微调前后的答案。
+> verified: 2026-12-19
+> src: [BERT](https://arxiv.org/abs/1810.04805) · [XLNet](https://arxiv.org/abs/1906.08237) · [T5](https://arxiv.org/abs/1910.10683) · [UL2](https://arxiv.org/abs/2205.05131) · [FIM](https://arxiv.org/abs/2207.14255) · [并行 MTP](https://arxiv.org/abs/2404.19737) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437) · [后加 MTP](https://arxiv.org/abs/2610.00888) · [ELECTRA](https://arxiv.org/abs/2003.10555) · [SimCSE](https://arxiv.org/abs/2104.08821) · [Transformers v5.27.1](https://github.com/huggingface/transformers/blob/v5.27.1/src/transformers/loss/loss_utils.py#L54-L68) · [FlexAttention](https://pytorch.org/blog/flexattention/) · [固定窗口 PPL](https://huggingface.co/docs/transformers/en/perplexity) · [T5X](https://github.com/google-research/t5x/blob/main/t5x/losses.py) · [Switch Transformer](https://arxiv.org/abs/2101.03961)
+### 同一张卡能出哪些题
 - 因果语言建模（CLM / NTP）：交叉熵 ~12
-- 掩码语言建模（MLM）：15% 掩码与 80/10/10 规则 ~12
+- 掩码语言建模（MLM）：抽取 15% 的目标与 80/10/10 规则 ~12
 - 置换语言建模（XLNet）
 - Span Corruption 与 T5 的 sentinel
 - 前缀语言建模
@@ -44,14 +48,14 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 多 token 预测（MTP）：DeepSeek-V3 与 Meta ~15
 - 去噪与替换检测：ELECTRA
 - 对比式预训练与句子级任务
-- 为什么 CLM 的样本效率对生成能力最友好
-### 损失与度量
+- CLM 与生成方向的一致性、计分密度和少样本对照实验
+### 两张卡拼在一起，怎样计分才公平
 - 逐 token 交叉熵与平均方式（按 token / 按序列）
 - 损失遮罩：padding、跨文档、特殊 token
 - 序列打包（packing）与注意力隔离 ~12
 - loss 与 perplexity、bits-per-byte 的换算
 - 验证集构造：同分布与分布外
-- 下游任务与 loss 的关系：loss 不是一切
+- 下游任务得分与全文损失为何会背离
 - 损失尖峰（loss spike）的监控
 - Z-loss 与辅助损失
 

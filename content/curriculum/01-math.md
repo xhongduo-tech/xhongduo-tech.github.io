@@ -82,9 +82,11 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - Kronecker 积与其在二阶优化中的用途
 
 ## 1.2 微积分与矩阵微分 {pace=11}
-> goal: 能手推任意简单网络层的梯度，并读懂论文里的向量/矩阵求导记号。
-> lab: 手推 softmax + 交叉熵的梯度，并用有限差分法做梯度检验（gradient check）。
-### 一元微积分
+> goal: 从一张评分单推导出调整方向，能沿计算图手推线性层和分类损失的梯度，区分方向正确与步长合适。
+> verified: 2026-12-19
+> src: [Deep Learning，数值计算](https://www.deeplearningbook.org/contents/numerical.html) · [Boyd 与 Vandenberghe，凸优化](https://web.stanford.edu/~boyd/cvxbook/) · [LayerNorm](https://docs.pytorch.org/docs/2.16/generated/torch.nn.LayerNorm.html) · [gradcheck](https://docs.pytorch.org/docs/2.16/generated/torch.autograd.gradcheck.gradcheck.html) · [概率流 ODE](https://arxiv.org/abs/2011.13456) · [Neural ODE](https://arxiv.org/abs/1806.07366) · [自动微分综述](https://arxiv.org/abs/1502.05767) · [PyTorch 函数变换](https://docs.pytorch.org/docs/2.16/func.api.html) · [激活检查点](https://docs.pytorch.org/docs/2.16/utils/checkpoint.html)
+> lab: 用一次点击推导 softmax 和交叉熵的联合梯度，改变候选书，用有限差分复核。再为两张评分单写出反向传播，检查分值总和固定时能否照搬更新方向。
+### 一元微积分，每张图该加几分
 - 函数、极限与连续
 - 导数的定义与几何意义
 - 常见函数的导数（幂、指数、对数、三角）
@@ -97,7 +99,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 常用积分技巧：换元与分部
 - 反常积分与高斯积分
 - sigmoid、tanh、softplus 的导数推导
-### 多元微积分
+### 多元微积分，两张评分单如何同时改好
 - 偏导数
 - 梯度：最陡上升方向 ~15
 - 方向导数
@@ -110,7 +112,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 拉格朗日乘子法 ~15
 - KKT 条件
 - 多重积分与变量替换（Jacobian 行列式）
-### 矩阵微积分
+### 矩阵微积分，从一次点击推回每项分值
 - 标量对向量求导：分子布局与分母布局
 - 向量对向量求导（Jacobian）
 - 标量对矩阵求导
@@ -123,7 +125,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 线性层、卷积层的反向公式
 - 注意力层反向传播的矩阵形式 ~25
 - 梯度检验：有限差分与相对误差
-### 微分方程与连续视角（进阶）
+### 微分方程，多问几次速度能走得更准吗（进阶）
 - 常微分方程（ODE）基础
 - 欧拉法与龙格–库塔法
 - 梯度流：梯度下降的连续极限
@@ -132,7 +134,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - Fokker–Planck 方程（了解即可）
 - 概率流 ODE 与扩散模型的联系
 - Neural ODE 简介
-### 自动微分
+### 自动微分，让计算图把反馈送回每一项
 - 数值微分、符号微分与自动微分的区别
 - 前向模式 AD 与对偶数
 - 反向模式 AD 与计算图
