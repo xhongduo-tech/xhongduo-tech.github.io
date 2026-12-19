@@ -1,0 +1,23 @@
+{
+  "request": {
+    "thread": "甲",
+    "question": "D7 的版本？",
+    "remember": true
+  },
+  "events": [
+    [
+      "start",
+      {
+        "turns": 0
+      },
+      13.27
+    ],
+    [
+      "failed",
+      "本轮未完成，请核对历史",
+      17.76
+    ]
+  ],
+  "before": [],
+  "after": []
+}

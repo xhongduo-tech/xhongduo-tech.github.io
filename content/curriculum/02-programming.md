@@ -105,9 +105,11 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 机器拓扑查看：lscpu、numactl、nvidia-smi topo
 
 ## 2.3 网络与分布式系统基础 {pace=10}
-> goal: 理解服务通信与集群作业的基本概念，为后面的分布式训练与服务化铺路。
-> lab: 用 FastAPI 写一个带流式输出（SSE）的接口，并用 curl 与 wrk 测试延迟与吞吐。
-### 网络基础
+> goal: 用一份日报跟踪第一行何时可读、重复提交是否多记，以及作业要等多久才能交付。
+> lab: 在回环地址运行 FastAPI 和 curl，分别测 21 次完整数组与 SSE，再用 wrk 比较一条和八条连接。用 SQLite 重放断线后的请求，最后给三份作业排班。
+> verified: 2026-12-19
+> src: [OSI 七层参考模型](https://www.itu.int/rec/T-REC-X.200/en) · [互联网主机的分层方式](https://www.rfc-editor.org/rfc/rfc1122) · [DNS](https://www.rfc-editor.org/rfc/rfc1034) · [TCP](https://www.rfc-editor.org/rfc/rfc9293) · [拥塞控制](https://www.rfc-editor.org/rfc/rfc5681) · [QUIC](https://www.rfc-editor.org/rfc/rfc9000) · [HTTP 语义](https://www.rfc-editor.org/rfc/rfc9110) · [HTTP/1.1](https://www.rfc-editor.org/rfc/rfc9112) · [HTTP/2](https://www.rfc-editor.org/rfc/rfc9113) · [HTTP/3](https://datatracker.ietf.org/doc/html/rfc9114) · [TLS 1.3 标准](https://www.rfc-editor.org/rfc/rfc8446) · [REST 的资源思路](https://ics.uci.edu/~fielding/pubs/dissertation/rest_arch_style.htm) · [Server-Sent Events，简称 SSE](https://html.spec.whatwg.org/multipage/server-sent-events.html) · [WebSocket](https://www.rfc-editor.org/rfc/rfc6455) · [FastAPI 的 SSE 接口](https://fastapi.tiangolo.com/tutorial/server-sent-events/) · [首字节计时](https://curl.se/docs/manpage.html#time_starttransfer) · [wrk](https://github.com/wg/wrk/tree/4.2.0) · [原始记录和复测方法](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/2-3) · [gRPC](https://grpc.io/docs/what-is-grpc/core-concepts/) · [Protobuf](https://protobuf.dev/programming-guides/proto3/) · [负载均衡](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/overview) · [Nginx 文档](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering) · [TCP 窗口扩展](https://www.rfc-editor.org/rfc/rfc7323) · [RoCE](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-43/Network-Solutions/RDMA-over-Converged-Ethernet-RoCE/) · [八项错误假设](https://blog.apnic.net/2025/12/08/21-years-and-counting-of-eight-fallacies-of-distributed-computing/) · [CAP 原论文](https://users.ece.cmu.edu/~adrian/731-sp04/readings/GL-cap.pdf) · [Raft](https://raft.github.io/raft.pdf) · [Paxos](https://lamport.azurewebsites.net/pubs/paxos-simple.pdf) · [失效租约](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html) · [Kafka](https://kafka.apache.org/42/design/design/) · [RabbitMQ](https://www.rabbitmq.com/docs/confirms) · [Redis Streamss](https://redis.io/docs/latest/develop/data-types/streams/) · [缓存](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/) · [约束](https://www.postgresql.org/docs/current/ddl-constraints.html) · [S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html) · [幂等](https://docs.aws.amazon.com/wellarchitected/2024-06-27/framework/rel_prevent_interaction_failure_idempotent.html) · [重试](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) · [过载](https://sre.google/sre-book/handling-overload/) · [OpenTelemetry](https://opentelemetry.io/docs/concepts/signals/) · [熔断](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker) · [SQLite UPSERT](https://www.sqlite.org/lang_upsert.html) · [SQLite 事务](https://www.sqlite.org/lang_transaction.html) · [sbatch](https://slurm.schedmd.com/sbatch.html) · [调度和优先级](https://slurm.schedmd.com/priority_multifactor.html) · [Kubernetes 工作负载](https://kubernetes.io/docs/concepts/workloads/) · [Service](https://kubernetes.io/docs/concepts/services-networking/service/) · [Job](https://kubernetes.io/docs/concepts/workloads/controllers/job/) · [设备插件](https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/) · [GPU 调度](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/) · [Ray Core](https://docs.ray.io/en/latest/ray-core/key-concepts.html) · [任务容错](https://docs.ray.io/en/latest/ray-core/fault_tolerance/tasks.html) · [抢占](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/) · [配额](https://kubernetes.io/docs/concepts/policy/resource-quotas/) · [GitHub Actions](https://docs.github.com/en/actions/get-started/understand-github-actions) · [动态资源分配](https://kubernetes.io/docs/concepts/resource-management/dynamic-resource-allocation/) · [Kubernetes 1.38](https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/)
+### 响应头到了，第一行还要等多久
 - OSI 与 TCP/IP 分层
 - IP、端口、DNS
 - TCP：三次握手、拥塞控制、重传
@@ -120,19 +122,19 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 反向代理与负载均衡：Nginx、Envoy
 - 网络延迟、带宽与 BDP
 - RDMA、InfiniBand 与 RoCE（预览）
-### 分布式系统
+### 断线后再交一次，会记成四十条吗
 - 分布式系统的八大谬误
 - CAP 与一致性模型
 - 共识：Paxos / Raft 直觉
 - 分布式锁与租约
-- 消息队列：Kafka、RabbitMQ、Redis Stream
+- 消息队列：Kafka、RabbitMQ、Redis Streams
 - 缓存：Redis、缓存穿透 / 击穿 / 雪崩
 - 数据库：关系型、KV、文档、列式
 - 对象存储：S3 语义
 - 幂等性、重试与超时
 - 限流、熔断与降级
 - 可观测性：日志、指标、追踪（OpenTelemetry）
-### 集群与调度
+### 一百家店都要日报，谁先拿到
 - Slurm：作业提交、分区、资源请求
 - Kubernetes 核心对象：Pod、Deployment、Service、Job
 - GPU 调度与设备插件
@@ -142,9 +144,11 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - CI/CD 基础：GitHub Actions
 
 ## 2.4 数据结构与算法（面向 LLM 工程） {pace=10}
-> goal: 掌握大模型系统中反复出现的数据结构与算法，并能分析其复杂度。
-> lab: 实现 BPE 训练的朴素版本与基于优先队列的优化版本，对比在 100MB 文本上的耗时。
-### 基础结构
+> goal: 从查询、改期与去重判断怎样保存数据，能推演堆更新和相邻符号合并，比较时间、空间和输出是否一致。
+> lab: 用全扫描与带词形索引的堆在同一份 100 MB 合成清单上训练 96 轮 BPE，比较时间、替换次数与每轮规则，说明结论能否推广。
+> verified: 2026-12-19
+> src: [基础数据结构](https://opendatastructures.org/ods-python/) · [堆与优先队列](https://docs.python.org/3/library/heapq.html) · [双端队列](https://docs.python.org/3/library/collections.html#collections.deque) · [二分定位](https://docs.python.org/3/library/bisect.html) · [MIT 算法课](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/pages/lecture-notes/) · [相似检索与去重](https://docs.snowflake.com/en/user-guide/querying-approximate-similarity) · [HNSW](https://arxiv.org/abs/1603.09320) · [BPE](https://aclanthology.org/P16-1162/) · [BPE 训练实现](https://huggingface.co/blog/tokenizers-v1-release) · [别名法](https://www.keithschwarz.com/darts-dice-coins/) · [字符串算法](https://cp-algorithms.com/string/prefix-function.html) · [多模式匹配](https://cp-algorithms.com/string/aho_corasick.html) · [水塘抽样](https://www.cs.umd.edu/~samir/498/vitter.pdf) · [维特比解码](https://web.stanford.edu/~jurafsky/slp3/A.pdf) · [布隆过滤器](https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/) · [后缀数组](https://cp-algorithms.com/string/suffix-array.html) · [全扫描与索引脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/train_book_2_4.py) · [实测与合并记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/2-4)
+### 同一张待办表，查询和改期各要找几次
 - 数组、链表、栈、队列、双端队列
 - 哈希表与冲突处理
 - 堆与优先队列
@@ -154,7 +158,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 并查集
 - 布隆过滤器与 MinHash（去重用） ~15
 - 位图与位运算技巧
-### 算法
+### 一千万个书号，每次都要重新数吗
 - 大 O 分析与均摊分析
 - 排序：快排、归并、堆排序与 top-k 选择
 - 二分查找与应用

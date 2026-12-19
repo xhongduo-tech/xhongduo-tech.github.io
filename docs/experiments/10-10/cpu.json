@@ -1,0 +1,1173 @@
+[
+  {
+    "request": {
+      "thread": "甲",
+      "question": "D7 的版本？",
+      "remember": true
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 0
+        },
+        1301.75
+      ],
+      [
+        "draft",
+        "{\n\n",
+        1505.27
+      ],
+      [
+        "draft",
+        "   ",
+        1509.62
+      ],
+      [
+        "draft",
+        " \"",
+        1514.43
+      ],
+      [
+        "draft",
+        "answer",
+        1519.07
+      ],
+      [
+        "draft",
+        "\":",
+        1523.74
+      ],
+      [
+        "draft",
+        " \"",
+        1528.46
+      ],
+      [
+        "draft",
+        "再",
+        1539.84
+      ],
+      [
+        "draft",
+        "版",
+        1544.8
+      ],
+      [
+        "draft",
+        "第二",
+        1549.46
+      ],
+      [
+        "draft",
+        "册",
+        1554.28
+      ],
+      [
+        "draft",
+        "\",\n\n",
+        1559.03
+      ],
+      [
+        "draft",
+        "   ",
+        1563.71
+      ],
+      [
+        "draft",
+        " \"",
+        1568.43
+      ],
+      [
+        "draft",
+        "source",
+        1573.3
+      ],
+      [
+        "draft",
+        "\":",
+        1578.13
+      ],
+      [
+        "draft",
+        " \"",
+        1582.85
+      ],
+      [
+        "draft",
+        "D",
+        1587.65
+      ],
+      [
+        "draft",
+        "7",
+        1592.39
+      ],
+      [
+        "draft",
+        "\"\n\n",
+        1602.59
+      ],
+      [
+        "draft",
+        " ",
+        1607.32
+      ],
+      [
+        "draft",
+        " }",
+        1612.31
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "再版第二册",
+            "source": "D7"
+          },
+          "saved": true,
+          "tokens": 161
+        },
+        1618.04
+      ]
+    ],
+    "before": [],
+    "after": [
+      {
+        "role": "user",
+        "content": "D7 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      }
+    ]
+  },
+  {
+    "request": {
+      "thread": "乙",
+      "question": "D8 的版本？",
+      "remember": true
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 0
+        },
+        1.2
+      ],
+      [
+        "draft",
+        "{\n\n",
+        170.94
+      ],
+      [
+        "draft",
+        "   ",
+        176.02
+      ],
+      [
+        "draft",
+        " \"",
+        180.66
+      ],
+      [
+        "draft",
+        "answer",
+        185.3
+      ],
+      [
+        "draft",
+        "\":",
+        190.06
+      ],
+      [
+        "draft",
+        " \"",
+        194.94
+      ],
+      [
+        "draft",
+        "初",
+        205.73
+      ],
+      [
+        "draft",
+        "版",
+        210.48
+      ],
+      [
+        "draft",
+        "第一",
+        215.16
+      ],
+      [
+        "draft",
+        "册",
+        219.84
+      ],
+      [
+        "draft",
+        "\",\n\n",
+        224.68
+      ],
+      [
+        "draft",
+        "   ",
+        229.6
+      ],
+      [
+        "draft",
+        " \"",
+        234.34
+      ],
+      [
+        "draft",
+        "source",
+        239.1
+      ],
+      [
+        "draft",
+        "\":",
+        243.76
+      ],
+      [
+        "draft",
+        " \"",
+        248.47
+      ],
+      [
+        "draft",
+        "D",
+        253.2
+      ],
+      [
+        "draft",
+        "8",
+        258.08
+      ],
+      [
+        "draft",
+        "\"\n\n",
+        268.41
+      ],
+      [
+        "draft",
+        " ",
+        273.5
+      ],
+      [
+        "draft",
+        " }",
+        278.38
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "初版第一册",
+            "source": "D8"
+          },
+          "saved": true,
+          "tokens": 161
+        },
+        283.89
+      ]
+    ],
+    "before": [],
+    "after": [
+      {
+        "role": "user",
+        "content": "D8 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"初版第一册\", \"source\": \"D8\"}"
+      }
+    ]
+  },
+  {
+    "request": {
+      "thread": "甲",
+      "question": "它的进度？",
+      "remember": true
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 1
+        },
+        2.13
+      ],
+      [
+        "draft",
+        "{\"",
+        161.65
+      ],
+      [
+        "draft",
+        "answer",
+        166.5
+      ],
+      [
+        "draft",
+        "\":",
+        171.18
+      ],
+      [
+        "draft",
+        " \"",
+        175.89
+      ],
+      [
+        "draft",
+        "总",
+        180.94
+      ],
+      [
+        "draft",
+        "店",
+        185.74
+      ],
+      [
+        "draft",
+        "签",
+        190.43
+      ],
+      [
+        "draft",
+        "收",
+        195.27
+      ],
+      [
+        "draft",
+        "，",
+        205.57
+      ],
+      [
+        "draft",
+        "校",
+        210.36
+      ],
+      [
+        "draft",
+        "内",
+        215.33
+      ],
+      [
+        "draft",
+        "店",
+        220.07
+      ],
+      [
+        "draft",
+        "待",
+        224.96
+      ],
+      [
+        "draft",
+        "核",
+        229.8
+      ],
+      [
+        "draft",
+        "\",",
+        234.53
+      ],
+      [
+        "draft",
+        " \"",
+        239.3
+      ],
+      [
+        "draft",
+        "source",
+        244.02
+      ],
+      [
+        "draft",
+        "\":",
+        248.93
+      ],
+      [
+        "draft",
+        " \"",
+        253.69
+      ],
+      [
+        "draft",
+        "D",
+        258.43
+      ],
+      [
+        "draft",
+        "7",
+        263.19
+      ],
+      [
+        "draft",
+        "\"}",
+        267.91
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "总店签收，校内店待核",
+            "source": "D7"
+          },
+          "saved": true,
+          "tokens": 188
+        },
+        273.49
+      ]
+    ],
+    "before": [
+      {
+        "role": "user",
+        "content": "D7 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      }
+    ],
+    "after": [
+      {
+        "role": "user",
+        "content": "D7 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"总店签收，校内店待核\", \"source\": \"D7\"}"
+      }
+    ]
+  },
+  {
+    "request": {
+      "thread": "乙",
+      "question": "它的进度？",
+      "remember": true
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 1
+        },
+        1.12
+      ],
+      [
+        "draft",
+        "{\"",
+        150.62
+      ],
+      [
+        "draft",
+        "answer",
+        155.49
+      ],
+      [
+        "draft",
+        "\":",
+        160.14
+      ],
+      [
+        "draft",
+        " \"",
+        164.87
+      ],
+      [
+        "draft",
+        "校",
+        169.59
+      ],
+      [
+        "draft",
+        "内",
+        174.55
+      ],
+      [
+        "draft",
+        "店",
+        179.3
+      ],
+      [
+        "draft",
+        "已",
+        184.09
+      ],
+      [
+        "draft",
+        "签",
+        188.79
+      ],
+      [
+        "draft",
+        "收",
+        193.53
+      ],
+      [
+        "draft",
+        "\",",
+        198.27
+      ],
+      [
+        "draft",
+        " \"",
+        203.04
+      ],
+      [
+        "draft",
+        "source",
+        207.91
+      ],
+      [
+        "draft",
+        "\":",
+        212.73
+      ],
+      [
+        "draft",
+        " \"",
+        217.51
+      ],
+      [
+        "draft",
+        "D",
+        222.48
+      ],
+      [
+        "draft",
+        "8",
+        227.2
+      ],
+      [
+        "draft",
+        "\"}",
+        231.98
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "校内店已签收",
+            "source": "D8"
+          },
+          "saved": true,
+          "tokens": 184
+        },
+        237.54
+      ]
+    ],
+    "before": [
+      {
+        "role": "user",
+        "content": "D8 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"初版第一册\", \"source\": \"D8\"}"
+      }
+    ],
+    "after": [
+      {
+        "role": "user",
+        "content": "D8 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"初版第一册\", \"source\": \"D8\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"校内店已签收\", \"source\": \"D8\"}"
+      }
+    ]
+  },
+  {
+    "request": {
+      "thread": "丙",
+      "question": "它的许可？",
+      "remember": true
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 0
+        },
+        1.11
+      ],
+      [
+        "draft",
+        "{",
+        137.87
+      ],
+      [
+        "draft",
+        " \"",
+        142.76
+      ],
+      [
+        "draft",
+        "answer",
+        152.07
+      ],
+      [
+        "draft",
+        "\":",
+        156.81
+      ],
+      [
+        "draft",
+        " \"",
+        161.47
+      ],
+      [
+        "draft",
+        "再",
+        173.17
+      ],
+      [
+        "draft",
+        "版",
+        177.93
+      ],
+      [
+        "draft",
+        "第二",
+        182.81
+      ],
+      [
+        "draft",
+        "册",
+        187.47
+      ],
+      [
+        "draft",
+        "\",",
+        192.1
+      ],
+      [
+        "draft",
+        " \"",
+        196.78
+      ],
+      [
+        "draft",
+        "source",
+        201.74
+      ],
+      [
+        "draft",
+        "\":",
+        206.51
+      ],
+      [
+        "draft",
+        " \"",
+        211.21
+      ],
+      [
+        "draft",
+        "D",
+        215.91
+      ],
+      [
+        "draft",
+        "7",
+        220.62
+      ],
+      [
+        "draft",
+        "\"",
+        230.83
+      ],
+      [
+        "draft",
+        " }",
+        235.82
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "再版第二册",
+            "source": "D7"
+          },
+          "saved": true,
+          "tokens": 153
+        },
+        241.39
+      ]
+    ],
+    "before": [],
+    "after": [
+      {
+        "role": "user",
+        "content": "它的许可？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      }
+    ]
+  },
+  {
+    "request": {
+      "thread": "甲",
+      "question": "它的许可？",
+      "remember": false
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 0
+        },
+        1.05
+      ],
+      [
+        "draft",
+        "{",
+        137.81
+      ],
+      [
+        "draft",
+        " \"",
+        142.75
+      ],
+      [
+        "draft",
+        "answer",
+        152.27
+      ],
+      [
+        "draft",
+        "\":",
+        157.25
+      ],
+      [
+        "draft",
+        " \"",
+        161.94
+      ],
+      [
+        "draft",
+        "再",
+        172.46
+      ],
+      [
+        "draft",
+        "版",
+        177.17
+      ],
+      [
+        "draft",
+        "第二",
+        181.85
+      ],
+      [
+        "draft",
+        "册",
+        186.53
+      ],
+      [
+        "draft",
+        "\",",
+        191.52
+      ],
+      [
+        "draft",
+        " \"",
+        196.28
+      ],
+      [
+        "draft",
+        "source",
+        200.95
+      ],
+      [
+        "draft",
+        "\":",
+        205.8
+      ],
+      [
+        "draft",
+        " \"",
+        210.63
+      ],
+      [
+        "draft",
+        "D",
+        215.35
+      ],
+      [
+        "draft",
+        "7",
+        220.07
+      ],
+      [
+        "draft",
+        "\"",
+        230.54
+      ],
+      [
+        "draft",
+        " }",
+        235.26
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "再版第二册",
+            "source": "D7"
+          },
+          "saved": false,
+          "tokens": 153
+        },
+        240.16
+      ]
+    ],
+    "before": [
+      {
+        "role": "user",
+        "content": "D7 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"总店签收，校内店待核\", \"source\": \"D7\"}"
+      }
+    ],
+    "after": [
+      {
+        "role": "user",
+        "content": "D7 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"总店签收，校内店待核\", \"source\": \"D7\"}"
+      }
+    ]
+  },
+  {
+    "request": {
+      "thread": "甲",
+      "question": "它的许可？",
+      "remember": true
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 2
+        },
+        1.1
+      ],
+      [
+        "draft",
+        "{\"",
+        172.89
+      ],
+      [
+        "draft",
+        "answer",
+        177.82
+      ],
+      [
+        "draft",
+        "\":",
+        182.82
+      ],
+      [
+        "draft",
+        " \"",
+        187.55
+      ],
+      [
+        "draft",
+        "再",
+        198.21
+      ],
+      [
+        "draft",
+        "版",
+        203.32
+      ],
+      [
+        "draft",
+        "第二",
+        208.34
+      ],
+      [
+        "draft",
+        "册",
+        213.07
+      ],
+      [
+        "draft",
+        "\",",
+        218.09
+      ],
+      [
+        "draft",
+        " \"",
+        223.41
+      ],
+      [
+        "draft",
+        "source",
+        228.22
+      ],
+      [
+        "draft",
+        "\":",
+        232.98
+      ],
+      [
+        "draft",
+        " \"",
+        237.75
+      ],
+      [
+        "draft",
+        "D",
+        242.53
+      ],
+      [
+        "draft",
+        "7",
+        247.35
+      ],
+      [
+        "draft",
+        "\"}",
+        252.3
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "再版第二册",
+            "source": "D7"
+          },
+          "saved": true,
+          "tokens": 217
+        },
+        257.94
+      ]
+    ],
+    "before": [
+      {
+        "role": "user",
+        "content": "D7 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"总店签收，校内店待核\", \"source\": \"D7\"}"
+      }
+    ],
+    "after": [
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"总店签收，校内店待核\", \"source\": \"D7\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的许可？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"再版第二册\", \"source\": \"D7\"}"
+      }
+    ]
+  },
+  {
+    "request": {
+      "thread": "乙",
+      "question": "它的许可？",
+      "remember": true
+    },
+    "events": [
+      [
+        "start",
+        {
+          "turns": 2
+        },
+        1.12
+      ],
+      [
+        "draft",
+        "{\"",
+        172.3
+      ],
+      [
+        "draft",
+        "answer",
+        177.24
+      ],
+      [
+        "draft",
+        "\":",
+        181.95
+      ],
+      [
+        "draft",
+        " \"",
+        186.68
+      ],
+      [
+        "draft",
+        "初",
+        198.66
+      ],
+      [
+        "draft",
+        "版",
+        203.28
+      ],
+      [
+        "draft",
+        "第一",
+        208.08
+      ],
+      [
+        "draft",
+        "册",
+        212.92
+      ],
+      [
+        "draft",
+        "\",",
+        217.73
+      ],
+      [
+        "draft",
+        " \"",
+        222.61
+      ],
+      [
+        "draft",
+        "source",
+        227.45
+      ],
+      [
+        "draft",
+        "\":",
+        232.41
+      ],
+      [
+        "draft",
+        " \"",
+        237.26
+      ],
+      [
+        "draft",
+        "D",
+        242.02
+      ],
+      [
+        "draft",
+        "8",
+        246.8
+      ],
+      [
+        "draft",
+        "\"}",
+        251.56
+      ],
+      [
+        "done",
+        {
+          "result": {
+            "answer": "初版第一册",
+            "source": "D8"
+          },
+          "saved": true,
+          "tokens": 213
+        },
+        257.37
+      ]
+    ],
+    "before": [
+      {
+        "role": "user",
+        "content": "D8 的版本？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"初版第一册\", \"source\": \"D8\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"校内店已签收\", \"source\": \"D8\"}"
+      }
+    ],
+    "after": [
+      {
+        "role": "user",
+        "content": "它的进度？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"校内店已签收\", \"source\": \"D8\"}"
+      },
+      {
+        "role": "user",
+        "content": "它的许可？"
+      },
+      {
+        "role": "assistant",
+        "content": "{\"answer\": \"初版第一册\", \"source\": \"D8\"}"
+      }
+    ]
+  }
+]

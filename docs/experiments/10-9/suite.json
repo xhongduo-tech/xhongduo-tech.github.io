@@ -1,0 +1,109 @@
+{
+  "hashes": {
+    "inflection/__init__.py": "3f2dfceedae1d0ff7399c238e70da02eb0c0a658e2f649ad1abe6cec36374c3f",
+    "test_inflection.py": "f92c5085ba83c07192ca12fd024d828a734b7996226893bf9d72e649fc10200b"
+  },
+  "pytest": "9.2.0",
+  "checks": {
+    "dasherize": {
+      "A": {
+        "original": 455,
+        "public": 0,
+        "extra1": 0,
+        "extra2": 0
+      },
+      "B": {
+        "original": 455,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 1
+      },
+      "C": {
+        "original": 454,
+        "public": 1,
+        "extra1": 0,
+        "extra2": 1
+      }
+    },
+    "humanize": {
+      "A": {
+        "original": 455,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 1
+      },
+      "B": {
+        "original": 455,
+        "public": 0,
+        "extra1": 0,
+        "extra2": 1
+      },
+      "C": {
+        "original": 454,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 0
+      }
+    },
+    "ordinalize": {
+      "A": {
+        "original": 394,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 1
+      },
+      "B": {
+        "original": 455,
+        "public": 1,
+        "extra1": 0,
+        "extra2": 0
+      },
+      "C": {
+        "original": 455,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 1
+      }
+    },
+    "parameterize": {
+      "A": {
+        "original": 455,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 1
+      },
+      "B": {
+        "original": 455,
+        "public": 1,
+        "extra1": 0,
+        "extra2": 1
+      },
+      "C": {
+        "original": 417,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 0
+      }
+    },
+    "tableize": {
+      "A": {
+        "original": 455,
+        "public": 1,
+        "extra1": 0,
+        "extra2": 1
+      },
+      "B": {
+        "original": 455,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 1
+      },
+      "C": {
+        "original": 451,
+        "public": 1,
+        "extra1": 1,
+        "extra2": 0
+      }
+    }
+  }
+}

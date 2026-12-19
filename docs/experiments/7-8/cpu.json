@@ -1,0 +1,91 @@
+{
+  "torch": "2.16.0",
+  "python": "3.12.16",
+  "os": "Darwin",
+  "machine": "arm64",
+  "threads": 1,
+  "seed": 708,
+  "device": "cpu",
+  "norm": [
+    {
+      "width": 3,
+      "dtype": "torch.float32",
+      "cancel": 0.0,
+      "output": 1.606831459000091e-07,
+      "residual": 1.1920928955078125e-07
+    },
+    {
+      "width": 3,
+      "dtype": "torch.float16",
+      "cancel": 0.0,
+      "output": 0.00044674039205916394,
+      "residual": 0.0009765625
+    },
+    {
+      "width": 3,
+      "dtype": "torch.bfloat16",
+      "cancel": 0.0,
+      "output": 0.003699917048837653,
+      "residual": 0.0078125
+    },
+    {
+      "width": 509,
+      "dtype": "torch.float32",
+      "cancel": 0.0,
+      "output": 8.694492850125357e-07,
+      "residual": 2.384185791015625e-07
+    },
+    {
+      "width": 509,
+      "dtype": "torch.float16",
+      "cancel": 0.0,
+      "output": 0.0036037970101183703,
+      "residual": 0.001953125
+    },
+    {
+      "width": 509,
+      "dtype": "torch.bfloat16",
+      "cancel": 0.0,
+      "output": 0.015590712068533463,
+      "residual": 0.015625
+    },
+    {
+      "width": 4096,
+      "dtype": "torch.float32",
+      "cancel": 0.0,
+      "output": 1.1510549704496498e-06,
+      "residual": 2.384185791015625e-07
+    },
+    {
+      "width": 4096,
+      "dtype": "torch.float16",
+      "cancel": 0.0,
+      "output": 0.003442629088244331,
+      "residual": 0.001953125
+    },
+    {
+      "width": 4096,
+      "dtype": "torch.bfloat16",
+      "cancel": 0.0,
+      "output": 0.027559634762358343,
+      "residual": 0.015625
+    }
+  ],
+  "attention": 2.061149919629912e-07,
+  "cross_entropy": 3.589708811091441e-06,
+  "grouped": 3.588317865066415e-07,
+  "compiled": {
+    "backend": "inductor",
+    "y": 9.5367431640625e-07,
+    "z": 0.0
+  },
+  "branch": {
+    "backend": "eager",
+    "branch_error": "Unsupported",
+    "selected": [
+      2.0,
+      -3.0,
+      -1.0
+    ]
+  }
+}

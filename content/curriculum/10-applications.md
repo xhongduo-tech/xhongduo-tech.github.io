@@ -247,9 +247,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 支付与身份：Agent 的商业化基础设施（了解）
 
 ## 10.7 记忆与上下文工程 {pace=12}
-> goal: 把「给模型什么信息」当作核心工程问题：选择、压缩、组织、持久化。
-> lab: 为一个长期对话助手实现三层记忆（工作记忆、情景摘要、长期向量记忆），并设计评测其跨会话回忆准确率。
-### 上下文工程
+> goal: 为连续八次来店的读者挑出能证明版本、地点与许可的材料，分辨当前可见、可找回与应该删除的记录。
+> verified: 2026-12-19
+> src: [上下文工程](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) · [本机 42 次调用的记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-7/window.json) · [Lost in the Middle](https://arxiv.org/abs/2307.03172) · [位置实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_7_window.py) · [下一章的选卡函数](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_8.py) · [工具结果清理的文档](https://platform.claude.com/docs/en/build-with-claude/context-editing) · [MemGPT](https://arxiv.org/abs/2310.08560) · [Letta 的记忆块说明](https://docs.letta.com/guides/agents/memory-blocks/) · [Mem0 论文](https://arxiv.org/abs/2504.19413) · [写入接口说明](https://docs.mem0.ai/core-concepts/memory-operations/add) · [实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_7.py) · [逐题分数](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-7/cpu.json) · [LoCoMo](https://arxiv.org/abs/2402.17753) · [LongMemEval](https://arxiv.org/abs/2410.10813) · [LongMemEval-V2](https://arxiv.org/abs/2605.12493) · [MemOps](https://arxiv.org/abs/2607.12893) · [压缩接口的文档](https://platform.claude.com/docs/en/build-with-claude/compaction) · [vLLM 对完整块的说明](https://docs.vllm.ai/en/latest/design/prefix_caching/) · [自动前缀复用的适用范围](https://docs.vllm.ai/en/latest/features/automatic_prefix_caching/) · [MemoryArena](https://arxiv.org/abs/2602.16313)
+> lab: 移动同一张配送卡完成 42 次位置对照，再在本地数据库实现工作记忆、滚动摘要和长期向量检索，重放 36 次提问，分别核算跨会话命中和无据拒答。
+### 把哪几张卡放进上下文
 - 从提示工程到上下文工程：更大的视角 ~12
 - 上下文窗口是稀缺资源：注意力预算 ~12
 - 上下文腐烂（context rot）：长度增加后性能下降 ~12
@@ -258,7 +260,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 工具结果清理与按需加载
 - 子 Agent 隔离上下文
 - 渐进式披露（progressive disclosure）
-### 记忆
+### 八次会话后，哪些依据还找得到
 - 短期记忆：对话历史与滑动窗口
 - 摘要记忆：滚动摘要 ~12
 - 长期记忆：向量库 / 知识图谱 / 键值事实 ~15
@@ -270,7 +272,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 用户画像与偏好记忆
 - 记忆的隐私与可删除性
 - 记忆评测：LoCoMo、LongMemEval ~12
-### 上下文压缩与管理
+### 给下一位店员留一份能接着做的笔记
 - 对话压缩（compaction）：保留关键决定与未解问题 ~12
 - 结构化笔记：Agent 自己做外部记忆（NOTES.md）
 - Token 预算与裁剪策略
@@ -279,9 +281,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 多会话上下文延续
 
 ## 10.8 多智能体与工作流编排 {pace=12}
-> goal: 理解何时需要多 Agent，并掌握常见协作模式与编排框架。
-> lab: 实现「协调者 + 3 个专家 Agent」的研究助手，比较其与单 Agent 在同一批问题上的质量与成本。
-### 模式
+> goal: 把一份调查拆成可以独立验收的栏目，学会分工、退回、合并和恢复，判断协作有没有改善完整交付。
+> verified: 2026-12-19
+> src: [本机调查记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-8/cpu.json) · [协调者与工作者的模式](https://www.anthropic.com/engineering/building-effective-agents) · [多智能体辩论研究](https://arxiv.org/abs/2305.14325) · [OpenAI Swarm](https://github.com/openai/swarm) · [CAMEL](https://arxiv.org/abs/2303.17760) · [MetaGPT](https://arxiv.org/abs/2308.00352) · [ChatDev](https://arxiv.org/abs/2307.07924) · [AutoGen 论文](https://arxiv.org/abs/2308.08155) · [微软的 AutoGen 仓库](https://github.com/microsoft/autogen) · [Microsoft Agent Framework 的现行说明](https://learn.microsoft.com/en-us/agent-framework/overview/) · [多智能体失败分析](https://arxiv.org/abs/2503.13657) · [LangGraph 的工作流示例](https://docs.langchain.com/oss/python/langgraph/workflows-agents) · [状态合并规则](https://docs.langchain.com/oss/python/langgraph/graph-api) · [Temporal 的工作流执行说明](https://docs.temporal.io/workflow-execution) · [活动（Activity）](https://docs.temporal.io/activities) · [多智能体研究系统的工程记录](https://www.anthropic.com/engineering/multi-agent-research-system) · [WebDancer](https://arxiv.org/abs/2505.22648) · [实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_8.py) · [多智能体规模研究](https://arxiv.org/abs/2512.08296)
+> lab: 用一个协调者和三个专家完成 12 份封闭资料调查。重放 103 次本地调用，与单助手比较引用正确率、完整交付、退回后的变化和实际用量。
+### 一份调查请几位助手
 - 提示链（Prompt Chaining）~12
 - 路由（Routing）
 - 并行化：分段与投票 ~12
@@ -291,7 +295,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 层级式与群体式（swarm）
 - 共享黑板与消息传递
 - 角色扮演：CAMEL、MetaGPT、ChatDev、AutoGen
-### 工程
+### 怎样合并、退回并验收十二份调查
 - 通信：何时传完整上下文、何时传摘要
 - 并行子 Agent 与结果合并 ~12
 - 多 Agent 的成本与 token 放大 ~12
@@ -303,9 +307,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 评估：多 Agent 与单 Agent 的对照实验
 
 ## 10.9 代码模型与编程 Agent {pace=12}
-> goal: 理解代码大模型的训练与评测，以及 Coding Agent 的架构与使用方法。
-> lab: 在一个真实开源仓库上设计 5 个 issue 任务，评估不同模型 + 脚手架的修复成功率并分析失败原因。
-### 代码模型
+> goal: 从补全一行代码到检查完整改动，弄清模型、候选、可见测试和留出测试分别怎样影响结果。
+> verified: 2026-12-19
+> src: [Inflection 0.5.1](https://github.com/jpvanhal/inflection/tree/0.5.1) · [The Stack](https://arxiv.org/abs/2211.15533) · [The Stack v2 与 StarCoder2](https://arxiv.org/abs/2402.19173) · [FIM 研究](https://arxiv.org/abs/2207.14255) · [Codex 论文](https://arxiv.org/abs/2107.03374) · [StarCoder](https://arxiv.org/abs/2305.06161) · [Code Llama](https://arxiv.org/abs/2308.12950) · [DeepSeek-Coder](https://arxiv.org/abs/2401.14196) · [Qwen2.5-Coder](https://arxiv.org/abs/2409.12186) · [Qwen3-Coder-Next 技术报告](https://arxiv.org/abs/2603.00729) · [RepoCoder](https://arxiv.org/abs/2303.12570) · [CodexGraph](https://arxiv.org/abs/2408.03910) · [MBPP](https://arxiv.org/abs/2108.07732) · [LiveCodeBench](https://arxiv.org/abs/2403.07974) · [BigCodeBench](https://arxiv.org/abs/2406.15877) · [AlphaCode](https://arxiv.org/abs/2203.07814) · [关于 o1-ioi 的研究](https://arxiv.org/abs/2502.06807) · [同一论文的 Codeforces 模拟](https://arxiv.org/html/2502.06807v1) · [CodeRL](https://arxiv.org/abs/2207.01780) · [CodeT](https://arxiv.org/abs/2207.10397) · [SWE-agent](https://arxiv.org/abs/2405.15793) · [项目实现](https://github.com/jpvanhal/inflection/blob/0.5.1/inflection/__init__.py) · [语言服务器协议（LSP）](https://microsoft.github.io/language-server-protocol/) · [Aider 的做法](https://aider.chat/docs/repomap.html) · [原始测试](https://github.com/jpvanhal/inflection/blob/0.5.1/test_inflection.py) · [原项目与新检查的结果](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-9/suite.json) · [Qwen2.5-Coder-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/tree/ebb2015119c907b064c512bf053e945850b5875f) · [保存的四组答卷](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/10-9) · [SWE-bench](https://arxiv.org/abs/2310.06770) · [Verified 版](https://www.swebench.com/) · [复查说明](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/) · [SWE-Lancer](https://arxiv.org/abs/2502.12115) · [Terminal-Bench](https://www.tbench.ai/) · [FeatureBench](https://arxiv.org/abs/2602.10975) · [实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_9.py) · [0.5.1 的源代码包](https://github.com/jpvanhal/inflection/archive/refs/tags/0.5.1.tar.gz)
+> lab: 在 Inflection 0.5.1 的本地副本上设计 5 个功能任务，先跑 15 份固定候选的回归与新增测试，再比较通用模型、代码模型、反馈重选和选项轮换。
+### 光标两边的代码怎样影响补全
 - 代码数据与预训练：The Stack、过滤与许可 ~12
 - FIM 训练与补全 ~12
 - 代码模型代表：Codex、StarCoder、Code LLaMA、DeepSeek-Coder、Qwen-Coder
@@ -314,7 +320,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 竞赛编程：AlphaCode、o1 在 IOI / CF 的表现
 - 单测反馈与执行引导的训练 ~12
 - 代码语言模型的安全：生成漏洞、许可污染
-### Coding Agent
+### 给五项功能做一次能复查的验收
 - Agent 在代码任务中的循环：理解 → 修改 → 运行测试 → 迭代 ~12
 - SWE-agent 与 ACI 设计 ~12
 - 工具：读文件、搜索、编辑、终端、LSP、测试
@@ -329,9 +335,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 人机协作最佳实践：规则文件、小步提交、评审
 
 ## 10.10 应用开发栈与最佳实践 {pace=10}
-> goal: 熟悉主流开发框架与工程实践，能把原型推进到可上线的产品。
-> lab: 用 FastAPI + 一个 LLM SDK 做一个带流式输出、历史存储与简单评测的聊天服务。
-### 框架与 SDK
+> goal: 让读者看懂草稿、回答、出处与保存状态，分开核验模型、历史、显示和异常处理。
+> verified: 2026-12-19
+> src: [FastAPI](https://fastapi.tiangolo.com/tutorial/server-sent-events/) · [OpenAI Python SDK](https://github.com/openai/openai-python) · [本地 llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) · [LangChain](https://docs.langchain.com/oss/python/langchain/overview) · [LangGraph](https://docs.langchain.com/oss/python/langgraph/workflows-agents) · [LlamaIndex](https://docs.llamaindex.ai/en/stable/) · [Haystack](https://docs.haystack.deepset.ai/docs/pipelines) · [DSPy](https://dspy.ai/) · [Instructor](https://python.useinstructor.com/) · [Pydantic AI](https://ai.pydantic.dev/) · [Vercel AI SDK](https://ai-sdk.dev/docs/introduction) · [LiteLLM](https://docs.litellm.ai/) · [OpenRouter 的路由设置](https://openrouter.ai/docs/guides/routing/provider-selection) · [Portkey 的网关文档](https://portkey.ai/docs/introduction/what-is-portkey) · [LangSmith](https://docs.langchain.com/langsmith/home) · [Langfuse](https://langfuse.com/docs) · [Phoenix](https://arize.com/docs/phoenix) · [Braintrust](https://www.braintrust.dev/docs) · [本地页面源码](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/chat_book_10_10.html) · [textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent) · [fetch 读取响应流](https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch) · [聊天服务](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/chat_book_10_10.py) · [测试客户端](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_10.py) · [依赖清单](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-10/requirements.txt) · [课堂记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-10/cpu.json) · [离线记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-10/offline.json) · [SQLite](https://docs.python.org/3/library/sqlite3.html) · [《中华人民共和国个人信息保护法》](https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm)
+> lab: 用 FastAPI、Python SDK、SQLite 和本地模型启动流式聊天页。交错运行八次请求，核对重启、续问、关闭历史、模型离线、事件时间与答案依据。
+### 接通一个本地流式聊天页面
 - 直接用厂商 SDK vs 使用框架：取舍 ~12
 - LangChain / LangGraph / LlamaIndex / Haystack / DSPy
 - Vercel AI SDK、Pydantic AI、Instructor
@@ -339,7 +347,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 评测与观测：LangSmith、Langfuse、Phoenix、Braintrust
 - UI 组件：流式渲染、Markdown、工具调用展示
 - 前端流式：SSE、fetch stream
-### 产品设计
+### 八次回答都有出处，为什么只给四分
 - LLM 应用的 UX 原则：透明、可控、可撤销
 - 延迟感知：流式输出与骨架屏
 - 不确定性的表达：置信度与引用

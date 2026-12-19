@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配送问答 · 本机练习</title>
+<style>
+:root { color-scheme: light dark; font: 17px/1.75 system-ui, sans-serif; --accent: #116750 }
+body { max-width: 40rem; margin: 6vh auto; padding: 1rem }
+h1 { font-family: "Songti SC", serif; margin: 0 }
+label,button { display:inline-block; margin: .5rem .5rem .5rem 0 }
+select,input,button { accent-color: var(--accent); font: inherit }
+select,button,input[type=text] { padding:.3rem .6rem; border:1px solid #888; border-radius:.35rem }
+input[type=text] { box-sizing: border-box; width:100% }
+button:not(:disabled) { cursor:pointer }
+button[type=submit] { background:#116750; color:white; border-color:#116750 }
+section { border-block-start: 1px solid #888; padding-block:1rem }
+small { font-size:.85rem }
+#answer { font-size: 1.2rem }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.9rem }
+</style>
+<main>
+<h1>配送问答</h1>
+<p>本机虚构资料。试问「D7 的版本？」再问「它的进度？」。模型回答可能有误，请与下方资料核对。</p>
+<form id="form">
+<label>会话 <select id="thread"><option>甲</option><option>乙</option><option>丙</option></select></label>
+<label><input id="remember" type="checkbox"> 读取最近两轮并保存本轮</label>
+<input id="question" type="text" maxlength="80" aria-label="问题" required value="D7 的版本？">
+<button type="submit">提问</button><button type="button" id="stop" disabled>停止接收</button>
+</form>
+<small>仅供一人练习。会话名不提供访问保护。程序正常退出后临时记录清除。</small>
+<section>
+<div role="status" id="status">等待问题</div>
+<div id="answer"></div>
+<details><summary>查看接收到的草稿片段</summary><pre id="draft"></pre></details>
+</section>
+<section><b>对照卡</b>
+<p>D7　再版第二册。总店签收，校内店待核。只查进度。</p>
+<p>D8　初版第一册。校内店已签收。可起草调货申请。</p>
+</section>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const state = byId("status"), answer = byId("answer"), draft = byId("draft")
+let controller
+byId("stop").onclick = () => controller?.abort()
+byId("form").onsubmit = async event => {
+  event.preventDefault()
+  if (controller) return
+  controller = new AbortController()
+  const inputs = [...document.querySelectorAll("input,select,button[type=submit]")]
+  inputs.forEach(x => x.disabled = true)
+  byId("stop").disabled = false
+  state.textContent = "等待服务接收"
+  answer.textContent = draft.textContent = ""
+  try {
+    const body = {thread:byId("thread").value, question:byId("question").value, remember:byId("remember").checked}
+    const response = await fetch("/chat", {method:"POST",body:JSON.stringify(body),
+      headers:{"Content-Type":"application/json"},signal:controller.signal})
+    if (!response.ok) throw Error("HTTP "+response.status)
+    let pending="", ended=false
+    // Only the single-line JSON events emitted by this exercise.
+    for await (const text of response.body.pipeThrough(new TextDecoderStream())) {
+      pending += text
+      const frames = pending.split(/\r?\n\r?\n/)
+      pending = frames.pop()
+      for (const frame of frames) {
+        const type = frame.match(/^event: (.+)$/m)?.[1]
+        if (!type) continue
+        const value = JSON.parse(frame.match(/^data: (.+)$/m)[1])
+        if (type==="start") state.textContent = "已带入 "+value.turns+" 轮，等待模型"
+        if (type==="draft") {
+          state.textContent = "正在接收，草稿还不能作为答案"
+          draft.textContent += value
+        }
+        if (type==="done") {
+          answer.textContent = value.result.answer+"　来源 "+value.result.source
+          state.textContent = "已接收，待核对 · "+(value.saved?"已保存":"未保存")
+          ended=true
+        }
+        if (type==="failed") throw Error("failed")
+      }
+    }
+    if (!ended) throw Error("incomplete")
+  } catch (err) {
+    answer.textContent = ""
+    state.textContent = (err.name==="AbortError"?"已停止接收":"本轮未完成")+"，保存状态请查历史"
+  } finally {
+    inputs.forEach(x => x.disabled = false)
+    byId("stop").disabled = true
+    controller = null
+  }
+}
+</script>
+</html>

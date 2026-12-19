@@ -1,0 +1,223 @@
+{
+  "omitted": [
+    105,
+    995,
+    1036,
+    1731
+  ],
+  "kept": 1996,
+  "docs": 155,
+  "systems": [
+    "DeepMind.381",
+    "DiDi_NLP.401",
+    "Huoshan_Translate.919",
+    "OPPO.1422",
+    "Online-B.1605",
+    "THUNLP.1498",
+    "Tencent_Translation.1249",
+    "WeChat_AI.1525"
+  ],
+  "toy": [
+    [
+      51.150781,
+      77.922142,
+      0.960502
+    ],
+    [
+      24.446151,
+      35.204797,
+      0.794021
+    ],
+    [
+      47.236655,
+      66.628666,
+      0.917526
+    ]
+  ],
+  "Human-A.0": {
+    "BLEU": {
+      "spearman": 0.2512,
+      "n": 40637,
+      "agree": 20717,
+      "disagree": 17117,
+      "human_tie": 15251,
+      "metric_tie": 2803,
+      "agreement": 0.544295
+    },
+    "chrF": {
+      "spearman": 0.292416,
+      "n": 40637,
+      "agree": 21811,
+      "disagree": 16909,
+      "human_tie": 15251,
+      "metric_tie": 1917,
+      "agreement": 0.560314
+    },
+    "BERTScore": {
+      "spearman": 0.291691,
+      "n": 40637,
+      "disagree": 16757,
+      "agree": 21942,
+      "human_tie": 15251,
+      "metric_tie": 1938,
+      "agreement": 0.563797
+    },
+    "bootstrap_bert_minus_chrf": [
+      -0.003135,
+      0.010606
+    ],
+    "example_1": [
+      {
+        "system": "DeepMind.381",
+        "votes": 8,
+        "BLEU": 29.615165,
+        "chrF": 75.947186,
+        "BERTScore": 0.934597
+      },
+      {
+        "system": "DiDi_NLP.401",
+        "votes": 12,
+        "BLEU": 54.785516,
+        "chrF": 79.722023,
+        "BERTScore": 0.925447
+      },
+      {
+        "system": "Huoshan_Translate.919",
+        "votes": 14,
+        "BLEU": 53.242216,
+        "chrF": 91.498827,
+        "BERTScore": 0.965831
+      },
+      {
+        "system": "OPPO.1422",
+        "votes": 14,
+        "BLEU": 28.053299,
+        "chrF": 66.986014,
+        "BERTScore": 0.888597
+      },
+      {
+        "system": "Online-B.1605",
+        "votes": 12,
+        "BLEU": 54.785516,
+        "chrF": 80.771773,
+        "BERTScore": 0.92368
+      },
+      {
+        "system": "THUNLP.1498",
+        "votes": 10,
+        "BLEU": 27.882411,
+        "chrF": 68.070875,
+        "BERTScore": 0.907366
+      },
+      {
+        "system": "Tencent_Translation.1249",
+        "votes": 15,
+        "BLEU": 38.97575,
+        "chrF": 88.153472,
+        "BERTScore": 0.951883
+      },
+      {
+        "system": "WeChat_AI.1525",
+        "votes": 12,
+        "BLEU": 28.053299,
+        "chrF": 66.982529,
+        "BERTScore": 0.886643
+      }
+    ]
+  },
+  "Human-B.0": {
+    "BLEU": {
+      "spearman": 0.244655,
+      "n": 40637,
+      "disagree": 17063,
+      "agree": 20676,
+      "metric_tie": 2898,
+      "human_tie": 15251,
+      "agreement": 0.544455
+    },
+    "chrF": {
+      "spearman": 0.263195,
+      "n": 40637,
+      "disagree": 17149,
+      "agree": 21582,
+      "human_tie": 15251,
+      "metric_tie": 1906,
+      "agreement": 0.554544
+    },
+    "BERTScore": {
+      "spearman": 0.27032,
+      "n": 40637,
+      "agree": 21434,
+      "disagree": 17266,
+      "human_tie": 15251,
+      "metric_tie": 1937,
+      "agreement": 0.551283
+    },
+    "bootstrap_bert_minus_chrf": [
+      -0.010456,
+      0.003256
+    ],
+    "example_1": [
+      {
+        "system": "DeepMind.381",
+        "votes": 8,
+        "BLEU": 36.787632,
+        "chrF": 73.644823,
+        "BERTScore": 0.892774
+      },
+      {
+        "system": "DiDi_NLP.401",
+        "votes": 12,
+        "BLEU": 15.807438,
+        "chrF": 67.152446,
+        "BERTScore": 0.893538
+      },
+      {
+        "system": "Huoshan_Translate.919",
+        "votes": 14,
+        "BLEU": 14.247789,
+        "chrF": 69.001473,
+        "BERTScore": 0.867352
+      },
+      {
+        "system": "OPPO.1422",
+        "votes": 14,
+        "BLEU": 40.712208,
+        "chrF": 77.673321,
+        "BERTScore": 0.924536
+      },
+      {
+        "system": "Online-B.1605",
+        "votes": 12,
+        "BLEU": 16.986197,
+        "chrF": 70.223091,
+        "BERTScore": 0.896161
+      },
+      {
+        "system": "THUNLP.1498",
+        "votes": 10,
+        "BLEU": 36.787632,
+        "chrF": 74.646393,
+        "BERTScore": 0.907141
+      },
+      {
+        "system": "Tencent_Translation.1249",
+        "votes": 15,
+        "BLEU": 14.247789,
+        "chrF": 68.012803,
+        "BERTScore": 0.861317
+      },
+      {
+        "system": "WeChat_AI.1525",
+        "votes": 12,
+        "BLEU": 15.807438,
+        "chrF": 66.642259,
+        "BERTScore": 0.904664
+      }
+    ]
+  },
+  "packages": {
+    "bleu": "nrefs:1|case:mixed|eff:yes|tok:13a|smooth:exp|version:2.5.1",
+    "chrf": "nrefs:1|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.5.1"
+  }
+}

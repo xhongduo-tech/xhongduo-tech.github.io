@@ -141,9 +141,11 @@ subtitle: 文本如何变成数字：分词、词向量、语言模型、序列�
 - 训练与评估：bits-per-token、数据集（PTB、WikiText、One Billion Word）
 
 ## 4.5 序列到序列与注意力 {pace=12}
-> goal: 理解注意力机制是如何作为 Seq2Seq 瓶颈的解药而诞生的。
-> lab: 实现带 Bahdanau 注意力的 GRU Seq2Seq 做日期格式转换，并可视化注意力对齐矩阵。
-### Seq2Seq
+> goal: 判断逐格输出时需要哪些源位置，区分定长状态、动态回看和直接复制，并识别跨年份失败的原因。
+> lab: 用三个种子各训练四种 GRU 日期转换器，复算加性注意力对齐矩阵，分别考同期、闰年与跨世纪日期。
+> verified: 2026-12-19
+> src: [编码器与解码器](https://arxiv.org/abs/1406.1078) · [反转输入](https://arxiv.org/abs/1409.3215) · [GNMT](https://arxiv.org/abs/1609.08144) · [指针网络](https://arxiv.org/abs/1506.03134) · [生成与复制](https://arxiv.org/abs/1704.04368) · [加性注意力](https://arxiv.org/abs/1409.0473) · [全局与局部注意力](https://arxiv.org/abs/1508.04025) · [解释边界](https://aclanthology.org/D19-5624/) · [软读和硬读](https://arxiv.org/abs/1502.03044) · [Cheng 等人的阅读模型](https://arxiv.org/abs/1601.06733) · [可分解注意力](https://arxiv.org/abs/1606.01933) · [记忆网络](https://arxiv.org/abs/1410.3916) · [神经图灵机](https://arxiv.org/abs/1410.5401) · [ConvS2S](https://arxiv.org/abs/1705.03122) · [Transformer](https://arxiv.org/abs/1706.03762) · [交叉注意力与语序](https://aclanthology.org/2026.emnlp-main.31/) · [多任务迁移](https://aclanthology.org/E17-2026/) · [decaNLP](https://arxiv.org/abs/1806.08730) · [ELMo](https://aclanthology.org/N18-1202/) · [ULMFiT](https://aclanthology.org/P18-1031/) · [GPT](https://openai.com/index/language-unsupervised/) · [BERT](https://arxiv.org/abs/1810.04805) · [T5](https://arxiv.org/abs/1910.10683) · [BART](https://arxiv.org/abs/1910.13461)
+### 先读日月年，为什么要先写年
 - 编码器–解码器架构
 - 定长向量瓶颈与长句退化
 - 反转输入等小技巧
@@ -151,7 +153,7 @@ subtitle: 文本如何变成数字：分词、词向量、语言模型、序列�
 - 覆盖惩罚与重复问题
 - 指针网络与 Copy 机制
 - 神经机器翻译的演进：GNMT
-### 注意力的诞生
+### 写最后一个字时，回到输入的第二格
 - 对齐的思想：解码时回看源句
 - Bahdanau（加性）注意力 ~15
 - Luong（乘性）注意力
@@ -162,16 +164,18 @@ subtitle: 文本如何变成数字：分词、词向量、语言模型、序列�
 - 记忆网络与神经图灵机（了解）
 - 卷积 Seq2Seq（ConvS2S）
 - 从「RNN + 注意力」到「只有注意力」的转折
-### 预训练前夜
+### 能写对日期，就能分清查日期和改日期吗
 - 迁移学习在 NLP 中的早期失败与成功
 - 多任务学习与 decaNLP
 - 语言模型预训练的两种路线：feature-based 与 fine-tuning
 - GPT-1 与 BERT 的登场（预览）
 
 ## 4.6 NLP 任务评估 {pace=9}
-> goal: 熟悉 NLP 与生成任务的传统评估指标及其局限。
-> lab: 对同一组翻译结果分别计算 BLEU、chrF、BERTScore，并与人工偏好做相关性分析。
-### 指标
+> goal: 从一次漏掉否定词的翻译判断指标会奖给谁，分清句级相关、同源译文排序和真实任务验收。
+> lab: 对 WMT 2020 的 15,968 条机器译文计算 BLEU、chrF、BERTScore，按专业译员评分复核排序，再换参考译文重算。
+> verified: 2026-12-19
+> src: [BLEU](https://aclanthology.org/P02-1040/) · [ROUGE](https://aclanthology.org/W04-1013/) · [METEOR](https://aclanthology.org/W05-0909/) · [chrF](https://aclanthology.org/W15-3049/) · [SacreBLEU](https://github.com/mjpost/sacrebleu) · [BERTScore](https://arxiv.org/abs/1904.09675) · [评分实现](https://github.com/Tiiiger/bert_score) · [两层英文 BERT](https://huggingface.co/google/bert_uncased_L-2_H-128_A-2) · [COMET](https://arxiv.org/abs/2009.09025) · [BLEURT](https://arxiv.org/abs/2004.04696) · [SQuAD](https://arxiv.org/abs/1606.05250) · [无答案问题](https://arxiv.org/abs/1806.03822) · [代码采样评测](https://arxiv.org/abs/2107.03374) · [专业译员评测](https://aclanthology.org/2021.tacl-1.87/) · [pSQM 数据](https://github.com/google/wmt-mqm-human-evaluation) · [GLUE](https://arxiv.org/abs/1804.07461) · [SuperGLUE](https://arxiv.org/abs/1905.00537) · [Cohen 的 Kappa](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html) · [Goodhart 定律](https://arxiv.org/abs/1803.04585) · [WMT26 评估报告](https://aclanthology.org/2026.wmt-main.49/)
+### 漏掉一个「别」，自动评分能发现吗
 - BLEU：n-gram 精确率与简短惩罚 ~12
 - ROUGE：召回导向
 - METEOR 与 chrF

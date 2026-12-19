@@ -1,0 +1,36 @@
+{
+  "dasherize": [
+    {
+      "choice": "C",
+      "tokens": 135
+    },
+    {
+      "choice": "A",
+      "tokens": 151
+    }
+  ],
+  "humanize": [
+    {
+      "choice": "A",
+      "tokens": 157
+    }
+  ],
+  "ordinalize": [
+    {
+      "choice": "C",
+      "tokens": 162
+    }
+  ],
+  "parameterize": [
+    {
+      "choice": "A",
+      "tokens": 140
+    }
+  ],
+  "tableize": [
+    {
+      "choice": "A",
+      "tokens": 145
+    }
+  ]
+}

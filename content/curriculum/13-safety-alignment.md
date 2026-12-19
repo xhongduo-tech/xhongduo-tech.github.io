@@ -105,9 +105,11 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 长期风险的争论：不同立场梳理
 
 ## 13.4 机制可解释性 {pace=14}
-> goal: 理解如何「打开」Transformer 的黑盒：特征、电路与表示，并掌握基本工具。
-> lab: 用 TransformerLens 在 GPT-2 small 上复现间接宾语识别（IOI）电路的 activation patching，并找出关键注意力头。
-### 基础工具
+> goal: 区分能解码、能干预与足以解释，沿一对换名句子检查残差、注意力头、稀疏特征和归因图的证据。
+> lab: 用 TransformerLens 4.5 和 GPT-2 small 逐个回填 144 个末位置头，冻结选出的三个头，在未参与选头的句式与姓名上核对分差、联合效应和失败样例。
+> verified: 2026-12-19
+> src: [IOI 原论文](https://arxiv.org/abs/2211.00593) · [激活修补方法对照](https://arxiv.org/abs/2309.16042) · [注意力可视化](https://arxiv.org/abs/1902.10186) · [探针对照任务](https://arxiv.org/abs/1909.03368) · [Tuned Lens](https://arxiv.org/abs/2303.08112) · [TransformerLens 4.5](https://pypi.org/project/transformer-lens/4.5.0/) · [GPT-2 参数](https://huggingface.co/openai-community/gpt2/tree/607a30d783dfa663caf39e06633721c8d4cfcd7e) · [NNsight](https://nnsight.net/) · [Baukit](https://github.com/davidbau/baukit) · [Transformer 电路](https://transformer-circuits.pub/2021/framework/index.html) · [归纳头](https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html) · [ROME](https://arxiv.org/abs/2202.05262) · [叠加玩具模型](https://transformer-circuits.pub/2022/toy_model/index.html) · [模加法](https://arxiv.org/abs/2301.05217) · [Othello-GPT](https://arxiv.org/abs/2210.13382) · [复制抑制](https://arxiv.org/abs/2310.04625) · [线性表示](https://arxiv.org/abs/2311.03658) · [干预间交互](https://arxiv.org/abs/2606.27510) · [前馈网络与记忆](https://arxiv.org/abs/2012.14913) · [SAE](https://arxiv.org/abs/2309.08600) · [TopK](https://arxiv.org/abs/2406.04093) · [门控 SAE](https://arxiv.org/abs/2404.16014) · [SAEBench](https://arxiv.org/abs/2503.09532) · [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/index.html) · [跨层转码与归因图](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) · [模型生物学](https://transformer-circuits.pub/2025/attribution-graphs/biology.html) · [边界与归因图](https://arxiv.org/abs/2611.00606) · [自动解释 ADAG](https://arxiv.org/abs/2604.07615) · [表示工程](https://arxiv.org/abs/2310.01405) · [拒绝方向](https://arxiv.org/abs/2406.11717) · [MEMIT](https://arxiv.org/abs/2210.07229) · [监控评测](https://arxiv.org/abs/2612.03862) · [解释研究议程](https://transformer-circuits.pub/2026/priorities-update/) · [拒绝行为与维度](https://arxiv.org/abs/2602.02132) · [探针读出什么](https://arxiv.org/abs/2612.09097) · [编辑的局部性](https://arxiv.org/abs/2601.17343) · [长文编辑评估](https://arxiv.org/abs/2402.09394) · [修补与交叉复测](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/13-4) · [修补脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_13_4.py)
+### 替换六十四个数，收件人会换吗
 - 可解释性的动机：安全、调试、科学 ~12
 - 残差流作为分析单位 ~12
 - 探针（Probing）与其局限：相关 ≠ 因果 ~12
@@ -117,7 +119,7 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 直接 logit 归因（DLA）
 - 注意力模式可视化的陷阱
 - TransformerLens、nnsight、baukit 等工具 ~12
-### 电路与机制
+### 换一句话，三个头还能找到收件人吗
 - 归纳头（Induction Heads）与 ICL 的关系 ~20
 - 间接宾语识别（IOI）电路 ~20
 - 事实回忆：MLP 作为键值存储与 ROME 编辑 ~20
@@ -127,7 +129,7 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 世界模型探测：Othello-GPT ~15
 - 注意力头的功能分类：前一 token 头、复制抑制头
 - 残差流中的方向与线性表示假说 ~15
-### 稀疏字典学习
+### 重建完全正确，为什么读错了标签
 - 稀疏自编码器（SAE）：把叠加特征分解 ~25
 - SAE 的训练：重构 + L1 稀疏、TopK、门控 ~15
 - 特征可解释性评估：自动解释与打分 ~12
@@ -136,9 +138,9 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 跨层转码器（Transcoders）与电路追踪 ~20
 - 归因图（Attribution Graphs）：Anthropic 的电路追踪 ~20
 - SAE 的局限：死特征、特征分裂、重构误差
-### 应用与前沿
+### 探针满分，换个货架就变成零分
 - 激活操控 / 表示工程：控制向量、拒绝方向 ~15
-- 拒绝行为由单一方向介导 ~12
+- 单一方向能解释多少拒绝行为与误拒 ~12
 - 用可解释性检测欺骗、后门与有害意图
 - 模型编辑：ROME、MEMIT、知识编辑评测 ~15
 - 自动化可解释性

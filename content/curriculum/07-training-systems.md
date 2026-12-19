@@ -178,9 +178,11 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - 弹性与异构集群并行
 
 ## 7.7 通信与网络 {pace=12}
-> goal: 理解 NCCL 集合通信与集群网络拓扑，并能判断通信是否成为瓶颈。
-> lab: 用 nccl-tests 测量单机与多机的 all_reduce 带宽，并与理论值对比、解释差距。
-### 集合通信
+> goal: 从四家分店的收发记录算出环形求和代价，辨别链路容量、启动等待和数据迟到。
+> lab: 在 CPU 上用两进程与四进程复测整表、分块两种求和。具备 CUDA 资源时，固定总进程数，用 nccl-tests 比较单机与跨机时间、算法带宽和最忙出口。
+> verified: 2026-12-19
+> src: [NCCL 集合通信图解](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html) · [NCCL 双二叉树设计](https://developer.nvidia.com/blog/massively-scale-deep-learning-training-nccl-2-4/) · [NCCL 环境变量](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html) · [2026 年 12 月的 NCCL 2.32.7 说明](https://docs.nvidia.com/deeplearning/nccl/release-notes/rel_2-32-7.html) · [PyTorch 分布式接口](https://docs.pytorch.org/docs/2.16/distributed.html) · [NCCL 流语义](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html) · [GB200 NVL72 规格表](https://www.nvidia.com/en-eu/data-center/gb200-nvl72/) · [这一代的架构资料](https://resources.nvidia.com/en-us-blackwell-architecture) · [nvidia-smi 拓扑命令](https://docs.nvidia.com/deploy/nvidia-smi/) · [GPUDirect RDMA 开发指南](https://docs.nvidia.com/cuda/gpudirect-rdma/) · [RoCE 拥塞通知流程](https://docs.nvidia.com/networking-ethernet-software/cumulus-linux-41/Network-Solutions/RDMA-over-Converged-Ethernet-RoCE/) · [DGX GB200 的 SuperPOD 参考架构](https://docs.nvidia.com/dgx-superpod/reference-architecture-scalable-infrastructure-gb200/latest/dgx-superpod-components.html) · [昇腾 HCCL 说明](https://www.hiascend.com/doc_center/source/zh/canncommercial/80RC2/developmentguide/hccl/hcclug/hcclug_000001.html) · [nccl-tests 指标约定](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md) · [nccl-tests 说明](https://github.com/NVIDIA/nccl-tests) · [Nsight Systems 时间线](https://docs.nvidia.com/nsight-systems/UserGuide/) · [NCCL 故障排查指南](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting.html) · [QSGD](https://arxiv.org/abs/1610.02132) · [PowerSGD](https://arxiv.org/abs/1905.13727) · [DiLoCo](https://arxiv.org/abs/2311.08105)
+### 每家究竟要把多少发给谁
 - Broadcast、Reduce、All-Reduce、All-Gather、Reduce-Scatter、All-to-All ~12
 - Ring All-Reduce：2(N−1)/N 的通信量 ~15
 - Tree / 双二叉树算法
@@ -189,17 +191,17 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - NCCL 的算法选择与环境变量
 - 点对点通信
 - 集合通信的重叠与流管理
-### 硬件网络
+### 沿一列梯度走到另一台机器
 - NVLink / NVSwitch 的带宽与拓扑 ~12
 - PCIe 拓扑与 GPU 直连
 - InfiniBand 与 RoCE
 - GPUDirect RDMA
 - 胖树（Fat-tree）与轨道优化（rail-optimized）拓扑 ~12
 - 网络拥塞与 ECN
-- 超节点（SuperPod、NVL72）的设计
-- 国产互联：昇腾 HCCS 等概览
-### 诊断
-- nccl-tests 与带宽基准
+- 区分 NVL72 的高速互连域与 SuperPOD 集群网络
+- 昇腾 HCCL 与 HCCS 各自承担什么
+### 更新在等谁
+- 本机 Gloo 对照与 nccl-tests 的两种带宽口径
 - 通信占比分析与 profiler 时间线 ~12
 - 超时与 hang 的排查
 - 慢卡 / 慢链路定位
@@ -208,39 +210,43 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - 低通信训练：DiLoCo 等分布式低通信算法 ~15
 
 ## 7.8 内核与算子优化 {pace=13}
-> goal: 理解 LLM 训练中最关键的几个融合内核，并能用 Triton 写出实用算子。
-> lab: 用 Triton 实现融合的 RMSNorm + 残差，并用 profiler 证明比 eager 版本快且省显存。
-### FlashAttention 家族
+> goal: 判断分块、融合与编译能省掉什么中间量，分开验证输出、速度和内存。
+> lab: 在 CPU 上核对分块注意力、分块交叉熵、专家矩阵与残差归一化，再实测整图捕获。具备 CUDA 资源时，复测 Triton 内核与即时执行的数值、稳态时间和活跃分配峰值。
+> verified: 2026-12-19
+> src: [FlashAttention 初版](https://arxiv.org/abs/2205.14135) · [FlashAttention-2](https://arxiv.org/abs/2307.08691) · [FlashAttention-3](https://arxiv.org/abs/2407.08608) · [2026 年的 FlashAttention-4](https://arxiv.org/abs/2603.05451) · [Flash-Decoding](https://pytorch.org/blog/flash-decoding/) · [PyTorch 2.16 的 FlexAttention](https://docs.pytorch.org/docs/2.16/nn.attention.flex_attention.html) · [Cut Cross-Entropy](https://arxiv.org/abs/2411.09009) · [PyTorch Adam 接口](https://docs.pytorch.org/docs/2.16/generated/torch.optim.Adam.html) · [CUTLASS 分组调度说明](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/grouped_scheduler.html) · [Liger Kernel](https://arxiv.org/abs/2410.10989) · [PyTorch 2.16 的 torch.compile](https://docs.pytorch.org/docs/2.16/generated/torch.compile.html) · [图断裂排查文档](https://docs.pytorch.org/docs/2.16/user_guide/torch_compiler/compile/programming_model.graph_breaks_index.html) · [Triton 的归一化教程](https://triton-lang.org/main/getting-started/tutorials/05-layer-norm.html) · [平方根倒数 rsqrt](https://triton-lang.org/main/python-api/generated/triton.language.rsqrt.html) · [JAX 的分阶段编译说明](https://docs.jax.dev/en/latest/aot.html) · [Apache TVM 的 Relax](https://tvm.apache.org/docs/deep_dive/relax/index.html) · [MLIR 的语言说明](https://mlir.llvm.org/docs/LangRef/) · [重新编译排查指南](https://docs.pytorch.org/docs/2.16/user_guide/torch_compiler/compile/programming_model.recompilation.html) · [Triton 自动调优接口](https://triton-lang.org/main/python-api/generated/triton.autotune.html)
+### 同一个答案，能少写几张表
 - 标准注意力的 IO 复杂度分析 ~15
 - FlashAttention-1：tiling 与重计算 ~25
 - FlashAttention-2：并行度与工作划分改进 ~20
-- FlashAttention-3：Hopper 的异步与 FP8 ~20
+- 从 FlashAttention-3 的 Hopper 异步与 FP8 到 FlashAttention-4 的 Blackwell 流水 ~20
 - FlashDecoding 与推理场景
 - FlexAttention：可编程注意力模板 ~15
 - Block-sparse Flash 与自定义掩码
-### 融合算子
+### 两个操作合在一起，哪些数还得留
 - 逐元素算子融合：bias + gelu、residual + norm
 - 融合 RMSNorm、融合 RoPE
-- 融合交叉熵（避免物化 logits）~15
+- 把输出线性层和交叉熵放在一起，避免物化完整 logits
 - 融合优化器（fused Adam）
 - 融合 SwiGLU
 - 分组 GEMM 与 MoE 内核 ~15
 - 量化 GEMM 内核：FP8 / INT4
 - Liger Kernel 等开源融合库
-### 编译器
+### 从一段函数到设备上的程序
 - torch.compile：Dynamo + Inductor 流程 ~15
 - 图断裂（graph break）与排查
-- Triton 代码生成
+- 从 Triton 代码生成到逐行写出双输出内核
 - XLA 与 JAX 的编译路径
 - TVM / MLIR 简介
 - 编译缓存与冷启动成本
-- 自动调优（autotune）
+- 自动调优与数值、延迟、峰值分开验收
 
 ## 7.9 训练框架与实践 {pace=12}
-> goal: 熟悉主流训练框架，能根据场景选型并跑通一次多机多卡训练。
-> lab: 用 torchtitan 或 Megatron-LM 在 8 卡上训练一个 1B 模型，并记录吞吐、MFU 与显存。
-### 框架
-- Megatron-LM：TP / PP / SP / EP 的参考实现 ~15
+> goal: 按任务选择框架，核对数据位置、分布式存档和有效吞吐，解释改进是否真的缩短训练时间。
+> lab: 实跑两进程 FSDP2 借还订单实验，从第四步重启并逐项核对四条分支。具备八张匹配 GPU 时，用固定源码与书店 1B 配方复测四十步，区分单卡吞吐、MFU、峰值显存与全程成本。
+> verified: 2026-12-19
+> src: [NVIDIA 的 Megatron-LM](https://github.com/NVIDIA/Megatron-LM) · [并行策略指南](https://docs.nvidia.com/megatron/parallelism-guide) · [Megatron Core](https://docs.nvidia.com/megatron-core/developer-guide/latest/) · [流水线教程](https://www.deepspeed.ai/tutorials/pipeline/) · [TorchTitan](https://github.com/pytorch/torchtitan) · [Colossal-AI](https://github.com/hpcaitech/ColossalAI) · [Nanotron](https://github.com/huggingface/nanotron) · [GPT-NeoX](https://github.com/EleutherAI/gpt-neox) · [MaxText](https://github.com/AI-Hypercomputer/maxtext) · [Levanter](https://github.com/marin-community/levanter) · [Pax](https://github.com/google/paxml) · [Transformers Trainer](https://huggingface.co/docs/transformers/main_classes/trainer) · [Accelerate](https://huggingface.co/docs/accelerate/en/index) · [LLaMA-Factory](https://github.com/hiyouga/LlamaFactory) · [Axolotl](https://github.com/axolotl-ai-cloud/axolotl) · [Unsloth](https://github.com/unslothai/unsloth) · [Megatron 的 IndexedDataset](https://docs.nvidia.com/megatron/nightly/api-guide/core/datasets) · [WebDataset](https://github.com/webdataset/webdataset) · [MosaicML Streaming 的 MDS](https://docs.mosaicml.com/projects/streaming/en/latest/getting_started/main_concepts.html) · [分片洗牌](https://docs.mosaicml.com/projects/streaming/en/latest/dataset_configuration/shuffling.html) · [PyTorch DataLoader](https://docs.pytorch.org/docs/2.16/utils/data.html) · [PyTorch Distributed Checkpoint](https://docs.pytorch.org/docs/2.16/distributed/checkpoint.html) · [Megatron Bridge 的参数映射](https://docs.nvidia.com/nemo/megatron-bridge/latest/apidocs/bridge/bridge.models.conversion.param_mapping.html) · [TorchTitan 源码版本](https://github.com/pytorch/torchtitan/tree/429b33b9fac14323c097771dfaa0ab11d246e1b7) · [Llama 3 结构定义](https://github.com/pytorch/torchtitan/blob/429b33b9fac14323c097771dfaa0ab11d246e1b7/torchtitan/models/llama3/flavors.py) · [训练配方文件](https://github.com/pytorch/torchtitan/blob/429b33b9fac14323c097771dfaa0ab11d246e1b7/torchtitan_recipes/models/llama3.py) · [该版本安装说明](https://github.com/pytorch/torchtitan/blob/429b33b9fac14323c097771dfaa0ab11d246e1b7/README.md) · [官方命令行说明](https://huggingface.co/docs/huggingface_hub/guides/cli) · [torchrun](https://docs.pytorch.org/docs/2.16/distributed/elastic/run.html) · [srun](https://slurm.schedmd.com/srun.html) · [Kubeflow Trainer](https://github.com/kubeflow/trainer) · [TorchTitan 团队的 H100 报告表 1](https://github.com/pytorch/torchtitan/blob/429b33b9fac14323c097771dfaa0ab11d246e1b7/docs/benchmarks/llama3_h100_202412_torchtitan.md) · [本次固定版本的指标实现](https://github.com/pytorch/torchtitan/blob/429b33b9fac14323c097771dfaa0ab11d246e1b7/torchtitan/observability/metrics.py) · [训练循环](https://github.com/pytorch/torchtitan/blob/429b33b9fac14323c097771dfaa0ab11d246e1b7/torchtitan/trainer.py)
+### 书店该把哪些工作交给框架
+- 从 Megatron-LM 的 TP、PP、SP、EP 和 DP 算独立输入数 ~15
 - Megatron-Core 的模块化
 - DeepSpeed：ZeRO 与 3D 并行
 - PyTorch 原生：FSDP2、DTensor、torchtitan ~15
@@ -249,25 +255,25 @@ subtitle: 显存、并行、通信、内核、框架 —— 把一个模型真�
 - Hugging Face Trainer / Accelerate 的适用边界
 - LLaMA-Factory、Axolotl、Unsloth 等微调框架
 - 框架选型决策树
-### 数据加载
+### 两家各读两张单，为何目标数不同
 - 大规模数据的存储格式：Megatron indexed dataset、WebDataset、MosaicML streaming
-- 确定性数据顺序与可恢复
-- 动态 batching 与 packing 的实现 ~12
+- 复现数据顺序，恢复到下一张未训练的单
+- 动态配批、拼接边界与全局有效目标分母 ~12
 - 多进程预取与 I/O 瓶颈
 - 数据混合的在线采样
 - tokenize 预处理离线化
-### 检查点与恢复
+### 怎样证明接班人真的接着训练
 - 分布式 checkpoint：分片保存与重分片 ~15
 - 异步 checkpoint
 - 格式转换：Megatron ↔ HuggingFace ~12
-- 模型权重校验与 hash
+- 按文件清单与摘要检查权重和本地状态
 - 断点续训的完整状态：RNG、数据位置、优化器
 - Checkpoint 存储成本与保留策略
-### 实战
-- 单机 8 卡的完整训练配置
+### 把八卡四十步写成可复测的试验
+- 单机八卡 TorchTitan 1B 结构、预算与短训配方
 - 多机训练的启动：torchrun、Slurm、K8s
 - 环境一致性与镜像
-- 性能调优的系统性流程：profile → 瓶颈 → 修复 → 回归 ~15
+- 用时间线定位等待，单独修改一个条件再复测质量与速度 ~15
 - 常见慢因：数据加载、同步点、小算子、通信未重叠
-- 基准：与公开 MFU 报告对比
+- 复算官方 8B 八卡基准与 MFU 的分母，区分试验规模
 - 训练成本控制

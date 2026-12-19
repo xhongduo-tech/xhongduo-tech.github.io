@@ -1,0 +1,1206 @@
+{
+  "template0_names0": {
+    "sentences": [
+      "When Mary and John went to the store, John gave a book to",
+      "When Mary and John went to the store, Mary gave a book to",
+      "When John and Mary went to the store, Mary gave a book to",
+      "When John and Mary went to the store, John gave a book to",
+      "When Alice and Bob went to the store, Bob gave a book to",
+      "When Alice and Bob went to the store, Alice gave a book to",
+      "When Bob and Alice went to the store, Alice gave a book to",
+      "When Bob and Alice went to the store, Bob gave a book to",
+      "When Kate and James went to the store, James gave a book to",
+      "When Kate and James went to the store, Kate gave a book to",
+      "When James and Kate went to the store, Kate gave a book to",
+      "When James and Kate went to the store, James gave a book to",
+      "When Tom and Anna went to the store, Anna gave a book to",
+      "When Tom and Anna went to the store, Tom gave a book to",
+      "When Anna and Tom went to the store, Tom gave a book to",
+      "When Anna and Tom went to the store, Anna gave a book to"
+    ],
+    "selected": [
+      [
+        8,
+        10
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        7,
+        9
+      ]
+    ],
+    "single_gains": [
+      {
+        "mean": 1.709512,
+        "positive": 16,
+        "scores": [
+          1.207855,
+          1.146027,
+          1.906342,
+          1.432434,
+          1.344193,
+          1.096634,
+          1.652985,
+          1.185616,
+          1.881233,
+          1.508286,
+          2.709877,
+          1.766571,
+          3.226639,
+          1.829865,
+          2.054573,
+          1.403069
+        ]
+      },
+      {
+        "mean": 1.377421,
+        "positive": 16,
+        "scores": [
+          0.703568,
+          0.631592,
+          0.932816,
+          0.702087,
+          1.440125,
+          1.232086,
+          1.158882,
+          0.668861,
+          2.360023,
+          1.999397,
+          2.891724,
+          1.873169,
+          2.14698,
+          0.938095,
+          1.5084,
+          0.850937
+        ]
+      },
+      {
+        "mean": 1.34273,
+        "positive": 16,
+        "scores": [
+          0.78537,
+          0.755424,
+          0.942429,
+          0.773613,
+          1.157982,
+          1.039268,
+          1.043579,
+          0.774643,
+          1.680519,
+          1.585777,
+          1.753029,
+          1.039169,
+          2.497429,
+          1.662239,
+          2.242691,
+          1.750519
+        ]
+      }
+    ],
+    "scan": [],
+    "normal": {
+      "mean": 3.41978,
+      "positive": 16,
+      "scores": [
+        2.576721,
+        1.748932,
+        3.095612,
+        2.820061,
+        3.474007,
+        2.604866,
+        2.785164,
+        3.188942,
+        3.748566,
+        4.360107,
+        5.023026,
+        4.059715,
+        2.876328,
+        5.173576,
+        3.214218,
+        3.966637
+      ]
+    },
+    "swapped": {
+      "mean": -3.41978,
+      "positive": 0,
+      "scores": [
+        -1.748932,
+        -2.576721,
+        -2.820061,
+        -3.095612,
+        -2.604866,
+        -3.474007,
+        -3.188942,
+        -2.785164,
+        -4.360107,
+        -3.748566,
+        -4.059715,
+        -5.023026,
+        -5.173576,
+        -2.876328,
+        -3.966637,
+        -3.214218
+      ]
+    },
+    "patched": {
+      "mean": 1.569655,
+      "positive": 16,
+      "scores": [
+        1.359039,
+        0.284012,
+        1.176552,
+        0.483513,
+        1.750809,
+        0.703377,
+        1.084007,
+        0.835617,
+        1.86422,
+        2.656212,
+        3.045494,
+        1.169647,
+        1.894501,
+        3.095551,
+        1.314308,
+        2.397621
+      ]
+    },
+    "joint_gain": {
+      "mean": 4.989435,
+      "positive": 16,
+      "scores": [
+        3.107971,
+        2.860733,
+        3.996613,
+        3.579124,
+        4.355675,
+        4.177383,
+        4.272949,
+        3.620781,
+        6.224327,
+        6.404778,
+        7.105209,
+        6.192673,
+        7.068077,
+        5.971878,
+        5.280945,
+        5.611839
+      ]
+    },
+    "reverse": {
+      "mean": -1.569655,
+      "positive": 0,
+      "scores": [
+        -0.284012,
+        -1.359039,
+        -0.483513,
+        -1.176552,
+        -0.703377,
+        -1.750809,
+        -0.835617,
+        -1.084007,
+        -2.656212,
+        -1.86422,
+        -1.169647,
+        -3.045494,
+        -3.095551,
+        -1.894501,
+        -2.397621,
+        -1.314308
+      ]
+    },
+    "zeroed": {
+      "mean": 1.334033,
+      "positive": 16,
+      "scores": [
+        1.358398,
+        0.388496,
+        1.955338,
+        0.98394,
+        2.180038,
+        0.15448,
+        1.468163,
+        1.341637,
+        1.667854,
+        0.805038,
+        2.590546,
+        0.933861,
+        1.454727,
+        1.270554,
+        1.211685,
+        1.579773
+      ]
+    },
+    "sum_single_gains": {
+      "mean": 4.429664,
+      "positive": 16,
+      "scores": [
+        2.696793,
+        2.533043,
+        3.781586,
+        2.908134,
+        3.942299,
+        3.367989,
+        3.855446,
+        2.62912,
+        5.921776,
+        5.09346,
+        7.35463,
+        4.678909,
+        7.871048,
+        4.430199,
+        5.805664,
+        4.004524
+      ]
+    },
+    "joint_minus_sum": {
+      "mean": 0.559771,
+      "positive": 13,
+      "scores": [
+        0.411179,
+        0.32769,
+        0.215027,
+        0.67099,
+        0.413376,
+        0.809395,
+        0.417503,
+        0.991661,
+        0.302551,
+        1.311317,
+        -0.24942,
+        1.513763,
+        -0.802971,
+        1.541679,
+        -0.524719,
+        1.607315
+      ]
+    },
+    "identity_error": {
+      "mean": 0.0,
+      "positive": 0,
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "template0_names1": {
+    "sentences": [
+      "When Sarah and David went to the store, David gave a book to",
+      "When Sarah and David went to the store, Sarah gave a book to",
+      "When David and Sarah went to the store, Sarah gave a book to",
+      "When David and Sarah went to the store, David gave a book to",
+      "When Mark and Emily went to the store, Emily gave a book to",
+      "When Mark and Emily went to the store, Mark gave a book to",
+      "When Emily and Mark went to the store, Mark gave a book to",
+      "When Emily and Mark went to the store, Emily gave a book to",
+      "When Peter and Jane went to the store, Jane gave a book to",
+      "When Peter and Jane went to the store, Peter gave a book to",
+      "When Jane and Peter went to the store, Peter gave a book to",
+      "When Jane and Peter went to the store, Jane gave a book to",
+      "When Paul and Lucy went to the store, Lucy gave a book to",
+      "When Paul and Lucy went to the store, Paul gave a book to",
+      "When Lucy and Paul went to the store, Paul gave a book to",
+      "When Lucy and Paul went to the store, Lucy gave a book to"
+    ],
+    "selected": [
+      [
+        8,
+        10
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        7,
+        9
+      ]
+    ],
+    "single_gains": [
+      {
+        "mean": 2.087715,
+        "positive": 16,
+        "scores": [
+          1.219803,
+          1.046036,
+          2.202629,
+          1.400024,
+          3.982048,
+          3.231239,
+          2.222099,
+          1.294029,
+          1.967285,
+          1.761108,
+          1.655197,
+          1.404922,
+          4.204811,
+          2.547768,
+          1.96946,
+          1.294983
+        ]
+      },
+      {
+        "mean": 1.75079,
+        "positive": 16,
+        "scores": [
+          1.26963,
+          1.131866,
+          1.853035,
+          1.113808,
+          3.412933,
+          2.379189,
+          2.718925,
+          1.615616,
+          1.393448,
+          1.051407,
+          1.663551,
+          1.199181,
+          2.606789,
+          0.945496,
+          2.084953,
+          1.572815
+        ]
+      },
+      {
+        "mean": 1.428186,
+        "positive": 16,
+        "scores": [
+          1.139748,
+          1.04995,
+          0.94899,
+          0.645706,
+          3.008469,
+          2.66642,
+          2.399078,
+          1.539589,
+          1.005814,
+          0.858849,
+          1.223434,
+          1.09565,
+          1.550316,
+          0.947144,
+          1.648918,
+          1.122902
+        ]
+      }
+    ],
+    "scan": [],
+    "normal": {
+      "mean": 3.989264,
+      "positive": 16,
+      "scores": [
+        3.931198,
+        1.715126,
+        3.754967,
+        2.974266,
+        4.72699,
+        7.741714,
+        5.022575,
+        3.007843,
+        3.742249,
+        2.829483,
+        3.401573,
+        3.068604,
+        6.15667,
+        5.027779,
+        4.147247,
+        2.579941
+      ]
+    },
+    "swapped": {
+      "mean": -3.989264,
+      "positive": 0,
+      "scores": [
+        -1.715126,
+        -3.931198,
+        -2.974266,
+        -3.754967,
+        -7.741714,
+        -4.72699,
+        -3.007843,
+        -5.022575,
+        -2.829483,
+        -3.742249,
+        -3.068604,
+        -3.401573,
+        -5.027779,
+        -6.15667,
+        -2.579941,
+        -4.147247
+      ]
+    },
+    "patched": {
+      "mean": 1.829154,
+      "positive": 16,
+      "scores": [
+        2.233353,
+        0.086586,
+        1.939636,
+        0.670586,
+        1.875038,
+        4.220154,
+        2.654015,
+        1.394569,
+        2.266739,
+        0.89045,
+        1.634834,
+        1.320465,
+        2.892097,
+        1.782394,
+        2.557182,
+        0.848366
+      ]
+    },
+    "joint_gain": {
+      "mean": 5.818418,
+      "positive": 16,
+      "scores": [
+        3.948479,
+        4.017784,
+        4.913902,
+        4.425552,
+        9.616753,
+        8.947144,
+        5.661858,
+        6.417145,
+        5.096222,
+        4.632698,
+        4.703438,
+        4.722038,
+        7.919876,
+        7.939064,
+        5.137123,
+        4.995613
+      ]
+    },
+    "reverse": {
+      "mean": -1.829154,
+      "positive": 0,
+      "scores": [
+        -0.086586,
+        -2.233353,
+        -0.670586,
+        -1.939636,
+        -4.220154,
+        -1.875038,
+        -1.394569,
+        -2.654015,
+        -0.89045,
+        -2.266739,
+        -1.320465,
+        -1.634834,
+        -1.782394,
+        -2.892097,
+        -0.848366,
+        -2.557182
+      ]
+    },
+    "zeroed": {
+      "mean": 1.433552,
+      "positive": 13,
+      "scores": [
+        2.62133,
+        -0.299843,
+        1.845665,
+        0.862541,
+        0.758156,
+        3.158279,
+        3.307243,
+        -0.697762,
+        1.783653,
+        0.623444,
+        1.70829,
+        0.547752,
+        3.279015,
+        0.846718,
+        2.820709,
+        -0.228363
+      ]
+    },
+    "sum_single_gains": {
+      "mean": 5.266691,
+      "positive": 16,
+      "scores": [
+        3.629181,
+        3.227852,
+        5.004654,
+        3.159538,
+        10.40345,
+        8.276848,
+        7.340103,
+        4.449234,
+        4.366547,
+        3.671364,
+        4.542183,
+        3.699753,
+        8.361916,
+        4.440407,
+        5.703331,
+        3.9907
+      ]
+    },
+    "joint_minus_sum": {
+      "mean": 0.551727,
+      "positive": 11,
+      "scores": [
+        0.319298,
+        0.789932,
+        -0.090752,
+        1.266014,
+        -0.786697,
+        0.670296,
+        -1.678246,
+        1.967911,
+        0.729675,
+        0.961334,
+        0.161255,
+        1.022285,
+        -0.442039,
+        3.498657,
+        -0.566208,
+        1.004913
+      ]
+    },
+    "identity_error": {
+      "mean": 0.0,
+      "positive": 0,
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "template1_names0": {
+    "sentences": [
+      "After Mary and John visited the park, John handed a letter to",
+      "After Mary and John visited the park, Mary handed a letter to",
+      "After John and Mary visited the park, Mary handed a letter to",
+      "After John and Mary visited the park, John handed a letter to",
+      "After Alice and Bob visited the park, Bob handed a letter to",
+      "After Alice and Bob visited the park, Alice handed a letter to",
+      "After Bob and Alice visited the park, Alice handed a letter to",
+      "After Bob and Alice visited the park, Bob handed a letter to",
+      "After Kate and James visited the park, James handed a letter to",
+      "After Kate and James visited the park, Kate handed a letter to",
+      "After James and Kate visited the park, Kate handed a letter to",
+      "After James and Kate visited the park, James handed a letter to",
+      "After Tom and Anna visited the park, Anna handed a letter to",
+      "After Tom and Anna visited the park, Tom handed a letter to",
+      "After Anna and Tom visited the park, Tom handed a letter to",
+      "After Anna and Tom visited the park, Anna handed a letter to"
+    ],
+    "selected": [
+      [
+        8,
+        10
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        7,
+        9
+      ]
+    ],
+    "single_gains": [
+      {
+        "mean": 1.450105,
+        "positive": 16,
+        "scores": [
+          1.202324,
+          0.965942,
+          1.732674,
+          1.171875,
+          1.243874,
+          0.902122,
+          1.457977,
+          0.972343,
+          1.327797,
+          0.972397,
+          2.177231,
+          1.568222,
+          2.617928,
+          1.856766,
+          1.85524,
+          1.176964
+        ]
+      },
+      {
+        "mean": 1.05653,
+        "positive": 16,
+        "scores": [
+          0.805489,
+          0.387871,
+          0.962273,
+          0.6875,
+          1.174774,
+          0.770439,
+          0.964218,
+          0.528755,
+          1.715706,
+          1.128983,
+          1.81913,
+          1.361877,
+          1.773109,
+          0.94474,
+          1.308311,
+          0.571312
+        ]
+      },
+      {
+        "mean": 1.336524,
+        "positive": 16,
+        "scores": [
+          1.055244,
+          0.66571,
+          1.250259,
+          0.775627,
+          1.404396,
+          0.771454,
+          1.284531,
+          0.854408,
+          1.714493,
+          1.250946,
+          1.543335,
+          0.874313,
+          2.433662,
+          1.854874,
+          2.35672,
+          1.294418
+        ]
+      }
+    ],
+    "scan": [],
+    "normal": {
+      "mean": 3.197742,
+      "positive": 16,
+      "scores": [
+        3.108337,
+        1.541069,
+        3.363945,
+        2.507469,
+        3.494034,
+        2.397247,
+        3.163139,
+        2.590126,
+        3.886215,
+        3.130692,
+        4.402641,
+        3.341537,
+        3.022476,
+        4.784256,
+        3.21698,
+        3.213715
+      ]
+    },
+    "swapped": {
+      "mean": -3.197742,
+      "positive": 0,
+      "scores": [
+        -1.541069,
+        -3.108337,
+        -2.507469,
+        -3.363945,
+        -2.397247,
+        -3.494034,
+        -2.590126,
+        -3.163139,
+        -3.130692,
+        -3.886215,
+        -3.341537,
+        -4.402641,
+        -4.784256,
+        -3.022476,
+        -3.213715,
+        -3.21698
+      ]
+    },
+    "patched": {
+      "mean": 1.155083,
+      "positive": 11,
+      "scores": [
+        1.792847,
+        -0.541351,
+        1.802719,
+        -0.002213,
+        1.575027,
+        -0.179901,
+        1.543083,
+        -0.070694,
+        1.903221,
+        0.673225,
+        3.003387,
+        -0.02523,
+        2.12809,
+        1.980995,
+        1.678635,
+        1.21949
+      ]
+    },
+    "joint_gain": {
+      "mean": 4.352826,
+      "positive": 16,
+      "scores": [
+        3.333916,
+        2.566986,
+        4.310188,
+        3.361732,
+        3.972275,
+        3.314133,
+        4.133209,
+        3.092445,
+        5.033913,
+        4.559441,
+        6.344925,
+        4.377411,
+        6.912346,
+        5.003471,
+        4.892349,
+        4.43647
+      ]
+    },
+    "reverse": {
+      "mean": -1.155083,
+      "positive": 5,
+      "scores": [
+        0.541351,
+        -1.792847,
+        0.002213,
+        -1.802719,
+        0.179901,
+        -1.575027,
+        0.070694,
+        -1.543083,
+        -0.673225,
+        -1.903221,
+        0.02523,
+        -3.003387,
+        -1.980995,
+        -2.12809,
+        -1.21949,
+        -1.678635
+      ]
+    },
+    "zeroed": {
+      "mean": 1.371133,
+      "positive": 16,
+      "scores": [
+        2.119118,
+        0.123276,
+        2.230324,
+        0.768433,
+        2.437523,
+        0.251511,
+        1.835861,
+        1.050522,
+        2.113686,
+        0.645752,
+        2.409317,
+        0.732674,
+        1.088417,
+        1.509407,
+        1.74527,
+        0.877045
+      ]
+    },
+    "sum_single_gains": {
+      "mean": 3.84316,
+      "positive": 16,
+      "scores": [
+        3.063057,
+        2.019524,
+        3.945206,
+        2.635002,
+        3.823044,
+        2.444016,
+        3.706726,
+        2.355507,
+        4.757996,
+        3.352325,
+        5.539696,
+        3.804413,
+        6.824699,
+        4.65638,
+        5.520271,
+        3.042694
+      ]
+    },
+    "joint_minus_sum": {
+      "mean": 0.509666,
+      "positive": 15,
+      "scores": [
+        0.270859,
+        0.547462,
+        0.364983,
+        0.72673,
+        0.149231,
+        0.870117,
+        0.426483,
+        0.736938,
+        0.275917,
+        1.207115,
+        0.805229,
+        0.572998,
+        0.087646,
+        0.347092,
+        -0.627922,
+        1.393776
+      ]
+    },
+    "identity_error": {
+      "mean": 0.0,
+      "positive": 0,
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "template1_names1": {
+    "sentences": [
+      "After Sarah and David visited the park, David handed a letter to",
+      "After Sarah and David visited the park, Sarah handed a letter to",
+      "After David and Sarah visited the park, Sarah handed a letter to",
+      "After David and Sarah visited the park, David handed a letter to",
+      "After Mark and Emily visited the park, Emily handed a letter to",
+      "After Mark and Emily visited the park, Mark handed a letter to",
+      "After Emily and Mark visited the park, Mark handed a letter to",
+      "After Emily and Mark visited the park, Emily handed a letter to",
+      "After Peter and Jane visited the park, Jane handed a letter to",
+      "After Peter and Jane visited the park, Peter handed a letter to",
+      "After Jane and Peter visited the park, Peter handed a letter to",
+      "After Jane and Peter visited the park, Jane handed a letter to",
+      "After Paul and Lucy visited the park, Lucy handed a letter to",
+      "After Paul and Lucy visited the park, Paul handed a letter to",
+      "After Lucy and Paul visited the park, Paul handed a letter to",
+      "After Lucy and Paul visited the park, Lucy handed a letter to"
+    ],
+    "selected": [
+      [
+        8,
+        10
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        7,
+        9
+      ]
+    ],
+    "single_gains": [
+      {
+        "mean": 1.571551,
+        "positive": 16,
+        "scores": [
+          1.089073,
+          0.915955,
+          1.815819,
+          1.151062,
+          2.846169,
+          2.573448,
+          1.67659,
+          0.942123,
+          1.769875,
+          1.255013,
+          1.340782,
+          1.011887,
+          3.263374,
+          1.617142,
+          0.820358,
+          1.056145
+        ]
+      },
+      {
+        "mean": 1.28668,
+        "positive": 16,
+        "scores": [
+          1.089958,
+          0.740448,
+          1.340157,
+          0.971207,
+          2.416382,
+          2.004532,
+          2.160583,
+          0.899948,
+          1.200455,
+          0.672226,
+          1.370613,
+          0.703918,
+          2.294624,
+          0.918564,
+          0.897385,
+          0.905876
+        ]
+      },
+      {
+        "mean": 1.406462,
+        "positive": 16,
+        "scores": [
+          1.277267,
+          0.818092,
+          1.044296,
+          0.67569,
+          3.077286,
+          2.651505,
+          2.326485,
+          1.289307,
+          1.237083,
+          0.688309,
+          1.426422,
+          0.944435,
+          2.239716,
+          0.930222,
+          0.954559,
+          0.922714
+        ]
+      }
+    ],
+    "scan": [],
+    "normal": {
+      "mean": 3.601098,
+      "positive": 16,
+      "scores": [
+        3.667686,
+        1.706924,
+        4.032196,
+        2.327431,
+        5.981064,
+        5.564415,
+        4.046364,
+        2.867744,
+        3.781601,
+        1.982651,
+        3.48439,
+        2.493767,
+        6.187576,
+        3.842064,
+        3.558723,
+        2.092972
+      ]
+    },
+    "swapped": {
+      "mean": -3.601098,
+      "positive": 0,
+      "scores": [
+        -1.706924,
+        -3.667686,
+        -2.327431,
+        -4.032196,
+        -5.564415,
+        -5.981064,
+        -2.867744,
+        -4.046364,
+        -1.982651,
+        -3.781601,
+        -2.493767,
+        -3.48439,
+        -3.842064,
+        -6.187576,
+        -2.092972,
+        -3.558723
+      ]
+    },
+    "patched": {
+      "mean": 1.174814,
+      "positive": 10,
+      "scores": [
+        1.930641,
+        -0.267403,
+        2.421051,
+        -0.696472,
+        3.036644,
+        0.726143,
+        2.304962,
+        0.926781,
+        2.66288,
+        -0.319603,
+        1.750557,
+        -0.039482,
+        3.145866,
+        -0.24157,
+        2.019539,
+        -0.563507
+      ]
+    },
+    "joint_gain": {
+      "mean": 4.775912,
+      "positive": 16,
+      "scores": [
+        3.637566,
+        3.400284,
+        4.748482,
+        3.335724,
+        8.601059,
+        6.707207,
+        5.172707,
+        4.973145,
+        4.645531,
+        3.461998,
+        4.244324,
+        3.444908,
+        6.98793,
+        5.946007,
+        4.112511,
+        2.995216
+      ]
+    },
+    "reverse": {
+      "mean": -1.174814,
+      "positive": 6,
+      "scores": [
+        0.267403,
+        -1.930641,
+        0.696472,
+        -2.421051,
+        -0.726143,
+        -3.036644,
+        -0.926781,
+        -2.304962,
+        0.319603,
+        -2.66288,
+        0.039482,
+        -1.750557,
+        0.24157,
+        -3.145866,
+        0.563507,
+        -2.019539
+      ]
+    },
+    "zeroed": {
+      "mean": 1.514502,
+      "positive": 14,
+      "scores": [
+        2.456207,
+        -0.074417,
+        2.216148,
+        0.787758,
+        1.960068,
+        2.158699,
+        2.725487,
+        -0.27552,
+        2.094254,
+        0.228821,
+        1.98317,
+        0.473007,
+        4.161354,
+        0.347878,
+        2.330597,
+        0.658516
+      ]
+    },
+    "sum_single_gains": {
+      "mean": 4.264692,
+      "positive": 16,
+      "scores": [
+        3.456299,
+        2.474495,
+        4.200272,
+        2.797958,
+        8.339836,
+        7.229485,
+        6.163658,
+        3.131378,
+        4.207413,
+        2.615547,
+        4.137817,
+        2.66024,
+        7.797714,
+        3.465927,
+        2.672302,
+        2.884735
+      ]
+    },
+    "joint_minus_sum": {
+      "mean": 0.51122,
+      "positive": 13,
+      "scores": [
+        0.181267,
+        0.925789,
+        0.54821,
+        0.537766,
+        0.261223,
+        -0.522278,
+        -0.990952,
+        1.841766,
+        0.438118,
+        0.846451,
+        0.106506,
+        0.784668,
+        -0.809784,
+        2.48008,
+        1.440208,
+        0.110481
+      ]
+    },
+    "identity_error": {
+      "mean": 0.0,
+      "positive": 0,
+      "scores": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

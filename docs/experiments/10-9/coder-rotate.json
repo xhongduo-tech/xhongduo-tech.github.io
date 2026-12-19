@@ -1,0 +1,47 @@
+{
+  "dasherize": [
+    {
+      "choice": "A",
+      "tokens": 135,
+      "shown": "C"
+    },
+    {
+      "choice": "B",
+      "tokens": 155,
+      "shown": "A"
+    }
+  ],
+  "humanize": [
+    {
+      "choice": "A",
+      "tokens": 157,
+      "shown": "C"
+    }
+  ],
+  "ordinalize": [
+    {
+      "choice": "A",
+      "tokens": 162,
+      "shown": "C"
+    },
+    {
+      "choice": "C",
+      "tokens": 176,
+      "shown": "B"
+    }
+  ],
+  "parameterize": [
+    {
+      "choice": "A",
+      "tokens": 140,
+      "shown": "C"
+    }
+  ],
+  "tableize": [
+    {
+      "choice": "A",
+      "tokens": 145,
+      "shown": "C"
+    }
+  ]
+}

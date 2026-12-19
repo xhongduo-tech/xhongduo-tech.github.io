@@ -4,19 +4,21 @@ title: Transformer 架构精讲
 subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 —— 到能手写一个 GPT 为止
 ---
 ## 5.1 整体架构 {pace=12}
-> goal: 画出完整的 Transformer 数据流图，标出每一步的张量形状与参数量。
-> lab: 不看资料，在白板上画出 decoder-only Transformer 的结构并写出每层参数量公式，再与 GPT-2 small 的 124M 对账。
-### 论文与背景
+> goal: 画出译文生成时允许读取的两条路径。标出 GPT-2 每一步的形状与参数量，解释位置增多时哪些开销会随之改变。
+> verified: 2026-12-19
+> src: [Attention Is All You Need 第 3、4 节](https://arxiv.org/html/1706.03762v7) · [Ettin 配对实验](https://arxiv.org/abs/2507.11412) · [现代解码器实现导读](https://arxiv.org/abs/2612.01682) · [GPT-2 原始实现](https://github.com/openai/gpt-2/blob/master/src/model.py) · [本章 GPT-2 检查点](https://huggingface.co/openai-community/gpt2/tree/607a30d783dfa663caf39e06633721c8d4cfcd7e) · [GPT-2 文档](https://huggingface.co/docs/transformers/model_doc/gpt2) · [Safetensors](https://huggingface.co/docs/safetensors/index) · [层归一化](https://arxiv.org/abs/1607.06450) · [归一化的位置](https://arxiv.org/abs/2002.04745) · [RMSNorm](https://arxiv.org/abs/1910.07467) · [门控前馈](https://arxiv.org/abs/2002.05202) · [LLaMA](https://arxiv.org/abs/2302.13971) · [Llama 配置](https://huggingface.co/docs/transformers/model_doc/llama) · [分组查询](https://arxiv.org/abs/2305.13245) · [规模法则](https://arxiv.org/abs/2001.08361) · [Chinchilla 附录 F](https://arxiv.org/abs/2203.15556) · [FlashAttention](https://arxiv.org/abs/2205.14135)
+> lab: 手算两张书卡经过的双头解码器。再打开 GPT-2 的权重，核对 124M 个参数，检查只改最后一个词元时，哪些位置的输出会变。
+### 写译文时，能看哪几行
 - 《Attention Is All You Need》的问题设定：机器翻译
 - 为什么抛弃循环：并行性与长程依赖路径长度
 - 编码器–解码器架构总览
 - 编码器层：自注意力 + FFN
 - 解码器层：掩码自注意力 + 交叉注意力 + FFN
 - 三种使用方式：Encoder-only、Decoder-only、Encoder-Decoder
-- 为什么今天几乎所有 LLM 是 Decoder-only ~15
+- 生成助手为什么常用 Decoder-only，哪些任务适合编码器 ~15
 - 数据流：token → embedding → N × Block → 输出头 → logits
 - 张量形状速记：[B, T, D]、[B, H, T, d_h]
-### 组成部件总览
+### 跟着一张书卡走完一个解码器块
 - 嵌入层与词表矩阵
 - 位置信息的注入
 - 多头自注意力
@@ -26,10 +28,10 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 输出投影与 softmax
 - 权重共享（tied embeddings） ~12
 - 超参数一览：d_model、n_layers、n_heads、d_ff、vocab、ctx
-### 参数量与计算量
+### GPT-2 的 124M 怎么数，长度翻倍会多算多少
 - 注意力层参数量：4·d² ~12
 - FFN 参数量：2·d·d_ff（或 3·d·d_ff）
-- 每层参数量 ≈ 12·d²（标准结构）~12
+- 每层参数量 ≈ 12·d²（标准结构） ~12
 - 嵌入层参数量 V·d
 - 总参数量公式与对 GPT-2 / LLaMA 的核对 ~15
 - 前向 FLOPs ≈ 2·N·tokens ~15

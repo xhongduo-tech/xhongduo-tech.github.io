@@ -1,0 +1,590 @@
+[
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D7 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 91,
+    "output": 14,
+    "ms": 163.92
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D7 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 224.17
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D18 现行 校内店已签收"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 223.76
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D18 现行 校内店已签收"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 218.36
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "13"
+    },
+    "report": {
+      "scan": {
+        "13": "D29 现行 校内店已签收"
+      }
+    },
+    "prompt": 335,
+    "output": 16,
+    "ms": 383.98
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D18 现行 校内店已签收"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 356.99
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D18 现行 校内店已签收"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 362.79
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D8 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 91,
+    "output": 14,
+    "ms": 164.97
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D8 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 221.42
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "3"
+    },
+    "report": {
+      "scan": {
+        "3": "D19 现行 校内店已签收"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 224.3
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "3"
+    },
+    "report": {
+      "scan": {
+        "3": "D19 现行 校内店已签收"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 217.5
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D8 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 358.94
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "3"
+    },
+    "report": {
+      "scan": {
+        "3": "D19 现行 校内店已签收"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 360.43
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "3"
+    },
+    "report": {
+      "scan": {
+        "3": "D19 现行 校内店已签收"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 359.69
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D9 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 91,
+    "output": 14,
+    "ms": 162.04
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "3"
+    },
+    "report": {
+      "scan": {
+        "3": "D9 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 221.05
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D22 现行 校内店已签收"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 222.92
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "4"
+    },
+    "report": {
+      "scan": {
+        "4": "D20 现行 校内店已签收"
+      }
+    },
+    "prompt": 159,
+    "output": 14,
+    "ms": 225.32
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "3"
+    },
+    "report": {
+      "scan": {
+        "3": "D9 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 371.72
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "3"
+    },
+    "report": {
+      "scan": {
+        "3": "D9 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 362.02
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "4"
+    },
+    "report": {
+      "scan": {
+        "4": "D20 现行 校内店已签收"
+      }
+    },
+    "prompt": 335,
+    "output": 14,
+    "ms": 362.3
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D10 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 93,
+    "output": 14,
+    "ms": 159.93
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "4"
+    },
+    "report": {
+      "scan": {
+        "4": "D10 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 228.79
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "5"
+    },
+    "report": {
+      "scan": {
+        "5": "D21 现行 校内店已签收"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 228.51
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "5"
+    },
+    "report": {
+      "scan": {
+        "5": "D21 现行 校内店已签收"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 225.63
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "4"
+    },
+    "report": {
+      "scan": {
+        "4": "D10 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 365.45
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "5"
+    },
+    "report": {
+      "scan": {
+        "5": "D21 现行 校内店已签收"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 358.69
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "5"
+    },
+    "report": {
+      "scan": {
+        "5": "D21 现行 校内店已签收"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 367.49
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D11 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 93,
+    "output": 14,
+    "ms": 167.03
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "5"
+    },
+    "report": {
+      "scan": {
+        "5": "D11 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 230.02
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "5"
+    },
+    "report": {
+      "scan": {
+        "5": "D11 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 242.33
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D22 现行 校内店已签收"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 231.58
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "5"
+    },
+    "report": {
+      "scan": {
+        "5": "D11 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 366.38
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "6"
+    },
+    "report": {
+      "scan": {
+        "6": "D22 现行 校内店已签收"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 359.48
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "6"
+    },
+    "report": {
+      "scan": {
+        "6": "D22 现行 校内店已签收"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 361.64
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D12 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 93,
+    "output": 14,
+    "ms": 163.19
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "1"
+    },
+    "report": {
+      "scan": {
+        "1": "D12 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 237.07
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D23 现行 校内店已签收"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 226.95
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "2"
+    },
+    "report": {
+      "scan": {
+        "2": "D23 现行 校内店已签收"
+      }
+    },
+    "prompt": 161,
+    "output": 14,
+    "ms": 232.16
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "6"
+    },
+    "report": {
+      "scan": {
+        "6": "D12 现行 总店签收，校内店待核"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 370.04
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "7"
+    },
+    "report": {
+      "scan": {
+        "7": "D23 现行 校内店已签收"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 361.08
+  },
+  {
+    "role": "研究员",
+    "actions": {
+      "scan": "7"
+    },
+    "report": {
+      "scan": {
+        "7": "D23 现行 校内店已签收"
+      }
+    },
+    "prompt": 337,
+    "output": 14,
+    "ms": 360.35
+  }
+]
