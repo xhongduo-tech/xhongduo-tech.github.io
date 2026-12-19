@@ -357,9 +357,11 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 合规：隐私政策、数据留存、用户同意
 
 ## 10.11 典型场景与行业应用 {pace=9}
-> goal: 了解常见落地场景的架构套路与风险点，培养场景化设计能力。
-> lab: 选一个场景（客服 / 知识库问答 / 数据分析 / 文档处理）写出 1 页方案：架构、指标、风险、迭代计划。
-### 场景
+> goal: 从同一条签收记录判断十三种场景各需哪些证据，区分答对、适当转交和越权操作。
+> verified: 2026-12-19
+> src: [SQLite 的计数规则](https://www.sqlite.org/lang_aggfunc.html) · [世界卫生组织多模态模型指南说明](https://www.who.int/news/item/18-01-2024-who-releases-ai-ethics-and-governance-guidance-for-large-multi-modal-models) · [美国律师协会第 512 号正式意见](https://www.americanbar.org/content/dam/aba/administrative/professional_responsibility/ethics-opinions/aba-formal-opinion-512.pdf) · [美国金融业监管局通知 24-09](https://www.finra.org/sites/default/files/2024-06/regulatory-notice-24-09.pdf) · [《个人信息保护法》](https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm) · [ALCE 论文](https://arxiv.org/abs/2305.14627) · [PRISMA 2020 流程图](https://www.prisma-statement.org/prisma-2020-flow-diagram) · [美国国家公路交通安全管理局的分心驾驶报告](https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812407-distracteddrivingreport.pdf) · [本地程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_10_11.py) · [逐题结果](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-11/pilot.json) · [《Generative AI at Work》期刊版](https://academic.oup.com/qje/article/140/2/889/7990658) · [一页试点方案](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-11/plan.md)
+> lab: 重放八轮对话和六道边界题，为一个具体场景写一页含处理路径、验收题、权限、成本与退出条件的方案。
+### 同一句“已签收”，十三种用法要查什么
 - 智能客服：RAG + 工单工具 + 转人工 ~12
 - 企业知识库问答
 - 数据分析助手：Text-to-SQL 与图表生成 ~12
@@ -373,7 +375,7 @@ subtitle: 把模型变成产品 —— 提示工程、结构化输出、检索�
 - 游戏与角色扮演
 - 科研助手与文献综述
 - 智能硬件与车载语音助手
-### 落地方法论
+### 把配送问答写成一页试点方案
 - 先定义成功指标与评测集，再做原型 ~12
 - 从工作流出发，逐步提升自主性
 - 人机协作边界的划定

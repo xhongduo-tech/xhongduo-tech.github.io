@@ -1,0 +1,2926 @@
+{
+  "pdf": "5619905fdf85be3b71638553eb19126037ceceebd866c050ec8a90dd26f58f9c",
+  "versions": {
+    "numpy": "2.3.5",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.22.2",
+    "tesserocr": "2.13.0",
+    "pillow": "13.0.0",
+    "tesseract": "tesseract 5.5.4"
+  },
+  "render_us": 781684,
+  "text_index_us": 831239,
+  "ocr": [
+    "BOOKSHOP / STORE RETURNS o1 / 12 Campus Textbooks Returned copies Monday ry 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 23 2 21 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 02 / 12 Campus Textbooks Returned copies Monday Friday Friday inspection Returned Damaged Reshelved 16 3 13 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 03 / 12 Cam DUS Comics Returned copies Monday 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 27 4 23 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 04 / 12 Campus Comics Returned copies Monday Ficy 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 18 1 17 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 05 / 12 Harbor Textbooks Returned copies Monday 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 29 8 21 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 06 / 12 Harbor Textbooks Returned copies Monday ry 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 26 5 21 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 07 / 12 Harbor Comics Returned copies Monday Friday 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 12 6 6 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 08 / 12 Harbor Comics Returned copies Monday Friday inspection Returned Damaged Reshelved 24 2 22 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS og / 12 Garden Textbooks Returned copies Monday Friday Friday inspection Returned Damaged Reshelved 18 4 14 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 10 / 12 Garden Textbooks Returned copies Monday Friday inspection Returned Damaged Reshelved 23 7 16 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 11 / 12 Garden Comics Returned copies Monday Friday 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 10 1 9 Practice data Separate batches by bar color.",
+    "BOOKSHOP / STORE RETURNS 12 / 12 Garden Comics Returned copies Monday ry 0 5 10 15 20 25 30 Friday inspection Returned Damaged Reshelved 29 3 26 Practice data Separate batches by bar color."
+  ],
+  "colors_us": 16,
+  "colors": [
+    "blue",
+    "orange",
+    "orange",
+    "blue",
+    "orange",
+    "blue",
+    "blue",
+    "orange",
+    "blue",
+    "orange",
+    "orange",
+    "blue"
+  ],
+  "visual_index_us": 4041030,
+  "pool_us": 32,
+  "arrays": {
+    "text": {
+      "shape": [
+        12,
+        384
+      ],
+      "bytes": 18432
+    },
+    "vision": {
+      "shape": [
+        12,
+        89,
+        128
+      ],
+      "bytes": 546816
+    },
+    "pooled": {
+      "shape": [
+        12,
+        128
+      ],
+      "bytes": 6144
+    }
+  },
+  "rows": [
+    {
+      "q": "Campus Textbooks blue chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            2,
+            1,
+            6,
+            5,
+            10,
+            4,
+            9,
+            7,
+            8,
+            11,
+            12,
+            3
+          ],
+          "answer": 21,
+          "search_us": 4341,
+          "read_us": 87
+        },
+        "vision": {
+          "rank": [
+            2,
+            1,
+            3,
+            9,
+            4,
+            10,
+            6,
+            5,
+            7,
+            8,
+            12,
+            11
+          ],
+          "answer": 21,
+          "search_us": 9445,
+          "read_us": 84
+        },
+        "pooled": {
+          "rank": [
+            2,
+            1,
+            3,
+            4,
+            10,
+            12
+          ],
+          "answer": 21,
+          "search_us": 9005,
+          "read_us": 83
+        },
+        "agent": {
+          "rank": [
+            2,
+            1,
+            6,
+            5,
+            10,
+            4,
+            9,
+            7,
+            8,
+            11,
+            12,
+            3
+          ],
+          "answer": 21,
+          "search_us": 169422,
+          "read_us": 116
+        },
+        "intent": {
+          "rank": [
+            1,
+            6,
+            4,
+            9,
+            7,
+            12
+          ],
+          "answer": 14,
+          "search_us": 166343,
+          "read_us": 80
+        },
+        "color": {
+          "rank": [
+            1,
+            6,
+            4,
+            9,
+            7,
+            12
+          ],
+          "answer": 14,
+          "search_us": 4937,
+          "read_us": 59
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Campus Textbooks blue chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            2,
+            1,
+            10,
+            5,
+            6,
+            9,
+            4,
+            8,
+            7,
+            11,
+            12,
+            3
+          ],
+          "answer": 3,
+          "search_us": 4573,
+          "read_us": 738
+        },
+        "vision": {
+          "rank": [
+            1,
+            2,
+            3,
+            4,
+            10,
+            5,
+            9,
+            6,
+            11,
+            8,
+            7,
+            12
+          ],
+          "answer": 2,
+          "search_us": 9386,
+          "read_us": 652
+        },
+        "pooled": {
+          "rank": [
+            1,
+            2,
+            3,
+            4,
+            10,
+            12
+          ],
+          "answer": 2,
+          "search_us": 9075,
+          "read_us": 591
+        },
+        "agent": {
+          "rank": [
+            2,
+            1,
+            10,
+            5,
+            6,
+            9,
+            4,
+            8,
+            7,
+            11,
+            12,
+            3
+          ],
+          "answer": 3,
+          "search_us": 165360,
+          "read_us": 885
+        },
+        "intent": {
+          "rank": [
+            1,
+            6,
+            9,
+            4,
+            7,
+            12
+          ],
+          "answer": 2,
+          "search_us": 166545,
+          "read_us": 814
+        },
+        "color": {
+          "rank": [
+            1,
+            6,
+            9,
+            4,
+            7,
+            12
+          ],
+          "answer": 2,
+          "search_us": 4740,
+          "read_us": 616
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Campus Textbooks orange chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            1,
+            2,
+            6,
+            5,
+            10,
+            9,
+            4,
+            7,
+            8,
+            11,
+            12,
+            3
+          ],
+          "answer": 14,
+          "search_us": 4268,
+          "read_us": 58
+        },
+        "vision": {
+          "rank": [
+            2,
+            1,
+            3,
+            9,
+            4,
+            10,
+            6,
+            5,
+            7,
+            8,
+            11,
+            12
+          ],
+          "answer": 21,
+          "search_us": 9434,
+          "read_us": 86
+        },
+        "pooled": {
+          "rank": [
+            2,
+            1,
+            3,
+            4,
+            10,
+            12
+          ],
+          "answer": 21,
+          "search_us": 8612,
+          "read_us": 82
+        },
+        "agent": {
+          "rank": [
+            1,
+            2,
+            6,
+            5,
+            10,
+            9,
+            4,
+            7,
+            8,
+            11,
+            12,
+            3
+          ],
+          "answer": 14,
+          "search_us": 165624,
+          "read_us": 82
+        },
+        "intent": {
+          "rank": [
+            1,
+            2,
+            6,
+            5,
+            10,
+            9,
+            4,
+            7,
+            8,
+            11,
+            12,
+            3
+          ],
+          "answer": 14,
+          "search_us": 167355,
+          "read_us": 82
+        },
+        "color": {
+          "rank": [
+            2,
+            5,
+            10,
+            8,
+            11,
+            3
+          ],
+          "answer": 21,
+          "search_us": 4962,
+          "read_us": 83
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Campus Textbooks orange chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            1,
+            2,
+            10,
+            5,
+            6,
+            9,
+            4,
+            8,
+            7,
+            11,
+            12,
+            3
+          ],
+          "answer": 2,
+          "search_us": 4252,
+          "read_us": 657
+        },
+        "vision": {
+          "rank": [
+            1,
+            2,
+            3,
+            4,
+            10,
+            5,
+            9,
+            6,
+            8,
+            11,
+            7,
+            12
+          ],
+          "answer": 2,
+          "search_us": 9164,
+          "read_us": 590
+        },
+        "pooled": {
+          "rank": [
+            1,
+            2,
+            3,
+            4,
+            10,
+            12
+          ],
+          "answer": 2,
+          "search_us": 9154,
+          "read_us": 559
+        },
+        "agent": {
+          "rank": [
+            1,
+            2,
+            10,
+            5,
+            6,
+            9,
+            4,
+            8,
+            7,
+            11,
+            12,
+            3
+          ],
+          "answer": 2,
+          "search_us": 166609,
+          "read_us": 830
+        },
+        "intent": {
+          "rank": [
+            1,
+            2,
+            10,
+            5,
+            6,
+            9,
+            4,
+            8,
+            7,
+            11,
+            12,
+            3
+          ],
+          "answer": 2,
+          "search_us": 166412,
+          "read_us": 819
+        },
+        "color": {
+          "rank": [
+            2,
+            10,
+            5,
+            8,
+            11,
+            3
+          ],
+          "answer": 3,
+          "search_us": 4806,
+          "read_us": 675
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Campus Comics orange chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            4,
+            7,
+            11,
+            8,
+            12,
+            1,
+            3,
+            6,
+            5,
+            2,
+            10,
+            9
+          ],
+          "answer": 12,
+          "search_us": 4277,
+          "read_us": 50
+        },
+        "vision": {
+          "rank": [
+            3,
+            4,
+            7,
+            2,
+            1,
+            8,
+            12,
+            11,
+            6,
+            9,
+            10,
+            5
+          ],
+          "answer": 17,
+          "search_us": 8605,
+          "read_us": 70
+        },
+        "pooled": {
+          "rank": [
+            3,
+            4,
+            7,
+            2,
+            8,
+            12
+          ],
+          "answer": 17,
+          "search_us": 8406,
+          "read_us": 70
+        },
+        "agent": {
+          "rank": [
+            4,
+            7,
+            11,
+            8,
+            12,
+            1,
+            3,
+            6,
+            5,
+            2,
+            10,
+            9
+          ],
+          "answer": 12,
+          "search_us": 166894,
+          "read_us": 70
+        },
+        "intent": {
+          "rank": [
+            4,
+            7,
+            11,
+            8,
+            12,
+            1,
+            3,
+            6,
+            5,
+            2,
+            10,
+            9
+          ],
+          "answer": 12,
+          "search_us": 157044,
+          "read_us": 70
+        },
+        "color": {
+          "rank": [
+            11,
+            8,
+            3,
+            5,
+            2,
+            10
+          ],
+          "answer": 28,
+          "search_us": 4837,
+          "read_us": 111
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Campus Comics orange chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            4,
+            8,
+            7,
+            11,
+            12,
+            1,
+            2,
+            3,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 1,
+          "search_us": 4263,
+          "read_us": 594
+        },
+        "vision": {
+          "rank": [
+            3,
+            4,
+            1,
+            8,
+            2,
+            7,
+            12,
+            11,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 4,
+          "search_us": 8544,
+          "read_us": 1359
+        },
+        "pooled": {
+          "rank": [
+            3,
+            4,
+            8,
+            7,
+            12,
+            11
+          ],
+          "answer": 4,
+          "search_us": 8304,
+          "read_us": 1283
+        },
+        "agent": {
+          "rank": [
+            4,
+            8,
+            7,
+            11,
+            12,
+            1,
+            2,
+            3,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 1,
+          "search_us": 166289,
+          "read_us": 742
+        },
+        "intent": {
+          "rank": [
+            4,
+            8,
+            7,
+            11,
+            12,
+            1,
+            2,
+            3,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 1,
+          "search_us": 157323,
+          "read_us": 749
+        },
+        "color": {
+          "rank": [
+            8,
+            11,
+            2,
+            3,
+            5,
+            10
+          ],
+          "answer": 2,
+          "search_us": 4801,
+          "read_us": 600
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Campus Comics blue chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            4,
+            7,
+            11,
+            12,
+            8,
+            3,
+            1,
+            6,
+            5,
+            2,
+            10,
+            9
+          ],
+          "answer": 12,
+          "search_us": 4237,
+          "read_us": 50
+        },
+        "vision": {
+          "rank": [
+            3,
+            4,
+            2,
+            1,
+            7,
+            8,
+            12,
+            11,
+            6,
+            9,
+            10,
+            5
+          ],
+          "answer": 17,
+          "search_us": 8564,
+          "read_us": 68
+        },
+        "pooled": {
+          "rank": [
+            3,
+            4,
+            2,
+            7,
+            8,
+            12
+          ],
+          "answer": 17,
+          "search_us": 8569,
+          "read_us": 68
+        },
+        "agent": {
+          "rank": [
+            4,
+            7,
+            11,
+            12,
+            8,
+            3,
+            1,
+            6,
+            5,
+            2,
+            10,
+            9
+          ],
+          "answer": 12,
+          "search_us": 166292,
+          "read_us": 72
+        },
+        "intent": {
+          "rank": [
+            4,
+            7,
+            11,
+            12,
+            8,
+            3,
+            1,
+            6,
+            5,
+            2,
+            10,
+            9
+          ],
+          "answer": 12,
+          "search_us": 157683,
+          "read_us": 72
+        },
+        "color": {
+          "rank": [
+            4,
+            7,
+            12,
+            1,
+            6,
+            9
+          ],
+          "answer": 12,
+          "search_us": 4955,
+          "read_us": 50
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Campus Comics blue chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            4,
+            8,
+            7,
+            11,
+            12,
+            3,
+            1,
+            2,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 1,
+          "search_us": 4246,
+          "read_us": 596
+        },
+        "vision": {
+          "rank": [
+            3,
+            4,
+            1,
+            2,
+            8,
+            7,
+            12,
+            11,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 4,
+          "search_us": 9056,
+          "read_us": 1380
+        },
+        "pooled": {
+          "rank": [
+            3,
+            4,
+            2,
+            8,
+            7,
+            12
+          ],
+          "answer": 4,
+          "search_us": 8739,
+          "read_us": 1293
+        },
+        "agent": {
+          "rank": [
+            4,
+            8,
+            7,
+            11,
+            12,
+            3,
+            1,
+            2,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 1,
+          "search_us": 167222,
+          "read_us": 743
+        },
+        "intent": {
+          "rank": [
+            4,
+            8,
+            7,
+            11,
+            12,
+            3,
+            1,
+            2,
+            5,
+            6,
+            10,
+            9
+          ],
+          "answer": 1,
+          "search_us": 157355,
+          "read_us": 707
+        },
+        "color": {
+          "rank": [
+            4,
+            7,
+            12,
+            1,
+            6,
+            9
+          ],
+          "answer": 1,
+          "search_us": 4818,
+          "read_us": 535
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Harbor Textbooks orange chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            5,
+            6,
+            1,
+            2,
+            7,
+            10,
+            8,
+            9,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 11,
+          "search_us": 4259,
+          "read_us": 45
+        },
+        "vision": {
+          "rank": [
+            6,
+            5,
+            7,
+            8,
+            2,
+            1,
+            9,
+            10,
+            3,
+            4,
+            12,
+            11
+          ],
+          "answer": 24,
+          "search_us": 9325,
+          "read_us": 109
+        },
+        "pooled": {
+          "rank": [
+            7,
+            8,
+            2,
+            10,
+            3,
+            12
+          ],
+          "answer": 27,
+          "search_us": 9007,
+          "read_us": 110
+        },
+        "agent": {
+          "rank": [
+            5,
+            6,
+            1,
+            2,
+            7,
+            10,
+            8,
+            9,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 11,
+          "search_us": 165996,
+          "read_us": 64
+        },
+        "intent": {
+          "rank": [
+            6,
+            1,
+            7,
+            9,
+            4,
+            12
+          ],
+          "answer": 24,
+          "search_us": 165788,
+          "read_us": 134
+        },
+        "color": {
+          "rank": [
+            5,
+            2,
+            10,
+            8,
+            11,
+            3
+          ],
+          "answer": 11,
+          "search_us": 4910,
+          "read_us": 45
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Harbor Textbooks orange chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            5,
+            6,
+            1,
+            2,
+            10,
+            9,
+            8,
+            7,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 8,
+          "search_us": 4246,
+          "read_us": 1137
+        },
+        "vision": {
+          "rank": [
+            5,
+            6,
+            8,
+            7,
+            1,
+            2,
+            10,
+            9,
+            3,
+            4,
+            11,
+            12
+          ],
+          "answer": 8,
+          "search_us": 9269,
+          "read_us": 1082
+        },
+        "pooled": {
+          "rank": [
+            8,
+            7,
+            2,
+            9,
+            3,
+            12
+          ],
+          "answer": 2,
+          "search_us": 9052,
+          "read_us": 610
+        },
+        "agent": {
+          "rank": [
+            5,
+            6,
+            1,
+            2,
+            10,
+            9,
+            8,
+            7,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 8,
+          "search_us": 165343,
+          "read_us": 1413
+        },
+        "intent": {
+          "rank": [
+            6,
+            1,
+            9,
+            7,
+            4,
+            12
+          ],
+          "answer": 5,
+          "search_us": 166140,
+          "read_us": 777
+        },
+        "color": {
+          "rank": [
+            5,
+            2,
+            10,
+            8,
+            11,
+            3
+          ],
+          "answer": 8,
+          "search_us": 4778,
+          "read_us": 1100
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Harbor Textbooks blue chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            5,
+            6,
+            1,
+            2,
+            7,
+            10,
+            9,
+            8,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 11,
+          "search_us": 4245,
+          "read_us": 45
+        },
+        "vision": {
+          "rank": [
+            6,
+            5,
+            7,
+            8,
+            2,
+            1,
+            9,
+            10,
+            3,
+            4,
+            12,
+            11
+          ],
+          "answer": 24,
+          "search_us": 8771,
+          "read_us": 96
+        },
+        "pooled": {
+          "rank": [
+            7,
+            8,
+            2,
+            10,
+            3,
+            12
+          ],
+          "answer": 27,
+          "search_us": 8734,
+          "read_us": 108
+        },
+        "agent": {
+          "rank": [
+            5,
+            6,
+            1,
+            2,
+            7,
+            10,
+            9,
+            8,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 11,
+          "search_us": 166648,
+          "read_us": 65
+        },
+        "intent": {
+          "rank": [
+            6,
+            1,
+            7,
+            9,
+            4,
+            12
+          ],
+          "answer": 24,
+          "search_us": 168996,
+          "read_us": 136
+        },
+        "color": {
+          "rank": [
+            6,
+            1,
+            7,
+            9,
+            4,
+            12
+          ],
+          "answer": 24,
+          "search_us": 4956,
+          "read_us": 96
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Harbor Textbooks blue chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            5,
+            6,
+            2,
+            1,
+            10,
+            9,
+            8,
+            7,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 8,
+          "search_us": 4274,
+          "read_us": 1171
+        },
+        "vision": {
+          "rank": [
+            5,
+            6,
+            7,
+            8,
+            1,
+            2,
+            9,
+            10,
+            3,
+            4,
+            11,
+            12
+          ],
+          "answer": 8,
+          "search_us": 8747,
+          "read_us": 1072
+        },
+        "pooled": {
+          "rank": [
+            7,
+            8,
+            2,
+            9,
+            3,
+            12
+          ],
+          "answer": 6,
+          "search_us": 8719,
+          "read_us": 1262
+        },
+        "agent": {
+          "rank": [
+            5,
+            6,
+            2,
+            1,
+            10,
+            9,
+            8,
+            7,
+            4,
+            12,
+            11,
+            3
+          ],
+          "answer": 8,
+          "search_us": 172290,
+          "read_us": 1445
+        },
+        "intent": {
+          "rank": [
+            6,
+            1,
+            9,
+            7,
+            4,
+            12
+          ],
+          "answer": 5,
+          "search_us": 165893,
+          "read_us": 831
+        },
+        "color": {
+          "rank": [
+            6,
+            1,
+            9,
+            7,
+            4,
+            12
+          ],
+          "answer": 5,
+          "search_us": 4776,
+          "read_us": 611
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Harbor Comics blue chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            7,
+            8,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 27,
+          "search_us": 4262,
+          "read_us": 108
+        },
+        "vision": {
+          "rank": [
+            7,
+            8,
+            6,
+            5,
+            3,
+            4,
+            12,
+            11,
+            2,
+            1,
+            9,
+            10
+          ],
+          "answer": 27,
+          "search_us": 9052,
+          "read_us": 114
+        },
+        "pooled": {
+          "rank": [
+            7,
+            8,
+            3,
+            4,
+            12,
+            2
+          ],
+          "answer": 27,
+          "search_us": 9045,
+          "read_us": 152
+        },
+        "agent": {
+          "rank": [
+            7,
+            8,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 27,
+          "search_us": 175212,
+          "read_us": 150
+        },
+        "intent": {
+          "rank": [
+            7,
+            8,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 27,
+          "search_us": 163945,
+          "read_us": 149
+        },
+        "color": {
+          "rank": [
+            7,
+            12,
+            4,
+            6,
+            1,
+            9
+          ],
+          "answer": 27,
+          "search_us": 5071,
+          "read_us": 109
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Harbor Comics blue chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            8,
+            7,
+            4,
+            12,
+            11,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 2,
+          "search_us": 4769,
+          "read_us": 790
+        },
+        "vision": {
+          "rank": [
+            8,
+            7,
+            5,
+            6,
+            3,
+            4,
+            12,
+            11,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 2,
+          "search_us": 9723,
+          "read_us": 719
+        },
+        "pooled": {
+          "rank": [
+            8,
+            7,
+            3,
+            4,
+            12,
+            11
+          ],
+          "answer": 2,
+          "search_us": 9394,
+          "read_us": 708
+        },
+        "agent": {
+          "rank": [
+            8,
+            7,
+            4,
+            12,
+            11,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 2,
+          "search_us": 174233,
+          "read_us": 831
+        },
+        "intent": {
+          "rank": [
+            7,
+            4,
+            12,
+            6,
+            1,
+            9
+          ],
+          "answer": 6,
+          "search_us": 163807,
+          "read_us": 1642
+        },
+        "color": {
+          "rank": [
+            7,
+            4,
+            12,
+            6,
+            1,
+            9
+          ],
+          "answer": 6,
+          "search_us": 4981,
+          "read_us": 1273
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Harbor Comics orange chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            7,
+            8,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 27,
+          "search_us": 4843,
+          "read_us": 146
+        },
+        "vision": {
+          "rank": [
+            7,
+            8,
+            6,
+            5,
+            3,
+            4,
+            12,
+            11,
+            2,
+            1,
+            9,
+            10
+          ],
+          "answer": 27,
+          "search_us": 9419,
+          "read_us": 110
+        },
+        "pooled": {
+          "rank": [
+            7,
+            8,
+            3,
+            4,
+            12,
+            11
+          ],
+          "answer": 27,
+          "search_us": 9539,
+          "read_us": 147
+        },
+        "agent": {
+          "rank": [
+            7,
+            8,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 27,
+          "search_us": 173979,
+          "read_us": 148
+        },
+        "intent": {
+          "rank": [
+            7,
+            8,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 27,
+          "search_us": 164477,
+          "read_us": 149
+        },
+        "color": {
+          "rank": [
+            8,
+            11,
+            3,
+            5,
+            2,
+            10
+          ],
+          "answer": 15,
+          "search_us": 5091,
+          "read_us": 63
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Harbor Comics orange chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            8,
+            7,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 2,
+          "search_us": 4783,
+          "read_us": 722
+        },
+        "vision": {
+          "rank": [
+            8,
+            7,
+            5,
+            6,
+            4,
+            3,
+            12,
+            11,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 2,
+          "search_us": 9908,
+          "read_us": 634
+        },
+        "pooled": {
+          "rank": [
+            8,
+            7,
+            4,
+            3,
+            12,
+            11
+          ],
+          "answer": 2,
+          "search_us": 8949,
+          "read_us": 578
+        },
+        "agent": {
+          "rank": [
+            8,
+            7,
+            12,
+            11,
+            4,
+            3,
+            5,
+            6,
+            1,
+            2,
+            10,
+            9
+          ],
+          "answer": 2,
+          "search_us": 174102,
+          "read_us": 833
+        },
+        "intent": {
+          "rank": [
+            7,
+            12,
+            4,
+            6,
+            1,
+            9
+          ],
+          "answer": 6,
+          "search_us": 164550,
+          "read_us": 1639
+        },
+        "color": {
+          "rank": [
+            8,
+            11,
+            3,
+            5,
+            2,
+            10
+          ],
+          "answer": 2,
+          "search_us": 4982,
+          "read_us": 632
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Garden Textbooks blue chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            10,
+            6,
+            9,
+            5,
+            2,
+            1,
+            12,
+            11,
+            4,
+            7,
+            8,
+            3
+          ],
+          "answer": 19,
+          "search_us": 4838,
+          "read_us": 101
+        },
+        "vision": {
+          "rank": [
+            9,
+            10,
+            12,
+            11,
+            6,
+            2,
+            1,
+            5,
+            7,
+            3,
+            8,
+            4
+          ],
+          "answer": 22,
+          "search_us": 9861,
+          "read_us": 91
+        },
+        "pooled": {
+          "rank": [
+            9,
+            10,
+            12,
+            2,
+            7,
+            3
+          ],
+          "answer": 22,
+          "search_us": 9399,
+          "read_us": 89
+        },
+        "agent": {
+          "rank": [
+            10,
+            6,
+            9,
+            5,
+            2,
+            1,
+            12,
+            11,
+            4,
+            7,
+            8,
+            3
+          ],
+          "answer": 19,
+          "search_us": 179837,
+          "read_us": 104
+        },
+        "intent": {
+          "rank": [
+            6,
+            9,
+            1,
+            12,
+            4,
+            7
+          ],
+          "answer": 24,
+          "search_us": 174197,
+          "read_us": 136
+        },
+        "color": {
+          "rank": [
+            6,
+            9,
+            1,
+            12,
+            4,
+            7
+          ],
+          "answer": 24,
+          "search_us": 5069,
+          "read_us": 98
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Garden Textbooks blue chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            10,
+            9,
+            2,
+            6,
+            5,
+            1,
+            12,
+            11,
+            4,
+            8,
+            7,
+            3
+          ],
+          "answer": 7,
+          "search_us": 4766,
+          "read_us": 799
+        },
+        "vision": {
+          "rank": [
+            10,
+            9,
+            11,
+            12,
+            1,
+            2,
+            5,
+            6,
+            3,
+            8,
+            4,
+            7
+          ],
+          "answer": 7,
+          "search_us": 9811,
+          "read_us": 654
+        },
+        "pooled": {
+          "rank": [
+            10,
+            9,
+            12,
+            2,
+            3,
+            8
+          ],
+          "answer": 7,
+          "search_us": 9326,
+          "read_us": 678
+        },
+        "agent": {
+          "rank": [
+            10,
+            9,
+            2,
+            6,
+            5,
+            1,
+            12,
+            11,
+            4,
+            8,
+            7,
+            3
+          ],
+          "answer": 7,
+          "search_us": 173206,
+          "read_us": 843
+        },
+        "intent": {
+          "rank": [
+            9,
+            6,
+            1,
+            12,
+            4,
+            7
+          ],
+          "answer": 4,
+          "search_us": 174019,
+          "read_us": 1785
+        },
+        "color": {
+          "rank": [
+            9,
+            6,
+            1,
+            12,
+            4,
+            7
+          ],
+          "answer": 4,
+          "search_us": 4947,
+          "read_us": 1382
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Garden Textbooks orange chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            10,
+            6,
+            1,
+            5,
+            9,
+            2,
+            12,
+            11,
+            7,
+            4,
+            8,
+            3
+          ],
+          "answer": 19,
+          "search_us": 4885,
+          "read_us": 102
+        },
+        "vision": {
+          "rank": [
+            9,
+            10,
+            12,
+            11,
+            6,
+            2,
+            1,
+            5,
+            7,
+            3,
+            8,
+            4
+          ],
+          "answer": 22,
+          "search_us": 9493,
+          "read_us": 93
+        },
+        "pooled": {
+          "rank": [
+            9,
+            10,
+            12,
+            2,
+            7,
+            3
+          ],
+          "answer": 22,
+          "search_us": 9827,
+          "read_us": 121
+        },
+        "agent": {
+          "rank": [
+            10,
+            6,
+            1,
+            5,
+            9,
+            2,
+            12,
+            11,
+            7,
+            4,
+            8,
+            3
+          ],
+          "answer": 19,
+          "search_us": 174262,
+          "read_us": 106
+        },
+        "intent": {
+          "rank": [
+            6,
+            1,
+            9,
+            12,
+            7,
+            4
+          ],
+          "answer": 24,
+          "search_us": 173466,
+          "read_us": 134
+        },
+        "color": {
+          "rank": [
+            10,
+            5,
+            2,
+            11,
+            8,
+            3
+          ],
+          "answer": 19,
+          "search_us": 5151,
+          "read_us": 109
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Garden Textbooks orange chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            10,
+            9,
+            1,
+            6,
+            2,
+            5,
+            12,
+            11,
+            8,
+            4,
+            7,
+            3
+          ],
+          "answer": 7,
+          "search_us": 4918,
+          "read_us": 771
+        },
+        "vision": {
+          "rank": [
+            9,
+            10,
+            11,
+            12,
+            1,
+            2,
+            6,
+            5,
+            3,
+            4,
+            8,
+            7
+          ],
+          "answer": 4,
+          "search_us": 10197,
+          "read_us": 1427
+        },
+        "pooled": {
+          "rank": [
+            9,
+            10,
+            11,
+            12,
+            2,
+            3
+          ],
+          "answer": 4,
+          "search_us": 9466,
+          "read_us": 1350
+        },
+        "agent": {
+          "rank": [
+            10,
+            9,
+            1,
+            6,
+            2,
+            5,
+            12,
+            11,
+            8,
+            4,
+            7,
+            3
+          ],
+          "answer": 7,
+          "search_us": 175012,
+          "read_us": 843
+        },
+        "intent": {
+          "rank": [
+            9,
+            1,
+            6,
+            12,
+            4,
+            7
+          ],
+          "answer": 4,
+          "search_us": 171891,
+          "read_us": 1791
+        },
+        "color": {
+          "rank": [
+            10,
+            2,
+            5,
+            11,
+            8,
+            3
+          ],
+          "answer": 7,
+          "search_us": 5007,
+          "read_us": 638
+        }
+      },
+      "agent": {
+        "seen": "orange",
+        "action": "read",
+        "prompt": 80,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "orange",
+        "action": "blue",
+        "prompt": 65,
+        "output": 14,
+        "retry": true
+      }
+    },
+    {
+      "q": "Garden Comics orange chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            12,
+            11,
+            7,
+            8,
+            4,
+            3,
+            6,
+            10,
+            5,
+            1,
+            9,
+            2
+          ],
+          "answer": 16,
+          "search_us": 4818,
+          "read_us": 89
+        },
+        "vision": {
+          "rank": [
+            12,
+            11,
+            9,
+            10,
+            7,
+            8,
+            4,
+            3,
+            6,
+            2,
+            1,
+            5
+          ],
+          "answer": 16,
+          "search_us": 9737,
+          "read_us": 68
+        },
+        "pooled": {
+          "rank": [
+            12,
+            11,
+            9,
+            7,
+            8,
+            3
+          ],
+          "answer": 16,
+          "search_us": 9301,
+          "read_us": 89
+        },
+        "agent": {
+          "rank": [
+            12,
+            11,
+            7,
+            8,
+            4,
+            3,
+            6,
+            10,
+            5,
+            1,
+            9,
+            2
+          ],
+          "answer": 16,
+          "search_us": 174978,
+          "read_us": 91
+        },
+        "intent": {
+          "rank": [
+            12,
+            11,
+            7,
+            8,
+            4,
+            3,
+            6,
+            10,
+            5,
+            1,
+            9,
+            2
+          ],
+          "answer": 16,
+          "search_us": 164182,
+          "read_us": 91
+        },
+        "color": {
+          "rank": [
+            11,
+            8,
+            3,
+            10,
+            5,
+            2
+          ],
+          "answer": 28,
+          "search_us": 5052,
+          "read_us": 116
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Garden Comics orange chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            12,
+            11,
+            8,
+            7,
+            4,
+            3,
+            10,
+            9,
+            1,
+            6,
+            5,
+            2
+          ],
+          "answer": 3,
+          "search_us": 4299,
+          "read_us": 734
+        },
+        "vision": {
+          "rank": [
+            12,
+            11,
+            10,
+            9,
+            8,
+            7,
+            4,
+            3,
+            1,
+            5,
+            2,
+            6
+          ],
+          "answer": 3,
+          "search_us": 9399,
+          "read_us": 874
+        },
+        "pooled": {
+          "rank": [
+            12,
+            11,
+            9,
+            8,
+            7,
+            3
+          ],
+          "answer": 3,
+          "search_us": 9134,
+          "read_us": 738
+        },
+        "agent": {
+          "rank": [
+            12,
+            11,
+            8,
+            7,
+            4,
+            3,
+            10,
+            9,
+            1,
+            6,
+            5,
+            2
+          ],
+          "answer": 3,
+          "search_us": 174076,
+          "read_us": 871
+        },
+        "intent": {
+          "rank": [
+            12,
+            11,
+            8,
+            7,
+            4,
+            3,
+            10,
+            9,
+            1,
+            6,
+            5,
+            2
+          ],
+          "answer": 3,
+          "search_us": 164097,
+          "read_us": 885
+        },
+        "color": {
+          "rank": [
+            11,
+            8,
+            3,
+            10,
+            5,
+            2
+          ],
+          "answer": 1,
+          "search_us": 5031,
+          "read_us": 561
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Garden Comics blue chart: how many copies were returned on Monday?",
+      "kind": "bar",
+      "routes": {
+        "text": {
+          "rank": [
+            12,
+            11,
+            7,
+            4,
+            8,
+            3,
+            10,
+            6,
+            9,
+            5,
+            2,
+            1
+          ],
+          "answer": 16,
+          "search_us": 4805,
+          "read_us": 90
+        },
+        "vision": {
+          "rank": [
+            12,
+            11,
+            9,
+            10,
+            7,
+            8,
+            3,
+            4,
+            6,
+            2,
+            5,
+            1
+          ],
+          "answer": 16,
+          "search_us": 9144,
+          "read_us": 68
+        },
+        "pooled": {
+          "rank": [
+            12,
+            11,
+            9,
+            7,
+            8,
+            3
+          ],
+          "answer": 16,
+          "search_us": 9632,
+          "read_us": 88
+        },
+        "agent": {
+          "rank": [
+            12,
+            11,
+            7,
+            4,
+            8,
+            3,
+            10,
+            6,
+            9,
+            5,
+            2,
+            1
+          ],
+          "answer": 16,
+          "search_us": 173712,
+          "read_us": 91
+        },
+        "intent": {
+          "rank": [
+            12,
+            11,
+            7,
+            4,
+            8,
+            3,
+            10,
+            6,
+            9,
+            5,
+            2,
+            1
+          ],
+          "answer": 16,
+          "search_us": 165024,
+          "read_us": 92
+        },
+        "color": {
+          "rank": [
+            12,
+            7,
+            4,
+            6,
+            9,
+            1
+          ],
+          "answer": 16,
+          "search_us": 5075,
+          "read_us": 69
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    },
+    {
+      "q": "Garden Comics blue chart: how many copies were damaged on Friday?",
+      "kind": "cell",
+      "routes": {
+        "text": {
+          "rank": [
+            12,
+            11,
+            8,
+            4,
+            7,
+            3,
+            10,
+            9,
+            6,
+            5,
+            2,
+            1
+          ],
+          "answer": 3,
+          "search_us": 4782,
+          "read_us": 835
+        },
+        "vision": {
+          "rank": [
+            12,
+            11,
+            10,
+            9,
+            7,
+            8,
+            4,
+            3,
+            5,
+            1,
+            6,
+            2
+          ],
+          "answer": 3,
+          "search_us": 9074,
+          "read_us": 693
+        },
+        "pooled": {
+          "rank": [
+            12,
+            11,
+            9,
+            7,
+            8,
+            3
+          ],
+          "answer": 3,
+          "search_us": 9396,
+          "read_us": 808
+        },
+        "agent": {
+          "rank": [
+            12,
+            11,
+            8,
+            4,
+            7,
+            3,
+            10,
+            9,
+            6,
+            5,
+            2,
+            1
+          ],
+          "answer": 3,
+          "search_us": 174277,
+          "read_us": 865
+        },
+        "intent": {
+          "rank": [
+            12,
+            11,
+            8,
+            4,
+            7,
+            3,
+            10,
+            9,
+            6,
+            5,
+            2,
+            1
+          ],
+          "answer": 3,
+          "search_us": 164285,
+          "read_us": 878
+        },
+        "color": {
+          "rank": [
+            12,
+            4,
+            7,
+            9,
+            6,
+            1
+          ],
+          "answer": 3,
+          "search_us": 5013,
+          "read_us": 683
+        }
+      },
+      "agent": {
+        "seen": "blue",
+        "action": "read",
+        "prompt": 79,
+        "output": 14,
+        "retry": false
+      },
+      "intent": {
+        "seen": "blue",
+        "action": "blue",
+        "prompt": 64,
+        "output": 14,
+        "retry": false
+      }
+    }
+  ]
+}

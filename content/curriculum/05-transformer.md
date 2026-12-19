@@ -88,14 +88,16 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 与 RNN / CNN 的对比：路径长度、复杂度、并行性
 
 ## 5.3 位置编码 {pace=13}
-> goal: 理解为何需要位置编码，并掌握从绝对到 RoPE 再到长度外推的完整脉络。
-> lab: 实现 RoPE，并验证 q_m·k_n 只依赖相对位置 m−n；再实现 ALiBi 做对比。
-### 为什么需要
+> goal: 交换两张卡，查清哪一层能分出顺序。手算旋转角度，检查平移、增量续写和窗口扩展各要满足什么条件。
+> verified: 2026-12-19
+> src: [原版 Transformer](https://arxiv.org/html/1706.03762v7) · [BERT](https://arxiv.org/abs/1810.04805) · [GPT-2](https://github.com/openai/gpt-2/blob/master/src/model.py) · [相对位置表示](https://arxiv.org/abs/1803.02155) · [Transformer-XL](https://arxiv.org/abs/1901.02860) · [T5](https://arxiv.org/abs/1910.10683) · [ALiBi](https://arxiv.org/abs/2108.12409) · [NoPE](https://arxiv.org/abs/2305.19466) · [RoFormer](https://arxiv.org/abs/2104.09864) · [Llama 旋转实现](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/models/llama/modeling_llama.py) · [位置插值](https://arxiv.org/abs/2306.15595) · [YaRN 与 NTK 缩放](https://arxiv.org/pdf/2309.00071) · [旋转配置](https://huggingface.co/docs/transformers/main/internal/rope_utils) · [频率计算源码](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/modeling_rope_utils.py) · [LongRoPE](https://arxiv.org/abs/2402.13753) · [Qwen2.5 配置](https://huggingface.co/Qwen/Qwen2.5-1.5B/blob/main/config.json) · [长上下文继续预训练](https://arxiv.org/abs/2309.16039) · [慢频率分析](https://arxiv.org/abs/2609.34556) · [二维旋转](https://arxiv.org/abs/2403.13298) · [Qwen2-VL](https://arxiv.org/html/2409.12191v1) · [迷失在中间](https://arxiv.org/abs/2307.03172) · [RULER](https://arxiv.org/abs/2404.06654)
+> lab: 实现 ALiBi 与 RoPE。保持内容和频率不变，检验旋转后的点积是否随整体平移改变。用整段分数找出缓存续写的位置错误。
+### 交换 A 和 B，D 能看出来吗
 - 无位置依赖、无掩码、关闭随机性时，自注意力对位置重排具有置换等变性
 - 位置信息的必要性
 - 绝对位置 vs 相对位置
 - 位置编码的评价标准：外推性、相对性、可学习性
-### 经典方案
+### 把位置写进输入，还是写进分数
 - 正弦余弦位置编码的公式与直觉 ~15
 - 正弦编码与相对位移的线性关系
 - 可学习的绝对位置嵌入（BERT / GPT-2）
@@ -104,18 +106,18 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - T5 相对位置偏置（bucket）
 - ALiBi：线性距离偏置 ~15
 - NoPE：没有位置编码也能因果学习 ~12
-### 旋转位置编码 RoPE
+### RoPE 怎样把位置差变成角度差
 - 复数视角：把向量按二维切成对做旋转 ~20
-- RoPE 的推导：使内积只依赖相对位置 ~25
+- RoPE 的推导：固定内容与频率时，内积中的位置只通过位移进入 ~25
 - 旋转矩阵的分块对角形式
 - 频率设置 θ_i = base^(-2i/d) ~12
-- 高低频维度的含义：局部 vs 全局信息
+- 高频与低频的分辨能力、周期与适用边界
 - RoPE 在 Q、K 上而非 V 上的原因
-- 两种实现：交错对（interleaved）与前后半（half-split）~12
+- 两种实现：交错对（interleaved）与前后半（half-split） ~12
 - 预计算 cos / sin 缓存
 - RoPE 与 KV cache 的配合
 - 部分旋转（partial rotary）
-### 长度外推
+### 从 64 格扩到 256 格，要过哪些测试
 - 为什么训练长度之外会崩
 - 位置插值 PI ~15
 - NTK-aware 缩放 ~15
@@ -127,77 +129,83 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 长上下文中的「迷失在中间」与位置偏置（预览）
 
 ## 5.4 前馈网络与激活 {pace=12}
-> goal: 理解 FFN 占据的参数比例与它作为「知识存储」的角色，并掌握 GLU 变体。
-> lab: 实现标准 FFN 与 SwiGLU FFN，并在参数量匹配的前提下比较小模型的验证 loss。
-### FFN 结构
+> goal: 手算每个前馈通道的贡献，区分匹配、门控和写回。用相同参数预算比较两种前馈层，判断量化和置零改变了什么。
+> verified: 2026-12-19
+> src: [原版 Transformer](https://arxiv.org/html/1706.03762v7) · [键值记忆](https://arxiv.org/abs/2012.14913) · [ROME](https://arxiv.org/abs/2202.05262) · [GELU](https://arxiv.org/abs/1606.08415) · [Swish](https://arxiv.org/abs/1710.05941) · [GLU](https://arxiv.org/abs/1612.08083) · [GLU 变体对照](https://arxiv.org/abs/2002.05202) · [LLaMA](https://arxiv.org/abs/2302.13971) · [Llama 前馈实现](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/models/llama/modeling_llama.py) · [UD English-EWT](https://github.com/UniversalDependencies/UD_English-EWT/tree/r2.19) · [Primer](https://arxiv.org/abs/2109.08668) · [混合专家](https://arxiv.org/abs/1701.06538) · [大激活研究](https://arxiv.org/abs/2402.17762) · [SVD-LLM](https://arxiv.org/abs/2403.07378) · [Krony-PT](https://arxiv.org/abs/2412.12351) · [SmoothQuant](https://arxiv.org/abs/2211.10438) · [Deja Vu](https://proceedings.mlr.press/v202/liu23am.html) · [Prox](https://arxiv.org/abs/2607.27591)
+> lab: 在同一份语料上配对训练 GELU 与 SwiGLU 解码器。比较末轮验证损失，测量逐行量化和截断小激活带来的误差。
+### 一张卡的两格怎样变成四条规则
 - 两层 MLP：升维—激活—降维
 - d_ff = 4·d_model 的经验设定
-- FFN 占 Transformer 约三分之二参数
+- 标准块的前馈投影约占块内稠密投影参数的三分之二
 - 逐位置（position-wise）独立计算
 - FFN 作为键值记忆：Geva et al. ~15
-- 神经元的可解释性：事实回忆发生在 FFN 的证据（预览）
+- 事实回忆中的前馈层干预与单个神经元解释的边界
 - 偏置项的有无：现代 LLM 常去除 bias
-### 激活与门控
+### 多了一张门控表，同样预算下谁的损失低
 - ReLU → GELU → SiLU 的演变
 - GLU：门控线性单元
 - SwiGLU：Swish 门控 ~15
 - GeGLU 与 ReGLU
 - SwiGLU 下 d_ff 取 8/3·d 以保持参数量 ~12
-- 为何门控有效：乘性交互与稀疏激活的假说
+- 门控的乘性交互、稀疏假说与等参数实测
 - 激活稀疏性与 ReLU² 等
 - 稀疏化 FFN 与 MoE 的联系（预览）
-### 进阶
+### 小数能丢掉吗，大数能压缩吗
 - FFN 中的异常值维度与大激活（massive activations）
 - FFN 的 Kronecker / 低秩压缩
 - 激活函数对量化的影响
 - 动态激活稀疏与推理加速（Deja Vu 等）
 
 ## 5.5 归一化与残差结构 {pace=12}
-> goal: 理解残差流视角与 Pre-LN / RMSNorm 的工程原因，并能分析深层训练稳定性。
-> lab: 对比 Post-LN 与 Pre-LN 在 24 层小模型上的梯度范数随层变化，并复现 Pre-LN 允许去掉 warmup 的现象。
-### 残差流视角
+> goal: 追踪每层对残差行的读写，测量初始尺度与反向梯度。给出预热、初始化与宽度迁移建议的适用条件。
+> verified: 2026-12-19
+> src: [Transformer 架构](https://arxiv.org/html/1706.03762v7) · [残差流](https://transformer-circuits.pub/2021/framework/index.html) · [调谐透镜](https://arxiv.org/abs/2303.08112) · [归一化与预热](https://arxiv.org/abs/2002.04745) · [CogView](https://arxiv.org/abs/2105.13290) · [Peri-LN](https://arxiv.org/abs/2502.02732) · [DeepNet](https://arxiv.org/abs/2203.00555) · [RMSNorm](https://arxiv.org/abs/1910.07467) · [查询与键归一化](https://arxiv.org/abs/2010.04245) · [Gemma 4 实现](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/models/gemma4/modeling_gemma4.py) · [nGPT](https://arxiv.org/abs/2410.01131) · [GPT-2 原实现](https://github.com/openai/gpt-2/blob/master/src/model.py) · [GPT-2 缩放初始化](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/models/gpt2/modeling_gpt2.py) · [最大更新参数化](https://arxiv.org/abs/2203.03466) · [mup](https://github.com/microsoft/mup) · [MuAdam 分组](https://github.com/microsoft/mup/blob/main/mup/optim.py) · [MuReadout](https://github.com/microsoft/mup/blob/main/mup/layer.py) · [深宽比例](https://arxiv.org/abs/2601.20994) · [DepthBench](https://arxiv.org/abs/2609.32534)
+> lab: 训练 24 层首卡回忆模型。在两档峰值学习率下分别比较 Pre-LN、Post-LN 与有无学习率预热，再单独改变写回投影的初始化。
+### 最后一张卡留下了哪些写入
 - 残差连接：x + f(x)
-- 残差流（residual stream）是模型的「通信总线」~15
+- 残差流（residual stream）怎样传递多层记录 ~15
 - 每个子层读取并写入残差流
-- 层间的近似恒等映射与「层是可交换的」现象
+- 近似恒等映射与交换层序的条件
 - 逐层 logit lens 与调谐透镜（预览）
-- 残差范数随层增长
-### 归一化位置
+- 残差范数随深度的实测与增长条件
+### 相加之前还是之后，预热能省吗
 - Post-LN：原始 Transformer 的设计
 - Pre-LN：GPT-2 之后的主流 ~15
-- Pre-LN 梯度更稳、但表示塌缩（后几层贡献小）~15
+- Pre-LN 的梯度、预热对照与深层贡献变弱的风险~15
 - Sandwich-LN / Peri-LN
 - 最终层归一化（final norm）
 - DeepNorm 与千层 Transformer
-- RMSNorm：去均值、省计算 ~12
+- RMSNorm：省去减均值与数值边界 ~12
 - QK-Norm、V-Norm 的使用
 - nGPT：超球面归一化（了解）
-### 初始化与缩放
+### 数清四十八次写入，再调初始尺度
 - 残差分支输出投影的 1/√(2L) 缩放 ~12
 - μP 下各部分的缩放规则 ~20
 - 嵌入缩放（乘以 √d）与输出温度
 - 初始化标准差 0.02 的由来
 - 深度与宽度缩放的取舍
-- 层数 vs 宽度的最佳比例（长宽比）~12
+- 层数与宽度的比例如何按任务与预算验证~12
 
 ## 5.6 输入输出层与解码 {pace=11}
-> goal: 理解 Embedding、输出头和各种解码策略如何决定生成质量。
-> lab: 实现 temperature / top-k / top-p / min-p / 重复惩罚采样，观察它们对同一提示的输出分布影响。
-### 嵌入与输出
+> goal: 从词表查行算到生成结束，判断哪些操作会改变概率、候选名单和实际输出。
+> verified: 2026-12-19
+> src: [GPT-2 检查点](https://huggingface.co/openai-community/gpt2/tree/607a30d783dfa663caf39e06633721c8d4cfcd7e) · [共享词表](https://arxiv.org/abs/1608.05859) · [Cut Cross-Entropy](https://arxiv.org/abs/2411.09009) · [Gemma 2](https://arxiv.org/abs/2408.00118) · [多词元预测](https://arxiv.org/abs/2404.19737) · [嵌入退化](https://arxiv.org/abs/1907.12009) · [核采样](https://arxiv.org/abs/1904.09751) · [Min-p](https://arxiv.org/abs/2407.01082) · [η 采样](https://arxiv.org/abs/2210.15191) · [典型采样](https://arxiv.org/abs/2202.00666) · [解码温度与截断](https://arxiv.org/abs/2604.11012) · [Transformers 分数处理](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/generation/logits_process.py) · [对比解码](https://arxiv.org/abs/2210.15097) · [DoLa](https://arxiv.org/abs/2309.03883) · [自一致性](https://arxiv.org/abs/2203.11171) · [vLLM 采样参数](https://docs.vllm.ai/en/stable/api/vllm/sampling_params/) · [结构化输出](https://docs.vllm.ai/en/stable/features/structured_outputs/) · [批次不变性](https://docs.vllm.ai/en/stable/usage/reproducibility/) · [生成工具](https://huggingface.co/docs/transformers/main/internal/generation_utils)
+> lab: 实现温度、Top-k、Top-p、Min-p 和重复惩罚。对同一段 GPT-2 前缀分别抽一万次，再核对六步缓存续写和跨片段停止。
+### 从输入编号到五万多个候选
 - Token Embedding 查表等价于 one-hot 乘矩阵
-- 输入输出嵌入共享（weight tying）~12
+- 输入输出嵌入共享（weight tying） ~12
 - 词表大小对 softmax 成本的影响
 - 输出 logits 与 softmax：从分数到概率
-- 大词表 softmax 的显存与分块计算（chunked cross-entropy）~12
+- 大词表 softmax 的显存与分块计算（chunked cross-entropy） ~12
 - logit 软上限（soft-capping）
 - 多 token 预测头（MTP）预览
 - Embedding 的各向异性与范数
-### 采样与解码
+### 改一条规则，下一词还能选到 book 吗
 - 贪心解码
-- Beam Search 与其在 LLM 中少用的原因
+- 束搜索（Beam Search）的适用场景与开放生成的局限
 - 温度采样的数学：logits / T ~12
 - Top-k 采样
-- Top-p（核采样）~12
+- Top-p（核采样） ~12
 - Min-p 与 η 采样、典型采样
 - 重复惩罚、频率惩罚、存在惩罚
 - 长度归一化与 EOS 处理
@@ -206,7 +214,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - Logit bias 与 logit processor
 - 自一致性（self-consistency）采样（预览）
 - 采样的随机性与可复现：seed、batch 不变性
-### 生成过程
+### 写六个词元，缓存为什么只多五格
 - 自回归生成的循环：prefill 与 decode 两阶段 ~15
 - 停止条件：EOS、最大长度、stop 序列
 - 生成时的并行度：序列内串行、批间并行

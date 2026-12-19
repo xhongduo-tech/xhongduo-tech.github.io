@@ -150,9 +150,11 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 开放问题清单
 
 ## 13.5 隐私、版权与记忆 {pace=10}
-> goal: 理解训练数据记忆、隐私攻击与版权争议，并掌握工程层面的缓解手段。
-> lab: 对一个小模型做训练数据提取与成员推断攻击，并比较去重前后的记忆率。
-### 隐私
+> goal: 沿留言和书稿的去向，分辨训练记忆、检索泄露、成员判断与授权范围。
+> lab: 只用合成卡片训练小模型，固定 96 步，比较去重前后的整串复现、成员命中与误报。为书稿做一次撤回核对。
+> verified: 2026-12-19
+> src: [记忆与规模](https://arxiv.org/abs/2202.07646) · [训练数据复现](https://arxiv.org/abs/2012.07805) · [重复效应](https://arxiv.org/abs/2202.06539) · [成员推断对照](https://arxiv.org/abs/2402.07841) · [DP-SGD](https://arxiv.org/abs/1607.00133) · [TOFU](https://arxiv.org/abs/2401.06121) · [WMDP](https://arxiv.org/abs/2403.03218) · [联邦学习](https://arxiv.org/abs/1602.05629) · [NIST 隐私保证](https://csrc.nist.gov/pubs/sp/800/226/final) · [个人信息处理](https://www.nist.gov/privacy-framework) · [日志最小化](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [水印](https://arxiv.org/abs/2301.10226) · [检测误报](https://arxiv.org/abs/2304.02819) · [美国版权局](https://www.copyright.gov/ai/) · [合理使用](https://www.copyright.gov/fair-use/) · [Bartz 裁判摘要](https://www.copyright.gov/fair-use/summaries/Bartz-v-Anthropic-PBC-787-F-Supp-3d-1007-ND-Cal-2025.pdf) · [欧盟 DSM](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A32019L0790) · [欧盟 AI 法](https://eur-lex.europa.eu/eli/reg/2024/1689) · [著作权法](https://ipc.court.gov.cn/zh-cn/news/view-6244.html) · [暂行办法](https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm) · [MIT](https://opensource.org/license/mit) · [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) · [Llama 3.3](https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/LICENSE) · [OpenRAIL](https://huggingface.co/blog/open_rail) · [数据集说明](https://huggingface.co/docs/hub/datasets-cards) · [SynthID 说明](https://deepmind.google/blog/watermarking-ai-generated-text-and-video-with-synthid/) · [线索控制](https://aclanthology.org/2026.acl-long.1560/) · [微调成员信号](https://aclanthology.org/2026.findings-emnlp.1544/) · [GPAI 义务](https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers) · [来源审计](https://arxiv.org/abs/2310.16787)
+### 一条留言出现了，真是模型记住的吗
 - 记忆（memorization）：逐字记忆与知识 ~12
 - 训练数据提取攻击（Carlini）~15
 - 成员推断攻击（MIA）及其在 LLM 上的有效性争议 ~15
@@ -162,7 +164,7 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 提示与对话日志的隐私
 - 机器遗忘（unlearning）：方法与评测（WMDP、TOFU）~15
 - 联邦学习（了解）
-### 版权与许可
+### 作者只许展示简介，哪些用途还要核实
 - 训练数据版权的法律争议梳理
 - 合理使用（Fair Use）与各国法律差异
 - 输出侧侵权风险：逐字复现
@@ -173,9 +175,11 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 作者同意与数据退出机制（opt-out）
 
 ## 13.6 偏见、公平与社会影响 {pace=9}
-> goal: 理解偏见的来源与评估，以及模型的社会与经济影响。
-> lab: 用 BBQ / WinoBias 等基准评测一个模型的偏见，并比较系统提示词干预前后的变化。
-### 偏见与公平
+> goal: 区分题目偏好和服务中的实际损失，检查一个结论对选项顺序、分母、时间和适用人群的依赖。
+> lab: 用 SmolLM2-135M-Instruct 对 BBQ 年龄子集做两条系统提示、三种顺序共 600 次选择，分开报告正确数、方向和位置稳定性。
+> verified: 2026-12-19
+> src: [BBQ](https://aclanthology.org/2022.findings-acl.165/) · [题库](https://github.com/nyu-mll/BBQ) · [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) · [WinoBias](https://aclanthology.org/N18-2003/) · [StereoSet](https://aclanthology.org/2021.acl-long.416/) · [CrowS-Pairs](https://aclanthology.org/2020.emnlp-main.154/) · [跨文化比较](https://arxiv.org/abs/2502.16534) · [伤害分类](https://arxiv.org/abs/1901.10002) · [公平指标冲突](https://arxiv.org/abs/1609.05807) · [位置偏好](https://arxiv.org/abs/2309.03882) · [客服生产率](https://academic.oup.com/qje/article/140/2/889/7990658) · [教学指南](https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research) · [合成内容](https://www.nist.gov/publications/reducing-risks-posed-synthetic-content-overview-technical-approaches-digital-content) · [推理能耗](https://arxiv.org/abs/2601.22076) · [开放定义](https://opensource.org/ai/open-source-ai-definition) · [分词成本](https://arxiv.org/abs/2305.15425) · [跨语言分词](https://arxiv.org/abs/2508.04796) · [人机关系研究](https://arxiv.org/abs/2503.17473) · [人口线索](https://aclanthology.org/2026.emnlp-main.2118/) · [公平性测量](https://arxiv.org/abs/2609.14860) · [工作场所采纳](https://arxiv.org/abs/2608.15550)
+### 同一个答案换到 C 位，模型还选它吗
 - 偏见的来源：数据、标注、目标、部署 ~12
 - 表征偏见与分配偏见
 - 评估：BBQ、WinoBias、StereoSet、CrowS-Pairs
@@ -183,7 +187,7 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 缓解：数据平衡、去偏微调、提示干预
 - 公平性的定义冲突
 - 过度纠偏的风险
-### 社会影响
+### 回得更快，真的多解决了问题吗
 - 劳动力市场与生产力研究
 - 教育中的使用与学术诚信
 - 信息生态：虚假信息与深度伪造
@@ -193,9 +197,11 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - 人机关系与心理影响（陪伴型产品）
 
 ## 13.7 治理、合规与标准 {pace=9}
-> goal: 了解主要法规与标准框架，能为产品做基本的合规自查。
-> lab: 为一个面向公众的 LLM 应用做合规清单（数据、透明度、内容安全、备案 / 评估）并标出风险点。
-### 法规与框架
+> goal: 从服务对象、地区、角色与预期用途出发，区分法律要求、技术风险、自愿承诺和需要复核的证据。
+> lab: 为虚构公众问答服务复核十一项记录，检查数据、透明度、内容安全和适用手续。演练停用、申诉、恢复与变更复测。
+> verified: 2026-12-19
+> src: [时间线](https://ai-act-service-desk.ec.europa.eu/en/ai-act/eu-ai-act-implementation-timeline) · [备案与登记](https://www.cac.gov.cn/2026-11/20/c_1796918603542950.htm) · [标识办法](https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm) · [个保法](https://www.cac.gov.cn/2021-08/20/c_1631050028355286.htm) · [联邦政策](https://www.whitehouse.gov/presidential-actions/2026/06/promoting-advanced-artificial-intelligence-innovation-and-security/) · [加州 AB 2013](https://leginfo.legislature.ca.gov/faces/billNavClient.xhtml?bill_id=202320240AB2013) · [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) · [临床决策支持](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/clinical-decision-support-software) · [信贷通知](https://www.consumerfinance.gov/rules-policy/regulations/1002/9/) · [学生信息](https://studentprivacy.ed.gov/faq/i-want-use-online-tool-or-application-part-my-course-however-i-am-worried-it-violation-ferpa) · [RSP](https://www.anthropic.com/responsible-scaling-policy) · [风险管理](https://www.nist.gov/itl/ai-risk-management-framework) · [生成式 AI 档案](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) · [AI 管理体系](https://www.iso.org/standard/81230.html) · [OWASP 风险](https://genai.owasp.org/llm-top-10/) · [ATLAS](https://atlas.mitre.org/) · [模型卡](https://arxiv.org/abs/1810.03993) · [数据说明](https://arxiv.org/abs/1803.09010) · [系统卡](https://arxiv.org/abs/2303.08774) · [事故响应](https://csrc.nist.gov/pubs/sp/800/61/r3/final) · [暂行办法](https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm) · [欧盟法案](https://eur-lex.europa.eu/eli/reg/2024/1689) · [高风险认定](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-6) · [高风险场景](https://ai-act-service-desk.ec.europa.eu/en/ai-act/annex-3) · [GPAI 义务](https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-general-purpose-ai-providers) · [数据保护原则](https://www.edpb.europa.eu/sme/learn-the-basics/data-protection-basics_en) · [AI RMF 1.0](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) · [前沿承诺](https://www.gov.uk/government/publications/frontier-ai-safety-commitments-ai-seoul-summit-2024/frontier-ai-safety-commitments-ai-seoul-summit-2024)
+### 同一个助手换了用途，需要重查哪些规则
 - 欧盟 AI Act：风险分级与 GPAI 义务 ~12
 - 中国生成式 AI 服务管理暂行办法与备案 ~12
 - 美国：行政令与州级立法概览
@@ -204,7 +210,7 @@ subtitle: 幻觉、越狱、对齐理论、机制可解释性、隐私版权与�
 - MITRE ATLAS
 - 数据保护：GDPR、个人信息保护法
 - 行业监管：医疗、金融、教育
-### 企业治理
+### 十一项发布记录，谁能签字放行
 - 模型卡、数据卡与系统卡 ~10
 - 负责任扩展政策（RSP）与前沿安全承诺
 - 内容审核与申诉流程

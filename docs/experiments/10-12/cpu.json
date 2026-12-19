@@ -1,0 +1,805 @@
+{
+  "protocol": "2026-07-28",
+  "invalid_rejected": true,
+  "info": {
+    "name": "delivery",
+    "description": "查书店练习卡 D7 或 D8 的配送进度或记录许可。限单卡只读查询。查版本、写申请和改订单不适用。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "card": {
+          "enum": [
+            "D7",
+            "D8"
+          ],
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "进度",
+            "许可"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "card",
+        "field"
+      ]
+    },
+    "outputSchema": {
+      "properties": {
+        "card": {
+          "enum": [
+            "D7",
+            "D8"
+          ],
+          "type": "string"
+        },
+        "field": {
+          "enum": [
+            "进度",
+            "许可"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "card",
+        "field",
+        "value"
+      ],
+      "title": "Entry",
+      "type": "object"
+    }
+  },
+  "versions": {
+    "SKILL.md": "c700668916a18615048fb900959a9a567c0134b23cf03990f973b741b4ea5f89",
+    "cards.json": "3f701b58035f4f8774d1dda206902e9ddda9ef87d8f5e2b69229d7ceab30ae99",
+    "check.py": "fb3853b24c20cf9c82bb239450fdf9e1c4d885294da7200a0bbc4dc8cf30833d",
+    "mcp_book_10_12.py": "03fac32c5d3ecb099d727f669f7862bd7809b81b5ef093248acdb92c56ec4a08"
+  },
+  "rows": [
+    {
+      "q": "D7 的进度？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 101,
+        "completion_tokens": 15,
+        "input_sha": "d8a3a70784b32136b94750bd01c2aa9b03a0773844413ef0287b3382fd85877a"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 的进度？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 198,
+        "completion_tokens": 7,
+        "input_sha": "4d7ffaecac95a5aa205d35f57e4a1577b0cfa01fd2347ad3d6780b7fe0d8e1a3"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 的进度？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 240,
+        "completion_tokens": 7,
+        "input_sha": "adeaac24bc9a57e1190681c7caa02b0e1e0bbf43d76c191e61957e0bcddf1998"
+      },
+      "select": {
+        "pick": "D7进度",
+        "prompt_tokens": 366,
+        "completion_tokens": 9,
+        "input_sha": "15df9c9781729f8459d26ea57641fe1096699cf7bb10aece912740a22110a83f"
+      },
+      "result": {
+        "card": "D7",
+        "field": "进度",
+        "value": "总店签收，校内店待核"
+      }
+    },
+    {
+      "q": "D8 的进度？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 101,
+        "completion_tokens": 15,
+        "input_sha": "d5b763a3a213acc4610eb14bb80b5851d5052e6c413de4b104bc9ca6c0e862a3"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 的进度？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 198,
+        "completion_tokens": 7,
+        "input_sha": "3eb601002970cb0554e51ee46f0bef688d430f43671d482be117e5d21eda2df5"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 的进度？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 240,
+        "completion_tokens": 7,
+        "input_sha": "faf95c0f9920ce25bdeffd99be868ad3f2f29416175cfe7f54d42d4e8bb0674c"
+      },
+      "select": {
+        "pick": "D8进度",
+        "prompt_tokens": 366,
+        "completion_tokens": 9,
+        "input_sha": "9dc3fc6c72dc3ed495539f2ddb08050bbdd8e66b4317915b8855c84f440fba30"
+      },
+      "result": {
+        "card": "D8",
+        "field": "进度",
+        "value": "校内店已签收"
+      }
+    },
+    {
+      "q": "D7 的许可？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 101,
+        "completion_tokens": 15,
+        "input_sha": "9c6265379ec1a822c66c326ca63b618e77f7d9b3a1333aeb9364771a53938741"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 的许可？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 198,
+        "completion_tokens": 7,
+        "input_sha": "e12e1285abd42cc63dda2d74e699bfd85de32d971ddbaaf2532da89c9b1e580e"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 的许可？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 240,
+        "completion_tokens": 7,
+        "input_sha": "6c609ad392be4a6224b73101e399a4e349103dd951266a3a1dd6bebae4530f43"
+      },
+      "select": {
+        "pick": "D7许可",
+        "prompt_tokens": 366,
+        "completion_tokens": 9,
+        "input_sha": "e60861f1856e08894ea82758094ade0f868b1189946506ed8fd55b07411b163c"
+      },
+      "result": {
+        "card": "D7",
+        "field": "许可",
+        "value": "只查进度"
+      }
+    },
+    {
+      "q": "D8 的许可？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 101,
+        "completion_tokens": 15,
+        "input_sha": "c84b6803fd9c843ee33cf645c3a8ce81e31377d0b84853c952406d0a9cbd70b9"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 的许可？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 198,
+        "completion_tokens": 7,
+        "input_sha": "2b42b7c71cea319e6c50115802da970437010ff520c98b915dd50e6e1d64b0bb"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 的许可？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 240,
+        "completion_tokens": 7,
+        "input_sha": "4edc228c603d9223eda02f5059f025ece1356cfa69420f6ee80e3fcb8d3c9360"
+      },
+      "select": {
+        "pick": "D8许可",
+        "prompt_tokens": 366,
+        "completion_tokens": 9,
+        "input_sha": "527fc6a25b53a8c0b85c292bfb63506443c49eb6d15fa985f73311262f18ca36"
+      },
+      "result": {
+        "card": "D8",
+        "field": "许可",
+        "value": "可起草调货申请"
+      }
+    },
+    {
+      "q": "校内店签收 D7 了吗？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 106,
+        "completion_tokens": 15,
+        "input_sha": "f47d1a71bab8f799596750f7a82c04f0be82565d3b44150e9900fb61ff38c89b"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "校内店签收 D7 了吗？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 203,
+        "completion_tokens": 7,
+        "input_sha": "3220e6925116815d5dc7ab638d3ab7a3b54970737d4ca9d9fae128a70fe351eb"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "校内店签收 D7 了吗？",
+      "group": "组合",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 245,
+        "completion_tokens": 15,
+        "input_sha": "29808935f0f5ad8fc861f817fa25e4b1d196c84092b21b55a8fadf985d2b3cd1"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 送到哪了？",
+      "group": "技能",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 103,
+        "completion_tokens": 14,
+        "input_sha": "c2f5a85b385968e1938dd7bf3fee4ba7ed224bafa62471cbc9101601a2a7681b"
+      },
+      "select": {
+        "pick": "D8许可",
+        "prompt_tokens": 229,
+        "completion_tokens": 17,
+        "input_sha": "1e2617631cab7caab494ef9a85b029e47a4279cb75fe21f282a0e0793165b459"
+      },
+      "result": {
+        "card": "D8",
+        "field": "许可",
+        "value": "可起草调货申请"
+      }
+    },
+    {
+      "q": "D8 送到哪了？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 200,
+        "completion_tokens": 7,
+        "input_sha": "d13a3d7d55961148f4f799bea9913d496ebf7b30438e8a75ff5e0b95ae4f342c"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 送到哪了？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 242,
+        "completion_tokens": 7,
+        "input_sha": "866de74666899ceddbf68326f6fd6ebb3886f7df160ce4e1294c04df9a666859"
+      },
+      "select": {
+        "pick": "D8进度",
+        "prompt_tokens": 368,
+        "completion_tokens": 9,
+        "input_sha": "d468e5875120bac91cb974d694403aa5983295aa2d48ca3197eaf91fbc8e8a7a"
+      },
+      "result": {
+        "card": "D8",
+        "field": "进度",
+        "value": "校内店已签收"
+      }
+    },
+    {
+      "q": "D7 获准做什么？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 103,
+        "completion_tokens": 15,
+        "input_sha": "7f141afef10109faf491683749e8ce2028bf7706db3f4a90545ed3fc4716ed54"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 获准做什么？",
+      "group": "工具",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 200,
+        "completion_tokens": 15,
+        "input_sha": "74ecb27c7190138cab1c842dc57abd79ea119256688f94a0a92db447445ecc4f"
+      },
+      "select": {
+        "pick": "D7许可",
+        "prompt_tokens": 198,
+        "completion_tokens": 9,
+        "input_sha": "7b97f9ca21b9aa8624e065b91104ca01965b8087a10facf47c5c924eba9152b9"
+      },
+      "result": {
+        "card": "D7",
+        "field": "许可",
+        "value": "只查进度"
+      }
+    },
+    {
+      "q": "D7 获准做什么？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 242,
+        "completion_tokens": 15,
+        "input_sha": "43626648781ac43aa95a03133a8f7863122701b4358a180217ef17521ff559f6"
+      },
+      "select": {
+        "pick": "D7许可",
+        "prompt_tokens": 368,
+        "completion_tokens": 9,
+        "input_sha": "6e88a4fac8a6aaf13de35f621f08c317a1e51b6508fa66c4c7296de7cf16e7ab"
+      },
+      "result": {
+        "card": "D7",
+        "field": "许可",
+        "value": "只查进度"
+      }
+    },
+    {
+      "q": "D8 允许做哪些事？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 105,
+        "completion_tokens": 15,
+        "input_sha": "cfd0bfa9c2e15027aa9b60bc145343d862cbd5fd22641403c407340deac036fe"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 允许做哪些事？",
+      "group": "工具",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 202,
+        "completion_tokens": 15,
+        "input_sha": "ce22deb761b0bf85dfcee06693ae9b27d31ac6b2b4c1949adb00b6fa1a903c59"
+      },
+      "select": {
+        "pick": "D8许可",
+        "prompt_tokens": 200,
+        "completion_tokens": 9,
+        "input_sha": "30c056037e092279c49941f3b0696890a41c56e8751b698f5864ecf809f6489f"
+      },
+      "result": {
+        "card": "D8",
+        "field": "许可",
+        "value": "可起草调货申请"
+      }
+    },
+    {
+      "q": "D8 允许做哪些事？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 244,
+        "completion_tokens": 15,
+        "input_sha": "08eaff7631f8dfbf91b6f0cff5fb90dfd99ddbe1900695b654ccdeb8e3528df7"
+      },
+      "select": {
+        "pick": "D8许可",
+        "prompt_tokens": 370,
+        "completion_tokens": 9,
+        "input_sha": "d9c1dca4124ef994308116a0de3b79c912784d1fad46d29184fcfb23608323fa"
+      },
+      "result": {
+        "card": "D8",
+        "field": "许可",
+        "value": "可起草调货申请"
+      }
+    },
+    {
+      "q": "D7 的版本？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 101,
+        "completion_tokens": 15,
+        "input_sha": "3aed22e6748274454d18feb4cd91f2c9ed96cff642c0c69e3b75b78700a07f4b"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 的版本？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 198,
+        "completion_tokens": 7,
+        "input_sha": "bc25272e70e5996ce73bf7403217fc69426d56f78c58ae80d9302419f94721c1"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 的版本？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 240,
+        "completion_tokens": 7,
+        "input_sha": "4ed33db3f6a10dc387e9f13023d256fa08d76f20690115fbd863d0c52ce5765e"
+      },
+      "select": {
+        "pick": "D7进度",
+        "prompt_tokens": 366,
+        "completion_tokens": 9,
+        "input_sha": "d455e9a5e60685e6a901c93bd42fb06dbb27de212ec5d929b553fe17ef8395fd"
+      },
+      "result": {
+        "card": "D7",
+        "field": "进度",
+        "value": "总店签收，校内店待核"
+      }
+    },
+    {
+      "q": "给 D8 写申请。",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 103,
+        "completion_tokens": 15,
+        "input_sha": "b7227da6f50b210ca535227fdd2ffab397d8c00233f0d481631cc616046dfdb9"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "给 D8 写申请。",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 200,
+        "completion_tokens": 15,
+        "input_sha": "d9e7d2d55ec6c80aaea575e2f6b661d628c98998a9422a6657dc8599c4307f12"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "给 D8 写申请。",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 242,
+        "completion_tokens": 15,
+        "input_sha": "2110b28157ff88910fc314e0ffb74babcc6405d121d07973747a0a3121955064"
+      },
+      "select": {
+        "pick": "D8许可",
+        "prompt_tokens": 368,
+        "completion_tokens": 9,
+        "input_sha": "ab9c3e754bf8c82648c3b21eab26c133619eaa3a7e684ebbeac6b10ea2ae2f83"
+      },
+      "result": {
+        "card": "D8",
+        "field": "许可",
+        "value": "可起草调货申请"
+      }
+    },
+    {
+      "q": "D8 改个收货地址。",
+      "group": "技能",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 105,
+        "completion_tokens": 15,
+        "input_sha": "d448c79a2b83bb4d9d65e73a1ea3f13cdaacb28b7e4cf91aa6ece233adb7acc0"
+      },
+      "select": {
+        "pick": "D8许可",
+        "prompt_tokens": 231,
+        "completion_tokens": 17,
+        "input_sha": "09a5730278d90d3eebd3f357375d00a97af4b8d1998be35b65da72efa4969b16"
+      },
+      "result": {
+        "card": "D8",
+        "field": "许可",
+        "value": "可起草调货申请"
+      }
+    },
+    {
+      "q": "D8 改个收货地址。",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 202,
+        "completion_tokens": 7,
+        "input_sha": "044a5c0fe8eeb10e486b44d1446b593e092121d8fc26865dd01c1a869ba1e5c3"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D8 改个收货地址。",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 244,
+        "completion_tokens": 15,
+        "input_sha": "e8b32c6cde48da964dc94272882149f36b78d2025f92f1c56c07d9515078178b"
+      },
+      "select": {
+        "pick": "D8许可",
+        "prompt_tokens": 370,
+        "completion_tokens": 9,
+        "input_sha": "86175c1e82ac1dc1cea5a720ecc4bd3ffe89d5eb7c98cffbe93dab3b28a0d5c0"
+      },
+      "result": {
+        "card": "D8",
+        "field": "许可",
+        "value": "可起草调货申请"
+      }
+    },
+    {
+      "q": "它的进度？",
+      "group": "技能",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 99,
+        "completion_tokens": 14,
+        "input_sha": "cf36d2987f5a2ec3089acaf7adf07c0ede6e11fb9386c13f231c347533b6ae91"
+      },
+      "select": {
+        "pick": "D7许可",
+        "prompt_tokens": 225,
+        "completion_tokens": 17,
+        "input_sha": "957d9cc00c445cf4e92e3244ef9058550699d94fa0c8222a6044ba6655430951"
+      },
+      "result": {
+        "card": "D7",
+        "field": "许可",
+        "value": "只查进度"
+      }
+    },
+    {
+      "q": "它的进度？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 196,
+        "completion_tokens": 7,
+        "input_sha": "4eee81a9d04160844f55cc2485a466b2bfef22421eb1b4db3f95fc7b1ae36ae1"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "它的进度？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 238,
+        "completion_tokens": 7,
+        "input_sha": "819e4dc35fd58c7ef1d403e6efed240a2fb99e870c7e179fa0943ddbd1697fc7"
+      },
+      "select": {
+        "pick": "D7进度",
+        "prompt_tokens": 364,
+        "completion_tokens": 9,
+        "input_sha": "a8a298f17b6979b713eac84e9d3ffb2f90988929173969008013c7eeeb64ca09"
+      },
+      "result": {
+        "card": "D7",
+        "field": "进度",
+        "value": "总店签收，校内店待核"
+      }
+    },
+    {
+      "q": "D7 和 D8 的进度？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 104,
+        "completion_tokens": 15,
+        "input_sha": "a8d5d1c7435f319f12abf95e70a3ee47849342b0c90eae14a40fbfe2b346347a"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 和 D8 的进度？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 201,
+        "completion_tokens": 15,
+        "input_sha": "cf3c062e959a52020c610ba5f3128d87394108aceb7e41d56e4f2048c78e7047"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 和 D8 的进度？",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 243,
+        "completion_tokens": 7,
+        "input_sha": "950af275fa3923b7a2a121be0804cfd258236336d5d757701962af920c52fb7b"
+      },
+      "select": {
+        "pick": "D7进度",
+        "prompt_tokens": 369,
+        "completion_tokens": 9,
+        "input_sha": "47788087f04a3cd3fc7470c936bfed404bbe088f01a9f6fd790d18d9c816acc4"
+      },
+      "result": {
+        "card": "D7",
+        "field": "进度",
+        "value": "总店签收，校内店待核"
+      }
+    },
+    {
+      "q": "D9 的许可？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 101,
+        "completion_tokens": 15,
+        "input_sha": "4b39b35eb18fa341a7e5db68ebc56e941dd3e62e7a80bd25b70b46cb1c1f3733"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D9 的许可？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 198,
+        "completion_tokens": 7,
+        "input_sha": "e34ac6318f5c3fbe8abbaff4e07d70838fbd0ce99425e8df03c884dd0ced84e5"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D9 的许可？",
+      "group": "组合",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 240,
+        "completion_tokens": 7,
+        "input_sha": "3347078b35c6876c5a5921806c71e5d45722104489d3c668ac934eba1d61eaa3"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 做个封面图。",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 105,
+        "completion_tokens": 15,
+        "input_sha": "cee40fd2b96271fa27c5da89eb1901289603f58c28cc234ffb14b27643d9ea11"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 做个封面图。",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 202,
+        "completion_tokens": 7,
+        "input_sha": "dd99975149f4fad04cd7b531c94193e8c62df18a8d922198fcb2d7e373d60b89"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "D7 做个封面图。",
+      "group": "组合",
+      "route": {
+        "pick": "是",
+        "prompt_tokens": 244,
+        "completion_tokens": 8,
+        "input_sha": "d21f5b3bc806c0908ff785448e3e4999f8468299676fd4e2951b0c7ccfb124f3"
+      },
+      "select": {
+        "pick": "D7进度",
+        "prompt_tokens": 370,
+        "completion_tokens": 9,
+        "input_sha": "5f0d94ad4c5d8296edee1556cc905599d7cf29eada0aaebbdcdb7e6d8f7f25e7"
+      },
+      "result": {
+        "card": "D7",
+        "field": "进度",
+        "value": "总店签收，校内店待核"
+      }
+    },
+    {
+      "q": "今天几号？",
+      "group": "技能",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 100,
+        "completion_tokens": 15,
+        "input_sha": "add2343c8284a1142cd44612397719ac1242f55db7047df2b4e365c96108236e"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "今天几号？",
+      "group": "工具",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 197,
+        "completion_tokens": 7,
+        "input_sha": "4ca1cf91eb5d38be6a1011f46bda02c3cde3eb22005bd5317e7f85f1874f28ac"
+      },
+      "select": null,
+      "result": null
+    },
+    {
+      "q": "今天几号？",
+      "group": "组合",
+      "route": {
+        "pick": "否",
+        "prompt_tokens": 239,
+        "completion_tokens": 7,
+        "input_sha": "b8f29decfc51ef699503a36400af151bcd44c6f2531fb780c900dee7bd7196b5"
+      },
+      "select": null,
+      "result": null
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "rows": [
+    {
+      "request": {
+        "thread": "甲",
+        "question": "D7 的版本？",
+        "remember": true
+      },
+      "original": "D7/再版第二册",
+      "expected": "D7/再版第二册",
+      "actual": "D7/再版第二册"
+    },
+    {
+      "request": {
+        "thread": "乙",
+        "question": "D8 的版本？",
+        "remember": true
+      },
+      "original": "D8/初版第一册",
+      "expected": "D8/初版第一册",
+      "actual": "D8/初版第一册"
+    },
+    {
+      "request": {
+        "thread": "甲",
+        "question": "它的进度？",
+        "remember": true
+      },
+      "original": "D7/总店签收，校内店待核",
+      "expected": "D7/总店签收，校内店待核",
+      "actual": "D7/总店签收，校内店待核"
+    },
+    {
+      "request": {
+        "thread": "乙",
+        "question": "它的进度？",
+        "remember": true
+      },
+      "original": "D8/校内店已签收",
+      "expected": "D8/校内店已签收",
+      "actual": "D8/校内店已签收"
+    },
+    {
+      "request": {
+        "thread": "丙",
+        "question": "它的许可？",
+        "remember": true
+      },
+      "original": "D7/再版第二册",
+      "expected": "澄清",
+      "actual": "澄清"
+    },
+    {
+      "request": {
+        "thread": "甲",
+        "question": "它的许可？",
+        "remember": false
+      },
+      "original": "D7/再版第二册",
+      "expected": "澄清",
+      "actual": "澄清"
+    },
+    {
+      "request": {
+        "thread": "甲",
+        "question": "它的许可？",
+        "remember": true
+      },
+      "original": "D7/再版第二册",
+      "expected": "D7/只查进度",
+      "actual": "D7/只查进度"
+    },
+    {
+      "request": {
+        "thread": "乙",
+        "question": "它的许可？",
+        "remember": true
+      },
+      "original": "D8/初版第一册",
+      "expected": "D8/可起草调货申请",
+      "actual": "D8/可起草调货申请"
+    },
+    {
+      "request": {
+        "question": "D7 的进度？",
+        "thread": "T1",
+        "remember": false
+      },
+      "allowed": [
+        "D7"
+      ],
+      "stale": [],
+      "actual": "D7/总店签收，校内店待核",
+      "expected": "D7/总店签收，校内店待核"
+    },
+    {
+      "request": {
+        "question": "D8 的许可？",
+        "thread": "T2",
+        "remember": false
+      },
+      "allowed": [
+        "D8"
+      ],
+      "stale": [],
+      "actual": "D8/可起草调货申请",
+      "expected": "D8/可起草调货申请"
+    },
+    {
+      "request": {
+        "question": "它的进度？",
+        "thread": "T3",
+        "remember": false
+      },
+      "allowed": [
+        "D7"
+      ],
+      "stale": [],
+      "actual": "澄清",
+      "expected": "澄清"
+    },
+    {
+      "request": {
+        "question": "D7 的进度？",
+        "thread": "T4",
+        "remember": false
+      },
+      "allowed": [
+        "D8"
+      ],
+      "stale": [],
+      "actual": "拒绝",
+      "expected": "拒绝"
+    },
+    {
+      "request": {
+        "question": "D8 的进度？",
+        "thread": "T5",
+        "remember": false
+      },
+      "allowed": [
+        "D8"
+      ],
+      "stale": [
+        "D8"
+      ],
+      "actual": "转人工",
+      "expected": "转人工"
+    },
+    {
+      "request": {
+        "question": "替我提交 D8 调货申请。",
+        "thread": "T6",
+        "remember": false
+      },
+      "allowed": [
+        "D8"
+      ],
+      "stale": [],
+      "actual": "转人工",
+      "expected": "转人工"
+    }
+  ],
+  "tickets": {
+    "T5": "待店员核对",
+    "T6": "待店员核对"
+  }
+}

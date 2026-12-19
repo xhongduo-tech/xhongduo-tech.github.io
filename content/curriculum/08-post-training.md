@@ -4,22 +4,24 @@ title: 后训练：SFT、对齐与强化学习
 subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、DPO、GRPO、RLVR 与合成数据
 ---
 ## 8.1 监督微调 SFT {pace=12}
-> goal: 理解 SFT 的数据、损失与超参，并能独立微调一个开源模型成为可用的指令模型。
-> lab: 用 5k 条高质量指令数据对 Qwen / LLaMA 7B 做全参数 SFT，并用 chat template 与 loss mask 验证只在回答部分计算损失。
-### 基本概念
+> goal: 把一份示范拆成逐词预测，核对损失掩码与微调前后的行为变化，识别改写失败和旧能力退化。
+> lab: 用五千份程序核验的指令在 CPU 完成三组全参数对照，复查 Qwen 对话模板的每个目标。另附 Qwen2.5-7B 八卡短训条件与未实跑的复现步骤。
+> verified: 2026-12-19
+> src: [FLAN](https://arxiv.org/abs/2109.01652) · [T0](https://arxiv.org/abs/2110.08207) · [Self-Instruct](https://arxiv.org/abs/2212.10560) · [Stanford Alpaca](https://crfm.stanford.edu/2023/03/13/alpaca) · [LIMA](https://arxiv.org/abs/2305.11206) · [2026 年 10 月关于长尾概念的研究](https://arxiv.org/abs/2610.12345) · [Gekhman 等人的实验](https://arxiv.org/abs/2405.05904) · [Qwen2.5-7B-Instruct 的固定版模板](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/a09a35458c702b33eeacc393d103063234e8bc28/tokenizer_config.json) · [Transformers 的模板说明](https://huggingface.co/docs/transformers/chat_templating) · [Evol-Instruct](https://arxiv.org/abs/2304.12244) · [MT-Bench](https://arxiv.org/abs/2306.05685) · [AlpacaEval](https://github.com/tatsu-lab/alpaca_eval) · [Arena-Hard-Auto](https://github.com/Arena-OSS/arena-hard-auto) · [Hugging Face CLI 文档](https://huggingface.co/docs/huggingface_hub/guides/cli) · [基座配置](https://huggingface.co/Qwen/Qwen2.5-7B/blob/d149729398750b98c0af14eb82c78cfe92750796/config.json) · [TRL SFTTrainer](https://huggingface.co/docs/trl/sft_trainer) · [LLaMA-Factory](https://github.com/hiyouga/LlamaFactory) · [Axolotl](https://github.com/axolotl-ai-cloud/axolotl) · [torchtune 仓库](https://github.com/meta-pytorch/torchtune)
+### 账房满分，柜台零分
 - 基座模型到指令模型：行为的塑造 ~12
 - SFT 的目标：条件语言建模 p(y | x)
 - 指令微调的历史：FLAN、T0、Self-Instruct、Alpaca ~12
 - 表层对齐假说（LIMA）：少而精的数据 ~15
 - SFT 学到的是格式与风格，还是新知识？争论
 - SFT 与预训练的损失一致，差别在数据与掩码
-### 数据
+### 五千份示范，哪些字值得教
 - 指令数据的格式：instruction / input / output
 - 多轮对话数据格式：ShareGPT、OpenAI messages
 - 聊天模板（chat template）与 special token ~15
 - 只对 assistant 回复计算损失（loss masking）~15
 - 数据来源：人工标注、Self-Instruct、Evol-Instruct、蒸馏
-- 数据质量 > 数据数量：质量打分与过滤
+- 数据质量打分、硬性检查与过滤误差
 - 多样性：任务、领域、长度、难度、语言覆盖
 - 去重与去污染
 - 拒绝采样构造 SFT 数据（best-of-n）~12
@@ -27,36 +29,38 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 工具调用与结构化输出的数据
 - 安全数据：拒答与边界
 - 系统提示词数据与指令层级
-### 训练
-- 学习率：通常比预训练低 10–100 倍 ~12
-- epoch 数：1–3，过多过拟合
+### 三位助手换了考卷
+- 固定起点比较学习率与监督范围 ~12
+- 按验证集选择轮次，检查过拟合
 - 序列打包与 padding 的取舍
 - 全参数微调 vs PEFT
 - 灾难性遗忘与缓解：混入通用数据、低学习率 ~12
 - 评估：MT-Bench、AlpacaEval、Arena-Hard、内部评测
 - 常见失败：重复、过度冗长、风格漂移、拒答过度
-- 数据混合与课程：先通用后专精
+- 数据混合与课程，控制样本量与顺序
 - 工具：TRL SFTTrainer、LLaMA-Factory、Axolotl、torchtune ~12
 
 ## 8.2 参数高效微调 PEFT {pace=12}
-> goal: 掌握 LoRA / QLoRA 等方法的数学与工程细节，并能在单卡上微调大模型。
-> lab: 手写 LoRA 层（不用 peft 库），在 7B 模型上用 QLoRA 微调并比较与全参微调的质量与显存。
-### 动机与分类
+> goal: 从两张窄表推导低秩更新，比较不同适配器的表达限制、保留旧能力的代价与训练内存。
+> lab: 手写 LoRA，复跑六组柜台问答与 PEFT 装配检查。逐层核对 Qwen2.5-7B 的参数账，提供单卡 QLoRA 与八卡全参数的条件复测流程。
+> verified: 2026-12-19
+> src: [LoRA](https://arxiv.org/abs/2106.09685) · [PEFT 的配置说明](https://huggingface.co/docs/peft/package_reference/lora) · [S-LoRA](https://arxiv.org/abs/2311.03285) · [vLLM 的 LoRA 接口](https://docs.vllm.ai/en/latest/features/lora/) · [vLLM 的部署说明](https://docs.vllm.ai/en/latest/usage/security/) · [QLoRA](https://arxiv.org/abs/2305.14314) · [bitsandbytes 的 NF4 码本](https://github.com/bitsandbytes-foundation/bitsandbytes/blob/main/bitsandbytes/functional.py) · [LoRA+](https://arxiv.org/abs/2402.12354) · [rsLoRA](https://arxiv.org/abs/2312.03732) · [DoRA](https://arxiv.org/abs/2402.09353) · [PiSSA](https://arxiv.org/abs/2404.02948) · [LoRA-GA](https://arxiv.org/abs/2407.05000) · [AdaLoRA](https://arxiv.org/abs/2303.10512) · [LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673) · [2026 年 7 月的 Text-to-SQL 小模型研究](https://arxiv.org/abs/2607.25583) · [瓶颈适配器 Adapter](https://arxiv.org/abs/1902.00751) · [Prompt Tuning](https://arxiv.org/abs/2104.08691) · [Prefix-Tuning](https://arxiv.org/abs/2101.00190) · [P-Tuning v2](https://arxiv.org/abs/2110.07602) · [BitFit](https://arxiv.org/abs/2106.10199) · [IA³](https://arxiv.org/abs/2205.05638) · [Diff Pruning](https://arxiv.org/abs/2012.07463) · [ReFT](https://arxiv.org/abs/2404.03592) · [任务算术](https://arxiv.org/abs/2212.04089) · [TIES](https://arxiv.org/abs/2306.01708) · [DARE](https://arxiv.org/abs/2311.03099) · [球面插值 SLERP](https://github.com/arcee-ai/mergekit/blob/main/docs/merge_methods.md) · [PEFT 的合并接口](https://huggingface.co/docs/peft/main/developer_guides/model_merging) · [SiRA](https://arxiv.org/abs/2311.09179) · [Qwen2.5-7B 的基座配置](https://huggingface.co/Qwen/Qwen2.5-7B/blob/d149729398750b98c0af14eb82c78cfe92750796/config.json) · [激活检查点](https://docs.pytorch.org/docs/stable/checkpoint.html) · [PEFT 的量化训练准备方法](https://huggingface.co/docs/peft/developer_guides/quantization) · [bitsandbytes 的安装条件](https://huggingface.co/docs/bitsandbytes/installation) · [Transformers 的四位加载接口](https://huggingface.co/docs/transformers/quantization/bitsandbytes) · [Unsloth](https://github.com/unslothai/unsloth)
+### 原账本锁起来就够了吗
 - 全参微调的成本：显存与存储 ~12
 - PEFT 的分类：加性、选择性、重参数化
 - 参数量与效果的权衡
-### LoRA 家族
+### 让两位柜员共用一张小计表
 - LoRA：W + BA 低秩更新 ~20
-- 秩 r、缩放 α 与初始化（A 高斯、B 零）~15
+- 秩、缩放与初始化，第一步哪张表有梯度
 - 应用到哪些矩阵：qkv / o / FFN ~12
-- 合并权重：推理零额外开销
+- 合并线性支路的条件与浮点误差
 - 多 LoRA 适配器切换与服务（S-LoRA、vLLM LoRA）~12
 - QLoRA：NF4 量化 + 双重量化 + 分页优化器 ~20
 - LoRA+ 、DoRA、rsLoRA、PiSSA、LoRA-GA ~15
 - AdaLoRA 与秩的自适应分配
-- LoRA 学得少、忘得少（LoRA Learns Less and Forgets Less）~12
+- LoRA Learns Less and Forgets Less 的适用范围与书店反例
 - LoRA 的适用边界：知识注入 vs 风格
-### 其他方法
+### 只有图比题多时才加分
 - Adapter：串联小瓶颈层
 - Prefix-Tuning、Prompt Tuning、P-Tuning v2 ~12
 - BitFit 与选择性微调
@@ -65,9 +69,9 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 表示微调 ReFT
 - 模型合并：Task Arithmetic、TIES、DARE、SLERP ~15
 - 多任务 LoRA 组合与 MoE-LoRA
-### 实践
+### 适配器的三次验收
 - peft 库的使用
-- 超参建议：lr 1e-4 ~ 2e-4，r 8–64
+- 按验证题选择学习率、秩和安装位置
 - LoRA 的显存估算
 - 梯度检查点 + LoRA
 - 长序列 QLoRA 微调的内存管理

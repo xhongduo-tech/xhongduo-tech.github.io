@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoE 单步时间计算器 · LLM 全书 7.10</title>
+<link rel="stylesheet" href="../css/main.css">
+<script>
+let theme
+try {theme=localStorage.getItem('xhd.theme')} catch {}
+document.documentElement.dataset.theme=theme || (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')
+</script>
+<style>
+main{width:min(71rem,94%);margin:2rem auto 4rem}
+h1{font:700 clamp(1.7rem,4vw,2.7rem)/1.35 var(--display);letter-spacing:0;margin:1rem 0 .5rem}
+p{color:var(--dim);line-height:1.65;margin:.7rem 0}
+section{display:grid;grid-template-columns:1.1fr 1fr;gap:2.1rem;align-items:start}
+fieldset{border:0;border-top:1px solid var(--line);padding:1rem 0;margin:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+legend{font-weight:700;padding:0 .9rem 0 0}label{font-size:.89rem;color:var(--dim)}
+input,button{display:block;color:var(--fg);background:var(--bg);border:1px solid var(--line-2);padding:.6rem;border-radius:.45rem;font:500 1rem/1.4 var(--sans)}
+input{width:100%;margin-top:.22rem}input:invalid{border-color:var(--danger)}
+button:hover,button:focus-visible{background:var(--acc-bg);color:var(--acc)}button{cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+article{position:sticky;top:1.3rem;background:var(--bg-2);padding:1.4rem;border-radius:.5rem;min-width:0}
+strong{font-size:1.58rem;color:var(--acc);font-variant-numeric:tabular-nums}
+.bars{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.rail{height:.48rem;background:var(--bg-3);border-radius:.7rem;margin:.3rem 0 1rem;overflow:hidden}
+.rail i{display:block;height:100%;background:var(--c)}
+#warning{color:var(--danger)}details{margin-top:1rem}summary{cursor:pointer}
+@media(max-width:740px){section{display:flex;flex-direction:column;gap:1rem}form,article{width:100%}article{position:static;order:-1;padding:1rem}fieldset{gap:.6rem}main{margin-top:1rem}}
+</style>
+</head>
+<body>
+<main>
+<a href="../../book/7-10/s3/#n05">← 回到第 7.10 章 · Ironwood 基准</a>
+<h1>一次更新，时间花在哪儿？</h1>
+<p>先把专家并行度从 8 改到 1，再试着让通信和计算全部重叠。所有输入都在本地计算。</p>
+<nav aria-label="预设">
+<button type="button" id="shop">重置书店算例</button>
+<button type="button" id="iron">试算 8,192 芯片</button>
+</nav>
+<noscript>交互试算需要启用 JavaScript。书中给出了完整公式和手算过程。</noscript>
+<section>
+<form id="inputs" onsubmit="return false"></form>
+<article>
+<div role="status" aria-live="polite">
+<p id="warning"></p>
+<div id="result">
+<div class="bars"><span>预计每步<br><strong id="elapsed"></strong></span><span>简化 MFU<br><strong id="mfu"></strong></span></div>
+<p id="rate"></p>
+<div id="chart"></div>
+<p id="details"></p>
+</div>
+</div>
+<details>
+<summary>公式和假设</summary>
+<p>按每词元 6 倍激活参数数估训练运算量。计算时间等于全局运算量除以芯片数、单芯片峰值和计算效率。HBM 时间等于每芯片每步读写量除以持续带宽。</p>
+<p>每芯片每次派出字节数等于本地位置数 × 路由数 × 宽度 × 每格字节 × 远端比例。均匀路由时远端比例为 1 减专家并行度的倒数。每层前后向共四次传输，分别计启动与搬运。并行度为 1 时同组内没有远端传输。</p>
+<p>每步用时取计算和 HBM 时间的较大者，加上通信时间，再扣掉两者较短者乘重叠系数。此处只计直接 All-to-All，忽略负载偏斜、其他集合通信与额外算子。12 字节状态是假设权重及两份 Adam 历史均为 FP32，理想均分，不含梯度与激活。</p>
+</details>
+<p id="note"></p>
+</article>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const fields=[
+['模型和批量',
+ ['P','总参数（十亿）',36,671],['A','每词元激活参数（十亿）',5,37],
+ ['E','路由专家总数',64,256,1],['K','每个位置送几家',2,8,1],
+ ['D','每行宽度',2048,7168,1],['L','MoE 层数',12,58,1],
+ ['T','全局有效位置',65536,67108864,1],['B','通信每格字节',2,1]],
+['分组与硬件',
+ ['N','芯片数',64,8192,1],['Q','专家并行度（芯片）',8,8,1],
+ ['F','单芯片峰值 PFLOP/s',1,4.614],['U','计算效率（%）',50,25,'%'],
+ ['V','单芯片每步 HBM 读写 GB',30,2000],['H','持续 HBM 带宽 TB/s',1.5,6],
+ ['R','持续单向发送 GB/s',100,500],['S','每次启动微秒',5,5,0],
+ ['O','重叠系数（%）',50,50,'%']]]
+for(const [title,...items] of fields){
+ const box=document.createElement('fieldset'), legend=document.createElement('legend')
+ legend.textContent=title;box.append(legend)
+ for(const [id,name,a,b,kind] of items){
+  const label=document.createElement('label'), input=document.createElement('input')
+  input.type='number';input.required=true;input.id=id;input.step=kind===1?'1':'any'
+  input.min=(kind===0||id==='O')?'0':kind===1?'1':'0.00000001'
+  if(kind==='%')input.max=100
+  label.textContent=name;label.append(input);box.append(label)
+ }
+ el('inputs').append(box)
+}
+function preset(n){
+ for(const [, ...items] of fields)for(const field of items)el(field[0]).value=field[n]
+ el('note').textContent=n===2?'书店示例为虚构输入。请用实测持续带宽和读写量替换假设。':'8,192 芯片预设只借用报告中的规模与芯片峰值。按物理芯片模拟直接派发。读写量、可用带宽、效率、重叠与启动均为假设。原报告的 EP 通信实现与 EMFU 定义不同。'
+ calculate()
+}
+function calculate(){
+ const vals={}
+ for (const i of document.querySelectorAll('input')) vals[i.id]=i.valueAsNumber
+ const {P,A,E,K,D,L,T,B,N,Q,F,U,V,H,R,S,O}=vals
+ const compute=6*A*T/(N*F*U*10)
+ const memory=V/H
+ const bytes=T/N*K*D*B*(1-1/Q)
+ const comm=Q===1?0:4*L*(S/1000+bytes/(R*1e6))
+ const core=Math.max(compute,memory)
+ const hidden=Math.min(core,comm)*O/100
+ const step=core+comm-hidden
+ let warning=''
+ if(!el('inputs').checkValidity()||![step,12*P/N,1000*T/step].every(Number.isFinite)) warning='请填写有效的正数。启动和重叠可为零，百分比最多 100。'
+ else if(A>P||K>E)warning='激活参数不能超过总参数，每个位置送达的专家数不能超过专家总数。'
+ else if(N%Q||E%Q||T%N)warning='均分假设要求芯片数和专家数均能被专家并行度整除，全局位置也能均分给各芯片。'
+ el('warning').textContent=warning;el('result').hidden=!!warning
+ if(warning)return
+ const fmt=x=>x!==0&&x<.001?x.toExponential(2):x.toLocaleString('zh-CN',{maximumFractionDigits:3})
+ el('elapsed').textContent=fmt(step)+' ms'
+ el('mfu').textContent=fmt(compute*U/step)+'%'
+ el('rate').textContent='每芯片每秒约 '+fmt(1000*T/N/step)+' 个位置'
+ el('chart').replaceChildren()
+ for(const [label,num,color] of [['计算',compute,'--acc'],['HBM 读写',memory,'--blue'],['全部 All-to-All',comm,'--purple'],['扣除的重叠',hidden,'--warn']]){
+  const line=document.createElement('div'),right=document.createElement('span')
+  line.className='bars';line.textContent=label;right.textContent=fmt(num)+' ms';line.append(right)
+  const rail=document.createElement('div'),bar=document.createElement('i')
+  rail.className='rail';bar.style.setProperty('--c','var('+color+')');bar.style.width=(100*num/step)+'%';rail.append(bar)
+  el('chart').append(line,rail)
+ }
+ el('details').textContent='每芯片理想分片状态 '+fmt(12*P/N)+' GB。每芯片负责 '+E/Q+' 个专家，平均每个专家在本组接 '+fmt(T/N*Q*K/E)+' 行。一次派发向远端发送 '+fmt(bytes/1e6)+' MB。'
+}
+el('inputs').addEventListener('input',calculate)
+el('shop').onclick=()=>preset(2)
+el('iron').onclick=()=>preset(3)
+preset(2)
+</script>
+</body></html>

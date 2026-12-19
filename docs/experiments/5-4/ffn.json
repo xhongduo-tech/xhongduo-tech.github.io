@@ -1,0 +1,171 @@
+{
+  "torch": "2.16.0",
+  "vocabulary": 3353,
+  "runs": [
+    {
+      "seed": 0,
+      "gelu": {
+        "parameters": 362160,
+        "train_events": 153938,
+        "dev_events": 15553,
+        "losses_train_dev": [
+          [
+            6.0613469,
+            5.4689818
+          ],
+          [
+            5.6227499,
+            5.2849596
+          ],
+          [
+            5.3189146,
+            5.0109343
+          ]
+        ],
+        "exact_zeros": 0,
+        "total_values": 2986176,
+        "small_fraction": 0.023367343470454216,
+        "relative_output_error": 0.0006010390934534371,
+        "peak": 5.3755598068237305,
+        "global_mse": 0.0001358850859105587,
+        "row_mse": 3.7954214349156246e-05
+      },
+      "swiglu": {
+        "parameters": 362160,
+        "train_events": 153938,
+        "dev_events": 15553,
+        "losses_train_dev": [
+          [
+            6.0888532,
+            5.480449
+          ],
+          [
+            5.6467951,
+            5.3254004
+          ],
+          [
+            5.3541779,
+            5.0233942
+          ]
+        ],
+        "exact_zeros": 0,
+        "total_values": 1990784,
+        "small_fraction": 0.0825272873044014,
+        "relative_output_error": 0.0005930101033300161,
+        "peak": 30.536630630493164,
+        "global_mse": 0.004306603688746691,
+        "row_mse": 0.00023562536807730794
+      }
+    },
+    {
+      "seed": 1,
+      "gelu": {
+        "parameters": 362160,
+        "train_events": 153938,
+        "dev_events": 15553,
+        "losses_train_dev": [
+          [
+            6.0337866,
+            5.5433193
+          ],
+          [
+            5.651561,
+            5.1806669
+          ],
+          [
+            5.3204832,
+            5.0289462
+          ]
+        ],
+        "exact_zeros": 0,
+        "total_values": 2986176,
+        "small_fraction": 0.02306528575718403,
+        "relative_output_error": 0.00048174415132962167,
+        "peak": 4.917546272277832,
+        "global_mse": 0.000123949910630472,
+        "row_mse": 3.6171579267829657e-05
+      },
+      "swiglu": {
+        "parameters": 362160,
+        "train_events": 153938,
+        "dev_events": 15553,
+        "losses_train_dev": [
+          [
+            6.0684548,
+            5.5490545
+          ],
+          [
+            5.6665458,
+            5.1937541
+          ],
+          [
+            5.3159675,
+            5.0298948
+          ]
+        ],
+        "exact_zeros": 0,
+        "total_values": 1990784,
+        "small_fraction": 0.08739370852708817,
+        "relative_output_error": 0.0006626204121857882,
+        "peak": 23.397676467895508,
+        "global_mse": 0.002528029028326273,
+        "row_mse": 0.00029193435329943895
+      }
+    },
+    {
+      "seed": 2,
+      "gelu": {
+        "parameters": 362160,
+        "train_events": 153938,
+        "dev_events": 15553,
+        "losses_train_dev": [
+          [
+            6.098319,
+            5.4684033
+          ],
+          [
+            5.5877471,
+            5.1206101
+          ],
+          [
+            5.2754137,
+            4.9795331
+          ]
+        ],
+        "exact_zeros": 1,
+        "total_values": 2986176,
+        "small_fraction": 0.02461877651512623,
+        "relative_output_error": 0.0005504732253029943,
+        "peak": 5.521822452545166,
+        "global_mse": 0.00015231476572807878,
+        "row_mse": 3.944149284507148e-05
+      },
+      "swiglu": {
+        "parameters": 362160,
+        "train_events": 153938,
+        "dev_events": 15553,
+        "losses_train_dev": [
+          [
+            6.1337036,
+            5.4745827
+          ],
+          [
+            5.5942549,
+            5.1290804
+          ],
+          [
+            5.2827831,
+            4.9840196
+          ]
+        ],
+        "exact_zeros": 0,
+        "total_values": 1990784,
+        "small_fraction": 0.09140871465206146,
+        "relative_output_error": 0.0005830241716466844,
+        "peak": 27.398452758789062,
+        "global_mse": 0.0034269383177161217,
+        "row_mse": 0.0003544879436958581
+      }
+    }
+  ]
+}

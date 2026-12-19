@@ -1,0 +1,143 @@
+{
+  "torch": "2.16.0",
+  "transformers": "5.23.0",
+  "prompt": "A book, a book, a",
+  "ids": [
+    32,
+    1492,
+    11,
+    257,
+    1492,
+    11,
+    257
+  ],
+  "geometry": {
+    "min": 2.453748941421509,
+    "max": 6.315505027770996,
+    "mean": 3.958536148071289,
+    "mean_distinct_cos": 0.26810191341180056
+  },
+  "cross_entropy": {
+    "reference": 3.026949882507324,
+    "chunked": 3.0269763469696045
+  },
+  "modes": {
+    "base": {
+      "kept": 50257,
+      "top": " book",
+      "maximum": 0.7601180672645569,
+      "book": 0.7601180672645569,
+      "count_book": 7585
+    },
+    "temp": {
+      "kept": 50257,
+      "top": " book",
+      "maximum": 0.9823727011680603,
+      "book": 0.9823727011680603,
+      "count_book": 9816
+    },
+    "top_k": {
+      "kept": 5,
+      "top": " book",
+      "maximum": 0.954408586025238,
+      "book": 0.954408586025238,
+      "count_book": 9539
+    },
+    "top_p": {
+      "kept": 7,
+      "top": " book",
+      "maximum": 0.9461369514465332,
+      "book": 0.9461369514465332,
+      "count_book": 9457
+    },
+    "min_p": {
+      "kept": 3,
+      "top": " book",
+      "maximum": 0.9669217467308044,
+      "book": 0.9669217467308044,
+      "count_book": 9643
+    },
+    "penalty": {
+      "kept": 50257,
+      "top": " novel",
+      "maximum": 0.05668751150369644,
+      "book": 0.0003438504063524306,
+      "count_book": 3
+    },
+    "hot_min": {
+      "kept": 44,
+      "top": " book",
+      "maximum": 0.5497209429740906,
+      "book": 0.5497209429740906,
+      "count_book": 5500
+    },
+    "cold_min": {
+      "kept": 1,
+      "top": " book",
+      "maximum": 1.0,
+      "book": 1.0,
+      "count_book": 10000
+    },
+    "eta": {
+      "kept": 30,
+      "top": " book",
+      "maximum": 0.899718165397644,
+      "book": 0.899718165397644,
+      "count_book": 8969
+    },
+    "typical": {
+      "kept": 7,
+      "top": " book",
+      "maximum": 0.9461369514465332,
+      "book": 0.9461369514465332,
+      "count_book": 9457
+    }
+  },
+  "leaders": [
+    {
+      "token": " book",
+      "score": -91.29006958007812,
+      "probability": 0.7601180672645569
+    },
+    {
+      "token": " novel",
+      "score": -95.31397247314453,
+      "probability": 0.013593216426670551
+    },
+    {
+      "token": " movie",
+      "score": -95.40501403808594,
+      "probability": 0.012410330586135387
+    },
+    {
+      "token": " piece",
+      "score": -96.08484649658203,
+      "probability": 0.006288338452577591
+    },
+    {
+      "token": " story",
+      "score": -96.53265380859375,
+      "probability": 0.004018422681838274
+    }
+  ],
+  "greedy": {
+    "ids": [
+      1492,
+      11,
+      257,
+      1492,
+      11,
+      257
+    ],
+    "continuation": " book, a book, a",
+    "max_errors": [
+      0.0,
+      0.00019073486328125,
+      0.00019073486328125,
+      0.00020599365234375,
+      0.0001983642578125,
+      0.00018310546875
+    ],
+    "cached": 12
+  }
+}

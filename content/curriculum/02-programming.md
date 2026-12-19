@@ -174,9 +174,11 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 内存局部性与缓存友好的算法设计
 
 ## 2.5 NumPy 与科学计算 {pace=9}
-> goal: 用向量化思维写数值代码，熟练使用 shape 与广播，不写显式循环。
-> lab: 仅用 NumPy 实现 k-means 与线性回归，并用向量化把速度提升 50 倍以上。
-### ndarray
+> goal: 用三家店的坐标读懂数组的轴、共享内存和广播，检查向量化代码的数值与数据质量。
+> lab: 用 NumPy 实现 k-means 与线性回归。同初值计时，复核分组和回归系数，用单精度反例检验公式改写。
+> verified: 2026-12-19
+> src: [数组和内存](https://numpy.org/doc/stable/reference/arrays.ndarray.html) · [数值类型](https://numpy.org/doc/stable/user/basics.types.html) · [创建数组](https://numpy.org/doc/stable/user/basics.creation.html) · [索引规则](https://numpy.org/doc/stable/user/basics.indexing.html) · [视图与副本](https://numpy.org/doc/stable/user/basics.copies.html) · [形状和拼接](https://numpy.org/doc/stable/reference/routines.array-manipulation.html) · [广播](https://numpy.org/doc/stable/user/basics.broadcasting.html) · [通用函数](https://numpy.org/doc/stable/reference/ufuncs.html) · [沿轴求和](https://numpy.org/doc/stable/reference/generated/numpy.sum.html) · [矩阵乘法](https://numpy.org/doc/stable/reference/generated/numpy.matmul.html) · [dot](https://numpy.org/doc/stable/reference/generated/numpy.dot.html) · [einsum](https://numpy.org/doc/stable/reference/generated/numpy.einsum.html) · [线性代数](https://numpy.org/doc/stable/reference/routines.linalg.html) · [最小二乘](https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html) · [Generator](https://numpy.org/doc/stable/reference/random/generator.html) · [排序与选择](https://numpy.org/doc/stable/reference/routines.sort.html) · [精度与舍入](https://numpy.org/doc/stable/reference/generated/numpy.finfo.html) · [内存映射](https://numpy.org/doc/stable/reference/generated/numpy.memmap.html) · [pandas 合并](https://pandas.pydata.org/docs/user_guide/merging.html) · [缺失值](https://pandas.pydata.org/docs/user_guide/missing_data.html) · [分组](https://pandas.pydata.org/docs/user_guide/groupby.html) · [Arrow 与 Parquet](https://arrow.apache.org/docs/python/generated/pyarrow.parquet.read_table.html) · [Matplotlib](https://matplotlib.org/stable/users/explain/quick_start.html) · [热力图](https://seaborn.pydata.org/generated/seaborn.heatmap.html) · [PCA](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) · [防止泄漏](https://scikit-learn.org/stable/common_pitfalls.html) · [Polars](https://docs.pola.rs/user-guide/lazy/using/) · [DuckDB](https://duckdb.org/docs/stable/data/parquet/overview) · [Dask](https://docs.dask.org/en/stable/dataframe-best-practices.html) · [分组计数](https://numpy.org/doc/stable/reference/generated/numpy.bincount.html)
+### 三家店选两个仓，怎么读数组的轴
 - ndarray 的内存布局：连续、步长（strides）、行主序 / 列主序
 - dtype 与类型转换
 - 创建数组：zeros、arange、linspace、random
@@ -187,7 +189,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 广播规则逐步推演 ~12
 - 通用函数 ufunc 与向量化
 - 归约操作与 axis 参数、keepdims
-### 线性代数与随机
+### 把仓库搬到哪里，怎样同时算得快又算得准
 - np.dot / matmul / @ 的区别
 - einsum：写出任意张量收缩 ~15
 - np.linalg：solve、inv、eig、svd、qr
@@ -195,7 +197,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 排序、argsort、argmax、partition
 - 原地操作与内存节省
 - 数值精度：float32 与 float64 的取舍
-### 数据处理生态
+### 一笔运费为何多算了一次
 - pandas：Series、DataFrame、groupby、merge
 - 缺失值与类型处理
 - Parquet / Arrow 与大数据文件
@@ -206,9 +208,11 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 内存映射：np.memmap
 
 ## 2.6 PyTorch 核心 {pace=11}
-> goal: 能用 PyTorch 从零写出完整的训练循环，并理解 autograd 与张量内存的工作方式。
-> lab: 不用 nn.Linear，只用 torch.Tensor 与 autograd 实现一个两层 MLP 并在 MNIST 上训练到 97%。
-### 张量与自动求导
+> goal: 从一条梯度路径写到完整分类器，能独立检查参数更新、输入掩码、设备和计时范围。
+> lab: 只用张量和自动求导手写两层 MLP，在 MNIST 测试集答对 9,822/10,000。用 CPU 追踪分桶开销，在 SmolLM2 上对照合批与单句结果。
+> verified: 2026-12-19
+> src: [autograd](https://docs.pytorch.org/docs/2.16/notes/autograd.html) · [func](https://docs.pytorch.org/docs/2.16/func.html) · [checkpoint](https://docs.pytorch.org/docs/2.16/utils/checkpoint.html) · [tensor_view](https://docs.pytorch.org/docs/2.16/tensor_view.html) · [nn](https://docs.pytorch.org/docs/2.16/nn.html) · [nn.init](https://docs.pytorch.org/docs/2.16/nn.init.html) · [optim](https://docs.pytorch.org/docs/2.16/optim.html) · [amp](https://docs.pytorch.org/docs/2.16/amp.html) · [data](https://docs.pytorch.org/docs/2.16/utils/data.html) · [torch.compile](https://docs.pytorch.org/docs/2.16/generated/torch.compile.html) · [profiler](https://docs.pytorch.org/docs/2.16/profiler.html) · [cuda](https://docs.pytorch.org/docs/2.16/notes/cuda.html) · [randomness](https://docs.pytorch.org/docs/2.16/notes/randomness.html) · [library](https://docs.pytorch.org/docs/2.16/library.html) · [jit](https://docs.pytorch.org/docs/stable/jit.html) · [onnx](https://docs.pytorch.org/docs/2.16/onnx.html) · [torch.autograd.gradcheck](https://docs.pytorch.org/docs/2.16/notes/gradcheck.html) · [自定义算子](https://docs.pytorch.org/tutorials/advanced/cpp_custom_ops.html) · [MNIST](https://github.com/pytorch/vision/blob/main/torchvision/datasets/mnist.py) · [Auto 类](https://huggingface.co/docs/transformers/model_doc/auto) · [Trainer](https://huggingface.co/docs/transformers/main_classes/trainer) · [流式数据](https://huggingface.co/docs/datasets/stream) · [Accelerate](https://huggingface.co/docs/accelerate/basic_tutorials/launch) · [Safetensors](https://huggingface.co/docs/safetensors/index) · [Lightning](https://lightning.ai/docs/pytorch/stable/common/lightning_module.html) · [JAX](https://docs.jax.dev/en/latest/quickstart.html) · [pmap 迁移](https://docs.jax.dev/en/latest/migrate_pmap.html) · [自动微分](https://docs.pytorch.org/docs/2.16/autograd.html) · [序列化](https://docs.pytorch.org/docs/2.16/notes/serialization.html) · [导出](https://docs.pytorch.org/docs/2.16/export.html) · [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) · [编译教程](https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html) · [自定义求导](https://docs.pytorch.org/docs/2.16/notes/extending.html) · [激活内存](https://docs.pytorch.org/docs/2.16/torch_cuda_memory.html) · [模块钩子](https://docs.pytorch.org/docs/2.16/generated/torch.nn.Module.html)
+### 一个像素出错，梯度怎么找到旋钮
 - Tensor 的创建、dtype、device
 - 与 NumPy 互转与内存共享
 - 张量运算与原地操作的陷阱
@@ -221,7 +225,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - hook：forward / backward hook
 - 梯度检查点 torch.utils.checkpoint
 - 张量的存储：storage、stride、contiguous
-### nn.Module 与训练
+### 从四张参数表到一万张独立试卷
 - nn.Module：参数、缓冲区、子模块注册
 - 常用层：Linear、Embedding、Conv、LayerNorm、Dropout
 - 初始化：nn.init 与默认初始化
@@ -234,7 +238,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - 混合精度：autocast 与 GradScaler ~15
 - Dataset、DataLoader、collate_fn 与多进程加载
 - 动态 padding 与按长度分桶
-### 性能与调试
+### 少算三分之一，时间省在哪里
 - torch.compile 的基本使用与限制 ~15
 - profiler：torch.profiler 与 chrome trace
 - 内存分析：memory_summary、snapshot、OOM 排查 ~15
@@ -245,7 +249,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - TorchScript、ONNX 与导出
 - 单元测试 PyTorch 代码：梯度检验与形状断言
 - 常见 bug 清单：shape 错位、广播误用、忘记 eval()、数据泄漏
-### 生态
+### 同一句话合批后，为什么读出了不同的向量
 - Hugging Face Transformers 的 API：AutoModel / AutoTokenizer
 - Datasets 与 streaming
 - Accelerate 与 Trainer

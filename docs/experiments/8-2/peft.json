@@ -1,0 +1,12 @@
+{
+  "peft": "0.22.0",
+  "torch": "2.16.0",
+  "transformers": "5.27.1",
+  "qwen7b_meta_trainable": 20185088,
+  "trainable": 4096,
+  "targets": 28,
+  "loss": 11.888018608093262,
+  "initial_diff": 0.0,
+  "change": 0.02974337339401245,
+  "reload_diff": 0.0
+}

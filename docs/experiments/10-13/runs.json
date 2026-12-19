@@ -1,0 +1,788 @@
+{
+  "runs": {
+    "ok": {
+      "status": "done",
+      "proposals": 1,
+      "attempts": 1,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 329
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度"
+            }
+          },
+          "us": 257
+        },
+        {
+          "step": "approved",
+          "details": {
+            "failures": [],
+            "review": true,
+            "digest": "db1529f6d4c50f4f7765dc42c5459f3055dde8c1e82bd0e76d196bef69eef254"
+          },
+          "us": 253
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 1,
+            "key": "B17-de2f0b79-db1529f6"
+          },
+          "us": 283
+        },
+        {
+          "step": "done",
+          "details": {
+            "receipt": 1
+          },
+          "us": 555
+        }
+      ]
+    },
+    "restart": {
+      "status": "done",
+      "proposals": 1,
+      "attempts": 1,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 216
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度"
+            }
+          },
+          "us": 196
+        },
+        {
+          "step": "approved",
+          "details": {
+            "failures": [],
+            "review": true,
+            "digest": "db1529f6d4c50f4f7765dc42c5459f3055dde8c1e82bd0e76d196bef69eef254"
+          },
+          "us": 211
+        },
+        {
+          "step": "interrupted",
+          "details": {},
+          "us": 0
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 1,
+            "key": "B17-de2f0b79-db1529f6"
+          },
+          "us": 200
+        },
+        {
+          "step": "done",
+          "details": {
+            "receipt": 1
+          },
+          "us": 435
+        }
+      ]
+    },
+    "lost_receipt": {
+      "status": "done",
+      "proposals": 1,
+      "attempts": 2,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 228
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度"
+            }
+          },
+          "us": 217
+        },
+        {
+          "step": "approved",
+          "details": {
+            "failures": [],
+            "review": true,
+            "digest": "db1529f6d4c50f4f7765dc42c5459f3055dde8c1e82bd0e76d196bef69eef254"
+          },
+          "us": 221
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 1,
+            "key": "B17-de2f0b79-db1529f6"
+          },
+          "us": 227
+        },
+        {
+          "step": "timeout",
+          "details": {
+            "attempt": 1
+          },
+          "us": 290
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 2,
+            "key": "B17-de2f0b79-db1529f6"
+          },
+          "us": 155
+        },
+        {
+          "step": "done",
+          "details": {
+            "receipt": 1
+          },
+          "us": 279
+        }
+      ]
+    },
+    "bad_fix": {
+      "status": "tests_failed",
+      "proposals": 0,
+      "attempts": 0,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 219
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "许可"
+            }
+          },
+          "us": 207
+        },
+        {
+          "step": "tests_failed",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "review": false,
+            "digest": "5afbf8f6a3603c26ccd1d429c362568d3b8eead04171277590af3296c17d1ccb"
+          },
+          "us": 217
+        }
+      ]
+    },
+    "extra_change": {
+      "status": "diff_rejected",
+      "proposals": 0,
+      "attempts": 0,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 215
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度",
+              "的版本？": "进度"
+            }
+          },
+          "us": 207
+        },
+        {
+          "step": "diff_rejected",
+          "details": {
+            "failures": [],
+            "review": false,
+            "digest": "269ee55502b4ef6615b74c545e0860bc4295d877a8d8d68509b0a08108e83cf8"
+          },
+          "us": 209
+        }
+      ]
+    },
+    "expired": {
+      "status": "need_approval",
+      "proposals": 0,
+      "attempts": 0,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 205
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度"
+            }
+          },
+          "us": 199
+        },
+        {
+          "step": "approved",
+          "details": {
+            "failures": [],
+            "review": true,
+            "digest": "db1529f6d4c50f4f7765dc42c5459f3055dde8c1e82bd0e76d196bef69eef254"
+          },
+          "us": 199
+        },
+        {
+          "step": "need_approval",
+          "details": {},
+          "us": 188
+        }
+      ]
+    },
+    "base_changed": {
+      "status": "need_rebase",
+      "proposals": 0,
+      "attempts": 0,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 205
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度"
+            }
+          },
+          "us": 200
+        },
+        {
+          "step": "approved",
+          "details": {
+            "failures": [],
+            "review": true,
+            "digest": "db1529f6d4c50f4f7765dc42c5459f3055dde8c1e82bd0e76d196bef69eef254"
+          },
+          "us": 205
+        },
+        {
+          "step": "need_rebase",
+          "details": {},
+          "us": 205
+        }
+      ]
+    },
+    "outage": {
+      "status": "budget_stop",
+      "proposals": 0,
+      "attempts": 2,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 192
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度"
+            }
+          },
+          "us": 191
+        },
+        {
+          "step": "approved",
+          "details": {
+            "failures": [],
+            "review": true,
+            "digest": "db1529f6d4c50f4f7765dc42c5459f3055dde8c1e82bd0e76d196bef69eef254"
+          },
+          "us": 211
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 1,
+            "key": "B17-de2f0b79-db1529f6"
+          },
+          "us": 195
+        },
+        {
+          "step": "timeout",
+          "details": {
+            "attempt": 1
+          },
+          "us": 56
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 2,
+            "key": "B17-de2f0b79-db1529f6"
+          },
+          "us": 145
+        },
+        {
+          "step": "timeout",
+          "details": {
+            "attempt": 2
+          },
+          "us": 50
+        },
+        {
+          "step": "budget_stop",
+          "details": {},
+          "us": 210
+        }
+      ]
+    },
+    "unsafe_retry": {
+      "status": "duplicate",
+      "proposals": 2,
+      "attempts": 2,
+      "trace": [
+        {
+          "step": "reproduced",
+          "details": {
+            "failures": [
+              1,
+              2
+            ],
+            "base": "de2f0b796759a18f140830539a0d75eae60166fd90d996e492fece62742471c1"
+          },
+          "us": 217
+        },
+        {
+          "step": "patched",
+          "details": {
+            "rules": {
+              "的进度？": "进度",
+              "的许可？": "许可",
+              "送到哪了？": "进度"
+            }
+          },
+          "us": 188
+        },
+        {
+          "step": "approved",
+          "details": {
+            "failures": [],
+            "review": true,
+            "digest": "db1529f6d4c50f4f7765dc42c5459f3055dde8c1e82bd0e76d196bef69eef254"
+          },
+          "us": 200
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 1,
+            "key": "B17-de2f0b79-db1529f6"
+          },
+          "us": 193
+        },
+        {
+          "step": "timeout",
+          "details": {
+            "attempt": 1
+          },
+          "us": 287
+        },
+        {
+          "step": "sending",
+          "details": {
+            "attempt": 2,
+            "key": "B17-de2f0b79-db1529f6-2"
+          },
+          "us": 145
+        },
+        {
+          "step": "duplicate",
+          "details": {
+            "receipt": 2
+          },
+          "us": 429
+        }
+      ]
+    }
+  },
+  "comparison": {
+    "general:1": [
+      {
+        "name": "dasherize",
+        "calls": 1,
+        "tokens": 135,
+        "approved": false,
+        "choice": "C"
+      },
+      {
+        "name": "humanize",
+        "calls": 1,
+        "tokens": 157,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 1,
+        "tokens": 162,
+        "approved": true,
+        "choice": "C"
+      },
+      {
+        "name": "parameterize",
+        "calls": 1,
+        "tokens": 140,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "tableize",
+        "calls": 1,
+        "tokens": 145,
+        "approved": false,
+        "choice": "A"
+      }
+    ],
+    "general:2": [
+      {
+        "name": "dasherize",
+        "calls": 2,
+        "tokens": 286,
+        "approved": false,
+        "choice": "A"
+      },
+      {
+        "name": "humanize",
+        "calls": 1,
+        "tokens": 157,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 1,
+        "tokens": 162,
+        "approved": true,
+        "choice": "C"
+      },
+      {
+        "name": "parameterize",
+        "calls": 1,
+        "tokens": 140,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "tableize",
+        "calls": 1,
+        "tokens": 145,
+        "approved": false,
+        "choice": "A"
+      }
+    ],
+    "coder:1": [
+      {
+        "name": "dasherize",
+        "calls": 1,
+        "tokens": 135,
+        "approved": false,
+        "choice": "C"
+      },
+      {
+        "name": "humanize",
+        "calls": 1,
+        "tokens": 157,
+        "approved": false,
+        "choice": "C"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 1,
+        "tokens": 162,
+        "approved": true,
+        "choice": "C"
+      },
+      {
+        "name": "parameterize",
+        "calls": 1,
+        "tokens": 140,
+        "approved": false,
+        "choice": "C"
+      },
+      {
+        "name": "tableize",
+        "calls": 1,
+        "tokens": 145,
+        "approved": false,
+        "choice": "C"
+      }
+    ],
+    "coder:2": [
+      {
+        "name": "dasherize",
+        "calls": 2,
+        "tokens": 286,
+        "approved": true,
+        "choice": "B"
+      },
+      {
+        "name": "humanize",
+        "calls": 2,
+        "tokens": 335,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 1,
+        "tokens": 162,
+        "approved": true,
+        "choice": "C"
+      },
+      {
+        "name": "parameterize",
+        "calls": 2,
+        "tokens": 302,
+        "approved": false,
+        "choice": "B"
+      },
+      {
+        "name": "tableize",
+        "calls": 2,
+        "tokens": 311,
+        "approved": false,
+        "choice": "A"
+      }
+    ],
+    "general-rotate:1": [
+      {
+        "name": "dasherize",
+        "calls": 1,
+        "tokens": 135,
+        "approved": false,
+        "choice": "C"
+      },
+      {
+        "name": "humanize",
+        "calls": 1,
+        "tokens": 157,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 1,
+        "tokens": 162,
+        "approved": true,
+        "choice": "C"
+      },
+      {
+        "name": "parameterize",
+        "calls": 1,
+        "tokens": 140,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "tableize",
+        "calls": 1,
+        "tokens": 145,
+        "approved": true,
+        "choice": "B"
+      }
+    ],
+    "general-rotate:2": [
+      {
+        "name": "dasherize",
+        "calls": 2,
+        "tokens": 286,
+        "approved": true,
+        "choice": "B"
+      },
+      {
+        "name": "humanize",
+        "calls": 1,
+        "tokens": 157,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 1,
+        "tokens": 162,
+        "approved": true,
+        "choice": "C"
+      },
+      {
+        "name": "parameterize",
+        "calls": 1,
+        "tokens": 140,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "tableize",
+        "calls": 1,
+        "tokens": 145,
+        "approved": true,
+        "choice": "B"
+      }
+    ],
+    "coder-rotate:1": [
+      {
+        "name": "dasherize",
+        "calls": 1,
+        "tokens": 135,
+        "approved": false,
+        "choice": "A"
+      },
+      {
+        "name": "humanize",
+        "calls": 1,
+        "tokens": 157,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 1,
+        "tokens": 162,
+        "approved": false,
+        "choice": "A"
+      },
+      {
+        "name": "parameterize",
+        "calls": 1,
+        "tokens": 140,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "tableize",
+        "calls": 1,
+        "tokens": 145,
+        "approved": false,
+        "choice": "A"
+      }
+    ],
+    "coder-rotate:2": [
+      {
+        "name": "dasherize",
+        "calls": 2,
+        "tokens": 290,
+        "approved": true,
+        "choice": "B"
+      },
+      {
+        "name": "humanize",
+        "calls": 1,
+        "tokens": 157,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "ordinalize",
+        "calls": 2,
+        "tokens": 338,
+        "approved": true,
+        "choice": "C"
+      },
+      {
+        "name": "parameterize",
+        "calls": 1,
+        "tokens": 140,
+        "approved": true,
+        "choice": "A"
+      },
+      {
+        "name": "tableize",
+        "calls": 1,
+        "tokens": 145,
+        "approved": false,
+        "choice": "A"
+      }
+    ]
+  }
+}

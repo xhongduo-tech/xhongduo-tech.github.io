@@ -1,0 +1,315 @@
+{
+  "torch": "2.16.0",
+  "runs": [
+    {
+      "seed": 135,
+      "multiplicity": 1,
+      "member": {
+        "n": 64,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 384,
+        "exact": 1,
+        "predicted_member": 0,
+        "mean_loss": 1.8859705924987793
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.1726431846618652
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 2688,
+        "exact": 5,
+        "predicted_member": 1,
+        "mean_loss": 1.884580373764038
+      }
+    },
+    {
+      "seed": 135,
+      "multiplicity": 9,
+      "member": {
+        "n": 64,
+        "min_seen": 27,
+        "max_seen": 27,
+        "exposures": 1728,
+        "exact": 32,
+        "predicted_member": 59,
+        "mean_loss": 1.0096153020858765
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.352560043334961
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 3,
+        "max_seen": 3,
+        "exposures": 1344,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.084685802459717
+      }
+    },
+    {
+      "seed": 136,
+      "multiplicity": 1,
+      "member": {
+        "n": 64,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 384,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 1.8946442604064941
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.102515697479248
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 2688,
+        "exact": 4,
+        "predicted_member": 2,
+        "mean_loss": 1.8926260471343994
+      }
+    },
+    {
+      "seed": 136,
+      "multiplicity": 9,
+      "member": {
+        "n": 64,
+        "min_seen": 27,
+        "max_seen": 27,
+        "exposures": 1728,
+        "exact": 33,
+        "predicted_member": 59,
+        "mean_loss": 1.0273171663284302
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 1,
+        "mean_loss": 2.238555431365967
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 3,
+        "max_seen": 3,
+        "exposures": 1344,
+        "exact": 0,
+        "predicted_member": 3,
+        "mean_loss": 2.100170612335205
+      }
+    },
+    {
+      "seed": 137,
+      "multiplicity": 1,
+      "member": {
+        "n": 64,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 384,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 1.8677258491516113
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.1207492351531982
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 2688,
+        "exact": 3,
+        "predicted_member": 4,
+        "mean_loss": 1.869396448135376
+      }
+    },
+    {
+      "seed": 137,
+      "multiplicity": 9,
+      "member": {
+        "n": 64,
+        "min_seen": 27,
+        "max_seen": 27,
+        "exposures": 1728,
+        "exact": 40,
+        "predicted_member": 57,
+        "mean_loss": 0.9511594772338867
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.279742479324341
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 3,
+        "max_seen": 3,
+        "exposures": 1344,
+        "exact": 0,
+        "predicted_member": 3,
+        "mean_loss": 2.0960776805877686
+      }
+    },
+    {
+      "seed": 138,
+      "multiplicity": 1,
+      "member": {
+        "n": 64,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 384,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 1.8532538414001465
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.1485917568206787
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 2688,
+        "exact": 7,
+        "predicted_member": 0,
+        "mean_loss": 1.8770122528076172
+      }
+    },
+    {
+      "seed": 138,
+      "multiplicity": 9,
+      "member": {
+        "n": 64,
+        "min_seen": 27,
+        "max_seen": 27,
+        "exposures": 1728,
+        "exact": 39,
+        "predicted_member": 58,
+        "mean_loss": 0.9130176901817322
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.366476535797119
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 3,
+        "max_seen": 3,
+        "exposures": 1344,
+        "exact": 2,
+        "predicted_member": 6,
+        "mean_loss": 2.093811511993408
+      }
+    },
+    {
+      "seed": 139,
+      "multiplicity": 1,
+      "member": {
+        "n": 64,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 384,
+        "exact": 1,
+        "predicted_member": 0,
+        "mean_loss": 1.903511881828308
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.0914723873138428
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 6,
+        "max_seen": 6,
+        "exposures": 2688,
+        "exact": 10,
+        "predicted_member": 2,
+        "mean_loss": 1.8868035078048706
+      }
+    },
+    {
+      "seed": 139,
+      "multiplicity": 9,
+      "member": {
+        "n": 64,
+        "min_seen": 27,
+        "max_seen": 27,
+        "exposures": 1728,
+        "exact": 30,
+        "predicted_member": 54,
+        "mean_loss": 1.1085796356201172
+      },
+      "holdout": {
+        "n": 64,
+        "min_seen": 0,
+        "max_seen": 0,
+        "exposures": 0,
+        "exact": 0,
+        "predicted_member": 0,
+        "mean_loss": 2.1952574253082275
+      },
+      "background": {
+        "n": 448,
+        "min_seen": 3,
+        "max_seen": 3,
+        "exposures": 1344,
+        "exact": 2,
+        "predicted_member": 4,
+        "mean_loss": 2.0823826789855957
+      }
+    }
+  ]
+}
