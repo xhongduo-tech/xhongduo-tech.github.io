@@ -85,17 +85,23 @@
     m.append(result);
     update();
   }
+  // 与 1.1 的计分表和注意力实验共用同一组输入，顺序为图解、练习。
+  const examples = [[1, 0], [1, 1], [0, 1], [2, 1]];
   W.books = m => sliders(m, [['每张图', 0, 4, 1, 1], ['每道题', 0, 4, 1, 1]], (a, b) => {
-    const rows = [[1, 0], [1, 1], [0, 1], [2, 1]];
-    const best = Math.max(...rows.map(([x, y]) => a*x + b*y));
-    return h('table', {}, h('thead', {}, h('tr', {}, ['书', '图解', '练习', '总分'].map(t => h('th', {}, t)))),
-      h('tbody', {}, rows.map(([x, y], i) => {
-        const score = a*x + b*y;
-        return h('tr', {}, h('td', {}, 'ABCD'[i]), h('td', {}, a + ' × ' + x), h('td', {}, b + ' × ' + y),
-          h('td', {}, score === best ? h('strong', {}, score + ' ★') : score));
-      })));
+    const length = Math.hypot(a, b);
+    const scores = examples.map(([x, y]) => a*x + b*y);
+    const cosine = examples.map(([x, y], i) => length ? scores[i] / (length * Math.hypot(x, y)) : null);
+    function cell(values, i, digits) {
+      const value = values[i];
+      if (value == null) return h('td', {}, '未定义');
+      const label = fmt(value, digits);
+      return h('td', {}, value === Math.max(...values) ? h('strong', {}, label + ' ★') : label);
+    }
+    return h('table', {}, h('thead', {}, h('tr', {}, ['书', '两项贡献', '点积', '余弦'].map(t => h('th', {}, t)))),
+      h('tbody', {}, examples.map(([x, y], i) => h('tr', {},
+        h('td', {}, 'ABCD'[i]), h('td', {}, (a*x) + ' + ' + (b*y)), cell(scores, i, 0), cell(cosine, i, 3)))));
   });
-  W.penalty = m => sliders(m, [['选 A (%)', 1, 99, 1, 80], ['系数 β', 0, 3, 0.1, 1]], (percent, beta) => {
+  W.penalty = m => sliders(m, [['生成 A (%)', 1, 99, 1, 80], ['系数 β', 0, 3, 0.1, 1]], (percent, beta) => {
     const p = percent / 100;
     const kl = p * Math.log(2*p) + (1-p) * Math.log(2*(1-p));
     return h('div', { class: 'lab-stats' }, ['平均奖励', 'KL', '扣分后目标'].map((label, i) =>
@@ -103,18 +109,21 @@
   });
 
   W.attention = m => {
-    const x = [[1, 0], [1, 1], [0, 1], [2, 1]];
+    const x = examples;
     const pos = h('select', {}, x.map((_, i) => h('option', { value: i }, i)));
     pos.value = '1';
     const causal = h('input', { type: 'checkbox', checked: '' });
     const scale = h('input', { type: 'checkbox', checked: '' });
+    const scores = h('div', { class: 'raw-scores' });
     const bars = x.map(() => h('meter', { min: 0, max: 1 }));
     const labels = x.map(() => h('span'));
     const out = h('output', { 'aria-live': 'polite' });
     const render = () => {
       const i = +pos.value, q = x[i];
-      const z = x.map(([a,b], j) => causal.checked && j > i ? -Infinity :
-        (a*q[0] + b*q[1]) / (scale.checked ? Math.SQRT2 : 1));
+      const raw = x.map(([a, b]) => a*q[0] + b*q[1]);
+      scores.textContent = '原始点积  (' + raw.join(', ') + ')';
+      const z = raw.map((score, j) => causal.checked && j > i ? -Infinity :
+        score / (scale.checked ? Math.SQRT2 : 1));
       const e = z.map(v => Math.exp(v - Math.max(...z)));
       const sum = e.reduce((a,b) => a+b);
       const y = [0, 0];
@@ -128,7 +137,7 @@
     };
     m.classList.add('lab-demo');
     m.append(h('div', { class: 'switches' }, h('label', {}, '查询位置 ', pos),
-      h('label', {}, causal, ' 因果掩码'), h('label', {}, scale, ' 缩放')),
+      h('label', {}, causal, ' 因果掩码'), h('label', {}, scale, ' 缩放')), scores,
       ...bars.map((bar,j) => h('label', { class:'weight' }, '键 '+j, bar, labels[j])), out);
     m.addEventListener('change', render);
     render();

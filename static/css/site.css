@@ -416,3 +416,11 @@ a:hover .arrow { transform: translateX(3px); }
   .figure-view .fig svg .st { animation: none; opacity: 1; }
 }
 @media print { .figure-expand { display: none; } }
+
+@media screen {
+  .prose .fig[data-widget=books] table { width: 100%; min-width: 0; }
+  .prose .fig[data-widget=books] :is(td,th) {
+    padding-inline: .2em; text-align: center; white-space: nowrap; font-size: .91em;
+  }
+  .lab-demo .raw-scores { font-variant-numeric: tabular-nums; margin: .65em 0; }
+}
