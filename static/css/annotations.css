@@ -1,0 +1,66 @@
+.chapter-page .route-desc {
+  margin: .25rem 0 .55rem 3.4rem; color: var(--ink-dim);
+  font: .94rem/1.75 var(--reading-ui, var(--sans)); text-wrap: pretty;
+}
+.chapter-page .sec-toc > li + li { margin-top: .75rem; }
+.sec-page .read-before {
+  color: var(--ink-dim); margin: 1.2rem auto .5rem; padding: .85rem 0;
+  border-block: 1px solid var(--ink-line); text-align: left;
+  font: .93rem/1.75 var(--reading-ui, var(--sans));
+}
+.read-before b, .fn-title, .margin-note b, .note-dialog b {
+  margin-right: .85em; font: 600 .86em/1.7 var(--reading-ui, var(--sans)); letter-spacing: .08em;
+  color: var(--acc); white-space: nowrap;
+}
+.notes sup:has(.footnote-ref) { line-height: 0; vertical-align: .4em; scroll-margin-top: 32vh; }
+.notes a.footnote-ref, .notes a.footnote-backref {
+  display: inline-block; color: var(--acc); text-decoration: none; font: 600 .8rem/1.55 var(--sans);
+  min-width: 1.55em; text-align: center; border-radius: .35em; margin-inline: .15em;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.notes a.footnote-backref { font-size: .95em; }
+.notes a.footnote-ref:hover, .notes a.footnote-backref:hover, .notes :target > a.footnote-ref {
+  color: var(--paper); background: var(--acc);
+}
+.notes .footnote, .notes .source-notes {
+  margin: 2.2rem 0 1.25rem; border-top: 1px solid var(--ink-line); padding-top: 1rem;
+  font-size: .95rem; line-height: 1.8; color: var(--ink-dim); overflow-wrap: anywhere;
+}
+.sec-page .notes .footnote ol { margin: .35rem 0 0; padding-left: 1.5em; }
+.sec-page .notes .footnote p, .margin-note p, .note-dialog p { margin: .4em 0; }
+.notes .footnote li { scroll-margin-top: 28vh; break-inside: avoid; }
+.notes .footnote li:target { background: color-mix(in srgb, var(--acc) 8%, transparent); }
+.notes .source-notes a { display: block; margin-top: .4rem; text-decoration: none; break-inside: avoid; }
+.notes .source-notes a:hover { text-decoration: underline; }
+.margin-note {
+  font: .9rem/1.8 var(--reading-font, var(--serif)); color: var(--fg); padding: .75rem .2rem .65rem;
+  border-block: 1px solid var(--line); margin-bottom: 1.25rem; overflow-wrap: anywhere;
+}
+.rail .margin-note a { display: inline; padding: 0; color: var(--acc); border: none; }
+.note-dialog {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--ink-line); border-radius: .85rem;
+  box-shadow: 0 14px 55px #0003; padding: 1rem 1.4rem 1.4rem; margin: auto;
+  width: min(27rem, 92vw); max-height: 75vh; overscroll-behavior: contain;
+  font: 1.075rem/1.9 var(--reading-font, var(--serif)); overflow-wrap: anywhere;
+}
+.note-dialog::backdrop { background: rgba(18,16,12,.32); }
+.note-dialog header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+.note-dialog button { background: none; color: var(--ink); border: 0; font: .88rem var(--sans); padding: .8rem .35rem; cursor: pointer; }
+@media (max-width: 600px) {
+  .chapter-page .route-desc { margin-left: 0; }
+  .note-dialog { margin-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+@media print {
+  .note-dialog { display: none; }
+  .notes .footnote, .notes .source-notes, .sec-page .read-before, .chapter-page .route-desc {
+    font-size: 9.5pt; line-height: 1.55; margin-block: 6pt; padding-block: 4pt; color: #373530;
+  }
+  .fn-title, .sec-row { break-after: avoid; }
+  .notes .footnote, .chapter-page .sec-toc > li { break-inside: avoid; }
+}
+@media screen {
+  .notes a.footnote-ref { position: relative; }
+  .notes a.footnote-ref::after { content: ''; position: absolute; inset: -.35rem -.18rem; }
+  .notes .footnote:has(li:target) { scroll-margin-top: 4.5rem; }
+  .rd-flow .footnote li, .rd-flow .source-notes a { break-inside: avoid; }
+}

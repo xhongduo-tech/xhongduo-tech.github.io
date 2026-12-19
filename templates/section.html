@@ -19,12 +19,19 @@
       <header class="ch-open book-open">
         <div class="ch-label">第 {{ sec.label }} 节{% if not note %}<span class="stamp todo">待撰写</span>{% endif %}</div>
         <h1>{{ sec.title }}</h1>
+        {% if note %}<p class="read-before"><b>读前准备</b>{{ note.prereq|safe }}</p>{% endif %}
         {% if not note %}<ul class="facts"><li>{{ sec.points|length }} 个知识点</li></ul>{% endif %}
       </header>
 
       {% if note %}
       <section class="notes prose" id="notes">
         {{ note.html|safe }}
+        {% if note.guides %}
+        <section class="source-notes" aria-label="文中论文精读">
+          <div class="fn-title">文中论文精读</div>
+          {% for g in note.guides %}<a href="{{ base }}/article/{{ g.slug }}/"><strong>{{ g.name }}</strong> · {{ g.question }}</a>{% endfor %}
+        </section>
+        {% endif %}
         {% if note.meta.get('ran') %}<footer class="edition-note">本节代码验证环境　{{ note.meta.ran }}</footer>{% endif %}
       </section>
       {% else %}

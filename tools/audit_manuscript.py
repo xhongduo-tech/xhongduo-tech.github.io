@@ -20,7 +20,8 @@ def audit():
     for ch in chapters:
         if not all((ch.verified, ch.lab, ch.goal, ch.src)):
             errors.append(f"{ch.id} 缺少核对日期、实验、目标或来源")
-    count = answers = 0
+    count = answers = notes = 0
+    note_sources = {}
     for i, sec in enumerate(sections):
         p = book / sec.chapter.slug / f"{sec.index}.md"
         if not p.exists():
@@ -40,6 +41,18 @@ def audit():
             if not meta.get("ran") or not output or output["lang"] != "output" or body[block.end():output.start()].strip():
                 errors.append(f"{sec.label} 示例缺少环境或紧随的输出")
         article = BLOCK.sub("", body)
+        definitions = re.findall(r"^\[\^([\w-]+)\]:[ \t]*(.*)$", article, re.M)
+        refs = re.findall(r"\[\^([\w-]+)\](?!:)", article)
+        if not definitions or len(definitions) != len(dict(definitions)) or set(refs) != set(dict(definitions)):
+            errors.append(f"{sec.label} 脚注缺失、重复定义或引注不匹配")
+        for key, content in definitions:
+            notes += 1
+            text = content.strip()
+            if not text:
+                errors.append(f"{sec.label} 脚注 {key} 缺少内容")
+            if text in note_sources:
+                errors.append(f"{sec.label} 脚注 {key} 与 {note_sources[text]} 重复")
+            note_sources[text] = sec.label
         solutions = re.findall(r'<details class="ans"[^>]*>\s*<summary>[^<]+</summary>\s*(.*?)</details>', article, re.S)
         if not solutions or any(not s.strip() for s in solutions):
             errors.append(f"{sec.label} 缺少练习反馈")
@@ -48,7 +61,7 @@ def audit():
             address = f"/book/{sections[i+1].slug}/"
             if address not in article:
                 errors.append(f"{sec.label} 没有指向下一节的链接 {address}")
-    print(f"{len(chapters)} 章，{len(sections)} 节，{count} 段 Python，{answers} 组练习反馈")
+    print(f"{len(chapters)} 章，{len(sections)} 节，{count} 段 Python，{answers} 组练习反馈，{notes} 条脚注")
     if errors:
         raise SystemExit("\n".join(errors))
 

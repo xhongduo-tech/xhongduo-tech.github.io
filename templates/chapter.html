@@ -41,9 +41,10 @@
               <span class="lead-dots" aria-hidden="true"></span>
               <span class="pg">{% if sec.note %}{{ sec.note.minutes }} 分钟{% else %}大纲{% endif %}</span>
             </a>
+            {% if sec.note %}<p class="route-desc">{{ sec.note.meta.summary }}</p>{% endif %}
             <details class="sec-points">
               <summary>本节要点 · {{ sec.points|length }}</summary>
-              {% if sec.note and sec.note.meta.get('prereq') %}<p class="prereq">{{ sec.note.meta.prereq }}</p>{% endif %}
+              {% if sec.note and sec.note.meta.get('prereq') %}<p class="prereq">{{ sec.note.prereq|safe }}</p>{% endif %}
               <ol>
                 {% for p in sec.points %}<li><a href="{{ base }}/book/{{ sec.slug }}/#n{{ '%02d' % loop.index }}">{{ p.text }}</a></li>{% endfor %}
               </ol>

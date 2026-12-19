@@ -107,8 +107,10 @@
         try {
           const url = new URL(a.href, location.href);
           let p = url.pathname; if (BASE && p.startsWith(BASE)) p = p.slice(BASE.length); if (!p.endsWith('/')) p += '/';
+          if (url.origin !== location.origin) return;
           const tid = inc.get(p);
           if (tid) a.setAttribute('href', '#' + (url.hash ? tid + '-' + url.hash.slice(1) : tid));
+          else if ($('#pdf-doc').dataset.origin) a.href = new URL(url.pathname + url.search + url.hash, $('#pdf-doc').dataset.origin);
         } catch { /* ignore */ }
       });
       $$('details', art).forEach(d => { d.open = true; });

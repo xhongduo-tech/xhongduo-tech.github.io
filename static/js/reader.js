@@ -549,7 +549,7 @@
 
   /* ── 键盘 ── */
   addEventListener('keydown', e => {
-    if (!S.open || document.querySelector('.figure-view[open]')) return;
+    if (!S.open || document.querySelector('.figure-view[open], .note-dialog[open]')) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.stopImmediatePropagation(); e.preventDefault(); return; }  // 阅读器里不弹全站搜索
     if (typing || e.metaKey || e.ctrlKey || e.altKey) return;

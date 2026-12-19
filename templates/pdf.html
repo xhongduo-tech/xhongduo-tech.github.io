@@ -16,7 +16,7 @@
     <p class="muted small">选好范围后，点「打印 / 另存为 PDF」，选择 A4 纸与默认页边距。深入讲解和练习答案会自动展开。互动实验保留静态示例，回到网页可调整参数。</p>
   </section>
 
-  <div id="pdf-doc" class="pdf-doc" data-theme="light">
+  <div id="pdf-doc" data-origin="{{ site.url }}" class="pdf-doc" data-theme="light">
     <section class="pdf-cover" id="pdf-cover" hidden>
       <div class="pc-top">{{ book.edition_short }}</div>
       <div class="pc-mark"><img src="{{ base }}/static/art/mark.svg" width="56" alt=""></div>

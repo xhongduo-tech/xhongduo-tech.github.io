@@ -24,7 +24,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pygments.formatters import HtmlFormatter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from papers import load_guides, source_index
+from papers import ARXIV, EDITIONS, load_guides, source_index
 from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
 
@@ -73,6 +73,7 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
                     "footnotes", "admonition", "sane_lists", "def_list", "md_in_html"],
         extension_configs={
             "codehilite": {"css_class": "codehilite", "guess_lang": False},
+            "footnotes": {"BACKLINK_TITLE": "返回正文第 %d 处脚注", "SEPARATOR": "-"},
             "toc": {"permalink": "#", "toc_depth": "2-3"},
         },
         output_format="html5",
@@ -240,6 +241,7 @@ class Site:
             now=dt.datetime.now(dt.timezone.utc), build_year=dt.date.today().year,
         )
         self.guides = load_guides(self.chapters)
+        self.guides_by_id = {g["slug"]: g for g in self.guides}
         self.paper_sources = source_index(self.chapters, self.guides)
         self.guides_by_chapter = {ch.id: [] for ch in self.chapters}
         indexed = {item['id']: item for item in self.paper_sources}
@@ -249,6 +251,7 @@ class Site:
         self.articles = self.load_essays("articles")
         self.projects = self.load_essays("projects")
         self.sections = [s for c in self.chapters for s in c.sections]
+        self.by_label = {s.label: s for s in self.sections}
         for sec in self.sections:
             sec.note = self.load_section(sec)
         for chapter in self.chapters:
@@ -324,6 +327,16 @@ class Site:
     def labs_by_part(self) -> list[dict]:
         return [{"part": pt, "labs": [c for c in pt.chapters if c.lab]} for pt in self.parts]
 
+    def prerequisite(self, text: str) -> str:
+        """只链接已有小节，保留版本号和其他纯文本。"""
+        def link(m):
+            sec = self.by_label.get(m[0])
+            if sec is None:
+                return m[0]
+            return f'<a href="{html.escape(self.sec_url(sec))}">{m[0]} {html.escape(sec.title)}</a>'
+
+        return re.sub(r"(?<![\d.])\d+\.\d+\.\d+(?![\d.])", link, html.escape(text))
+
     def load_section(self, sec) -> dict | None:
         """content/book/<章 slug>/<小节序号>.md → 这一节的正文。每个知识点对应一个 `## NN 标题 {#nNN}`。
         这就是全书唯一的一套内容：目录、章节页都链接到这里。"""
@@ -336,6 +349,20 @@ class Site:
             return None
         html_body, toc = render_markdown(body.replace("{{base}}", self.base), figdir=path.parent / "figs")
         html_body = annotate_code(body, html_body)
+        html_body = html_body.replace('<div class="footnote">\n<hr>',
+                                      '<div class="footnote" role="doc-endnotes"><div class="fn-title">本节注释</div>')
+        html_body = re.sub(r'(<a class="footnote-ref" href="[^"]+")>(\d+)</a>',
+                           r'\1 role="doc-noteref" aria-label="阅读脚注 \2">\2</a>', html_body)
+        html_body = re.sub(r'(<a class="footnote-backref" [^>]*title=")([^"]+)"', r'\1\2" aria-label="\2"', html_body)
+        if len(re.findall(r"^\[\^[\w-]+\]:", body, re.M)) != html_body.count('<li id="fn-'):
+            raise ValueError(f"{sec.label} 脚注未完整渲染")
+        # 只从本节实际引用的来源挑选精读稿，保留原文链接。
+        related = {}
+        for url in re.findall(r'<a [^>]*href="(https?://[^"]+)"', html_body):
+            match = ARXIV.match(url)
+            key = match[1] if match else EDITIONS.get(url.rstrip("/"))
+            if key in self.guides_by_id:
+                related[key] = self.guides_by_id[key]
         marks = [t for t in toc if re.fullmatch(r"n\d\d", t["id"])]
         if [t["id"] for t in marks] != [f"n{i:02d}" for i in range(1, len(sec.points) + 1)]:
             raise ValueError(f"{sec.label} 正文知识点锚点必须按顺序与大纲的 {len(sec.points)} 个知识点对应")
@@ -344,6 +371,7 @@ class Site:
         main.feed(html_body)
         minutes = reading_minutes(" ".join(main.chunks))
         return {"html": html_body, "toc": toc, "meta": meta, "words": count_words(body),
+                "guides": list(related.values()), "prereq": self.prerequisite(meta.get("prereq", "")),
                 "minutes": minutes, "text": re.sub(r"\s+", " ", body)[:4000]}
 
     def sec_url(self, sec) -> str:
