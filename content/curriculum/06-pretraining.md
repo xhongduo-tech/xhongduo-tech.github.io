@@ -60,9 +60,11 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - Z-loss 与辅助损失
 
 ## 6.3 预训练数据 {pace=12}
-> goal: 理解「数据即模型」：知道数据来自哪里、怎么清洗、怎么配比、怎么评估质量。
-> lab: 从 Common Crawl 的一个 WARC 分片出发，实现抽取—语言识别—质量过滤—去重的最小流水线，并统计各阶段留存率。
-### 数据来源
+> goal: 追溯一份网页资料的来源，定位清洗中丢失的条件，区分重复、勘误和测验污染，再按任务分配训练量。
+> lab: 读取一个 Common Crawl 分片开头的 1 MiB，核算五步留存率，再在离线卡片上验证去重和配比。
+> verified: 2026-12-19
+> src: [Common Crawl 的归档](https://commoncrawl.org/get-started) · [2026 年 12 月批次](https://blog.commoncrawl.org/blog/december-2026-crawl-archive-now-available) · [The Stack](https://arxiv.org/abs/2211.15533) · [OpenWebMath](https://arxiv.org/abs/2310.06786) · [mC4](https://arxiv.org/abs/2010.11934) · [CC-100](https://data.statmt.org/cc-100/) · [ROOTS](https://arxiv.org/abs/2303.03915) · [Phi-1 的工作](https://arxiv.org/abs/2306.11644) · [LAION-5B](https://arxiv.org/abs/2210.08402) · [DataComp](https://arxiv.org/abs/2304.14108) · [The Pile](https://arxiv.org/abs/2101.00027) · [Dolma](https://arxiv.org/abs/2402.00159) · [RefinedWeb](https://arxiv.org/abs/2306.01116) · [FineWeb-Edu 的原始实验](https://arxiv.org/abs/2406.17557) · [RedPajama](https://arxiv.org/abs/2411.12372) · [DCLM](https://arxiv.org/abs/2406.11794) · [悟道语料的论文](https://doi.org/10.1016/j.aiopen.2021.06.001) · [SkyPile-150B](https://huggingface.co/datasets/Skywork/SkyPile-150B) · [MAP-CC](https://huggingface.co/datasets/m-a-p/MAP-CC) · [robots.txt 协议](https://www.rfc-editor.org/rfc/rfc9309.html) · [归档服务条款](https://commoncrawl.org/terms-of-use) · [Trafilatura](https://trafilatura.readthedocs.io/en/latest/) · [jusText](https://github.com/miso-belica/jusText) · [fastText 的语言识别模型](https://fasttext.cc/docs/en/language-identification.html) · [T5 的原始英文 C4](https://arxiv.org/abs/1910.10683) · [Gopher 的 MassiveText](https://arxiv.org/abs/2112.11446) · [DataTrove](https://github.com/huggingface/datatrove) · [Spark](https://spark.apache.org/docs/latest/sql-programming-guide.html) · [Ray Data](https://docs.ray.io/en/latest/data/data.html) · [Lee 等人的去重实验](https://arxiv.org/abs/2107.06499) · [近期关于评测污染的研究](https://arxiv.org/abs/2609.02899) · [有关记忆的研究](https://arxiv.org/abs/2202.07646) · [数据受限训练的实验](https://arxiv.org/abs/2305.16264) · [多轮预训练](https://arxiv.org/abs/2610.05591) · [DoReMi](https://arxiv.org/abs/2305.10429) · [RegMix](https://arxiv.org/abs/2407.01492) · [混合实验设计研究](https://arxiv.org/abs/2608.23922) · [代码配比的对照研究](https://arxiv.org/abs/2408.10914) · [Llama 3 技术报告](https://arxiv.org/abs/2407.21783) · [受限配比实验](https://arxiv.org/abs/2605.12715) · [WARC 格式](https://commoncrawl.org/blog/navigating-the-warc-file-format) · [MinHash 分组实现](https://github.com/huggingface/datatrove/blob/main/src/datatrove/pipeline/dedup/minhash.py) · [FineWeb-Edu 数据卡](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu)
+### 一张书卡从哪里来
 - 网页：Common Crawl 与 WARC / WET 格式 ~12
 - 精选语料：书籍、论文、百科、新闻
 - 代码：GitHub、Stack Exchange、The Stack
@@ -74,12 +76,12 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 公开数据集：The Pile、RedPajama、RefinedWeb、FineWeb、DCLM、Dolma ~15
 - 中文数据：悟道、SkyPile、MAP-CC 等
 - 许可与合规：版权、robots.txt、PII
-### 清洗流水线
+### 从抓取的响应里留下可用正文
 - HTML 正文抽取：trafilatura、jusText
-- URL / 域名黑名单与白名单
+- 网址与域名的允许、排除和待核实名单
 - 语言识别与语种过滤
 - 启发式质量规则：长度、符号比例、重复行、停用词比例 ~12
-- Gopher / C4 / RefinedWeb 过滤规则对比
+- Gopher、C4 和 RefinedWeb 的过滤规则
 - 模型式质量过滤：fastText 分类器、perplexity 过滤 ~15
 - 教育价值打分（FineWeb-Edu）~15
 - LLM-as-annotator 做大规模质量标注
@@ -87,16 +89,16 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - PII 脱敏：邮箱、电话、证件号
 - 去除模板与样板文本
 - 数据管线工具：datatrove、Spark、Ray
-### 去重与污染
+### 副本、勘误和测验泄漏怎样分辨
 - 精确去重：哈希
 - 近似去重：MinHash + LSH ~20
 - 子串级去重：后缀数组
 - 段落级、文档级、跨数据集去重
 - 去重对记忆与性能的影响 ~12
 - 评测集污染检测：n-gram 重叠
-- 训练数据抽取攻击与记忆（预览）
+- 训练数据抽取风险与逐字记忆的内部验收
 - 多 epoch 重复数据的收益与风险 ~12
-### 配比与课程
+### 最后一千次练习该读什么
 - 数据混合比例（data mixture）的影响 ~15
 - 域权重搜索：DoReMi、RegMix ~15
 - 代码比例对推理能力的影响
@@ -104,15 +106,17 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - 退火阶段（annealing）：末期注入高质量数据 ~15
 - 课程学习：由易到难 vs 随机
 - 数据量与质量的权衡：Token 预算
-- 数据受限条件下的 scaling（数据墙）~12
-- 数据分词后统计：总 token 数、域分布
+- 数据受限时如何比较重复与补充材料~12
+- 分词后重算 token 总量、领域占比和有效标签数
 - 数据版本管理与可追溯
 - 小规模代理实验指导大规模决策
 
 ## 6.4 Scaling Laws {pace=13}
-> goal: 会读、会拟合、会用 scaling law 做算力分配和预测。
-> lab: 在 5 个模型尺度上训练，拟合 L(N, D) 幂律曲线，并预测一个更大模型的 loss 再验证。
-### 基本定律
+> goal: 给定预算，在模型大小和阅读量之间做选择，算进服务费后重新比较，并用留出的尺度检查外推误差。
+> lab: 训练五档分组概率模型，每档试六种数据量，拟合 L(N, D) 并验收第六档。
+> verified: 2026-12-19
+> src: [Kaplan 等人 2020 年的研究](https://arxiv.org/abs/2001.08361) · [Chinchilla](https://arxiv.org/abs/2203.15556) · [考虑服务成本的研究](https://arxiv.org/abs/2401.00448) · [Llama 3 8B 模型卡](https://huggingface.co/meta-llama/Meta-Llama-3-8B) · [技术报告](https://arxiv.org/abs/2407.21783) · [多轮实验](https://arxiv.org/abs/2610.05591) · [2026 年的一项 MoE 研究](https://aclanthology.org/2026.emnlp-main.1227/) · [稀疏比例与调参](https://arxiv.org/abs/2609.08690) · [精度相关的规模研究](https://arxiv.org/abs/2411.04330) · [关于学习率退火的拟合](https://arxiv.org/abs/2408.11029) · [复查 Kaplan 与 Chinchilla 差异的研究](https://arxiv.org/abs/2406.19146) · [迁移学习](https://arxiv.org/abs/2102.01293) · [测试时计算研究](https://arxiv.org/abs/2408.03314) · [DeepSeek-R1](https://arxiv.org/abs/2501.12948) · [最大更新参数化（μP）](https://arxiv.org/abs/2203.03466) · [μP 官方实现](https://github.com/microsoft/mup) · [模型阶梯实验](https://arxiv.org/abs/2412.04403) · [临界批量的研究](https://arxiv.org/abs/1812.06162)
+### 两份训练报价，哪一份更合算
 - Kaplan 2020：loss 与 N、D、C 的幂律 ~15
 - 幂律的含义：对数坐标下的直线
 - 不可约损失与可约损失
@@ -121,25 +125,25 @@ subtitle: 大模型的「内功」从哪来 —— 数据工程、训练配方�
 - Hoffmann 的三种拟合方法 ~15
 - 参数化形式 L = E + A/N^α + B/D^β
 - 计算预算 C ≈ 6ND 下的最优分配
-### 超越 Chinchilla
-- 为何实际模型远超 20 tokens/param：推理成本考量 ~15
+### 加上服务费用，原来的选择还成立吗
+- 何时值得超过每参数 20 个 token：把推理成本计入预算 ~15
 - 过训练（overtraining）与推理最优
-- LLaMA-3 的 15T token 训练 8B 模型
+- 初代 Llama 3 8B 的 15T+ 训练量
 - 数据重复下的 scaling
 - 下游任务 scaling 与「涌现」
 - 架构对 scaling 的影响：MoE、稀疏
-- 精度与 scaling：低精度训练的 laws
+- 精度、存储和训练损失的规模关系
 - 学习率调度对 scaling 拟合的影响
 - 迁移与微调的 scaling
 - RL / 推理时计算的 scaling（预览）~15
-### 实操
+### 拿五档模型预测第六档
 - 设计缩放实验网格
 - IsoFLOP 曲线
 - 拟合方法与不确定度估计
 - 小模型预测大模型：可靠性边界
-- 用 μP 迁移超参到大模型 ~15
+- 用 μP 检验不同宽度间的超参数迁移 ~15
 - 预测下游指标：loss → 任务准确率 ~12
-- 批量大小与临界批量的 scaling
+- 批量、更新步数与临界批量
 - 失败案例：外推失效、数据质量突变
 
 ## 6.5 训练配方与超参数 {pace=12}

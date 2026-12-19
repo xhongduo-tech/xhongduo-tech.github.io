@@ -143,6 +143,27 @@ def parse_sources(raw: str) -> list[dict]:
     return items
 
 
+def group_sources(chapter) -> list[dict]:
+    """长书目按正文首次引用的小节归类，保留尚未内联引用的全章资料。"""
+    if len(chapter.sources) <= 12:
+        return []
+    first = {}
+    for section in chapter.sections:
+        if section.note:
+            for href in re.findall(r'<a\b[^>]*\bhref="([^"]+)"', section.note["html"]):
+                first.setdefault(html.unescape(href), section.label)
+    sources = {}
+    for item in chapter.sources:
+        sources.setdefault(first.get(item.get("url")), []).append(item)
+    if len(sources) <= 1:
+        return []
+    groups = [dict(title=f"{s.label} {s.title}", entries=sources[s.label])
+              for s in chapter.sections if s.label in sources]
+    if None in sources:
+        groups.append(dict(title="全章补充资料", entries=sources[None]))
+    return groups
+
+
 FENCE_LANG_RE = re.compile(r"^```[ \t]*([\w+#.-]*)", re.M)
 
 
@@ -222,6 +243,8 @@ class Site:
         self.sections = [s for c in self.chapters for s in c.sections]
         for sec in self.sections:
             sec.note = self.load_section(sec)
+        for chapter in self.chapters:
+            chapter.source_groups = group_sources(chapter)
 
     # ---- helpers
     def assign_volumes(self) -> None:

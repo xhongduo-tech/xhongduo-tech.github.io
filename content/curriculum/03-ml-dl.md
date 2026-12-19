@@ -79,9 +79,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 异常检测：Isolation Forest 等
 
 ## 3.3 评估指标与实验方法 {pace=9}
-> goal: 为不同任务选对指标，并避免常见的评估陷阱。
-> lab: 为一个类别不平衡的二分类数据集画出 PR / ROC 曲线并解释为何 accuracy 会骗人。
-### 分类与回归指标
+> goal: 选出一份能交给辅导员的名单，说明排序、概率和实际接待人数如何改变判断。
+> lab: 从十张试读单逐点画出 PR 与 ROC，解释准确率的盲点。再重复五次配对实验，报告差值和波动。
+> verified: 2026-12-19
+> src: [scikit-learn 分类与回归指标](https://scikit-learn.org/stable/modules/model_evaluation.html) · [平均精确率](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) · [NDCG](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.ndcg_score.html) · [概率校准](https://scikit-learn.org/stable/modules/calibration.html) · [置信度与 ECE](https://arxiv.org/abs/1706.04599) · [基准方差](https://arxiv.org/abs/2103.03098) · [等效检验与重复次数](https://arxiv.org/abs/2610.23700) · [PyTorch 复现说明](https://docs.pytorch.org/docs/2.16/notes/randomness.html)
+### 同样错三十四张，分类、回归和排序怎么评
 - 混淆矩阵：TP / FP / FN / TN
 - 准确率、精确率、召回率与 F1
 - Macro / Micro / Weighted 平均
@@ -90,7 +92,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 校准：Brier 分数、ECE、可靠性图
 - 回归指标：MSE、MAE、R²、MAPE
 - Top-k 准确率与排序指标：MRR、NDCG
-### 实验设计
+### 配对实验与错误分析
 - 消融实验（ablation）的设计原则
 - 随机种子与方差：报告均值 ± 标准差
 - 对照实验与单变量原则
@@ -100,9 +102,11 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 可复现性清单
 
 ## 3.4 神经网络基础 {pace=11}
-> goal: 理解一个神经网络从输入到输出的每一步，并能手写前向传播。
-> lab: 仅用 NumPy 实现并训练一个带 ReLU 的 3 层 MLP，完成手写前向与反向。
-### 神经元与网络
+> goal: 先用九个参数解决四次选书，再查明相同的网络为何会在不同起点走向不同结果。
+> lab: 仅用 NumPy 手写三层 ReLU 网络的前向与反向，检查梯度，对照两种初始化各训练 500 步。
+> verified: 2026-12-19
+> src: [万能逼近](https://doi.org/10.1016/S0893-6080%2805%2980131-5) · [SELU](https://arxiv.org/abs/1706.02515) · [GELU](https://arxiv.org/abs/1606.08415) · [GELU 实现](https://docs.pytorch.org/docs/2.16/generated/torch.nn.GELU.html) · [Swish](https://arxiv.org/abs/1710.05941) · [Mish](https://arxiv.org/abs/1908.08681) · [GLU 变体](https://arxiv.org/abs/2002.05202) · [交叉熵](https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html) · [三元组](https://arxiv.org/abs/1503.03832) · [Focal Loss](https://arxiv.org/abs/1708.02002) · [CTC](https://distill.pub/2017/ctc/) · [Glorot 初始化](https://proceedings.mlr.press/v9/glorot10a.html) · [He 初始化](https://arxiv.org/abs/1502.01852) · [PyTorch 初始化](https://docs.pytorch.org/docs/2.16/nn.init.html) · [残差与 Fixup](https://arxiv.org/abs/1901.09321) · [共享嵌入](https://arxiv.org/abs/1608.05859) · [正交初始化](https://arxiv.org/abs/1312.6120) · [μP](https://arxiv.org/abs/2203.03466) · [宽度和深度共同缩放](https://arxiv.org/abs/2603.00541)
+### 用九个参数搭一个选书网络
 - 生物神经元与人工神经元的类比与差异
 - 加权求和 + 非线性激活
 - 多层感知机（MLP）结构
@@ -110,7 +114,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - 深度的意义：表达能力与层级特征
 - 参数量与 FLOPs 的计算
 - 宽度 vs 深度的取舍
-### 激活函数
+### 激活函数怎样传递分数
 - Sigmoid 与饱和问题
 - Tanh
 - ReLU 及死亡 ReLU
@@ -121,7 +125,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - GLU 家族：GeGLU、SwiGLU、ReGLU（预览）
 - Softmax 及其温度
 - 激活函数的梯度特性对比
-### 损失函数
+### 从损失函数读出更新方向
 - 均方误差与平均绝对误差
 - Huber 损失
 - 二元交叉熵
@@ -132,7 +136,7 @@ subtitle: 从线性回归到 CNN / RNN / 生成模型 / 强化学习 —— 大�
 - Focal loss
 - CTC 损失（了解）
 - 损失函数与概率模型的对应关系
-### 初始化
+### 初始化与三层网络的完整训练
 - 为什么不能全零初始化
 - Xavier / Glorot 初始化的推导 ~15
 - He / Kaiming 初始化的推导 ~15

@@ -145,9 +145,11 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 高阶导数与 Hessian–向量积
 
 ## 1.3 概率论 {pace=11}
-> goal: 把语言模型的所有公式都当作概率分布来读，并熟练使用链式法则与贝叶斯公式。
-> lab: 用蒙特卡洛模拟验证大数定律与中心极限定理，并估计一个高维积分。
-### 基本概念
+> goal: 从一次展示区分联合概率和条件概率，能在点击记录与逐词生成中应用链式法则，说明改变采样和展示策略会怎样改变观测结果。
+> lab: 对一百张展示单做放回抽样，模拟大数定律与中心极限定理，估计十二维积分并降低方差，再比较两种排序规则的长期点击率。
+> verified: 2026-12-19
+> src: [概率、统计与随机过程](https://www.probabilitycourse.com/) · [贝叶斯公式](https://www.probabilitycourse.com/chapter1/1_4_3_bayes_rule.php) · [条件独立](https://www.probabilitycourse.com/chapter1/1_4_4_conditional_independence.php) · [Gumbel-max 综述](https://arxiv.org/abs/2110.01515) · [Hoeffding 界](https://cs229.stanford.edu/notes_archive/cs229-notes-all/hoeffding.pdf) · [随机变量收敛](https://www.probabilitycourse.com/chapter7/7_2_0_convergence_of_random_variables.php) · [NumPy 随机数](https://numpy.org/doc/stable/reference/random/generator.html) · [重参数化](https://arxiv.org/abs/1312.6114) · [Gumbel-Softmax](https://arxiv.org/abs/1611.01144) · [核采样](https://arxiv.org/abs/1904.09751) · [Sobol 序列](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.qmc.Sobol.html) · [马尔可夫链](https://www.probabilitycourse.com/chapter11/11_2_6_stationary_and_limiting_distributions.php) · [高斯过程回归](https://gaussianprocess.org/gpml/chapters/RW2.pdf)
+### 条件概率，同一叠展示单为什么有三个分母
 - 样本空间、事件、概率公理
 - 条件概率与乘法公式
 - 全概率公式
@@ -156,7 +158,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 排列组合与二项系数
 - 概率链式法则：p(x1..xn) = ∏ p(xi | x<i) ~15
 - 联合分布、边缘分布与条件分布
-### 随机变量与分布
+### 随机变量与分布，数次数还是等时间
 - 离散与连续随机变量
 - 概率质量函数 PMF、概率密度函数 PDF、累积分布函数 CDF
 - 伯努利分布与二项分布
@@ -173,7 +175,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 混合分布与高斯混合模型（GMM）
 - 指数族分布的统一形式 ~20
 - Gumbel 分布与 Gumbel-max 技巧
-### 期望、方差与矩
+### 期望、方差与矩，平均相同为何更容易落空
 - 期望的定义与线性性
 - 方差、标准差与协方差
 - 相关系数
@@ -183,7 +185,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 条件期望
 - Jensen 不等式 ~15
 - 期望的无意识统计学家法则（LOTUS）
-### 极限定理与不等式
+### 极限定理与不等式，点击率降了六个百分点
 - Markov 不等式与 Chebyshev 不等式
 - Chernoff / Hoeffding 界
 - 大数定律（弱 / 强）
@@ -192,7 +194,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 集中不等式与高维概率直觉
 - 高维球体与「测度集中」现象 ~15
 - 联合界（union bound）
-### 采样与蒙特卡洛
+### 采样与蒙特卡洛，用一万次抽样算十二维积分
 - 伪随机数生成
 - 逆变换采样
 - 拒绝采样
@@ -205,7 +207,7 @@ subtitle: 线代、微积分、概率统计、信息论、优化 —— 只学�
 - 从类别分布采样：温度、top-k、top-p 的概率解释 ~15
 - 低方差估计器与控制变量
 - 分层采样与准蒙特卡洛
-### 随机过程
+### 随机过程，让书架记住上一次点击
 - 马尔可夫性质与马尔可夫链
 - 转移矩阵与 n 步转移
 - 平稳分布与遍历性

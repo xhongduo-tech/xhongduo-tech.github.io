@@ -108,29 +108,31 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 量化选型决策表
 
 ## 9.4 推理引擎 {pace=12}
-> goal: 熟悉 vLLM / SGLang / TensorRT-LLM / llama.cpp 的架构与特点，能够选型与调优。
-> lab: 用 vLLM 与 SGLang 部署同一模型，对同一负载做压测并比较吞吐、TTFT、P99 延迟。
-### 核心机制
+> goal: 亲手给长短请求排班，从一条请求经过的程序区分调度、执行与路由，再根据时间线定位等待。
+> verified: 2026-12-19
+> src: [Orca](https://www.usenix.org/conference/osdi22/presentation/yu) · [vLLM V1 调优说明](https://docs.vllm.ai/en/stable/configuration/optimization/) · [Sarathi-Serve](https://arxiv.org/abs/2403.02310) · [vLLM 的 CUDA Graph 设计](https://docs.vllm.ai/en/stable/design/cuda_graphs/) · [vLLM 的批量 logits 处理设计](https://docs.vllm.ai/en/v0.19.0/design/logits_processors/) · [vLLM 参数参考](https://docs.vllm.ai/en/stable/configuration/engine_args/) · [vLLM V1 架构说明](https://docs.vllm.ai/en/stable/design/arch_overview/) · [前缀缓存设计文档](https://docs.vllm.ai/en/stable/design/prefix_caching/) · [SGLang 原论文](https://arxiv.org/abs/2312.07104) · [普通对话接口](https://docs.sglang.io/docs/basic_usage/openai_api_completions) · [TensorRT-LLM 后端迁移指南](https://nvidia.github.io/TensorRT-LLM/latest/legacy/tensorrt-backend-removal.html) · [快速入门](https://nvidia.github.io/TensorRT-LLM/quick-start-guide.html) · [早期文档中的 in-flight batching](https://nvidia.github.io/TensorRT-LLM/1.2.0rc4/features/paged-attention-ifb-scheduler.html) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [Ollama 的导入说明](https://docs.ollama.com/import) · [LMDeploy](https://github.com/InternLM/lmdeploy) · [MLC LLM](https://llm.mlc.ai/docs/) · [ONNX Runtime GenAI](https://onnxruntime.ai/docs/genai/) · [TGI 主仓库](https://github.com/huggingface/text-generation-inference) · [DeepSpeed-MII](https://github.com/deepspeedai/DeepSpeed-MII) · [DeepSpeed-FastGen 论文](https://arxiv.org/abs/2401.08671) · [Dynamo](https://github.com/ai-dynamo/dynamo) · [llm-d](https://github.com/llm-d/llm-d) · [AIBrix](https://github.com/vllm-project/aibrix) · [SGLang 的参数说明](https://docs.sglang.io/docs/advanced_features/server_arguments) · [服务指标](https://docs.vllm.ai/en/stable/usage/metrics/) · [vLLM 的性能剖析指南](https://docs.vllm.ai/en/stable/contributing/profiling/) · [vLLM 的 LoRA 文档](https://docs.vllm.ai/en/stable/features/lora/) · [vLLM 接口说明](https://docs.vllm.ai/en/stable/serving/online_serving/openai_compatible_server/) · [压测客户端](https://docs.vllm.ai/en/stable/cli/bench/serve/)
+> lab: 重排两份书单，分别改变人数和每轮 token 预算。具备 GPU 时再用 vLLM 与 SGLang 重放同一负载，对比 TTFT、后续间隔的 P99 和达标吞吐。
+### 八格纸条，怎样分给三个请求
 - Continuous Batching（迭代级调度）~20
-- 为何连续批处理比静态批处理吞吐高数倍
+- 比较静态批次与逐轮补位的吞吐，找出不再提速的条件
 - 调度器：等待队列、运行队列、抢占与换出 ~15
 - 分块预填充（Chunked Prefill）~15
 - 混合 prefill 与 decode 的批
 - CUDA Graph 在 decode 中的使用 ~12
 - 采样模块与 logits 处理的批量化
-- 内存预算与 gpu_memory_utilization
+- 实例显存比例与手动 KV 字节预算
 - 输出流式返回
-### 主流引擎
-- vLLM 架构：Scheduler、Worker、BlockManager、V1 引擎 ~15
+### 从一条请求看主流推理引擎的分工
+- vLLM 架构：V1 的 Engine Core、Scheduler、KV 缓存管理与 Worker ~15
 - SGLang：RadixAttention 与结构化生成的前端语言 ~15
-- TensorRT-LLM：编译式优化与 in-flight batching ~15
+- TensorRT-LLM：从旧编译引擎到 PyTorch 后端，区分 in-flight batching 与模型构建 ~15
 - llama.cpp / GGUF / Ollama：CPU 与端侧 ~12
 - LMDeploy（TurboMind）、MLC-LLM、ONNX Runtime GenAI
-- TGI（Text Generation Inference）
+- TGI 归档与旧部署迁移验收
 - DeepSpeed-MII / FastGen
 - Dynamo、llm-d、AIBrix：分布式推理编排
 - 引擎对比：特性、性能、生态、上手难度
-### 运维调优
+### 排查显存、等待与尾延迟，设计一次公平压测
 - 关键参数：max_num_seqs、max_num_batched_tokens、tensor_parallel_size
 - 显存不足的诊断与处理
 - 长上下文请求的资源规划
@@ -141,22 +143,24 @@ subtitle: KV Cache、量化、PagedAttention、投机解码、Serving 系统 —
 - 兼容 OpenAI API 的接口与扩展
 
 ## 9.5 加速解码 {pace=13}
-> goal: 理解投机解码等「用更多算力换更低延迟」的方法及其理论保证。
-> lab: 实现标准投机解码（draft + verify + 拒绝采样），并验证输出分布与目标模型严格一致，统计接受率与加速比。
-### 投机解码
+> goal: 推导标准投机采样怎样恢复目标分布，估计草稿多长才合算，再判断其他捷径各自需要重验什么。
+> verified: 2026-12-19
+> src: [标准投机采样算法](https://arxiv.org/abs/2211.17192) · [Medusa](https://arxiv.org/abs/2401.10774) · [EAGLE](https://arxiv.org/abs/2401.15077) · [EAGLE-2](https://arxiv.org/abs/2406.16858) · [EAGLE-3](https://arxiv.org/abs/2503.01840) · [vLLM 的 n-gram 示例](https://docs.vllm.ai/en/stable/features/speculative_decoding/n_gram/) · [Lookahead Decoding](https://arxiv.org/abs/2402.02057) · [Draft & Verify](https://arxiv.org/abs/2309.08168) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437) · [2026 年的一项实验](https://arxiv.org/abs/2610.00888) · [CurveK 的 2026 年预印本](https://arxiv.org/abs/2612.05252) · [vLLM 的投机解码说明](https://docs.vllm.ai/en/stable/features/speculative_decoding/) · [非自回归翻译](https://arxiv.org/abs/1711.02281) · [Mask-Predict](https://arxiv.org/abs/1904.09324) · [LLaDA](https://arxiv.org/abs/2502.09992) · [PV-Decoding 的 2026 年预印本](https://arxiv.org/abs/2610.24722) · [SGLang 论文](https://arxiv.org/abs/2312.07104) · [CALM](https://arxiv.org/abs/2207.07061) · [Deja Vu](https://proceedings.mlr.press/v202/liu23am.html) · [PowerInfer](https://arxiv.org/abs/2312.12456) · [MiniLLM](https://arxiv.org/abs/2306.08543) · [LLMLingua](https://arxiv.org/abs/2310.05736) · [LLMLingua-2](https://arxiv.org/abs/2403.12968) · [RedisVL 的缓存接口](https://redis.io/docs/latest/develop/ai/redisvl/api/cache/)
+> lab: 实现起草、验证和拒绝后的补抽，比较九种两步序列的理论概率与抽样频率，复算两种接受率、交付数量和假设时延下的速度比。
+### 投机解码，怎样保住草稿里没有的选项
 - 核心思想：小模型起草、大模型并行验证 ~20
-- 接受 / 拒绝采样保证分布无损 ~25
+- 标准接受与拒绝补抽的分布保证及边界 ~25
 - 加速比与接受率、草稿长度 γ 的关系 ~15
-- 草稿模型的选择：同系列小模型
+- 草稿模型的选择，核对词表与采样规则
 - Medusa：多头并行预测 ~15
-- EAGLE / EAGLE-2 / EAGLE-3：特征级起草 ~20
+- EAGLE 系列，特征预测、动态候选树与多层特征融合 ~20
 - 树形投机与树注意力掩码 ~15
 - Prompt Lookup / n-gram 投机（无需草稿模型）~12
 - Lookahead Decoding 与 Jacobi 迭代
 - 自投机：层跳过（Self-Speculative）
 - MTP 头用于投机解码（DeepSeek-V3）
-- 大批量场景下投机解码收益减弱 ~12
-### 其他加速
+- 大批次的预算竞争与动态草稿长度 ~12
+### 并行生成、提前结束与复用，哪些结果还要核对
 - 非自回归解码与并行生成
 - 扩散式 LLM 并行解码（预览）
 - 约束解码的加速与 jump-forward ~12

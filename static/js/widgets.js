@@ -107,12 +107,41 @@
     return h('div', { class: 'lab-stats' }, ['一阶估计', '实际损失', '两者相差'].map((label, i) =>
       h('div', {}, label, h('strong', {}, fmt([approx, loss, loss-approx][i], 4)))));
   });
+  W.baseRate = m => sliders(m, [['首位展示次数', 0, 100, 1, 40]], first => {
+    const a = 0.6 * first, b = 0.2 * (100 - first);
+    return h('div', {},
+      h('div', { class: 'lab-stats' }, ['首位点 D', '次位点 D', '总点击率'].map((label, i) =>
+        h('div', {}, label, h('strong', {}, fmt([a, b, a + b][i], 1) + (i === 2 ? '%' : ' 次'))))),
+      h('p', {}, '已知点了 D，D 在首位的概率为 ' + fmt(100*a/(a+b), 1) + '%。' +
+        (first === 25 ? '两个位置一样可能。' : '更可能排在第' + (first > 25 ? '一' : '二') + '位。')));
+  });
   W.penalty = m => sliders(m, [['生成 A (%)', 1, 99, 1, 80], ['系数 β', 0, 3, 0.1, 1]], (percent, beta) => {
     const p = percent / 100;
     const kl = p * Math.log(2*p) + (1-p) * Math.log(2*(1-p));
     return h('div', { class: 'lab-stats' }, ['平均奖励', 'KL', '扣分后目标'].map((label, i) =>
       h('div', {}, label, h('strong', {}, fmt([1+p, kl, 1+p-beta*kl][i], 3)))));
   });
+
+  W.weekly = m => {
+    const half = h('input', { type: 'checkbox' });
+    const swap = h('input', { type: 'checkbox' });
+    const chart = h('div', { class: 'weekly-chart' });
+    const out = h('output', { 'aria-live': 'polite' });
+    const render = () => {
+      const unit = half.checked ? 5 : 10;
+      const labels = swap.checked ? ['第二周', '第一周'] : ['第一周', '第二周'];
+      chart.replaceChildren(h('b', {}, 'D104 · 每格 ' + unit + ' 道'),
+        ...labels.map((label, i) => h('div', {}, label,
+          h('span', { role: 'img', 'aria-label': (4+i) + ' 格' },
+            Array.from({ length: 4+i }, () => h('i'))))));
+      out.value = '第二周比第一周' + (swap.checked ? '少' : '多') + '做了 ' + unit + ' 道。';
+    };
+    m.classList.add('lab-demo');
+    m.append(h('div', { class: 'switches' }, h('label', {}, half, ' 每格减半'),
+      h('label', {}, swap, ' 交换周次')), chart, out);
+    m.addEventListener('change', render);
+    render();
+  };
 
   W.attention = m => {
     const x = examples;

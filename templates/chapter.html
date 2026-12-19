@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% set page_kind = "chapter" %}
+{% macro references(entries) %}
+<ol>
+  {% for s in entries %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}</li>{% endfor %}
+</ol>
+{% endmacro %}
 {% block body %}
 <div class="layout" data-chapter="{{ chapter.slug }}" data-title="{{ chapter.id }} {{ chapter.title }}">
   {% include "_sidebar.html" %}
@@ -53,9 +58,16 @@
       {% if chapter.sources %}
       <section class="refs" id="refs">
         <h2>参考资料 <span class="muted">/ references</span></h2>
-        <ol>
-          {% for s in chapter.sources %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}</li>{% endfor %}
-        </ol>
+        {% if chapter.source_groups %}
+          {% for group in chapter.source_groups %}
+          <details class="ref-group">
+            <summary>{{ group.title }} <span class="muted">· {{ group.entries|length }} 项</span></summary>
+            {{ references(group.entries) }}
+          </details>
+          {% endfor %}
+        {% else %}
+          {{ references(chapter.sources) }}
+        {% endif %}
         {% if chapter.verified %}<p class="muted small">本章内容于 {{ chapter.verified }} 对照以上资料整理。部分条目为二手综述或第三方汇总，引用具体数字前请回到一手来源（论文、模型卡、官方文档）核对。</p>{% endif %}
       </section>
       {% endif %}

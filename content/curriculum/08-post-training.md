@@ -76,6 +76,7 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 
 ## 8.3 RLHF 全流程 {pace=13}
 > goal: 从同一道点积题的两种回答出发，做偏好标注，手算奖励、KL 和 PPO 更新，最后设计一次盲测。
+> verified: 2026-12-19
 > src: [InstructGPT](https://arxiv.org/abs/2203.02155) · [PPO](https://arxiv.org/abs/1707.06347) · [奖励模型过优化](https://arxiv.org/abs/2210.10760) · [DPO](https://arxiv.org/abs/2305.18290)
 > lab: 先用本章的双选例子复现三组数字，再设计等长对照和一道迁移题。进阶可在小模型上跑通 SFT、奖励模型与 PPO，对照盲评跟踪奖励、KL 和回答长度。
 ### 两份正确答案，为什么还要人来选

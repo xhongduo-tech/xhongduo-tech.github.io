@@ -75,6 +75,11 @@
 .refs h2 { font: 700 1rem var(--serif); }
 .refs ol { padding-left: 1.4rem; font-size: .9rem; margin: .4rem 0 .8rem; }
 .refs li { margin: .2rem 0; }
+.refs .ref-group { border-bottom: 1px solid var(--ink-line); }
+.refs .ref-group summary { cursor: pointer; padding: .65rem 0; font-size: .93rem; break-after: avoid; }
+.refs .ref-group summary::marker { color: var(--acc); }
+.refs .ref-group summary .muted { font: .78rem var(--mono); white-space: nowrap; }
+.refs .ref-group li { overflow-wrap: anywhere; break-inside: avoid; }
 .refs .postlist time { color: var(--ink-dim); }
 .folio { text-align: center; margin-top: 2.2rem; font: .78rem var(--serif); letter-spacing: .2em; color: var(--ink-dim); }
 
