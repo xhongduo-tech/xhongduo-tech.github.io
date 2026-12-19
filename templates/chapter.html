@@ -72,6 +72,13 @@
       </section>
       {% endif %}
 
+      {% if guides %}
+      <section class="refs paper-links" aria-label="论文精读">
+        <h2>对照原文读论文</h2><ul>
+        {% for g in guides %}<li><a href="{{ base }}/article/{{ g.slug }}/">{{ g.name }} · {{ g.question }}</a></li>{% endfor %}
+        </ul>
+      </section>
+      {% endif %}
       {% if related %}
       <section class="refs" id="related">
         <h2>延伸阅读 <span class="muted">/ article</span></h2>

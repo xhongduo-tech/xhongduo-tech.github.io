@@ -3,11 +3,47 @@
 {% block main %}
 {% set tags = {} %}
 {% for p in items %}{% for t in p.tags %}{% if tags.update({t: tags.get(t, 0) + 1}) %}{% endif %}{% endfor %}{% endfor %}
-<header class="sect-head">
-  <div class="eyebrow">Reading notes</div>
-  <h1>论文笔记</h1>
-  <p class="lead">从原文中的一个具体问题出发，推一遍公式，再用代码核对结果。</p>
+<header class="sect-head library">
+  <div class="eyebrow">Paper reading</div>
+  <h1>论文精读</h1>
+  <p class="lead">第一次读论文，可以从核心篇顺着读。点选中文批注，在原文找到对应的公式、图表和实验条件。读完一篇，合上论文做一道题。</p>
+  <nav class="study-path" aria-label="从一个问题开始">
+    {% for label,slug in [('词是怎样变成向量的','1301.3781'), ('注意力怎样计算','1706.03762'), ('人类怎样教模型回答','2203.02155'), ('如何查证回答','2005.11401')] %}
+    <a href="{{ base }}/article/{{ slug }}/">{{ label }} →</a>
+    {% endfor %}
+  </nav>
+  <div class="paper-totals"><b>{{ guides|length }}</b> 篇精读　<b>{{ guides|map(attribute='notes')|map('length')|sum }}</b> 处批注　<a href="#sources">{{ source_count }} 条来源索引 ↓</a></div>
 </header>
+<section aria-label="精读顺序">
+  <div class="guide-search">
+    <input type="search" placeholder="搜索篇名、作者、问题或编号" aria-label="搜索精读" id="guide-q">
+    <select aria-label="专题" id="track"><option value="">全部专题</option>{% for t in guides|map(attribute='track')|unique %}<option>{{ t }}</option>{% endfor %}</select>
+    <select aria-label="阅读层次" id="level"><option value="">全部层次</option><option>核心</option><option>拓展</option></select>
+  </div>
+  <p class="small muted" id="guide-count" role="status"></p>
+  <ol class="guide-list">
+    {% for g in guides %}
+    <li data-id="{{ g.slug }}v{{ g.version }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
+      <a href="{{ base }}/article/{{ g.slug }}/">
+        <span class="guide-id">{{ '%02d'|format(loop.index) }}</span>
+        <div><small>{{ g.track }}　·　{{ g.level }}　/　{{ g.year }}　{{ g.authors }}</small>
+        <h2>{{ g.name }}　{{ g.question }}</h2>
+        <span lang="en">{{ g.title }}</span></div>
+        <small data-count="{{ g.notes|length }}">{{ g.notes|length }} 处批注　→</small>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+  <p id="guide-empty" hidden>没有符合条件的精读。可在下方索引里继续查原文。</p>
+</section>
+<section id="sources">
+  <h2>论文来源索引</h2>
+  <p>收录各章资料中的 arXiv、ACL Anthology、PMLR 链接和本站精读，按来源标识合并。部分条目沿用书中的简称，同一研究的不同出版版本可能分别列出。</p>
+  <div class="guide-search"><input id="source-q" type="search" placeholder="试试 RLHF、5.2 或论文编号" aria-label="查来源"><select id="guide-status" aria-label="批注状态"><option value="">全部来源</option><option value="yes">已有精读</option><option value="no">仅原文</option></select></div>
+  <div id="source-list"></div>
+  <div class="source-nav"><button id="s-prev">上一页</button><span id="source-count" role="status"></span><button id="s-next">下一页</button></div>
+</section>
+<h2>公式与代码笔记</h2>
 <section aria-label="论文笔记列表">
   <div class="paper-filters">
     <input id="post-q" type="search" placeholder="按标题、摘要或标签筛选" autocomplete="off" aria-label="过滤论文笔记">
@@ -31,3 +67,5 @@
   <div class="kbd-hint hide-sm"><kbd>j</kbd><kbd>k</kbd> 移动 · <kbd>Enter</kbd> 打开 · <kbd>f</kbd> 过滤 · <kbd>Esc</kbd> 清除</div>
 </section>
 {% endblock %}
+
+{% block scripts %}<script src="{{ base }}/static/js/papers.js" defer></script>{% endblock %}

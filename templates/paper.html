@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% set page_kind = "paper" %}
+{% set description = guide.intro %}
+{% block body %}
+<main id="main" class="desk" data-doc="{{ guide.slug }}v{{ guide.version }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
+  <header class="desk-title">
+    <a href="{{ base }}/article/">‹ 论文精读</a>
+    <h1>{{ guide.name }} <span>· {{ guide.question }}</span></h1>
+    <a href="{{ guide.source }}" target="_blank" rel="noopener">arXiv {{ guide.slug }}v{{ guide.version }} ↗</a>
+  </header>
+  <div class="panes">
+    <section class="original" aria-label="论文原文">
+      <div class="desk-tools">
+        <button id="page-back" aria-label="上一页">‹</button>
+        <label><input type="number" id="page-num" min="1" max="{{ guide.pages }}" value="1" aria-label="原文页码"> / {{ guide.pages }}</label>
+        <button id="page-next" aria-label="下一页">›</button>
+        <select id="zoom" aria-label="缩放原文">
+          <option value="1">适宽</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option>
+        </select>
+        <button id="marks" title="关闭高亮后可选择原文文字" aria-pressed="true">高亮</button>
+        <a href="{{ guide.pdf }}" id="pdf-link" target="_blank" rel="noopener">原文 ↗</a>
+        <button id="local" title="从本机打开同一版 PDF，文件不会上传">本地 PDF</button>
+        <input type="file" accept="application/pdf" hidden id="file">
+      </div>
+      <div id="viewer" tabindex="0" aria-label="原文画布，可滚动查看">
+        <div id="paper-status" role="status">正在读取 arXiv 原文…</div>
+        <div id="sheet"></div>
+      </div>
+    </section>
+    <section class="margins" aria-label="中文批注">
+      <div class="desk-tools">
+        <button id="note-back" aria-label="上一条批注">↑</button>
+        <select id="note-num" aria-label="选择批注">
+          {% for n in guide.notes %}<option value="{{ loop.index0 }}">{{ loop.index }} / {{ loop.length }}　{{ n.heading }}</option>{% endfor %}
+        </select>
+        <button id="note-next" aria-label="下一条批注">↓</button>
+        <button id="memo-open">笔记</button>
+      </div>
+      <div class="annotation-scroll prose">
+        <header class="foreword">
+          <div>{{ guide.track }}　·　{{ guide.level }}　·　{{ guide.authors }}　{{ guide.year }}</div>
+          <strong lang="en">{{ guide.title }}</strong>
+          {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
+          <p>{{ guide.intro }}</p>
+        </header>
+        {% for n in guide.notes %}
+        <span hidden id="note-{{ loop.index }}"></span>
+        <article class="annotation" data-page="{{ n.page }}" data-box="{{ n.box|join(',') }}">
+          <button class="pin" aria-label="定位第 {{ n.page }} 页 · {{ n.heading }}"><b>{{ '%02d'|format(loop.index) }}</b> {{ n.kind }}　·　P.{{ n.page }}　{{ n.ref }}</button>
+          <h2>{{ n.heading }}</h2>
+          <p>{{ n.text }}</p>
+        </article>
+        {% endfor %}
+        <section class="afterword">
+          <b>合上论文，试着自己回答</b><p>{{ guide.quiz }}</p>
+          <details><summary>核对推理过程</summary><p>{{ guide.answer }}</p></details>
+          <hr>
+          <b>回到全书</b>
+          {% for c in related %}<a href="{{ base }}/book/{{ c.slug }}/">{{ c.id }}　{{ c.title }}</a>{% endfor %}
+          <hr>
+          {% if next_core and next_core != following %}<a href="{{ base }}/article/{{ next_core.slug }}/">下一篇核心　{{ next_core.name }} →</a>{% endif %}
+          {% if following %}<a href="{{ base }}/article/{{ following.slug }}/">下一篇　{{ following.name }} →</a>{% endif %}
+          {% if previous %}<a href="{{ base }}/article/{{ previous.slug }}/">上一篇　{{ previous.name }}</a>{% endif %}
+          <a href="{{ base }}/article/">全部论文</a>
+        </section>
+      </div>
+    </section>
+  </div>
+  <dialog id="memo">
+    <form method="dialog"><button>关闭</button></form>
+    <h2>我的笔记 · {{ guide.name }}</h2>
+    <label for="memo-body" id="memo-title"></label>
+    <textarea id="memo-body" rows="7" placeholder="写下你对这处原文的理解和疑问…"></textarea>
+    <p role="status" id="saved"></p>
+    <button id="export">导出本篇笔记</button>
+  </dialog>
+  <noscript>请启用 JavaScript 查看页内高亮，也可以打开原文，按批注页码对读。</noscript>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ base }}/static/js/paper.js"></script>{% endblock %}

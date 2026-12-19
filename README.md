@@ -15,7 +15,7 @@
 - **首页**　展示选书案例、分类精选与分卷入口。旧开篇材料在 `content/drafts/opening/`，原章、节地址自动跳到第一课。
 - **全站搜索**：`/` 或 `Ctrl/⌘+K`，客户端检索全部知识点、章节、论文笔记与项目。
 - **三个入口**：`book`（读书）、`article`（读论文）、`project`（做项目），首页 `/` 交错展示各类内容。
-- **读论文**：`/article/` 是 按日期排序的笔记列表（j/k 移动、f 过滤、标签筛选），笔记页带**论文卡片**（front matter 的 `papers`）、阅读进度、TL;DR 与相关章节反链（`chapters: ["5.10"]`）。
+- **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 按学习顺序列出核心与拓展篇。桌面左侧读原文，右侧点批注跳到对应区域。手机上下对读。个人笔记保存在浏览器，可按篇导出 JSON。下方的来源索引保留未批注的论文入口和章号。原有公式与代码笔记仍支持标签筛选与键盘导航。
 - **做项目**：`/project/` 汇总三类东西——你自己的项目记录（`content/projects/*.md`，带状态/技术栈/仓库）、书中 15.4/15.5 的毕业项目（可标记 未开始/进行中/已完成）、章末实验（可勾选）。这些状态存在本机浏览器。
 - **一套内容**：大纲里的每一小节就是书里的一篇文章，写在 `content/book/<章>/<序号>.md`；目录、章节页里的知识点都是链接，直达文章对应位置。文章支持 KaTeX 公式、内联 SVG 图（可逐步动画）、可拖动的小实验、公式分步高亮、可折叠的「深入」块，代码由 `tools/verify_notes.py` 实跑校验。写作规范见 `docs/WRITING_STANDARD.md`。
 - **静态部署**：无框架、无打包器、无第三方统计；明暗主题；RSS、sitemap、404。数学排版通过 CDN 加载 KaTeX。
@@ -106,3 +106,11 @@ subtitle: 一句话
 ## 部署
 
 推送到 `main` 即触发 `.github/workflows/deploy.yml`。首次需在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
+
+## 维护论文精读
+
+[精读顺序与分卷覆盖情况](docs/PAPER_PROGRESS.md) 由 `python tools/paper_progress.py` 更新。
+
+每份 `content/papers/<arXiv 编号>.yml` 固定原文版本和 SHA-256。可参照 [Transformer](content/papers/1706.03762.yml) 添加学习问题、讲解、练习和解答。每条批注的 `page` 从 PDF 物理第一页开始，`box` 依次记录左上角横坐标、纵坐标、宽和高，单位为整页百分比。更换版本后重新核对图表、实验设置和每个位置。
+
+构建时会校验章号、页码顺序、批注类型和坐标。安装 `requirements-pdf.txt` 后可用 `python tools/check_papers.py` 对照本机 `.paper-cache/<编号>v<版本>.pdf` 检查文件摘要、页数和框内是否有文字。图片和表格还要人工对照。原文只保留在本机，不随仓库、构建或站点分发。网站使用本地打包的 PDF.js 加载 arXiv 来源，若加载失败可选用同一版本的本机文件。

@@ -132,6 +132,7 @@
     } catch { list.innerHTML = '<li class="empty">搜索索引加载失败，请稍后重试。</li>'; }
   }
   const closeSearch = () => { overlay.hidden = true; opener?.focus(); };
+  list?.addEventListener('click', e => { if (e.target.closest('a')) closeSearch(); });
   overlay?.addEventListener('keydown', e => {
     if (e.key !== 'Tab') return;
     const last = $('li:last-child a', list) || input;
@@ -149,7 +150,7 @@
       let score = 0;
       for (const k of toks) score += (t.startsWith(k) ? 3 : t.includes(k) ? 2 : 1);
       if (it.k !== '点') score += 1.5;
-      if (it.s?.endsWith(' · 正文') || ['论文','项目'].includes(it.k)) score += 1;
+      if (it.s?.endsWith(' · 正文') || ['论文','精读','项目'].includes(it.k)) score += 1;
       results.push([score, it]);
     }
     results.sort((a, b) => b[0] - a[0]);
@@ -170,7 +171,7 @@
       e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % Math.max(results.length, 1);
       $$('li', list).forEach((li, i) => li.classList.toggle('sel', i === sel));
       $('li.sel', list)?.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter' && results[sel]) location.href = results[sel].u;
+    } else if (e.key === 'Enter' && results[sel]) { closeSearch(); location.href = results[sel].u; }
   });
   document.addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);

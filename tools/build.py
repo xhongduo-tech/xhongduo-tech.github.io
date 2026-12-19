@@ -24,6 +24,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pygments.formatters import HtmlFormatter
 
 sys.path.insert(0, str(Path(__file__).parent))
+from papers import load_guides, source_index
 from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
 
@@ -238,6 +239,13 @@ class Site:
             site=self.cfg, base=self.base, book=self.bk, parts=self.parts, volumes=self.volumes,
             now=dt.datetime.now(dt.timezone.utc), build_year=dt.date.today().year,
         )
+        self.guides = load_guides(self.chapters)
+        self.paper_sources = source_index(self.chapters, self.guides)
+        self.guides_by_chapter = {ch.id: [] for ch in self.chapters}
+        indexed = {item['id']: item for item in self.paper_sources}
+        for g in self.guides:
+            for cid in indexed[g['slug']]['chapters']:
+                self.guides_by_chapter[cid].append(g)
         self.articles = self.load_essays("articles")
         self.projects = self.load_essays("projects")
         self.sections = [s for c in self.chapters for s in c.sections]
@@ -380,6 +388,7 @@ class Site:
                 prev=self.chapters[i - 1] if i else None,
                 next=self.chapters[i + 1] if i + 1 < len(self.chapters) else None,
                 path=f"/book/{ch.slug}/",
+                guides=self.guides_by_chapter[ch.id],
                 related=[p for p in self.articles if ch.id in p["chapters"]],
                 experiments=[p for p in self.projects if ch.id in p["chapters"]],
             )
@@ -414,7 +423,16 @@ class Site:
             self.write(f"posts/{p['slug']}/index.html", REDIRECT.format(base=self.base, to=to, path=to, frag=""))
 
         # 读论文
-        self.page("article/index.html", "articles.html", title="论文笔记", items=self.articles, path="/article/")
+        self.write("papers.json", json.dumps(self.paper_sources, ensure_ascii=False, separators=(",", ":")))
+        self.page("article/index.html", "articles.html", title="论文精读", items=self.articles,
+                  guides=self.guides, source_count=len(self.paper_sources), path="/article/")
+        for i, g in enumerate(self.guides):
+            self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
+                      path=f"/article/{g['slug']}/", guide=g, math=True,
+                      previous=self.guides[i-1] if i else None,
+                      following=self.guides[i+1] if i+1 < len(self.guides) else None,
+                      next_core=next((a for a in self.guides[i+1:] if a['level']=='核心'), None),
+                      related=[c for c in self.chapters if c.id in g['chapters']])
         for i, p in enumerate(self.articles):
             self.page(
                 f"article/{p['slug']}/index.html", "article.html", title=p["title"], post=p,
@@ -493,6 +511,14 @@ class Site:
                 for n, p in enumerate(s.points, 1):
                     idx.append({"t": p.text, "u": self.url(f"/book/{s.slug}/#n{n:02d}"), "k": "点",
                                 "s": f"{c.id} {c.title} › {s.title}" + (" · 正文" if s.note else " · 大纲")})
+        for g in self.guides:
+            idx.append({"t": g["name"]+" · "+g["question"],"u": self.url(f"/article/{g['slug']}/"),
+                        "k":"精读","s":g["track"],"x":" ".join([g["title"], g["authors"], g["slug"]])})
+            for number, note in enumerate(g["notes"], 1):
+                idx.append({"t": note["heading"], "k": "批注",
+                            "u": self.url(f"/article/{g['slug']}/#note-{number}"),
+                            "s": f"{g['name']} · 第 {note['page']} 页 · {note['ref']}",
+                            "x": note["text"]})
         for p in self.articles:
             idx.append({"t": p["title"], "u": self.url(f"/article/{p['slug']}/"), "k": "论文",
                         "s": " ".join(p["tags"]), "x": p["summary"]})
@@ -522,7 +548,7 @@ class Site:
         urls = ["/", "/book/", "/article/", "/project/"]
         urls += [f"/book/{c.slug}/" for c in self.chapters]
         urls += [f"/book/{s.slug}/" for s in self.sections if s.note]
-        urls += [f"/article/{p['slug']}/" for p in self.articles]
+        urls += [f"/article/{p['slug']}/" for p in self.articles + self.guides]
         urls += [f"/project/{p['slug']}/" for p in self.projects]
         urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md") if p.stem != "home"]
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)

@@ -1,0 +1,85 @@
+"""固定版本的精读稿与全书中链接的论文索引。只在读者打开原文时向来源请求 PDF。"""
+import re
+from pathlib import Path
+from urllib.parse import urlparse
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+ARXIV = re.compile(r'https?://(?:www\.)?arxiv\.org/(?:abs|html|pdf)/([0-9]{4}\.[0-9]{4,5})(?:v\d+)?')
+# 已对照作者与题名的会议版本。索引保留会议链接，批注仅对应标定的 arXiv 版本。
+EDITIONS = {
+    'https://aclanthology.org/P16-1162': '1508.07909',
+    'https://aclanthology.org/P18-1031': '1801.06146',
+    'https://aclanthology.org/N18-1202': '1802.05365',
+    'https://aclanthology.org/N19-1423': '1810.04805',
+}
+TRACKS = ('基础方法', '模型架构', '预训练', '对齐与推理', '系统工程', '检索与应用', '多模态', '评测与安全')
+
+
+def load_guides(chapters):
+    ids = {ch.id for ch in chapters}
+    guides = []
+    for path in sorted((ROOT / 'content/papers').glob('*.yml')):
+        g = yaml.safe_load(path.read_text(encoding='utf-8'))
+        key = path.stem
+        def require(ok, msg):
+            if not ok:
+                raise ValueError(f'{path.name} {msg}')
+        require(re.fullmatch(r'\d{4}\.\d{4,5}', key), '需要 arXiv 编号')
+        for k in 'year order pages version'.split():
+            require(type(g.get(k)) is int and g[k] > 0, k)
+        for k in 'title name authors question intro quiz answer'.split():
+            require(isinstance(g.get(k),str) and g[k].strip(), k)
+        require(re.fullmatch(r'[0-9a-f]{64}', g['sha256']), '原文校验值有误')
+        require(g.get('level') in ('核心','拓展') and g.get('track') in TRACKS, '分类有误')
+        require(g['chapters'] and set(g['chapters']) <= ids, '章节有误')
+        require(len(g.get('notes',[])) >= 5, '批注缺少完整阅读路径')
+        last = 0
+        for n in g['notes']:
+            require(n.get('kind') in ('问题', '概念', '方法', '公式', '图解', '实验', '边界'), '批注类型有误')
+            require(n['text'].count('$') % 2 == 0, '公式定界符不成对')
+            require(type(n['page']) is int and last <= n['page'] <= g['pages'] and n['page'] >= 1, '页码或顺序有误')
+            last = n['page']
+            x, y, w, h = n['box']
+            require(min(x,y) >= 0 and min(w,h)>0 and x+w <= 100 and y+h <= 100, '批注越界')
+            require(all(isinstance(n.get(k),str) and n[k].strip() for k in ['ref','kind','heading','text']), '缺少标注信息')
+        g.update(slug=key, pdf=f"https://arxiv.org/pdf/{key}v{g['version']}",
+                 source=f"https://arxiv.org/abs/{key}v{g['version']}")
+        guides.append(g)
+    return sorted(guides, key=lambda g:(g['order'],g['slug']))
+
+
+def source_index(chapters, guides):
+    """按论文标识去重。保留原链接标签与引用章号，避免把书内简称错当作正式论文题名。"""
+    seen = {}
+    for ch in chapters:
+        for link in ch.sources:
+            url = link.get('url','')
+            m = ARXIV.match(url)
+            if m:
+                key = m[1]
+            elif urlparse(url).hostname in {'aclanthology.org','proceedings.mlr.press'}:
+                key = re.sub(r'\.(?:pdf|html)$','',url.split('#')[0].rstrip('/'))
+            else:
+                continue
+            key = EDITIONS.get(key, key)
+            item = seen.setdefault(key, dict(id=key, url=url, labels=[], chapters=[]))
+            if urlparse(url).hostname == 'aclanthology.org' and key in EDITIONS.values():
+                item['edition'] = url
+            if m:
+                item['url'] = url
+            if link['text'] not in item['labels']:
+                item['labels'].append(link['text'])
+            if ch.id not in item['chapters']:
+                item['chapters'].append(ch.id)
+    for g in guides:
+        key = g['slug']
+        item = seen.setdefault(key,dict(id=key, url=g['source'], labels=[], chapters=g['chapters']))
+        if 'edition' in item:
+            item['url'] = g['source']
+            g['edition'] = item['edition']
+        item['guide'] = g['name']
+        item['chapters'] = sorted(set(item['chapters'] + g['chapters']),
+                                  key=lambda ch: tuple(map(int,ch.split('.'))))
+        item['title'] = g['title']
+    return list(seen.values())

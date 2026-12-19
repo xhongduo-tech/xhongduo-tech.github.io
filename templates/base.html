@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="{{ base }}/static/css/syntax.css">
 <link rel="stylesheet" href="{{ base }}/static/css/site.css">
 {% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reader.css">{% endif %}
+{% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
@@ -37,7 +38,7 @@
   <div class="wrap-wide topbar-inner">
     <a class="brand" href="{{ base }}/" aria-label="{{ site.title }} 首页"><img src="{{ base }}/static/art/mark.svg" alt="" width="30" height="30">{{ site.title }}</a>
     <nav class="nav" aria-label="主导航">
-      {% for url, label in [('/', '首页'), ('/book/', 'LLM 全书'), ('/article/', '论文笔记'), ('/project/', '项目实验')] %}
+      {% for url, label in [('/', '首页'), ('/book/', 'LLM 全书'), ('/article/', '论文精读'), ('/project/', '项目实验')] %}
       <a href="{{ base }}{{ url }}"{% if path == url or (url != '/' and path.startswith(url)) %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
