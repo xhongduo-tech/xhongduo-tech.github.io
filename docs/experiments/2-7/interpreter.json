@@ -1,0 +1,90 @@
+{
+  "python": "3.12.3",
+  "torch": "2.16.0+cpu",
+  "triton": "3.9.0",
+  "interpreter": true,
+  "peak_GB_s": null,
+  "device": "CPU",
+  "checks": [
+    {
+      "kind": "add",
+      "rows": 1,
+      "cols": 1,
+      "elements": 1,
+      "logical_bytes": 12,
+      "max_absolute_error": 0.0
+    },
+    {
+      "kind": "softmax",
+      "rows": 1,
+      "cols": 1,
+      "elements": 1,
+      "logical_bytes": 8,
+      "max_absolute_error": 0.0
+    },
+    {
+      "kind": "add",
+      "rows": 3,
+      "cols": 5,
+      "elements": 15,
+      "logical_bytes": 180,
+      "max_absolute_error": 0.0
+    },
+    {
+      "kind": "softmax",
+      "rows": 3,
+      "cols": 5,
+      "elements": 15,
+      "logical_bytes": 120,
+      "max_absolute_error": 0.0
+    },
+    {
+      "kind": "add",
+      "rows": 4,
+      "cols": 64,
+      "elements": 256,
+      "logical_bytes": 3072,
+      "max_absolute_error": 0.0
+    },
+    {
+      "kind": "softmax",
+      "rows": 4,
+      "cols": 64,
+      "elements": 256,
+      "logical_bytes": 2048,
+      "max_absolute_error": 1.4901161193847656e-08
+    },
+    {
+      "kind": "add",
+      "rows": 7,
+      "cols": 257,
+      "elements": 1799,
+      "logical_bytes": 21588,
+      "max_absolute_error": 0.0
+    },
+    {
+      "kind": "softmax",
+      "rows": 7,
+      "cols": 257,
+      "elements": 1799,
+      "logical_bytes": 14392,
+      "max_absolute_error": 3.725290298461914e-09
+    },
+    {
+      "kind": "add",
+      "rows": 9,
+      "cols": 1000,
+      "elements": 9000,
+      "logical_bytes": 108000,
+      "max_absolute_error": 0.0
+    },
+    {
+      "kind": "softmax",
+      "rows": 9,
+      "cols": 1000,
+      "elements": 9000,
+      "logical_bytes": 72000,
+      "max_absolute_error": 3.725290298461914e-09
+    }
+  ]
+}

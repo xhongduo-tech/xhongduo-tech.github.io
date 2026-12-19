@@ -258,9 +258,11 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - JAX 基础：jit、grad、vmap、pmap（了解）
 
 ## 2.7 GPU 与 CUDA 入门 {pace=12}
-> goal: 理解 GPU 为什么适合深度学习，并能读懂简单的 CUDA / Triton 内核。
-> lab: 用 Triton 写一个向量加法与一个融合 softmax 内核，与 PyTorch 原生实现对比带宽利用率。
-### GPU 架构
+> goal: 给一千份答卷分工，按访存和算力估算耗时，能定位漏算、屏障和补位错误。
+> lab: 写出 Triton 加法与融合 softmax，实跑解释器并离线编译。另附 CUDA 环境对比 PyTorch 有效带宽的脚本和可复算示例。
+> verified: 2026-12-19
+> src: [调试与解释器](https://triton-lang.org/main/programming-guide/chapter-3/debugging.html) · [向量加法](https://triton-lang.org/main/getting-started/tutorials/01-vector-add.html) · [融合 softmax](https://triton-lang.org/main/getting-started/tutorials/02-fused-softmax.html) · [编程指南](https://docs.nvidia.com/cuda/cuda-programming-guide/) · [CUDA 最佳实践](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html) · [性能分析](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html) · [V100](https://images.nvidia.com/content/technologies/volta/pdf/tesla-volta-v100-datasheet-letter-fnl-web.pdf) · [A100](https://www.nvidia.com/en-us/data-center/a100/) · [H100 至 B200](https://docs.nvidia.com/reference-architectures/hgx-ai-factory-h100-h200-b200/components) · [MI300X](https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html) · [TPU 阵列](https://docs.cloud.google.com/tpu/docs/system-architecture-tpu-vm) · [昇腾算子](https://github.com/Ascend/samples) · [寒武纪 CNNL](https://github.com/Cambricon/mlu-ops) · [SMI](https://docs.nvidia.com/deploy/nvidia-smi/index.html) · [DCGM](https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html) · [CUTLASS](https://docs.nvidia.com/cutlass/latest/overview.html) · [CuTe](https://docs.nvidia.com/cutlass/latest/media/docs/cpp/cute/01_layout.html) · [CUDA 数学库](https://docs.nvidia.com/cuda/cublas/index.html) · [cuDNN](https://docs.nvidia.com/deeplearning/cudnn/latest/) · [NCCL](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/overview.html) · [Nsight Systems](https://docs.nvidia.com/nsight-systems/UserGuide/index.html) · [HIP](https://rocm.docs.amd.com/projects/HIP/en/latest/) · [TileLang](https://github.com/tile-ai/tilelang) · [ThunderKittens](https://github.com/HazyResearch/ThunderKittens)
+### 一千份试卷怎样排进 GPU
 - CPU 与 GPU 设计哲学：延迟优化 vs 吞吐优化
 - SM、warp、线程块、线程层级 ~15
 - 内存层级：寄存器、共享内存、L2、HBM
@@ -271,7 +273,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - TPU 与 Systolic Array
 - 显存容量规划：权重、梯度、优化器状态、激活
 - nvidia-smi 与 DCGM 监控指标
-### CUDA 编程
+### 写一段 CUDA，沿着数据检查每次等待
 - 内核函数、grid / block 配置
 - 线程索引计算与边界处理
 - 全局内存合并访问
@@ -283,7 +285,7 @@ subtitle: Python、NumPy、PyTorch、GPU 与系统知识 —— 之后每一章�
 - CUDA Graph
 - Occupancy 与资源限制
 - Nsight Systems / Nsight Compute 基础
-### 高层内核语言
+### Triton 融合算子与带宽实验
 - Triton：块编程模型 ~15
 - CUTLASS 与 CuTe
 - ThunderKittens / TileLang 等新兴 DSL（了解）

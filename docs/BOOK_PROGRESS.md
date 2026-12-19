@@ -4,13 +4,13 @@
 
 | 卷 | 章节 | 正文小节 | 对应知识点 | 下一个未写小节 |
 |---|---:|---:|---:|---|
-| Vol. I 数学与编程 | 13/14 | 54/57 | 513/540 | 2.7.1 GPU 架构 |
-| Vol. II 语言与模型 | 24/28 | 72/88 | 592/728 | 5.7.1 KV 共享族 |
-| Vol. III 训练与对齐 | 25/33 | 85/112 | 654/861 | 8.5.1 算法 |
-| Vol. IV 推理与应用 | 24/34 | 77/102 | 592/781 | 11.1.1 视觉 Transformer |
-| Vol. V 评测与实践 | 13/29 | 37/84 | 285/617 | 13.8.1 间接提示注入 |
+| Vol. I 数学与编程 | 14/14 | 57/57 | 540/540 | 已成文 |
+| Vol. II 语言与模型 | 26/28 | 80/88 | 653/728 | 5.9.1 三大范式 |
+| Vol. III 训练与对齐 | 27/33 | 91/112 | 713/861 | 8.7.1 奖励模型 |
+| Vol. IV 推理与应用 | 26/34 | 80/102 | 619/781 | 11.3.1 架构范式 |
+| Vol. V 评测与实践 | 14/29 | 41/84 | 322/617 | 14.1.1 技术 |
 
-共 138 章，325/443 节已有正文，剩余 118 节。
+共 138 章，349/443 节已有正文，剩余 94 节。
 
 ## Vol. I 数学与编程
 
@@ -27,6 +27,7 @@
 - 2.4 数据结构与算法（面向 LLM 工程）（2/2）　[2.4.1](../content/book/2-4/1.md) · [2.4.2](../content/book/2-4/2.md)
 - 2.5 NumPy 与科学计算（3/3）　[2.5.1](../content/book/2-5/1.md) · [2.5.2](../content/book/2-5/2.md) · [2.5.3](../content/book/2-5/3.md)
 - 2.6 PyTorch 核心（4/4）　[2.6.1](../content/book/2-6/1.md) · [2.6.2](../content/book/2-6/2.md) · [2.6.3](../content/book/2-6/3.md) · [2.6.4](../content/book/2-6/4.md)
+- 2.7 GPU 与 CUDA 入门（3/3）　[2.7.1](../content/book/2-7/1.md) · [2.7.2](../content/book/2-7/2.md) · [2.7.3](../content/book/2-7/3.md)
 
 ## Vol. II 语言与模型
 
@@ -54,6 +55,8 @@
 - 5.4 前馈网络与激活（3/3）　[5.4.1](../content/book/5-4/1.md) · [5.4.2](../content/book/5-4/2.md) · [5.4.3](../content/book/5-4/3.md)
 - 5.5 归一化与残差结构（3/3）　[5.5.1](../content/book/5-5/1.md) · [5.5.2](../content/book/5-5/2.md) · [5.5.3](../content/book/5-5/3.md)
 - 5.6 输入输出层与解码（3/3）　[5.6.1](../content/book/5-6/1.md) · [5.6.2](../content/book/5-6/2.md) · [5.6.3](../content/book/5-6/3.md)
+- 5.7 注意力变体与高效注意力（4/4）　[5.7.1](../content/book/5-7/1.md) · [5.7.2](../content/book/5-7/2.md) · [5.7.3](../content/book/5-7/3.md) · [5.7.4](../content/book/5-7/4.md)
+- 5.8 手写 Transformer：从零到 GPT（4/4）　[5.8.1](../content/book/5-8/1.md) · [5.8.2](../content/book/5-8/2.md) · [5.8.3](../content/book/5-8/3.md) · [5.8.4](../content/book/5-8/4.md)
 
 ## Vol. III 训练与对齐
 
@@ -82,6 +85,8 @@
 - 8.2 参数高效微调 PEFT（4/4）　[8.2.1](../content/book/8-2/1.md) · [8.2.2](../content/book/8-2/2.md) · [8.2.3](../content/book/8-2/3.md) · [8.2.4](../content/book/8-2/4.md)
 - 8.3 RLHF 全流程（6/6）　[8.3.1](../content/book/8-3/1.md) · [8.3.2](../content/book/8-3/2.md) · [8.3.3](../content/book/8-3/3.md) · [8.3.4](../content/book/8-3/4.md) · [8.3.5](../content/book/8-3/5.md) · [8.3.6](../content/book/8-3/6.md)
 - 8.4 直接偏好优化 DPO 及变体（3/3）　[8.4.1](../content/book/8-4/1.md) · [8.4.2](../content/book/8-4/2.md) · [8.4.3](../content/book/8-4/3.md)
+- 8.5 强化学习算法在 LLM 中的应用（3/3）　[8.5.1](../content/book/8-5/1.md) · [8.5.2](../content/book/8-5/2.md) · [8.5.3](../content/book/8-5/3.md)
+- 8.6 推理模型与 RLVR（3/3）　[8.6.1](../content/book/8-6/1.md) · [8.6.2](../content/book/8-6/2.md) · [8.6.3](../content/book/8-6/3.md)
 
 ## Vol. IV 推理与应用
 
@@ -109,6 +114,8 @@
 - 10.12 Agent 标准与生态（2026）（4/4）　[10.12.1](../content/book/10-12/1.md) · [10.12.2](../content/book/10-12/2.md) · [10.12.3](../content/book/10-12/3.md) · [10.12.4](../content/book/10-12/4.md)
 - 10.13 Harness 工程与长程 Agent（5/5）　[10.13.1](../content/book/10-13/1.md) · [10.13.2](../content/book/10-13/2.md) · [10.13.3](../content/book/10-13/3.md) · [10.13.4](../content/book/10-13/4.md) · [10.13.5](../content/book/10-13/5.md)
 - 10.14 检索增强的 2026 实践（4/4）　[10.14.1](../content/book/10-14/1.md) · [10.14.2](../content/book/10-14/2.md) · [10.14.3](../content/book/10-14/3.md) · [10.14.4](../content/book/10-14/4.md)
+- 11.1 视觉编码与 ViT（2/2）　[11.1.1](../content/book/11-1/1.md) · [11.1.2](../content/book/11-1/2.md)
+- 11.2 对比学习与图文对齐（1/1）　[11.2.1](../content/book/11-2/1.md)
 
 ## Vol. V 评测与实践
 
@@ -125,3 +132,4 @@
 - 13.5 隐私、版权与记忆（2/2）　[13.5.1](../content/book/13-5/1.md) · [13.5.2](../content/book/13-5/2.md)
 - 13.6 偏见、公平与社会影响（2/2）　[13.6.1](../content/book/13-6/1.md) · [13.6.2](../content/book/13-6/2.md)
 - 13.7 治理、合规与标准（2/2）　[13.7.1](../content/book/13-7/1.md) · [13.7.2](../content/book/13-7/2.md)
+- 13.8 2026 Agent 安全与治理落地（4/4）　[13.8.1](../content/book/13-8/1.md) · [13.8.2](../content/book/13-8/2.md) · [13.8.3](../content/book/13-8/3.md) · [13.8.4](../content/book/13-8/4.md)

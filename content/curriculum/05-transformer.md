@@ -222,9 +222,11 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 解码策略对幻觉、多样性与质量的影响
 
 ## 5.7 注意力变体与高效注意力 {pace=13}
-> goal: 理解 MQA / GQA / MLA 等变体为何出现，以及稀疏与线性注意力的取舍。
-> lab: 为同一个模型实现 MHA、MQA、GQA，统计 KV cache 大小与解码速度，并比较质量损失。
-### KV 共享族
+> goal: 判断一项改动省下的是缓存、访问的词对，还是中间读写，并检验答案是否改变。
+> lab: 从同一份 MHA 权重转成 GQA 和 MQA，同样补训 200 步，比较缓存、回放速度与验证损失。
+> verified: 2026-12-19
+> src: [MQA](https://arxiv.org/abs/1911.02150) · [GQA](https://arxiv.org/abs/2305.13245) · [DeepSeek-V2](https://arxiv.org/abs/2405.04434) · [GQLA](https://arxiv.org/abs/2605.15250) · [CLA](https://arxiv.org/abs/2405.12981) · [Longformer](https://arxiv.org/abs/2004.05150) · [Mistral](https://arxiv.org/abs/2310.06825) · [BigBird](https://arxiv.org/abs/2007.14062) · [Sparse Transformer](https://arxiv.org/abs/1904.10509) · [StreamingLLM](https://arxiv.org/abs/2309.17453) · [Reformer](https://arxiv.org/abs/2001.04451) · [Routing Transformer](https://arxiv.org/abs/2003.05997) · [NSA](https://arxiv.org/abs/2502.11089) · [MoBA](https://arxiv.org/abs/2502.13189) · [线性注意力](https://arxiv.org/abs/2006.16236) · [Performer](https://arxiv.org/abs/2009.14794) · [Linformer](https://arxiv.org/abs/2006.04768) · [RetNet](https://arxiv.org/abs/2307.08621) · [GLA](https://arxiv.org/abs/2312.06635) · [DeltaNet](https://arxiv.org/abs/2406.06484) · [Gated DeltaNet](https://arxiv.org/abs/2412.06464) · [线性注意力对照](https://arxiv.org/abs/2607.07953) · [Mamba](https://arxiv.org/abs/2312.00752) · [Mamba-2](https://arxiv.org/abs/2405.21060) · [Qwen3.5 配置](https://huggingface.co/Qwen/Qwen3.5-2B/blob/main/config.json) · [在线归一化](https://arxiv.org/abs/1805.02867) · [FlashAttention](https://arxiv.org/abs/2205.14135) · [FA2](https://arxiv.org/abs/2307.08691) · [FA3](https://arxiv.org/abs/2407.08608) · [FA4](https://arxiv.org/abs/2603.05451) · [Ring Attention](https://arxiv.org/abs/2310.01889) · [SDPA](https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html)
+### 四个查询头可以共用几份键和值
 - MHA 的 KV cache 瓶颈：显存与带宽 ~12
 - Multi-Query Attention（MQA）~15
 - Grouped-Query Attention（GQA）~15
@@ -233,7 +235,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - MLA 的矩阵吸收技巧与解耦 RoPE ~20
 - KV cache 大小对比公式
 - 交叉层 KV 共享（CLA）
-### 稀疏与局部注意力
+### 只读最近三格，开头的书号还能传到末尾吗
 - 滑动窗口注意力（Longformer、Mistral）~12
 - 全局 token 与扩展注意力
 - 块稀疏：BigBird、Sparse Transformer
@@ -242,7 +244,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 动态稀疏：Reformer（LSH）、Routing Transformer
 - 原生稀疏注意力：NSA、MoBA ~20
 - 局部—全局混合层（如每 N 层一个全局层）~12
-### 线性与状态空间注意力
+### 用固定大小的表记住借阅历史
 - 线性注意力：核特征映射 ~15
 - 因果线性注意力的 RNN 形式
 - Performer、Linformer
@@ -250,7 +252,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 为什么线性注意力在召回任务上较弱
 - 与 SSM / Mamba 的关系（见前沿章节）
 - 混合架构：线性层 + 少量全注意力层
-### 内核与精确加速
+### 分块读完整张表，保留原来的 softmax
 - 标准注意力的 HBM 读写瓶颈
 - FlashAttention：分块与在线 softmax ~25
 - FlashAttention-2 / 3 的改进
@@ -259,9 +261,11 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 注意力后端选择：flash / mem-efficient / math
 
 ## 5.8 手写 Transformer：从零到 GPT {pace=14}
-> goal: 亲手实现并训练一个能生成连贯文本的 GPT，所有细节心中有数。
-> lab: 复现 nanoGPT：在 TinyShakespeare 与 OpenWebText 子集上训练，达到可对比的验证 loss。
-### 实现路线
+> goal: 手写一个能续写书店交接单的 GPT，检验它能否把学到的规律用在新组合上。
+> lab: 沿用 nanoGPT 的训练思路，在 TinyShakespeare 与 OpenWebText 子集上做同口径字节预测，并逐层对照两份参考实现。
+> verified: 2026-12-19
+> src: [nanoGPT](https://github.com/karpathy/nanoGPT) · [剧本预处理](https://github.com/karpathy/nanoGPT/blob/master/data/shakespeare/prepare.py) · [OpenWebText 10k](https://huggingface.co/datasets/stas/openwebtext-10k/blob/main/README.md) · [内存映射](https://numpy.org/doc/stable/reference/generated/numpy.memmap.html) · [交叉熵](https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html) · [混合精度](https://docs.pytorch.org/docs/stable/notes/amp_examples.html) · [W&B](https://docs.wandb.ai/models/track/log) · [编译教程](https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html) · [DDP](https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html) · [PaLM](https://arxiv.org/abs/2204.02311) · [LLaMA](https://arxiv.org/abs/2302.13971) · [Llama 3](https://arxiv.org/abs/2407.21783) · [minGPT](https://github.com/karpathy/minGPT) · [llm.c](https://github.com/karpathy/llm.c) · [LitGPT](https://github.com/Lightning-AI/litgpt) · [torchtitan](https://github.com/pytorch/torchtitan) · [GPT-2 实现](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/models/gpt2/modeling_gpt2.py) · [Llama 实现](https://github.com/huggingface/transformers/blob/v5.23.0/src/transformers/models/llama/modeling_llama.py)
+### 从一行交接单装出一个 GPT
 - 数据准备：tokenize、划分、二进制化、memmap
 - 构造 batch：随机切窗口与 (x, y) 错位
 - 实现 Embedding + 位置编码
@@ -272,7 +276,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 实现 generate：循环、采样、KV cache 优化 ~20
 - 权重初始化与权重共享
 - 参数分组与 weight decay 的应用范围
-### 训练工程
+### 训练两份语料，检查每一步的代价
 - 训练循环：梯度累积、混合精度、梯度裁剪 ~15
 - 学习率调度：warmup + cosine
 - 评估循环与 checkpoint
@@ -281,7 +285,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 多 GPU：DDP 的最小改动
 - 吞吐指标：tokens/s 与 MFU 的计算 ~15
 - 扩大到 1B 的调参要点
-### 现代化改造
+### 换成旋转位置、门控前馈与分组注意力
 - 把 LayerNorm 换成 RMSNorm
 - 把学习位置嵌入换成 RoPE
 - 把 GELU MLP 换成 SwiGLU
@@ -290,7 +294,7 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 加入 QK-Norm
 - 与 LLaMA 架构逐项对齐 ~20
 - 参考实现：nanoGPT、minGPT、llm.c、LitGPT、torchtitan
-### 调试与验证
+### 学会了交接，还是背下了训练单
 - 先过拟合单 batch
 - 初始 loss 应约等于 ln(V)
 - 用小模型验证缩放行为

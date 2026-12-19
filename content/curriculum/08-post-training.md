@@ -156,69 +156,73 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 偏好优化后的评估：胜率、长度控制胜率
 
 ## 8.5 强化学习算法在 LLM 中的应用 {pace=13}
-> goal: 掌握 PPO、REINFORCE++、RLOO、GRPO、DAPO 等算法的目标函数、差异与适用场景。
-> lab: 从零实现 GRPO：组采样、组内归一化优势、裁剪目标与 KL 项，并在 GSM8K 上训练小模型观察准确率提升。
-### 算法
+> goal: 从逐词策略梯度推导留一法与组内相对优势，比较裁剪、长度归一化和参考代价，排查生成与训练的差异。
+> lab: 从零实现组采样、优势、裁剪与 KL。用 GSM8K 三数字题面子集训练微型运算策略，核对有效组与单次答对率，再比较多次尝试的覆盖面。
+> verified: 2026-12-19
+> src: [PPO](https://arxiv.org/abs/1707.06347) · [留一法 RLOO](https://arxiv.org/abs/2402.14740) · [DeepSeekMath 提出的 GRPO](https://arxiv.org/abs/2402.03300) · [Dr. GRPO](https://arxiv.org/abs/2503.20783) · [DAPO](https://arxiv.org/abs/2503.14476) · [GSPO](https://arxiv.org/abs/2507.18071) · [ReMax](https://arxiv.org/abs/2310.10505) · [REINFORCE++](https://arxiv.org/abs/2501.03262) · [VAPO](https://arxiv.org/abs/2504.05118) · [MiniMax-M1 的 CISPO](https://arxiv.org/abs/2506.13585) · [TRL 的 GRPO 记录项](https://huggingface.co/docs/trl/grpo_trainer) · [AReaL](https://arxiv.org/abs/2505.24298) · [GSM8K 官方文件](https://github.com/openai/grade-school-math/tree/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data) · [2026 年关于组内分歧的研究](https://arxiv.org/abs/2610.25325) · [训练与生成路由对齐研究](https://arxiv.org/abs/2510.11370) · [2026 年的预测路由回放](https://arxiv.org/abs/2606.00395) · [GSM8K 原始数学题](https://arxiv.org/abs/2110.14168) · [SGLang](https://docs.sglang.io/docs/advanced_features/deterministic_inference) · [vLLM 的 NCCL 传输实现](https://docs.vllm.ai/en/latest/training/weight_updates/engines/nccl/) · [verl](https://github.com/verl-project/verl) · [OpenRLHF](https://github.com/OpenRLHF/OpenRLHF) · [slime](https://github.com/THUDM/slime) · [ROLL](https://github.com/alibaba/ROLL) · [AReaL](https://github.com/areal-project/AReaL)
+### 四张答卷怎样改变下一笔
 - 策略梯度在 token 级的写法 ~15
 - REINFORCE 与基线
 - PPO 在 LLM 上的目标与裁剪 ~15
 - RLOO：留一法基线 ~15
-- GRPO：用组内相对奖励取代 critic ~25
+- GRPO 怎样用组内比较节省价值模型 ~25
 - GRPO 优势估计：(r − mean) / std ~15
 - GRPO 的 KL 项与参考模型
 - 长度偏置：样本级与 token 级归一化的差异 ~15
-- Dr. GRPO：去除长度与标准差偏置 ~15
+- Dr. GRPO 的固定分母与去掉组内标准差的效果 ~15
 - DAPO：Clip-Higher、动态采样、token 级损失、过长惩罚 ~25
-- GSPO：序列级重要性比 ~20
+- GSPO 的长度归一化序列比值 ~20
 - REINFORCE++、VAPO、ReMax
 - CISPO 等裁剪重要性权重的变体
 - off-policy 数据与重要性采样修正
-### 稳定性与细节
+### 为什么刚采的卷子也会失效
 - 熵坍缩与探索不足 ~15
 - 重要性采样比与训练–推理不一致（vLLM vs FSDP）~15
 - 异步 RL 与 off-policy 程度
 - 动态采样：过滤全对 / 全错的组
 - 奖励标准化与方差
 - 学习率与 KL 系数
-- 长序列与截断处理
+- 长序列的真实停止与系统截断
 - MoE 的 RL 稳定性（路由回放）~15
 - 优势与价值模型：何时仍需要 critic
 - 样本复用与 epoch 数
-### 系统
+### 从一台计算器到多台生成器
 - RL 训练的系统流程：rollout → reward → train → weight sync ~15
 - 推理引擎集成：vLLM / SGLang 作为 rollout 引擎 ~15
 - 训练–推理权重同步
 - 共置 vs 分离部署
 - 长尾生成与资源利用率
 - 部分 rollout 与流式 RL
-- 开源框架：TRL、verl、OpenRLHF、Slime、AReaL、ROLL ~15
+- 用 TRL、verl、OpenRLHF、slime、AReaL、ROLL 迁移训练时的检查项 ~15
 - 多轮 / 工具使用的 RL 系统
 
 ## 8.6 推理模型与 RLVR {pace=14}
-> goal: 理解 o1 / R1 类推理模型的训练配方：可验证奖励、长思维链、冷启动与测试时扩展。
-> lab: 用可验证奖励（答案匹配）对小模型做 GRPO，记录思维链长度与准确率同步增长的曲线，并观察「顿悟」类行为是否出现。
-### 核心思想
+> goal: 衡量可验证奖励下的尝试次数、列式质量和改口得失。辨别 R1-Zero 与 R1 的路线、证据和适用边界。
+> lab: 用 GRPO 分别奖励最终数字与两项明细，在固定观察卷上画出准确率和长度两条曲线，统计改对与改错，再对照 GSM8K 子集的 pass@k。
+> verified: 2026-12-19
+> src: [过程监督研究](https://arxiv.org/abs/2305.20050) · [DeepSeek-R1 初版报告](https://arxiv.org/html/2501.12948v1) · [对 R1-Zero 式训练的复查](https://arxiv.org/abs/2503.20783) · [HumanEval 论文](https://arxiv.org/abs/2107.03374) · [2025 年对能力边界的研究](https://arxiv.org/abs/2504.13837) · [2026 年关于 pass@k 反转的研究](https://arxiv.org/abs/2607.20543) · [课程式强化学习的另一项实验](https://arxiv.org/abs/2606.22317) · [DeepSeek-R1 正式论文](https://www.nature.com/articles/s41586-025-09422-z) · [修订稿中的训练细节](https://arxiv.org/html/2501.12948v2) · [初版技术报告](https://arxiv.org/pdf/2501.12948v1) · [OpenAI 对 o1 的介绍](https://openai.com/index/learning-to-reason-with-llms/) · [Kimi k1.5 技术报告](https://arxiv.org/abs/2501.12599) · [QwQ-32B 的介绍](https://qwenlm.github.io/blog/qwq-32b/) · [Google 在 2025 年 2 月介绍的 Gemini 实验模型](https://blog.google/feed/gemini-app-experimental-models/) · [关于系统性验证误差的研究](https://arxiv.org/abs/2605.02909) · [HumanEval 的运行说明](https://github.com/openai/human-eval) · [Hugging Face 的 Math-Verify](https://github.com/huggingface/Math-Verify) · [s1 的实验](https://arxiv.org/abs/2501.19393) · [首批 Qwen3 的说明](https://qwenlm.github.io/blog/qwen3/) · [2026 年一项关于通用问答迁移的研究](https://arxiv.org/abs/2603.20799)
+### 写得更久，就会多答对吗
 - 可验证奖励 RLVR：数学、代码、逻辑 ~20
 - 结果奖励（ORM）vs 过程奖励（PRM）~15
-- 为什么 RL 能让模型学会「思考」 ~15
-- 测试时计算扩展：思考越久越准 ~15
+- 终局奖励如何影响可见的中间步骤 ~15
+- 测试时计算扩展与选答案的限制 ~15
 - 思维链（CoT）的长度与质量
-- 自我验证、回溯、反思行为的涌现
+- 自我验证、回溯、改对与改错的频率
 - 「Aha moment」与 DeepSeek-R1-Zero ~20
 - RL 到底是提升能力还是只是采样效率？争论（pass@k 分析）~20
-### DeepSeek-R1 配方
-- R1-Zero：纯 RL，无 SFT ~20
+### 从 R1-Zero 到 R1，哪一步用了示范
+- R1-Zero 从预训练基座直接做强化学习 ~20
 - 规则奖励：准确率奖励 + 格式奖励
 - 冷启动数据与可读性问题
 - 多阶段：冷启动 SFT → 推理 RL → 拒绝采样 SFT → 全场景 RL ~25
 - 语言混杂问题与语言一致性奖励
 - 蒸馏到小模型 vs 直接在小模型上 RL ~15
-- 失败的尝试：PRM、MCTS 的教训 ~15
+- 过程奖励与蒙特卡洛树搜索的尝试和困难 ~15
 - 同期工作：Kimi k1.5、QwQ、o1、Gemini Thinking
-### 实践要点
+### 先验收负责判卷的程序
 - 数据：可验证、难度适中、去污染 ~15
 - 题目难度筛选与课程
-- 奖励设计：避免黑客（如格式漏洞、测试用例硬编码）~15
+- 错误判分、过宽格式和测试样例硬编码
 - 代码执行沙箱作为奖励环境 ~15
 - 数学答案验证：符号等价判断
 - 长思维链的上下文长度扩展

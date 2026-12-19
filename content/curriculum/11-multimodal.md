@@ -4,9 +4,11 @@ title: 多模态与生成模型
 subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全模态与具身智能
 ---
 ## 11.1 视觉编码与 ViT {pace=12}
-> goal: 理解如何把图像变成 token 序列，并掌握 ViT 及其训练方式。
-> lab: 从零实现 ViT 在 CIFAR-10 上训练，并对比不同 patch 大小与位置编码的效果。
-### 视觉 Transformer
+> goal: 把退书报表切成图块，说明模型怎么认识位置，再从训练和留出测试分清图块大小、样本数量与分类方式的影响。
+> verified: 2026-12-19
+> src: [Vision Transformer（ViT）](https://arxiv.org/abs/2010.11929) · [二维 RoPE](https://arxiv.org/abs/2403.13298) · [原始 ViT 的规模对照](https://arxiv.org/pdf/2010.11929) · [DeiT](https://arxiv.org/abs/2012.12877) · [Swin Transformer](https://arxiv.org/abs/2103.14030) · [Torchvision 的实现](https://github.com/pytorch/vision/blob/main/torchvision/models/vision_transformer.py) · [NaViT](https://arxiv.org/abs/2307.06304) · [训练程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/train_book_11_1.py) · [CIFAR-10 官方二进制数据](https://www.cs.toronto.edu/~kriz/cifar.html) · [第二个脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/train_book_11_1_scale.py) · [复跑说明和记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-1) · [BEiT](https://arxiv.org/abs/2106.08254) · [掩码自编码器 MAE](https://arxiv.org/pdf/2111.06377) · [DINO](https://arxiv.org/abs/2104.14294) · [DINOv2](https://arxiv.org/abs/2304.07193) · [DINOv3](https://arxiv.org/abs/2508.10104) · [SigLIP](https://arxiv.org/abs/2303.15343) · [SAM](https://arxiv.org/abs/2304.02643) · [SAM 3](https://arxiv.org/abs/2511.16719) · [Depth Anything](https://arxiv.org/abs/2401.10891) · [第二代](https://arxiv.org/abs/2406.09414) · [第三代](https://arxiv.org/abs/2511.10647) · [VQGAN](https://arxiv.org/abs/2012.09841) · [MAGVIT](https://arxiv.org/abs/2212.05199) · [MAGVIT-v2](https://arxiv.org/abs/2310.05737) · [原始记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-1/metrics.json)
+> lab: 从随机权重实现小型 ViT，在 CIFAR-10 上进行 4,000 和 49,000 张训练图的两轮对照，比较图块边长、二维位置编码、五近邻和线性探测。
+### 视觉 Transformer 怎样读出图块的位置
 - 图像切 patch 并线性投影 ~15
 - [CLS] token 与全局表示
 - 二维位置编码：绝对、相对、2D RoPE
@@ -16,7 +18,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 分辨率变化与位置编码插值
 - 动态分辨率与 NaViT：打包可变尺寸 ~12
 - 视觉 token 数量与计算量的关系
-### 视觉预训练
+### 从补图到找邻居，怎样训练和检验视觉编码器
 - 监督预训练（ImageNet-21k、JFT）
 - 掩码图像建模：BEiT、MAE ~15
 - DINO / DINOv2 / DINOv3：自蒸馏表征 ~15
@@ -26,9 +28,11 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 视觉编码器的评估：线性探测、kNN
 
 ## 11.2 对比学习与图文对齐 {pace=12}
-> goal: 理解 CLIP 的训练、能力与局限，它是多模态大模型的基石。
-> lab: 用开源 CLIP 做零样本分类与图文检索，并复现一个小规模对比训练，画出相似度矩阵。
-### CLIP 家族
+> goal: 从同一张表的两个检索方向推导图文对比损失，判断零样本分类、提示集成与局部定位能回答哪些问题。
+> verified: 2026-12-19
+> src: [CLIP](https://arxiv.org/pdf/2103.00020) · [实验脚本](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/eval_book_11_2.py) · [OpenAI CLIP](https://github.com/openai/CLIP) · [ViT-B/32 量化 ONNX 转换版](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/main/onnx) · [完整分数表](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-2/metrics.json) · [CountBench](https://arxiv.org/abs/2302.12066) · [NegBench](https://arxiv.org/abs/2501.09425) · [ARO](https://arxiv.org/abs/2210.01936) · [OpenCLIP](https://github.com/mlfoundations/open_clip) · [EVA-CLIP](https://arxiv.org/abs/2303.15389) · [SigLIP](https://arxiv.org/abs/2303.15343) · [SigLIP 2](https://arxiv.org/abs/2502.14786) · [NaFlex 配置](https://github.com/google-research/big_vision/blob/main/big_vision/configs/proj/image_text/README_siglip2.md) · [AltCLIP](https://arxiv.org/abs/2211.06679) · [MultiInpaintCOCO](https://arxiv.org/abs/2611.03309) · [DataComp](https://arxiv.org/abs/2304.14108) · [CLAP](https://arxiv.org/abs/2206.04769) · [X-CLIP](https://arxiv.org/abs/2207.07285) · [ImageBind](https://arxiv.org/abs/2305.05665) · [Stable Diffusion v1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) · [GLIP](https://arxiv.org/abs/2112.03857) · [Grounding DINO](https://arxiv.org/abs/2303.05499) · [复现实验说明](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-2)
+> lab: 用开源 CLIP 权重在 1,000 张照片和十二页练习册上做零样本分类、双向检索，训练两个投影层并绘制十类相似度矩阵。
+### CLIP 怎样让图片和文字互相找到
 - 图文双塔与对称 InfoNCE ~20
 - 4 亿图文对与大批量的重要性 ~12
 - 零样本分类：用文本提示构造分类器 ~12

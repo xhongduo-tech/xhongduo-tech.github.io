@@ -1,0 +1,193 @@
+{
+  "torch": "2.16.0",
+  "transformers": "5.23.0",
+  "single": [
+    {
+      "step": 0,
+      "loss": 5.5253190994262695,
+      "hits": 5
+    },
+    {
+      "step": 10,
+      "loss": 2.8626708984375,
+      "hits": 104
+    },
+    {
+      "step": 50,
+      "loss": 0.05186733976006508,
+      "hits": 128
+    },
+    {
+      "step": 100,
+      "loss": 0.0125251030549407,
+      "hits": 128
+    },
+    {
+      "step": 200,
+      "loss": 0.004702762700617313,
+      "hits": 128
+    }
+  ],
+  "resume_max": 0.0,
+  "base": {
+    "prefix": 0.0,
+    "suffix": 12.657994270324707,
+    "chunk": 0.0,
+    "layers": [
+      4.76837158203125e-07,
+      9.5367431640625e-07
+    ],
+    "logits": 1.1444091796875e-05
+  },
+  "narrow": {
+    "history": [
+      {
+        "step": 0,
+        "valid": 5.528862297534943
+      },
+      {
+        "step": 1,
+        "train": 5.5319437980651855,
+        "valid": 5.526579886674881,
+        "lr": 3.3333333333333335e-05,
+        "grad_before_clip": 2.071349859237671
+      },
+      {
+        "step": 100,
+        "train": 3.258456587791443,
+        "valid": 3.252404734492302,
+        "lr": 0.0019945376095861543,
+        "grad_before_clip": 0.39150601625442505
+      },
+      {
+        "step": 200,
+        "train": 2.6488583087921143,
+        "valid": 2.641928479075432,
+        "lr": 0.0019338446604933216,
+        "grad_before_clip": 0.5814921855926514
+      }
+    ],
+    "parameters": 37760
+  },
+  "modern": {
+    "history": [
+      {
+        "step": 0,
+        "valid": 5.551059901714325
+      },
+      {
+        "step": 1,
+        "train": 5.55737566947937,
+        "valid": 5.546690344810486,
+        "lr": 3.3333333333333335e-05,
+        "grad_before_clip": 1.4522262811660767
+      },
+      {
+        "step": 100,
+        "train": 2.7040324211120605,
+        "valid": 2.722272038459778,
+        "lr": 0.0019945376095861543,
+        "grad_before_clip": 0.5949959754943848
+      },
+      {
+        "step": 200,
+        "train": 2.318698763847351,
+        "valid": 2.2939164638519287,
+        "lr": 0.0019338446604933216,
+        "grad_before_clip": 0.8222096562385559
+      }
+    ],
+    "parameters": 108864,
+    "prefix": 0.0,
+    "suffix": 10.045954704284668,
+    "chunk": 0.0,
+    "layers": [
+      7.152557373046875e-07,
+      7.152557373046875e-07
+    ],
+    "logits": 3.337860107421875e-06
+  },
+  "qknorm": {
+    "history": [
+      {
+        "step": 0,
+        "valid": 5.548928529024124
+      },
+      {
+        "step": 1,
+        "train": 5.55527138710022,
+        "valid": 5.544307678937912,
+        "lr": 3.3333333333333335e-05,
+        "grad_before_clip": 1.4690972566604614
+      },
+      {
+        "step": 100,
+        "train": 2.727958559989929,
+        "valid": 2.7347307205200195,
+        "lr": 0.0019945376095861543,
+        "grad_before_clip": 0.7933996915817261
+      },
+      {
+        "step": 200,
+        "train": 2.368599057197571,
+        "valid": 2.3355478644371033,
+        "lr": 0.0019338446604933216,
+        "grad_before_clip": 0.606691300868988
+      }
+    ],
+    "parameters": 108928,
+    "prefix": 0.0,
+    "suffix": 9.923492431640625,
+    "chunk": 0.0
+  },
+  "bookshop": [
+    {
+      "prompt": "Lina wants book A. ",
+      "expected": "Please give book A to Lina.\n",
+      "actual": "Please give book A to Lina.\n",
+      "correct": true
+    },
+    {
+      "prompt": "Mira wants book B. ",
+      "expected": "Please give book B to Mira.\n",
+      "actual": "Please give book B to Mira.\n",
+      "correct": true
+    },
+    {
+      "prompt": "Rose wants book C. ",
+      "expected": "Please give book C to Rose.\n",
+      "actual": "Please give book C to Rose.\n",
+      "correct": true
+    },
+    {
+      "prompt": "Noah wants book D. ",
+      "expected": "Please give book D to Noah.\n",
+      "actual": "Please give book D to Noah.\n",
+      "correct": true
+    },
+    {
+      "prompt": "John wants book A. ",
+      "expected": "Please give book A to John.\n",
+      "actual": "Please give book A to John.\n",
+      "correct": true
+    },
+    {
+      "prompt": "Lily wants book B. ",
+      "expected": "Please give book B to Lily.\n",
+      "actual": "Please give book B to Lily.\n",
+      "correct": true
+    },
+    {
+      "prompt": "Anna wants book C. ",
+      "expected": "Please give book C to Anna.\n",
+      "actual": "Please give book C to Anna.\n",
+      "correct": true
+    },
+    {
+      "prompt": "Hugo wants book D. ",
+      "expected": "Please give book D to Hugo.\n",
+      "actual": "Please give book D to Hugo.\n",
+      "correct": true
+    }
+  ]
+}
