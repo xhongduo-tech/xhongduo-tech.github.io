@@ -46,9 +46,11 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 细粒度对齐：区域级、词级（GLIP、Grounding DINO）
 
 ## 11.3 视觉语言大模型 VLM {pace=13}
-> goal: 掌握主流 VLM 的架构范式（投影器、交错数据、原生多模态）与训练流程。
-> lab: 用 LLaVA 范式把 CLIP 编码器 + 小 LLM 通过 MLP 连接，在 LLaVA-Instruct 子集上训练并在 VQA 上评估。
-### 架构范式
+> goal: 把报表图片接入语言模型，通过移走图片、交换图片和更换评分方式，判断助手有没有读到指定对象。
+> verified: 2026-12-19
+> src: [原始练习册](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/10-14/returns.pdf) · [Flamingo](https://arxiv.org/abs/2204.14198) · [BLIP-2](https://arxiv.org/abs/2301.12597) · [最初的 LLaVA](https://arxiv.org/abs/2304.08485) · [LLaVA-1.5](https://arxiv.org/abs/2310.03744) · [项目训练说明](https://github.com/haotian-liu/LLaVA) · [LLaVA-NeXT](https://llava-vl.github.io/blog/2024-01-30-llava-next/) · [Qwen2-VL](https://arxiv.org/abs/2409.12191) · [FastV](https://arxiv.org/abs/2403.06764) · [Chameleon](https://arxiv.org/abs/2405.09818) · [Gemini 技术报告](https://arxiv.org/abs/2312.11805) · [2026 年的视觉编码对照研究](https://arxiv.org/abs/2611.17334) · [Janus](https://arxiv.org/abs/2410.13848) · [Transfusion](https://arxiv.org/abs/2408.11039) · [Qwen2.5-VL](https://arxiv.org/abs/2502.13923) · [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) · [VILA](https://arxiv.org/abs/2312.07533) · [LLaVA-Instruct-150K 的多轮对话](https://huggingface.co/datasets/liuhaotian/LLaVA-Instruct-150K) · [COCO](https://cocodataset.org/) · [训练脚本和复跑说明](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-3) · [OBELICS](https://huggingface.co/datasets/HuggingFaceM4/OBELICS) · [VQAv2 验证集](https://huggingface.co/datasets/lmms-lab/VQAv2) · [VeCLIP](https://arxiv.org/abs/2310.07699) · [事实增强的多模态 RLHF](https://arxiv.org/abs/2309.14525) · [Visual-RFT](https://arxiv.org/abs/2503.01785) · [上节后置方案的记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-3/later.json) · [InternVL 系列](https://arxiv.org/abs/2412.05271) · [InternVL3](https://arxiv.org/abs/2504.10479) · [Qwen-VL](https://arxiv.org/abs/2308.12966) · [Qwen3-VL](https://arxiv.org/abs/2511.21631) · [GPT-4V 系统卡](https://openai.com/index/gpt-4v-system-card/) · [GPT-4o 发布说明](https://openai.com/index/hello-gpt-4o/) · [Gemini 图像理解说明](https://ai.google.dev/gemini-api/docs/image-understanding) · [Claude 视觉说明](https://platform.claude.com/docs/en/build-with-claude/vision) · [MiniCPM-V](https://arxiv.org/abs/2408.01800) · [Phi-3.5-Vision 的模型卡](https://huggingface.co/microsoft/Phi-3.5-vision-instruct) · [Pixtral 12B](https://mistral.ai/news/pixtral-12b) · [Molmo 与 PixMo](https://arxiv.org/abs/2409.17146) · [Donut](https://arxiv.org/abs/2111.15664) · [Nougat](https://arxiv.org/abs/2308.13418) · [GOT-OCR](https://arxiv.org/abs/2409.01704) · [olmOCR](https://arxiv.org/abs/2502.18443) · [OCRBench v2](https://arxiv.org/abs/2501.00321) · [OS-Atlas](https://arxiv.org/abs/2410.23218) · [ShowUI](https://arxiv.org/abs/2411.17465) · [UI-TARS](https://arxiv.org/abs/2501.12326) · [MMMU](https://arxiv.org/abs/2311.16502) · [MMBench](https://arxiv.org/abs/2307.06281) · [MathVista](https://arxiv.org/abs/2310.02255) · [ChartQA](https://arxiv.org/abs/2203.10244) · [DocVQA](https://arxiv.org/abs/2007.00398) · [Video-MME](https://arxiv.org/abs/2405.21075) · [VQA 的官方做法](https://visualqa.org/evaluation.html) · [POPE](https://arxiv.org/abs/2305.10355) · [HallusionBench](https://arxiv.org/abs/2310.14566)
+> lab: 使用 LLaVA-Instruct 子集，训练 CLIP 与小语言模型之间的 MLP，在两批 VQAv2 颜色题上比较图片位置、错配和纯问题，并核对十人标注。
+### 从两张报表到一句回答，视觉信息怎样送进语言模型
 - 三件套：视觉编码器 + 连接器 + LLM ~15
 - 连接器类型：MLP、Q-Former、Perceiver Resampler、cross-attn ~15
 - Flamingo：门控交叉注意力与交错图文
@@ -59,7 +61,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 原生多模态：从头训练统一模型（Chameleon、Gemini 路线）~15
 - 图像输出的统一：自回归 + 扩散（Transfusion、Janus）
 - 视频理解：帧采样、时序建模、长视频 ~12
-### 训练流程
+### 只训练两行视觉输入，助手会看图了吗
 - 阶段一：投影器对齐（冻结两端）~12
 - 阶段二：全参数多模态预训练
 - 阶段三：视觉指令微调
@@ -68,7 +70,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 多模态 RLHF 与幻觉缓解
 - 多模态推理：视觉思维链与 RL（Visual-RFT 等）~15
 - 保持文本能力：混入纯文本数据
-### 代表模型
+### 换一个模型，怎样查出它看错在哪一步
 - LLaVA 系列、InternVL、Qwen-VL / Qwen2.5-VL / Qwen3-VL ~15
 - GPT-4V / GPT-4o、Gemini、Claude 的视觉能力
 - MiniCPM-V、Phi-Vision、Pixtral、Molmo
@@ -78,9 +80,11 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 视觉幻觉与评测：POPE、HallusionBench
 
 ## 11.4 扩散模型与图像生成 {pace=13}
-> goal: 精通扩散模型的数学与工程，理解文生图系统的各个组件。
-> lab: 从零实现带 classifier-free guidance 的条件 DDPM / Flow Matching，并实现 DDIM 加速采样对比质量。
-### 理论
+> goal: 从一个像素的加噪推到整图生成，用已知答案的练习图检验步数、条件强度、题型覆盖与发布风险。
+> verified: 2026-12-19
+> src: [DDPM](https://arxiv.org/abs/2006.11239) · [余弦日程](https://arxiv.org/abs/2102.09672) · [零终点信噪比](https://arxiv.org/abs/2305.08891) · [这种 v 参数化](https://arxiv.org/abs/2202.00512) · [基于分数的生成模型](https://arxiv.org/abs/2011.13456) · [DDIM](https://arxiv.org/abs/2010.02502) · [DPM-Solver](https://arxiv.org/abs/2206.00927) · [UniPC](https://arxiv.org/abs/2302.04867) · [流匹配](https://arxiv.org/abs/2210.02747) · [Rectified Flow](https://arxiv.org/abs/2209.03003) · [一致性模型](https://arxiv.org/abs/2303.01469) · [对抗蒸馏](https://arxiv.org/abs/2311.17042) · [引导蒸馏](https://arxiv.org/abs/2210.03142) · [手写训练与采样程序](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/train_book_11_4.py) · [潜在扩散模型](https://arxiv.org/abs/2112.10752) · [U-Net](https://arxiv.org/abs/1505.04597) · [DiT](https://arxiv.org/abs/2212.09748) · [Stable Diffusion 3 的 MMDiT](https://arxiv.org/abs/2403.03206) · [FLUX.1 的公开实现](https://github.com/black-forest-labs/flux) · [CLIP](https://arxiv.org/abs/2103.00020) · [Imagen](https://arxiv.org/abs/2205.11487) · [FLUX.2](https://github.com/black-forest-labs/flux2) · [无分类器引导](https://arxiv.org/abs/2207.12598) · [完整记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-4/metrics.json) · [ControlNet](https://arxiv.org/abs/2302.05543) · [T2I-Adapter](https://arxiv.org/abs/2302.08453) · [Textual Inversion](https://arxiv.org/abs/2208.01618) · [DreamBooth](https://arxiv.org/abs/2208.12242) · [LoRA](https://arxiv.org/abs/2106.09685) · [InstructPix2Pix](https://arxiv.org/abs/2211.09800) · [Prompt-to-Prompt](https://arxiv.org/abs/2208.01626) · [扩散超分辨率](https://arxiv.org/abs/2104.07636) · [DALL·E 3](https://openai.com/index/dall-e-3/) · [Midjourney](https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version) · [FLUX.1-schnell 模型卡](https://huggingface.co/black-forest-labs/FLUX.1-schnell) · [Parti](https://arxiv.org/abs/2206.10789) · [LlamaGen](https://arxiv.org/abs/2406.06525) · [VAR](https://arxiv.org/abs/2404.02905) · [MAR](https://arxiv.org/abs/2406.11838) · [FID](https://arxiv.org/abs/1706.08500) · [CLIPScore](https://arxiv.org/abs/2104.08718) · [HPS v2](https://arxiv.org/abs/2306.09341) · [T2I-CompBench 系列](https://arxiv.org/abs/2307.06350) · [GenEval](https://arxiv.org/abs/2310.11513) · [美国版权局的人工智能专题材料](https://www.copyright.gov/ai/) · [C2PA 技术规范](https://spec.c2pa.org/specifications/specifications/2.3/specs/C2PA_Specification.html) · [SynthID](https://deepmind.google/models/synthid/) · [NIST 的合成内容透明度综述](https://www.nist.gov/publications/reducing-risks-posed-synthetic-content-overview-technical-approaches-digital-content)
+> lab: 从零实现条件 DDPM、DDIM 与流匹配，实测无分类器引导、噪声和 v 预测的 32 组配置，逐格核对 13,440 张生成图及其分布。
+### 从一格噪声到整张图，采样能跨过几步
 - DDPM 前向 / 反向与变分下界 ~25
 - 噪声调度：linear / cosine / zero-terminal-SNR ~15
 - ε / x0 / v 预测与损失加权 ~15
@@ -91,7 +95,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 一致性模型（Consistency Models）与蒸馏 ~20
 - 对抗蒸馏与 SDXL-Turbo 等一步生成
 - 蒸馏引导：Guidance distillation
-### 架构与系统
+### 怎样让生成网络按条件画对两根横条
 - 潜在扩散（LDM）：VAE + 扩散 ~15
 - U-Net 架构与交叉注意力条件注入 ~15
 - DiT：扩散 Transformer ~20
@@ -104,7 +108,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 超分辨率与图像修复
 - 代表系统：DALL·E 3、Stable Diffusion、Midjourney、FLUX、Imagen
 - 自回归图像生成：Parti、VAR、LlamaGen、MAR ~15
-### 评估与伦理
+### 单张合格之后，如何检查整套练习和交付风险
 - FID、CLIP Score、HPS、人类偏好
 - 文生图对齐评测：T2I-CompBench、GenEval
 - 训练数据版权与风险

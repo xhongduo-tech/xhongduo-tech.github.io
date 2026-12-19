@@ -4,9 +4,11 @@ title: 前沿专题
 subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模型、持续学习、AI for Science 与研究方法
 ---
 ## 14.1 长上下文建模 {pace=13}
-> goal: 理解长上下文的训练、评测与瓶颈，知道「声称的窗口」与「有效窗口」的差别。
-> lab: 用 RULER 风格任务（多针检索、变量追踪、聚合）测量一个模型的有效上下文长度，并画出性能随长度衰减曲线。
-### 技术
+> goal: 为一份活动年鉴核算长度、显存与检索代价，区分模型配置、服务限制和具体任务上有效的长度。
+> lab: 实测 SmolLM2 的单条查找、多条交集、变量追踪和汇总。固定长度和候选词，改变问法、线索位置与干扰项，画出长度曲线。
+> verified: 2026-12-19
+> src: [RULER](https://arxiv.org/abs/2404.06654) · [迷失在中间](https://arxiv.org/abs/2307.03172) · [HELMET](https://arxiv.org/abs/2410.02694) · [LongBench v2](https://arxiv.org/abs/2412.15204) · [LongWriter](https://arxiv.org/abs/2408.07055) · [StreamingLLM](https://arxiv.org/abs/2309.17453) · [位置插值](https://arxiv.org/abs/2306.15595) · [YaRN](https://arxiv.org/abs/2309.00071) · [LongRoPE](https://arxiv.org/abs/2402.13753) · [LongLoRA](https://arxiv.org/abs/2309.12307) · [Longformer](https://arxiv.org/abs/2004.05150) · [NSA](https://arxiv.org/abs/2502.11089) · [MoBA](https://arxiv.org/abs/2502.13189) · [DeepSeek-V3.2](https://arxiv.org/abs/2512.02556) · [Ring Attention](https://arxiv.org/abs/2310.01889) · [Ulysses](https://arxiv.org/abs/2309.14509) · [Quest](https://arxiv.org/abs/2406.10774) · [InfiniGen](https://arxiv.org/abs/2406.19707) · [RetrievalAttention](https://arxiv.org/abs/2409.10516) · [Transformer-XL](https://arxiv.org/abs/1901.02860) · [Memorizing Transformers](https://arxiv.org/abs/2203.08913) · [Infini-attention](https://arxiv.org/abs/2404.07143) · [Gist](https://arxiv.org/abs/2304.08467) · [AutoCompressors](https://arxiv.org/abs/2305.14788) · [Activation Beacon](https://arxiv.org/abs/2401.03462) · [MiniMax-01](https://arxiv.org/abs/2501.08313) · [Gemini 1.5](https://arxiv.org/abs/2403.05530) · [Llama 4 Scout](https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct) · [SmolLM2](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/main/config.json) · [Llama 3](https://arxiv.org/abs/2407.21783) · [长序列推理](https://arxiv.org/abs/2411.01783) · [LiquidCP](https://arxiv.org/abs/2611.04401) · [HANDBOOK.md](https://arxiv.org/abs/2607.25398) · [Qwen-Long](https://help.aliyun.com/zh/model-studio/qwen-long)
+### 把一份活动年鉴装进上下文
 - 长上下文的价值与成本：二次复杂度与 KV 显存 ~12
 - 位置编码外推与持续预训练：PI / NTK / YaRN / base 调整 ~15
 - 分阶段长度扩展：短上下文主训练 + 长上下文少量训练 ~15
@@ -18,7 +20,7 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 分块 / 递归记忆：Transformer-XL、Memorizing Transformer、Infini-attention
 - 循环 / 压缩 token：Gist、AutoCompressor、Activation Beacon
 - 百万 token 模型：Gemini、LLaMA-4 Scout、MiniMax-01、Qwen-Long ~12
-### 评测与现象
+### 能把整本书读对多少
 - Needle-in-a-Haystack 的局限
 - RULER：多维度的长上下文能力 ~15
 - 迷失在中间（Lost in the Middle）~12
@@ -30,9 +32,11 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 长上下文指令跟随的退化
 
 ## 14.2 状态空间模型、线性注意力与混合架构 {pace=14}
-> goal: 理解 Mamba 等次二次架构的原理、优势与局限，以及混合架构为什么成为现实路线。
-> lab: 实现一个简化的选择性 SSM（selective scan）层，在合成的 associative recall 任务上与 Transformer 对比，观察召回能力差异。
-### SSM
+> goal: 从一条会遗忘的记录推到输入相关的状态更新，动手判断混合层如何找回历史键值。
+> lab: 训练四个等参数的两层模型，按三组种子比较关联召回。保持权重不变，单独移除混合模型末位查询对历史键值的直接访问。
+> verified: 2026-12-19
+> src: [S4](https://arxiv.org/abs/2111.00396) · [HiPPO](https://arxiv.org/abs/2008.07669) · [Mamba](https://arxiv.org/abs/2312.00752) · [Mamba-2](https://arxiv.org/abs/2405.21060) · [线性注意力](https://arxiv.org/abs/2006.16236) · [RWKV](https://arxiv.org/abs/2305.13048) · [RetNet](https://arxiv.org/abs/2307.08621) · [GLA](https://arxiv.org/abs/2312.06635) · [HGRN](https://arxiv.org/abs/2311.04823) · [Based](https://arxiv.org/abs/2402.18668) · [DeltaNet](https://arxiv.org/abs/2406.06484) · [Gated DeltaNet](https://arxiv.org/abs/2412.06464) · [TTT](https://arxiv.org/abs/2407.04620) · [Titans](https://arxiv.org/abs/2501.00663) · [Atlas](https://arxiv.org/abs/2505.23735) · [xLSTM](https://arxiv.org/abs/2405.04517) · [Jamba](https://arxiv.org/abs/2403.19887) · [Zamba](https://arxiv.org/abs/2405.16712) · [Samba](https://arxiv.org/abs/2406.07522) · [Hymba](https://arxiv.org/abs/2411.13676) · [Nemotron-H](https://arxiv.org/abs/2504.03624) · [MiniMax-M1](https://arxiv.org/abs/2506.13585) · [Qwen3-Next](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct) · [混合缓存](https://docs.vllm.ai/en/latest/design/hybrid_kv_cache_manager/) · [Zoology](https://arxiv.org/abs/2312.04927) · [线性记忆](https://arxiv.org/abs/2609.33093) · [混合层分工](https://arxiv.org/abs/2612.01267) · [前缀隔离](https://arxiv.org/abs/2612.20573) · [状态快照](https://arxiv.org/abs/2612.07603) · [LoLCATs](https://arxiv.org/abs/2410.10254) · [MambaInLlama](https://arxiv.org/abs/2408.15237) · [跨架构蒸馏](https://arxiv.org/abs/2604.14191)
+### 一条记录怎样留下来
 - 连续状态空间模型与离散化（ZOH）~20
 - S4：结构化状态空间与 HiPPO 初始化 ~20
 - SSM 的两种视图：循环与卷积 ~15
@@ -41,7 +45,7 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - Mamba-2 与结构化状态空间对偶（SSD）~25
 - SSM 与线性注意力的统一视角 ~20
 - 状态大小与记忆容量：为何召回较弱 ~15
-### 线性循环与新型序列层
+### 把一行状态改成一张可写的表
 - RWKV：线性 RNN 的复兴 ~15
 - RetNet：保留机制
 - GLA、HGRN、Based
@@ -50,7 +54,7 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - Titans、Atlas：神经长期记忆 ~15
 - xLSTM：扩展的 LSTM
 - 线性注意力的内核与分块训练（chunkwise）~15
-### 混合架构
+### 混合模型里的答案究竟从哪里来
 - 混合动机：SSM 的效率 + 注意力的精确召回 ~12
 - Jamba：Mamba + Attention + MoE ~12
 - Zamba、Samba、Hymba、Nemotron-H

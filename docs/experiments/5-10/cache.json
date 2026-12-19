@@ -1,0 +1,132 @@
+{
+  "lookup": {
+    "kimi": [
+      69,
+      24,
+      [
+        92,
+        93
+      ]
+    ],
+    "mimo": {
+      "0": 9,
+      "1": 39
+    },
+    "nemotron": {
+      "M": 40,
+      "E": 40,
+      "*": 8
+    },
+    "memory": {
+      "ngram_size": 3,
+      "ngram_vocab_size_base": 20000000,
+      "ple_embed_dim": 2560,
+      "ple_layer_ids": [
+        2
+      ],
+      "heads_per_ngram": 8
+    }
+  },
+  "budgets": {
+    "131072": {
+      "V4-Flash": {
+        "parts": {
+          "window": 3170304,
+          "csa": 396361728,
+          "hca": 11796480,
+          "index": 44040192
+        },
+        "total_bytes": 455368704,
+        "within_config": true
+      },
+      "Qwen3.8": {
+        "parts": {
+          "full": 12348030976,
+          "matrix": 578813952,
+          "conv": 8478720
+        },
+        "total_bytes": 12935323648,
+        "within_config": true
+      },
+      "Gemma4": {
+        "parts": {
+          "full": 10737418240,
+          "local": 838860800
+        },
+        "total_bytes": 11576279040,
+        "within_config": true
+      }
+    },
+    "1048576": {
+      "V4-Flash": {
+        "parts": {
+          "window": 3170304,
+          "csa": 3170893824,
+          "hca": 94371840,
+          "index": 352321536
+        },
+        "total_bytes": 3620757504,
+        "within_config": true
+      },
+      "Qwen3.8": {
+        "parts": {
+          "full": 98784247808,
+          "matrix": 578813952,
+          "conv": 8478720
+        },
+        "total_bytes": 99371540480,
+        "within_config": false
+      },
+      "Gemma4": {
+        "parts": {
+          "full": 85899345920,
+          "local": 838860800
+        },
+        "total_bytes": 86738206720,
+        "within_config": false
+      }
+    }
+  },
+  "routes": {
+    "1024": {
+      "sparse": 294912,
+      "recurrent": 311296,
+      "window": 655360
+    },
+    "2048": {
+      "sparse": 327680,
+      "recurrent": 573440,
+      "window": 917504
+    },
+    "4096": {
+      "sparse": 393216,
+      "recurrent": 1097728,
+      "window": 1441792
+    },
+    "8192": {
+      "sparse": 524288,
+      "recurrent": 2146304,
+      "window": 2490368
+    },
+    "16384": {
+      "sparse": 786432,
+      "recurrent": 4243456,
+      "window": 4587520
+    }
+  },
+  "toy": {
+    "seed": 510,
+    "errors": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "decay": {
+      "float16": 1.0,
+      "float32": 0.6638574600219727,
+      "float64": 0.6639021655733864
+    },
+    "numpy": "2.5.5"
+  }
+}

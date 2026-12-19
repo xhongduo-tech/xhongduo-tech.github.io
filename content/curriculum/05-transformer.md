@@ -303,9 +303,11 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - 常见 bug：掩码方向、位置错位、dropout 忘关、softmax 维度
 
 ## 5.9 经典架构变体速览 {pace=11}
-> goal: 对 BERT / GPT / T5 / LLaMA 等代表结构的差异形成「一张表」的认知。
-> lab: 做一张对比表：BERT、GPT-2、T5、LLaMA-3、Qwen2.5、DeepSeek-V3 的架构超参与设计选择。
-### 三大范式
+> goal: 根据输出所需的证据选择双向编码、因果续写或编码器与解码器配合。
+> verified: 2026-12-19
+> src: [BERT](https://arxiv.org/abs/1810.04805) · [RoBERTa](https://arxiv.org/abs/1907.11692) · [ALBERT](https://arxiv.org/abs/1909.11942) · [DistilBERT](https://arxiv.org/abs/1910.01108) · [ELECTRA](https://arxiv.org/abs/2003.10555) · [DeBERTa](https://arxiv.org/abs/2006.03654) · [GPT-2](https://openai.com/index/better-language-models/) · [T5](https://arxiv.org/abs/1910.10683) · [BART](https://arxiv.org/abs/1910.13461) · [UL2](https://arxiv.org/abs/2205.05131) · [训练范式比较](https://arxiv.org/abs/2204.05832) · [LLaMA](https://arxiv.org/abs/2302.13971) · [Llama 2](https://arxiv.org/abs/2307.09288) · [Llama 3](https://arxiv.org/abs/2407.21783) · [Mistral](https://arxiv.org/abs/2310.06825) · [Qwen2](https://arxiv.org/abs/2407.10671) · [Qwen2.5](https://arxiv.org/abs/2412.15115) · [DeepSeek-V2](https://arxiv.org/abs/2405.04434) · [DeepSeek-V3](https://arxiv.org/abs/2412.19437) · [Gemma 2](https://arxiv.org/abs/2408.00118) · [Gemma 3](https://arxiv.org/abs/2503.19786) · [Phi-1](https://arxiv.org/abs/2306.11644) · [Phi-3](https://arxiv.org/abs/2404.14219) · [OLMo](https://arxiv.org/abs/2402.00838) · [Olmo 3](https://arxiv.org/abs/2512.13961) · [初版 Llama 3](https://huggingface.co/meta-llama/Meta-Llama-3-8B) · [Qwen2.5-7B](https://huggingface.co/Qwen/Qwen2.5-7B) · [Gemma 4](https://huggingface.co/google/gemma-4-31B-it)
+> lab: 改动同一格输入，实测三种模型的可见范围。再从六份结构资料中核对一张长单需要保留的记录。
+### 同一张改订单，标记和续写要读哪些格
 - BERT：双向编码器与掩码语言模型 ~12
 - BERT 的 NSP 与 RoBERTa 的修正
 - ALBERT、DistilBERT、ELECTRA
@@ -314,8 +316,8 @@ subtitle: 每个张量的 shape、每个模块的动机、每个变体的取舍 
 - T5：Text-to-Text 统一框架 ~12
 - BART：去噪自编码
 - UL2：混合去噪目标
-- 为什么 decoder-only + 大规模赢者通吃
-### 现代 Decoder-only 配方
+- 因果解码器适合哪些任务，双向编码在何时有用
+### 六份模型资料里的层数、头数与位置
 - LLaMA 1 / 2 / 3 的架构选择 ~15
 - Mistral：滑窗 + GQA
 - Qwen 系列的架构特点

@@ -1,0 +1,581 @@
+{
+  "torch": "2.16.0",
+  "n": 32,
+  "rollouts": 16,
+  "epochs": 24,
+  "runs": [
+    {
+      "seed": 17,
+      "nparams": 4929,
+      "train_labels": [
+        {
+          "ok": 2334,
+          "bad_but_hit": 4431,
+          "ok_none": 35,
+          "mean": 0.22930990159511566
+        },
+        {
+          "ok": 1243,
+          "bad_but_hit": 4220,
+          "ok_none": 0,
+          "mean": 0.23067057132720947
+        }
+      ],
+      "train_outcome": 2214,
+      "test_stats": {
+        "1": {
+          "first": [
+            13,
+            10
+          ],
+          "orm_end": [
+            13,
+            10
+          ],
+          "mc_end": [
+            13,
+            10
+          ],
+          "mc_product": [
+            13,
+            10
+          ],
+          "local_product": [
+            13,
+            10
+          ],
+          "vote": [
+            13,
+            10
+          ],
+          "perfect_outcome": [
+            13,
+            10
+          ],
+          "perfect_process": [
+            13,
+            10
+          ]
+        },
+        "4": {
+          "first": [
+            13,
+            10
+          ],
+          "orm_end": [
+            41,
+            20
+          ],
+          "mc_end": [
+            26,
+            13
+          ],
+          "mc_product": [
+            23,
+            13
+          ],
+          "local_product": [
+            27,
+            22
+          ],
+          "vote": [
+            16,
+            10
+          ],
+          "perfect_outcome": [
+            48,
+            23
+          ],
+          "perfect_process": [
+            26,
+            24
+          ]
+        },
+        "8": {
+          "first": [
+            13,
+            10
+          ],
+          "orm_end": [
+            56,
+            28
+          ],
+          "mc_end": [
+            32,
+            17
+          ],
+          "mc_product": [
+            28,
+            15
+          ],
+          "local_product": [
+            40,
+            35
+          ],
+          "vote": [
+            16,
+            8
+          ],
+          "perfect_outcome": [
+            79,
+            33
+          ],
+          "perfect_process": [
+            39,
+            38
+          ]
+        },
+        "16": {
+          "first": [
+            13,
+            10
+          ],
+          "orm_end": [
+            54,
+            29
+          ],
+          "mc_end": [
+            29,
+            13
+          ],
+          "mc_product": [
+            24,
+            12
+          ],
+          "local_product": [
+            47,
+            44
+          ],
+          "vote": [
+            17,
+            9
+          ],
+          "perfect_outcome": [
+            87,
+            36
+          ],
+          "perfect_process": [
+            52,
+            51
+          ]
+        },
+        "32": {
+          "first": [
+            13,
+            10
+          ],
+          "orm_end": [
+            53,
+            22
+          ],
+          "mc_end": [
+            27,
+            11
+          ],
+          "mc_product": [
+            23,
+            11
+          ],
+          "local_product": [
+            58,
+            55
+          ],
+          "vote": [
+            24,
+            11
+          ],
+          "perfect_outcome": [
+            94,
+            37
+          ],
+          "perfect_process": [
+            65,
+            64
+          ]
+        }
+      }
+    },
+    {
+      "seed": 29,
+      "nparams": 4929,
+      "train_labels": [
+        {
+          "ok": 2315,
+          "bad_but_hit": 4173,
+          "ok_none": 36,
+          "mean": 0.2297135442495346
+        },
+        {
+          "ok": 1299,
+          "bad_but_hit": 3682,
+          "ok_none": 0,
+          "mean": 0.2273828089237213
+        }
+      ],
+      "train_outcome": 2208,
+      "test_stats": {
+        "1": {
+          "first": [
+            23,
+            11
+          ],
+          "orm_end": [
+            23,
+            11
+          ],
+          "mc_end": [
+            23,
+            11
+          ],
+          "mc_product": [
+            23,
+            11
+          ],
+          "local_product": [
+            23,
+            11
+          ],
+          "vote": [
+            23,
+            11
+          ],
+          "perfect_outcome": [
+            23,
+            11
+          ],
+          "perfect_process": [
+            23,
+            11
+          ]
+        },
+        "4": {
+          "first": [
+            23,
+            11
+          ],
+          "orm_end": [
+            53,
+            24
+          ],
+          "mc_end": [
+            33,
+            16
+          ],
+          "mc_product": [
+            33,
+            19
+          ],
+          "local_product": [
+            38,
+            25
+          ],
+          "vote": [
+            22,
+            11
+          ],
+          "perfect_outcome": [
+            55,
+            22
+          ],
+          "perfect_process": [
+            34,
+            25
+          ]
+        },
+        "8": {
+          "first": [
+            23,
+            11
+          ],
+          "orm_end": [
+            70,
+            35
+          ],
+          "mc_end": [
+            34,
+            21
+          ],
+          "mc_product": [
+            41,
+            27
+          ],
+          "local_product": [
+            51,
+            42
+          ],
+          "vote": [
+            28,
+            12
+          ],
+          "perfect_outcome": [
+            76,
+            30
+          ],
+          "perfect_process": [
+            50,
+            42
+          ]
+        },
+        "16": {
+          "first": [
+            23,
+            11
+          ],
+          "orm_end": [
+            75,
+            33
+          ],
+          "mc_end": [
+            31,
+            24
+          ],
+          "mc_product": [
+            36,
+            25
+          ],
+          "local_product": [
+            63,
+            56
+          ],
+          "vote": [
+            35,
+            15
+          ],
+          "perfect_outcome": [
+            90,
+            36
+          ],
+          "perfect_process": [
+            66,
+            59
+          ]
+        },
+        "32": {
+          "first": [
+            23,
+            11
+          ],
+          "orm_end": [
+            78,
+            33
+          ],
+          "mc_end": [
+            30,
+            21
+          ],
+          "mc_product": [
+            28,
+            22
+          ],
+          "local_product": [
+            69,
+            67
+          ],
+          "vote": [
+            37,
+            16
+          ],
+          "perfect_outcome": [
+            97,
+            39
+          ],
+          "perfect_process": [
+            77,
+            73
+          ]
+        }
+      }
+    },
+    {
+      "seed": 43,
+      "nparams": 4929,
+      "train_labels": [
+        {
+          "ok": 2367,
+          "bad_but_hit": 4741,
+          "ok_none": 42,
+          "mean": 0.24679036438465118
+        },
+        {
+          "ok": 1143,
+          "bad_but_hit": 4174,
+          "ok_none": 0,
+          "mean": 0.24431639909744263
+        }
+      ],
+      "train_outcome": 2357,
+      "test_stats": {
+        "1": {
+          "first": [
+            20,
+            6
+          ],
+          "orm_end": [
+            20,
+            6
+          ],
+          "mc_end": [
+            20,
+            6
+          ],
+          "mc_product": [
+            20,
+            6
+          ],
+          "local_product": [
+            20,
+            6
+          ],
+          "vote": [
+            20,
+            6
+          ],
+          "perfect_outcome": [
+            20,
+            6
+          ],
+          "perfect_process": [
+            20,
+            6
+          ]
+        },
+        "4": {
+          "first": [
+            20,
+            6
+          ],
+          "orm_end": [
+            25,
+            13
+          ],
+          "mc_end": [
+            28,
+            14
+          ],
+          "mc_product": [
+            28,
+            14
+          ],
+          "local_product": [
+            41,
+            30
+          ],
+          "vote": [
+            29,
+            9
+          ],
+          "perfect_outcome": [
+            64,
+            21
+          ],
+          "perfect_process": [
+            40,
+            30
+          ]
+        },
+        "8": {
+          "first": [
+            20,
+            6
+          ],
+          "orm_end": [
+            22,
+            12
+          ],
+          "mc_end": [
+            28,
+            14
+          ],
+          "mc_product": [
+            28,
+            14
+          ],
+          "local_product": [
+            45,
+            41
+          ],
+          "vote": [
+            40,
+            13
+          ],
+          "perfect_outcome": [
+            84,
+            28
+          ],
+          "perfect_process": [
+            50,
+            41
+          ]
+        },
+        "16": {
+          "first": [
+            20,
+            6
+          ],
+          "orm_end": [
+            15,
+            8
+          ],
+          "mc_end": [
+            20,
+            9
+          ],
+          "mc_product": [
+            19,
+            8
+          ],
+          "local_product": [
+            56,
+            53
+          ],
+          "vote": [
+            35,
+            14
+          ],
+          "perfect_outcome": [
+            92,
+            30
+          ],
+          "perfect_process": [
+            61,
+            55
+          ]
+        },
+        "32": {
+          "first": [
+            20,
+            6
+          ],
+          "orm_end": [
+            15,
+            7
+          ],
+          "mc_end": [
+            20,
+            8
+          ],
+          "mc_product": [
+            23,
+            7
+          ],
+          "local_product": [
+            69,
+            69
+          ],
+          "vote": [
+            36,
+            13
+          ],
+          "perfect_outcome": [
+            97,
+            30
+          ],
+          "perfect_process": [
+            77,
+            75
+          ]
+        }
+      }
+    }
+  ]
+}

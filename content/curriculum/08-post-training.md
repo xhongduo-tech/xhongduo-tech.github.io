@@ -233,9 +233,11 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 开放问题：可验证域之外如何给奖励
 
 ## 8.7 奖励模型与过程监督 {pace=12}
-> goal: 理解各类奖励模型的构建、评估与局限，并掌握生成式验证器的新进展。
-> lab: 训练一个数学 PRM（用 MC rollout 自动标注步骤正确性），并用它做 best-of-n 重排，对比 ORM。
-### 奖励模型
+> goal: 在一份算式里分清总分正确、每步正确与续写后答对的概率，知道怎样验收一位评卷员。
+> lab: 训练结果评卷员和两位过程评卷员，比较蒙特卡洛续写与逐笔标注。共用每题 32 份候选，分别统计挑对合计和全对的次数。
+> verified: 2026-12-19
+> src: [InstructGPT](https://arxiv.org/abs/2203.02155) · [ArmoRM](https://arxiv.org/abs/2406.12845) · [奖励模型集成研究](https://arxiv.org/abs/2312.09244) · [RewardBench](https://arxiv.org/abs/2403.13787) · [RewardBench 2](https://arxiv.org/abs/2506.01937) · [GenRM](https://arxiv.org/abs/2408.15240) · [长度控制评测](https://arxiv.org/abs/2404.04475) · [Let’s Verify Step by Step](https://arxiv.org/abs/2305.20050) · [PRM800K 数据说明](https://github.com/openai/prm800k) · [ProcessBench](https://arxiv.org/abs/2412.06559) · [Math-Shepherd](https://arxiv.org/abs/2312.08935) · [Free Process Rewards](https://arxiv.org/abs/2412.01981) · [GenPRM](https://arxiv.org/abs/2504.00891) · [ThinkPRM](https://arxiv.org/abs/2504.16828) · [过程模型开发研究](https://arxiv.org/abs/2501.07301) · [2026 年一项算术实验](https://arxiv.org/abs/2605.02909) · [Self-Refine](https://arxiv.org/abs/2303.17651) · [关于内在自纠的实验](https://arxiv.org/abs/2310.01798) · [自一致性](https://arxiv.org/abs/2203.11171) · [TTRL](https://arxiv.org/abs/2504.16084) · [2026 年的多奖励实验](https://arxiv.org/abs/2605.22620)
+### 怎样教一位模型比较回答
 - 标量奖励模型的结构与训练 ~12
 - 奖励模型的缩放与数据质量
 - 多维奖励：有用性、无害性、真实性
@@ -245,27 +247,29 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 奖励模型的偏差：长度、格式、风格
 - 规则奖励 vs 模型奖励
 - 稀疏奖励与密集奖励
-### 过程监督
+### 写到一半，能知道哪一步错了吗
 - Let's Verify Step by Step：PRM800K ~15
 - 过程 vs 结果监督的对比
-- 自动过程标注：Math-Shepherd 的 MC 估计 ~20
+- Math-Shepherd 的蒙特卡洛续写估计与逐步核算 ~20
 - 隐式 PRM
 - 步骤切分的粒度
 - PRM 在 best-of-n 与树搜索中的使用
 - 生成式 PRM 与「先思考再判分」
 - PRM 的局限：标注成本与 reward hacking
-### 验证器与自检
+### 没有标准答案，靠哪些证据复查
 - 可验证性的分层：硬验证、软验证
 - LLM-as-a-verifier
 - 自我批评与自我修正（self-refine）的局限 ~12
 - 单元测试 / 形式化证明器作为强验证器 ~15
 - 一致性（多数投票）作为弱监督信号
-- 无监督 RL：用自一致性 / 熵作奖励（TTRL）~12
+- TTRL 的多数票奖励、熵和自我强化的风险
 
 ## 8.8 合成数据与蒸馏 {pace=12}
-> goal: 理解如何用强模型生成高质量训练数据，以及合成数据的风险（模型坍缩）。
-> lab: 设计一条 Self-Instruct + 拒绝采样 + 过滤的合成数据流水线，生成 10k 条并评估对下游微调的增益。
-### 合成数据方法
+> goal: 从八句示范扩充问法，实测合成教材对不同任务的影响，再按能拿到的教师信号选择蒸馏方法。
+> lab: 用本地模型生成改写，筛选后由程序配出一万道练习。四组微调查验 2500 道留出题，对比选择操作与交付答案两项成绩。
+> verified: 2026-12-19
+> src: [Self-Instruct](https://arxiv.org/abs/2212.10560) · [Qwen2.5-0.5B-Instruct 的 Q4_K_M 版本](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67) · [Evol-Instruct](https://arxiv.org/abs/2304.12244) · [指令回译](https://arxiv.org/abs/2308.06259) · [PersonaHub](https://arxiv.org/abs/2406.20094) · [Textbooks Are All You Need](https://arxiv.org/abs/2306.11644) · [Phi-3 技术报告](https://arxiv.org/abs/2404.14219) · [Magicoder 的 OSS-Instruct](https://arxiv.org/abs/2312.02120) · [MetaMath](https://arxiv.org/abs/2309.12284) · [NuminaMath-CoT 数据卡](https://huggingface.co/datasets/project-numina/NuminaMath-CoT) · [DeepSeek-Prover](https://arxiv.org/abs/2405.14333) · [DeepSeek-R1 初版报告](https://arxiv.org/pdf/2501.12948v1) · [OpenAI 对 o1 的说明](https://openai.com/index/learning-to-reason-with-llms/) · [STaR](https://arxiv.org/abs/2203.14465) · [ReST](https://arxiv.org/abs/2308.08998) · [SPIN](https://arxiv.org/abs/2401.01335) · [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) · [模型坍缩研究](https://www.nature.com/articles/s41586-024-07566-y) · [保留并积累数据的研究](https://arxiv.org/abs/2404.01413) · [OpenAI 商业服务协议](https://openai.com/policies/services-agreement/) · [经典蒸馏工作](https://arxiv.org/abs/1503.02531) · [GKD](https://arxiv.org/abs/2306.13649) · [2026 年一项受控研究](https://arxiv.org/abs/2610.09639) · [随机教师干预研究](https://arxiv.org/abs/2610.10878) · [Zephyr](https://arxiv.org/abs/2310.16944) · [2026 年的负例来源研究](https://arxiv.org/abs/2609.38987) · [s1](https://arxiv.org/abs/2501.19393) · [LIMO](https://arxiv.org/abs/2502.03387) · [OpenThoughts](https://arxiv.org/abs/2506.04178)
+### 从八句种子到一万道练习
 - Self-Instruct：从种子任务扩展 ~12
 - Evol-Instruct：深度 / 广度演化 ~12
 - 从文档反向生成问答（backtranslation）
@@ -273,20 +277,20 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 教科书式数据：Phi 路线
 - 代码合成：OSS-Instruct、Magicoder
 - 数学合成：MetaMath、NuminaMath、DeepSeek-Prover
-- 思维链蒸馏：从 R1 / o1 蒸馏推理轨迹 ~15
-- 拒绝采样与 best-of-n 过滤 ~12
+- 推理示范蒸馏与来源边界，比较 R1 报告和 o1 展示内容 ~15
+- 拒绝筛选与 best-of-N 过滤 ~12
 - 自我博弈与自我改进：STaR、ReST、Self-Play ~15
 - 多智能体合成对话
 - 工具使用 / Agent 轨迹合成
-### 质量与风险
+### 新教材让谁进步，又让谁退步
 - 多样性与覆盖的度量
 - 合成数据的去重与去污染
 - 教师模型的偏见与错误传递
 - 模型坍缩（model collapse）：递归训练的退化 ~15
-- 混入真实数据的比例
+- 混入原稿与真实数据的比例
 - 许可证问题：用商业模型输出训练的条款
 - 评估合成数据价值：消融
-### 蒸馏
+### 老师能把哪些信息教给学生
 - 黑盒蒸馏：只用文本输出 SFT
 - 白盒蒸馏：logits 与 KL
 - 在线策略蒸馏（On-policy Distillation）~15
