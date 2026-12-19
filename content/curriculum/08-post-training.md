@@ -299,9 +299,11 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 蒸馏的天花板：学生能否超越老师
 
 ## 8.9 能力定向后训练 {pace=12}
-> goal: 了解让模型获得对话、工具使用、长上下文、代码、多语言等具体能力的后训练方法。
-> lab: 为一个小模型构造函数调用数据并微调，评估在 BFCL 上的调用准确率。
-### 对话与风格
+> goal: 从一句省略了书名的追问，到正确填写版次和数量，再到跨页核对来源。分别练习对话、调用与专项任务的验收。
+> lab: 构造 144 条英文调用，微调 SmolLM2 的八行输出。用 BFCL V4 Simple Python 的 99 道数值参数题和自编换序卷对照按位置抄数的规则。
+> verified: 2026-12-20
+> src: [Transformers 的模板说明](https://huggingface.co/docs/transformers/chat_templating) · [指令层级研究](https://arxiv.org/abs/2404.13208) · [RoleLLM](https://arxiv.org/abs/2310.00746) · [XSTest](https://arxiv.org/abs/2308.01263) · [多语言指令微调研究](https://arxiv.org/abs/2401.01854) · [工具模板说明](https://huggingface.co/docs/transformers/chat_extras) · [Toolformer](https://arxiv.org/abs/2302.04761) · [ReAct](https://arxiv.org/abs/2210.03629) · [Search-R1](https://arxiv.org/abs/2503.09516) · [UI-TARS](https://arxiv.org/abs/2501.12326) · [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac) · [BFCL V4](https://gorilla.cs.berkeley.edu/leaderboard) · [Simple Python 题集与候选答案](https://github.com/ShishirPatil/gorilla/tree/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data) · [τ-bench](https://arxiv.org/abs/2406.12045) · [τ²-bench](https://arxiv.org/abs/2506.07982) · [TRACE](https://arxiv.org/abs/2607.13988) · [另一项工具调用研究](https://arxiv.org/abs/2604.27233) · [Lost in the Middle](https://arxiv.org/abs/2307.03172) · [LongBench](https://arxiv.org/abs/2308.14508) · [IFEval](https://arxiv.org/abs/2311.07911) · [SWE-bench](https://arxiv.org/abs/2310.06770) · [SWE-agent](https://arxiv.org/abs/2405.15793) · [NIST 生成式人工智能风险管理指南](https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence) · [从人工反馈学习摘要](https://arxiv.org/abs/2009.01325)
+### 追问里省掉了哪些条件
 - 系统提示词与指令层级 ~12
 - 角色扮演与人设一致性
 - 拒答策略与过度拒答（over-refusal）
@@ -309,7 +311,7 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 多语言后训练与跨语言迁移
 - 简洁 vs 详尽：长度控制
 - 诚实性：承认不知道 ~12
-### 工具与 Agent
+### 把数字填进正确的字段
 - 函数调用数据格式与训练 ~15
 - ReAct 轨迹数据
 - 多步工具使用与错误恢复
@@ -318,7 +320,7 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 计算机使用（Computer Use）与 GUI Agent 训练
 - 工具使用的评测：BFCL、τ-bench
 - 多轮 Agentic RL 与信用分配 ~15
-### 长上下文与专项
+### 从三份版本资料里找两笔数字
 - 长上下文后训练数据：长文问答、多文档
 - 指令跟随与格式约束（IFEval）训练 ~12
 - 代码后训练：SWE-bench 风格轨迹、单测反馈
@@ -327,9 +329,11 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 翻译与摘要等经典任务的后训练
 
 ## 8.10 后训练工程与评估闭环 {pace=11}
-> goal: 把后训练作为一个有评估闭环的工程流程，而不是一次性的炼丹。
-> lab: 建立一个后训练实验追踪表：每次实验记录数据版本、超参、评测结果与结论，并复盘一次失败。
-### 流程
+> goal: 从每次命中的单号复原微调前后的变化，分别检查错误提交与无谓拦截，判断下一笔训练预算花在哪里。
+> lab: 从真实微调记录重建四组试验台账，检查 60 张新单的五种写法。给一次失败写出可复现的诊断、修复假设和复核条件。
+> verified: 2026-12-20
+> src: [InstructGPT](https://arxiv.org/abs/2203.02155) · [奖励过度优化研究](https://arxiv.org/abs/2210.10760) · [2026 年的验证误差实验](https://arxiv.org/abs/2605.02909) · [对话模板文档](https://huggingface.co/docs/transformers/chat_templating_writing) · [Zephyr](https://arxiv.org/abs/2310.16944) · [Tülu 3](https://arxiv.org/abs/2411.15124) · [Open Instruct 仓库](https://github.com/allenai/open-instruct) · [OLMo 2 技术报告](https://arxiv.org/pdf/2501.00656) · [2026 年关于离策略与在策略学习的综述](https://arxiv.org/abs/2604.07941) · [推理时工具复核研究](https://arxiv.org/abs/2604.27233) · [多轮信用分配研究](https://arxiv.org/abs/2607.13988)
+### 把改对与改错的单号找出来
 - 后训练 pipeline 的标准阶段与产出物
 - 数据版本管理与血缘
 - 评测集的选择：能力、安全、回归 ~12
@@ -337,15 +341,15 @@ subtitle: 从基座到助手到推理模型 —— 指令微调、PEFT、RLHF、
 - 迭代节奏：数据飞轮
 - 人类反馈收集与标注平台
 - 在线 A/B 与用户反馈信号
-### 排错
+### 从失败的请求定位原因
 - SFT 后能力下降：数据冲突 / 学习率 / 遗忘
 - RL 后输出变长、变啰嗦
 - 奖励上升但真实质量下降
 - 格式崩坏与重复生成
 - 安全回归与过度拒答
 - 训练–推理模板不一致
-### 对比与取舍
+### 下一笔预算花在哪里
 - SFT / DPO / RL 的成本与收益矩阵 ~12
-- 小团队的最优后训练预算分配
-- 开源后训练配方：Tülu 3、OLMo-2 Instruct、Zephyr ~15
+- 小团队如何在人工审查、示范和环境执行之间分配预算
+- 开源后训练配方，Tülu 3、OLMo 2 Instruct 和 Zephyr ~15
 - 后训练的研究前沿清单

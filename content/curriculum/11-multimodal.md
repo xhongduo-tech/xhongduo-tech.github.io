@@ -116,9 +116,11 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 有害内容与安全过滤
 
 ## 11.5 视频与 3D 生成 {pace=12}
-> goal: 理解视频生成模型的架构与数据挑战，以及世界模拟的方向。
-> lab: 用开源视频扩散模型生成短视频，系统地测试运动一致性、物理合理性并做失败案例分类。
-### 视频生成
+> goal: 从一辆沿轨道运动的小车出发，检验生成视频的时间顺序、几何一致性和动作响应。
+> verified: 2026-12-20
+> src: [视频潜在扩散](https://arxiv.org/abs/2304.08818) · [HunyuanVideo](https://arxiv.org/abs/2412.03603) · [早期 Sora 技术报告](https://openai.com/index/video-generation-models-as-world-simulators/) · [官方停用说明](https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation) · [视频扩散模型](https://arxiv.org/abs/2204.03458) · [Veo 3.1](https://deepmind.google/models/veo/) · [Seedance 2.0](https://seed.bytedance.com/en/seedance2_0) · [可灵 3.0](https://www.globenewswire.com/news-release/2026/02/05/3232837/0/en/Kling-AI-Launches-3-0-Model-Ushering-in-an-Era-Where-Everyone-Can-Be-a-Director.html) · [Runway Gen-4.5](https://runwayml.com/research/introducing-runway-gen-4.5) · [Wan](https://arxiv.org/abs/2503.20314) · [LTX-Video](https://arxiv.org/abs/2501.00103) · [LTX-2](https://arxiv.org/abs/2601.03233) · [完整开源教学实现](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/tools/train_book_11_5.py) · [完整反弹](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-5/video-16-pass.gif) · [逐帧跳跃](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-5/frame-16-speed.gif) · [车身破损](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-5/video-64-shape.gif) · [CameraCtrl](https://arxiv.org/abs/2404.02101) · [Self Forcing](https://arxiv.org/abs/2506.08009) · [LTX-2 的技术资料](https://github.com/Lightricks/LTX-2) · [原始序列与复算方法](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-5) · [VBench](https://arxiv.org/abs/2311.17982) · [FVD](https://arxiv.org/abs/1812.01717) · [2026 年的物理一致性测评](https://arxiv.org/abs/2610.08791) · [NeRF](https://arxiv.org/abs/2003.08934) · [三维高斯泼溅](https://arxiv.org/abs/2308.04079) · [DreamFusion](https://arxiv.org/abs/2209.14988) · [Zero-1-to-3](https://arxiv.org/abs/2303.11328) · [LRM](https://arxiv.org/abs/2311.04400) · [VGGT](https://arxiv.org/abs/2503.11651) · [Genie](https://arxiv.org/abs/2402.15391) · [Genie 3 的演示](https://deepmind.google/blog/genie-3-a-new-frontier-for-world-models/) · [Cosmos](https://arxiv.org/abs/2501.03575) · [后续公开模型](https://github.com/nvidia-cosmos/cosmos-predict2.5) · [VideoMAE](https://arxiv.org/abs/2203.12602) · [V-JEPA 2](https://arxiv.org/abs/2506.09985) · [域随机化](https://arxiv.org/abs/1703.06907)
+> lab: 从头训练公开源码的视频扩散模型，生成 12 帧短片。和逐帧生成作对照，按车身、速度与折返分类，再用两台相机算深度。
+### 小车每帧都完整，为什么连起来会跳
 - 视频的时空压缩：3D VAE ~15
 - 时空 patch 与 token 化（Sora 的做法）~15
 - 时空注意力：分解式与全注意力
@@ -130,7 +132,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 长视频：自回归扩展与 Self-Forcing
 - 音视频联合生成
 - 视频评估：VBench、FVD
-### 3D 与世界模型
+### 换个角度看小车，再试着让它停下来
 - NeRF 与 3D Gaussian Splatting 基础
 - 文生 3D：DreamFusion、SDS 蒸馏
 - 多视角扩散与前馈 3D 重建
@@ -139,15 +141,17 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 仿真与合成数据用于具身智能
 
 ## 11.6 语音与音频 {pace=12}
-> goal: 理解语音识别 / 合成 / 对话模型的主流技术与端到端语音大模型。
-> lab: 用 Whisper 做转写并评估 WER，再用开源 TTS 合成并做 MOS 风格主观对比。
-### 基础
+> goal: 从碰壁声的采样时刻到读者更正数量，区分声音重建、文字识别、语音合成与及时接话。
+> verified: 2026-12-20
+> src: [不同实现](https://docs.pytorch.org/audio/2.8/generated/torchaudio.transforms.MFCC.html) · [Kaldi](https://github.com/kaldi-asr/kaldi) · [连接时序分类 CTC](https://www.cs.toronto.edu/~graves/icml_2006.pdf) · [循环神经网络转导器 RNN-T](https://arxiv.org/abs/1211.3711) · [SoundStream](https://arxiv.org/abs/2107.03312) · [EnCodec](https://arxiv.org/abs/2210.13438) · [DAC](https://arxiv.org/abs/2306.06546) · [Moshi 的 Mimi 编解码器](https://arxiv.org/abs/2410.00037) · [Whisper](https://arxiv.org/abs/2212.04356) · [英语专用 tiny.en 的转换版](https://huggingface.co/Systran/faster-whisper-tiny.en) · [公开音频处理代码](https://raw.githubusercontent.com/openai/whisper/main/whisper/audio.py) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) · [LibriSpeech](https://www.openslr.org/12/) · [小型验证样本](https://huggingface.co/datasets/hf-internal-testing/librispeech_asr_dummy) · [流式改造](https://arxiv.org/abs/2307.14743) · [逐条实测记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-6/metrics.json) · [Piper](https://github.com/OHF-Voice/piper1-gpl) · [单说话人英语模型](https://huggingface.co/rhasspy/piper-voices/blob/c6f97394e50f7b497d4c739188a49a0f1b532767/en/en_US/ljspeech/medium/MODEL_CARD) · [LJ Speech](https://keithito.com/LJ-Speech-Dataset/) · [WaveNet](https://arxiv.org/abs/1609.03499) · [HiFi-GAN](https://arxiv.org/abs/2010.05646) · [VALL-E](https://arxiv.org/abs/2301.02111) · [E2 TTS](https://arxiv.org/abs/2406.18009) · [F5-TTS](https://arxiv.org/abs/2410.06885) · [美国联邦贸易委员会的提醒](https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes) · [本地复跑说明](https://github.com/xhongduo-tech/xhongduo-tech.github.io/tree/main/docs/experiments/11-6) · [ITU-T P.800](https://www.itu.int/rec/T-REC-P.800/en) · [P.800.1](https://www.itu.int/rec/T-REC-P.800.1/en) · [MusicLM](https://arxiv.org/abs/2301.11325) · [MusicGen](https://arxiv.org/abs/2306.05284) · [Suno](https://suno.com/blog) · [GPT-4o 的发布说明](https://openai.com/index/hello-gpt-4o/) · [实时语音接口说明](https://openai.com/index/introducing-gpt-realtime/) · [Moshi](https://github.com/kyutai-labs/moshi) · [Qwen2.5-Omni](https://arxiv.org/abs/2503.20215) · [Qwen3-Omni](https://arxiv.org/abs/2509.17765) · [2026 年的 Full-Duplex-Bench-v3](https://arxiv.org/abs/2604.04847)
+> lab: 本地 Whisper 转写 73 段真实录音及加噪对照，按同一规则统计 WER。Piper 合成两种语速，完成回转写并生成离线五级盲听评分页。
+### 从一次碰壁声到一串声音编号
 - 声音的表示：波形、频谱、Mel 谱、MFCC ~12
 - 采样率、量化与编码
 - 传统 ASR：GMM-HMM、CTC、RNN-T ~12
 - 神经音频编解码器：SoundStream、EnCodec、DAC、Mimi ~15
 - 残差向量量化（RVQ）与音频 token
-### ASR 与 TTS
+### 听清十三本，再把它读回来
 - Whisper：弱监督大规模训练与多任务格式 ~15
 - 流式 ASR 与延迟
 - WER / CER 评估
@@ -158,7 +162,7 @@ subtitle: ViT、CLIP、视觉语言模型、扩散与视频生成、语音、全
 - 零样本声音克隆与伦理（声纹伪造）
 - 情感、韵律与多说话人
 - 音乐生成：MusicLM、MusicGen、Suno
-### 语音大模型
+### 读者打断时，谁先停，谁继续听
 - 级联式（ASR → LLM → TTS）与端到端的对比 ~15
 - 语音原生对话：GPT-4o Voice、Moshi、Qwen-Omni
 - 全双工与打断处理 ~12

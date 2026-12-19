@@ -1,0 +1,2213 @@
+{
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "onnxruntime": "1.32.0",
+    "faster-whisper": "1.2.1",
+    "piper-tts": "1.9.2",
+    "soundfile": "0.14.0",
+    "pyarrow": "26.0.1",
+    "av": "19.1.0",
+    "tokenizers": "0.23.3",
+    "ctranslate2": "4.9.4"
+  },
+  "asr": [
+    {
+      "id": "1272-128104-0000",
+      "samples": 93680,
+      "speaker": 1272,
+      "clean": {
+        "ref": 17,
+        "hyp": 17,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.20842
+      },
+      "noise": {
+        "ref": 17,
+        "hyp": 17,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.14974
+      }
+    },
+    {
+      "id": "1272-128104-0001",
+      "samples": 77040,
+      "speaker": 1272,
+      "clean": {
+        "ref": 10,
+        "hyp": 10,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.10513
+      },
+      "noise": {
+        "ref": 10,
+        "hyp": 10,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.10709
+      }
+    },
+    {
+      "id": "1272-128104-0002",
+      "samples": 199760,
+      "speaker": 1272,
+      "clean": {
+        "ref": 32,
+        "hyp": 32,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.14185
+      },
+      "noise": {
+        "ref": 32,
+        "hyp": 33,
+        "edits": [
+          5,
+          4,
+          0,
+          1
+        ],
+        "seconds": 0.14294
+      }
+    },
+    {
+      "id": "1272-128104-0003",
+      "samples": 158400,
+      "speaker": 1272,
+      "clean": {
+        "ref": 24,
+        "hyp": 24,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.13126
+      },
+      "noise": {
+        "ref": 24,
+        "hyp": 24,
+        "edits": [
+          4,
+          4,
+          0,
+          0
+        ],
+        "seconds": 0.13996
+      }
+    },
+    {
+      "id": "1272-128104-0004",
+      "samples": 470400,
+      "speaker": 1272,
+      "clean": {
+        "ref": 68,
+        "hyp": 66,
+        "edits": [
+          10,
+          8,
+          2,
+          0
+        ],
+        "seconds": 0.34944
+      },
+      "noise": {
+        "ref": 68,
+        "hyp": 68,
+        "edits": [
+          23,
+          15,
+          4,
+          4
+        ],
+        "seconds": 0.33459
+      }
+    },
+    {
+      "id": "1272-128104-0005",
+      "samples": 144160,
+      "speaker": 1272,
+      "clean": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.19559
+      },
+      "noise": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.1177
+      }
+    },
+    {
+      "id": "1272-128104-0006",
+      "samples": 90240,
+      "speaker": 1272,
+      "clean": {
+        "ref": 12,
+        "hyp": 12,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.12743
+      },
+      "noise": {
+        "ref": 12,
+        "hyp": 14,
+        "edits": [
+          5,
+          3,
+          0,
+          2
+        ],
+        "seconds": 0.1127
+      }
+    },
+    {
+      "id": "1272-128104-0007",
+      "samples": 147840,
+      "speaker": 1272,
+      "clean": {
+        "ref": 19,
+        "hyp": 19,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.11804
+      },
+      "noise": {
+        "ref": 19,
+        "hyp": 19,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.11836
+      }
+    },
+    {
+      "id": "1272-128104-0008",
+      "samples": 81920,
+      "speaker": 1272,
+      "clean": {
+        "ref": 11,
+        "hyp": 10,
+        "edits": [
+          2,
+          1,
+          1,
+          0
+        ],
+        "seconds": 0.10083
+      },
+      "noise": {
+        "ref": 11,
+        "hyp": 10,
+        "edits": [
+          2,
+          1,
+          1,
+          0
+        ],
+        "seconds": 0.1016
+      }
+    },
+    {
+      "id": "1272-128104-0009",
+      "samples": 292640,
+      "speaker": 1272,
+      "clean": {
+        "ref": 43,
+        "hyp": 43,
+        "edits": [
+          6,
+          4,
+          1,
+          1
+        ],
+        "seconds": 0.15647
+      },
+      "noise": {
+        "ref": 43,
+        "hyp": 43,
+        "edits": [
+          5,
+          3,
+          1,
+          1
+        ],
+        "seconds": 0.15876
+      }
+    },
+    {
+      "id": "1272-128104-0010",
+      "samples": 89600,
+      "speaker": 1272,
+      "clean": {
+        "ref": 15,
+        "hyp": 15,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.11201
+      },
+      "noise": {
+        "ref": 15,
+        "hyp": 15,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.12215
+      }
+    },
+    {
+      "id": "1272-128104-0011",
+      "samples": 241840,
+      "speaker": 1272,
+      "clean": {
+        "ref": 34,
+        "hyp": 34,
+        "edits": [
+          4,
+          4,
+          0,
+          0
+        ],
+        "seconds": 0.15417
+      },
+      "noise": {
+        "ref": 34,
+        "hyp": 36,
+        "edits": [
+          8,
+          6,
+          0,
+          2
+        ],
+        "seconds": 0.13851
+      }
+    },
+    {
+      "id": "1272-128104-0012",
+      "samples": 86080,
+      "speaker": 1272,
+      "clean": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.09056
+      },
+      "noise": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.08641
+      }
+    },
+    {
+      "id": "1272-128104-0013",
+      "samples": 113600,
+      "speaker": 1272,
+      "clean": {
+        "ref": 18,
+        "hyp": 17,
+        "edits": [
+          2,
+          1,
+          1,
+          0
+        ],
+        "seconds": 0.17826
+      },
+      "noise": {
+        "ref": 18,
+        "hyp": 17,
+        "edits": [
+          4,
+          3,
+          1,
+          0
+        ],
+        "seconds": 0.17877
+      }
+    },
+    {
+      "id": "1272-128104-0014",
+      "samples": 35920,
+      "speaker": 1272,
+      "clean": {
+        "ref": 5,
+        "hyp": 5,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.08579
+      },
+      "noise": {
+        "ref": 5,
+        "hyp": 5,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08528
+      }
+    },
+    {
+      "id": "1272-135031-0000",
+      "samples": 174160,
+      "speaker": 1272,
+      "clean": {
+        "ref": 26,
+        "hyp": 26,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.12639
+      },
+      "noise": {
+        "ref": 26,
+        "hyp": 26,
+        "edits": [
+          14,
+          14,
+          0,
+          0
+        ],
+        "seconds": 0.14238
+      }
+    },
+    {
+      "id": "1272-135031-0001",
+      "samples": 178080,
+      "speaker": 1272,
+      "clean": {
+        "ref": 28,
+        "hyp": 28,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.14162
+      },
+      "noise": {
+        "ref": 28,
+        "hyp": 29,
+        "edits": [
+          14,
+          11,
+          1,
+          2
+        ],
+        "seconds": 0.22042
+      }
+    },
+    {
+      "id": "1272-135031-0002",
+      "samples": 183600,
+      "speaker": 1272,
+      "clean": {
+        "ref": 31,
+        "hyp": 31,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.13981
+      },
+      "noise": {
+        "ref": 31,
+        "hyp": 31,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.18257
+      }
+    },
+    {
+      "id": "1272-135031-0003",
+      "samples": 76080,
+      "speaker": 1272,
+      "clean": {
+        "ref": 15,
+        "hyp": 15,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.10907
+      },
+      "noise": {
+        "ref": 15,
+        "hyp": 15,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.12163
+      }
+    },
+    {
+      "id": "1272-135031-0004",
+      "samples": 67600,
+      "speaker": 1272,
+      "clean": {
+        "ref": 13,
+        "hyp": 12,
+        "edits": [
+          2,
+          1,
+          1,
+          0
+        ],
+        "seconds": 0.09697
+      },
+      "noise": {
+        "ref": 13,
+        "hyp": 13,
+        "edits": [
+          3,
+          3,
+          0,
+          0
+        ],
+        "seconds": 0.10189
+      }
+    },
+    {
+      "id": "1272-135031-0005",
+      "samples": 74000,
+      "speaker": 1272,
+      "clean": {
+        "ref": 15,
+        "hyp": 16,
+        "edits": [
+          2,
+          1,
+          0,
+          1
+        ],
+        "seconds": 0.10484
+      },
+      "noise": {
+        "ref": 15,
+        "hyp": 15,
+        "edits": [
+          8,
+          6,
+          1,
+          1
+        ],
+        "seconds": 0.09792
+      }
+    },
+    {
+      "id": "1272-135031-0006",
+      "samples": 65440,
+      "speaker": 1272,
+      "clean": {
+        "ref": 14,
+        "hyp": 14,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.09478
+      },
+      "noise": {
+        "ref": 14,
+        "hyp": 14,
+        "edits": [
+          3,
+          3,
+          0,
+          0
+        ],
+        "seconds": 0.09408
+      }
+    },
+    {
+      "id": "1272-135031-0007",
+      "samples": 64880,
+      "speaker": 1272,
+      "clean": {
+        "ref": 10,
+        "hyp": 10,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.08883
+      },
+      "noise": {
+        "ref": 10,
+        "hyp": 11,
+        "edits": [
+          5,
+          4,
+          0,
+          1
+        ],
+        "seconds": 0.08988
+      }
+    },
+    {
+      "id": "1272-135031-0008",
+      "samples": 58720,
+      "speaker": 1272,
+      "clean": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.09586
+      },
+      "noise": {
+        "ref": 9,
+        "hyp": 8,
+        "edits": [
+          5,
+          2,
+          2,
+          1
+        ],
+        "seconds": 0.0936
+      }
+    },
+    {
+      "id": "1272-135031-0009",
+      "samples": 30560,
+      "speaker": 1272,
+      "clean": {
+        "ref": 5,
+        "hyp": 5,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.08952
+      },
+      "noise": {
+        "ref": 5,
+        "hyp": 5,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.08957
+      }
+    },
+    {
+      "id": "1272-135031-0010",
+      "samples": 143920,
+      "speaker": 1272,
+      "clean": {
+        "ref": 30,
+        "hyp": 29,
+        "edits": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "seconds": 0.13665
+      },
+      "noise": {
+        "ref": 30,
+        "hyp": 30,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.13723
+      }
+    },
+    {
+      "id": "1272-135031-0011",
+      "samples": 50880,
+      "speaker": 1272,
+      "clean": {
+        "ref": 4,
+        "hyp": 5,
+        "edits": [
+          3,
+          2,
+          0,
+          1
+        ],
+        "seconds": 0.09566
+      },
+      "noise": {
+        "ref": 4,
+        "hyp": 5,
+        "edits": [
+          3,
+          2,
+          0,
+          1
+        ],
+        "seconds": 0.09318
+      }
+    },
+    {
+      "id": "1272-135031-0012",
+      "samples": 32640,
+      "speaker": 1272,
+      "clean": {
+        "ref": 5,
+        "hyp": 5,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.08913
+      },
+      "noise": {
+        "ref": 5,
+        "hyp": 5,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.0938
+      }
+    },
+    {
+      "id": "1272-135031-0013",
+      "samples": 59200,
+      "speaker": 1272,
+      "clean": {
+        "ref": 6,
+        "hyp": 7,
+        "edits": [
+          2,
+          1,
+          0,
+          1
+        ],
+        "seconds": 0.09909
+      },
+      "noise": {
+        "ref": 6,
+        "hyp": 6,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.09412
+      }
+    },
+    {
+      "id": "1272-135031-0014",
+      "samples": 27840,
+      "speaker": 1272,
+      "clean": {
+        "ref": 3,
+        "hyp": 3,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.12592
+      },
+      "noise": {
+        "ref": 3,
+        "hyp": 3,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.08326
+      }
+    },
+    {
+      "id": "1272-135031-0015",
+      "samples": 118000,
+      "speaker": 1272,
+      "clean": {
+        "ref": 17,
+        "hyp": 17,
+        "edits": [
+          5,
+          5,
+          0,
+          0
+        ],
+        "seconds": 0.19869
+      },
+      "noise": {
+        "ref": 17,
+        "hyp": 20,
+        "edits": [
+          13,
+          10,
+          0,
+          3
+        ],
+        "seconds": 0.12123
+      }
+    },
+    {
+      "id": "1272-135031-0016",
+      "samples": 36480,
+      "speaker": 1272,
+      "clean": {
+        "ref": 2,
+        "hyp": 2,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08402
+      },
+      "noise": {
+        "ref": 2,
+        "hyp": 2,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08856
+      }
+    },
+    {
+      "id": "1272-135031-0017",
+      "samples": 109760,
+      "speaker": 1272,
+      "clean": {
+        "ref": 16,
+        "hyp": 16,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.14661
+      },
+      "noise": {
+        "ref": 16,
+        "hyp": 16,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10597
+      }
+    },
+    {
+      "id": "1272-135031-0018",
+      "samples": 39119,
+      "speaker": 1272,
+      "clean": {
+        "ref": 7,
+        "hyp": 7,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.09333
+      },
+      "noise": {
+        "ref": 7,
+        "hyp": 7,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.09325
+      }
+    },
+    {
+      "id": "1272-135031-0019",
+      "samples": 56400,
+      "speaker": 1272,
+      "clean": {
+        "ref": 5,
+        "hyp": 6,
+        "edits": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "seconds": 0.09246
+      },
+      "noise": {
+        "ref": 5,
+        "hyp": 8,
+        "edits": [
+          6,
+          3,
+          0,
+          3
+        ],
+        "seconds": 0.09995
+      }
+    },
+    {
+      "id": "1272-135031-0020",
+      "samples": 74400,
+      "speaker": 1272,
+      "clean": {
+        "ref": 13,
+        "hyp": 13,
+        "edits": [
+          5,
+          5,
+          0,
+          0
+        ],
+        "seconds": 0.10424
+      },
+      "noise": {
+        "ref": 13,
+        "hyp": 11,
+        "edits": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "seconds": 0.10314
+      }
+    },
+    {
+      "id": "1272-135031-0021",
+      "samples": 41520,
+      "speaker": 1272,
+      "clean": {
+        "ref": 6,
+        "hyp": 7,
+        "edits": [
+          2,
+          1,
+          0,
+          1
+        ],
+        "seconds": 0.09701
+      },
+      "noise": {
+        "ref": 6,
+        "hyp": 6,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.0922
+      }
+    },
+    {
+      "id": "1272-135031-0022",
+      "samples": 43120,
+      "speaker": 1272,
+      "clean": {
+        "ref": 3,
+        "hyp": 3,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08702
+      },
+      "noise": {
+        "ref": 3,
+        "hyp": 4,
+        "edits": [
+          3,
+          2,
+          0,
+          1
+        ],
+        "seconds": 0.08858
+      }
+    },
+    {
+      "id": "1272-135031-0023",
+      "samples": 120320,
+      "speaker": 1272,
+      "clean": {
+        "ref": 22,
+        "hyp": 25,
+        "edits": [
+          5,
+          2,
+          0,
+          3
+        ],
+        "seconds": 0.12763
+      },
+      "noise": {
+        "ref": 22,
+        "hyp": 24,
+        "edits": [
+          5,
+          3,
+          0,
+          2
+        ],
+        "seconds": 0.12101
+      }
+    },
+    {
+      "id": "1272-135031-0024",
+      "samples": 231520,
+      "speaker": 1272,
+      "clean": {
+        "ref": 38,
+        "hyp": 38,
+        "edits": [
+          5,
+          5,
+          0,
+          0
+        ],
+        "seconds": 0.27448
+      },
+      "noise": {
+        "ref": 38,
+        "hyp": 40,
+        "edits": [
+          14,
+          10,
+          1,
+          3
+        ],
+        "seconds": 0.31114
+      }
+    },
+    {
+      "id": "1272-141231-0000",
+      "samples": 74400,
+      "speaker": 1272,
+      "clean": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10824
+      },
+      "noise": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10348
+      }
+    },
+    {
+      "id": "1272-141231-0001",
+      "samples": 104560,
+      "speaker": 1272,
+      "clean": {
+        "ref": 16,
+        "hyp": 17,
+        "edits": [
+          6,
+          5,
+          0,
+          1
+        ],
+        "seconds": 0.14378
+      },
+      "noise": {
+        "ref": 16,
+        "hyp": 17,
+        "edits": [
+          6,
+          5,
+          0,
+          1
+        ],
+        "seconds": 0.12682
+      }
+    },
+    {
+      "id": "1272-141231-0002",
+      "samples": 213360,
+      "speaker": 1272,
+      "clean": {
+        "ref": 31,
+        "hyp": 30,
+        "edits": [
+          4,
+          1,
+          2,
+          1
+        ],
+        "seconds": 0.15808
+      },
+      "noise": {
+        "ref": 31,
+        "hyp": 32,
+        "edits": [
+          16,
+          11,
+          2,
+          3
+        ],
+        "seconds": 0.17206
+      }
+    },
+    {
+      "id": "1272-141231-0003",
+      "samples": 86720,
+      "speaker": 1272,
+      "clean": {
+        "ref": 15,
+        "hyp": 14,
+        "edits": [
+          4,
+          3,
+          1,
+          0
+        ],
+        "seconds": 0.11537
+      },
+      "noise": {
+        "ref": 15,
+        "hyp": 15,
+        "edits": [
+          3,
+          3,
+          0,
+          0
+        ],
+        "seconds": 0.12329
+      }
+    },
+    {
+      "id": "1272-141231-0004",
+      "samples": 81440,
+      "speaker": 1272,
+      "clean": {
+        "ref": 10,
+        "hyp": 10,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.1075
+      },
+      "noise": {
+        "ref": 10,
+        "hyp": 12,
+        "edits": [
+          5,
+          3,
+          0,
+          2
+        ],
+        "seconds": 0.09789
+      }
+    },
+    {
+      "id": "1272-141231-0005",
+      "samples": 92960,
+      "speaker": 1272,
+      "clean": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10969
+      },
+      "noise": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.11289
+      }
+    },
+    {
+      "id": "1272-141231-0006",
+      "samples": 78880,
+      "speaker": 1272,
+      "clean": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.09715
+      },
+      "noise": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          3,
+          3,
+          0,
+          0
+        ],
+        "seconds": 0.09476
+      }
+    },
+    {
+      "id": "1272-141231-0007",
+      "samples": 75760,
+      "speaker": 1272,
+      "clean": {
+        "ref": 12,
+        "hyp": 11,
+        "edits": [
+          2,
+          1,
+          1,
+          0
+        ],
+        "seconds": 0.1023
+      },
+      "noise": {
+        "ref": 12,
+        "hyp": 13,
+        "edits": [
+          3,
+          2,
+          0,
+          1
+        ],
+        "seconds": 0.10269
+      }
+    },
+    {
+      "id": "1272-141231-0008",
+      "samples": 73520,
+      "speaker": 1272,
+      "clean": {
+        "ref": 10,
+        "hyp": 11,
+        "edits": [
+          2,
+          1,
+          0,
+          1
+        ],
+        "seconds": 0.09867
+      },
+      "noise": {
+        "ref": 10,
+        "hyp": 8,
+        "edits": [
+          4,
+          2,
+          2,
+          0
+        ],
+        "seconds": 0.093
+      }
+    },
+    {
+      "id": "1272-141231-0009",
+      "samples": 137920,
+      "speaker": 1272,
+      "clean": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.12456
+      },
+      "noise": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.12673
+      }
+    },
+    {
+      "id": "1272-141231-0010",
+      "samples": 172160,
+      "speaker": 1272,
+      "clean": {
+        "ref": 24,
+        "hyp": 24,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.12749
+      },
+      "noise": {
+        "ref": 24,
+        "hyp": 25,
+        "edits": [
+          2,
+          1,
+          0,
+          1
+        ],
+        "seconds": 0.13172
+      }
+    },
+    {
+      "id": "1272-141231-0011",
+      "samples": 80240,
+      "speaker": 1272,
+      "clean": {
+        "ref": 12,
+        "hyp": 12,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10227
+      },
+      "noise": {
+        "ref": 12,
+        "hyp": 12,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10346
+      }
+    },
+    {
+      "id": "1272-141231-0012",
+      "samples": 123840,
+      "speaker": 1272,
+      "clean": {
+        "ref": 20,
+        "hyp": 20,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.1895
+      },
+      "noise": {
+        "ref": 20,
+        "hyp": 19,
+        "edits": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "seconds": 0.12445
+      }
+    },
+    {
+      "id": "1272-141231-0013",
+      "samples": 26239,
+      "speaker": 1272,
+      "clean": {
+        "ref": 2,
+        "hyp": 2,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08402
+      },
+      "noise": {
+        "ref": 2,
+        "hyp": 2,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08513
+      }
+    },
+    {
+      "id": "1272-141231-0014",
+      "samples": 116880,
+      "speaker": 1272,
+      "clean": {
+        "ref": 19,
+        "hyp": 19,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.11967
+      },
+      "noise": {
+        "ref": 19,
+        "hyp": 18,
+        "edits": [
+          12,
+          11,
+          1,
+          0
+        ],
+        "seconds": 0.12215
+      }
+    },
+    {
+      "id": "1272-141231-0015",
+      "samples": 90880,
+      "speaker": 1272,
+      "clean": {
+        "ref": 12,
+        "hyp": 11,
+        "edits": [
+          4,
+          3,
+          1,
+          0
+        ],
+        "seconds": 0.10474
+      },
+      "noise": {
+        "ref": 12,
+        "hyp": 13,
+        "edits": [
+          6,
+          5,
+          0,
+          1
+        ],
+        "seconds": 0.09823
+      }
+    },
+    {
+      "id": "1272-141231-0016",
+      "samples": 29600,
+      "speaker": 1272,
+      "clean": {
+        "ref": 2,
+        "hyp": 2,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08314
+      },
+      "noise": {
+        "ref": 2,
+        "hyp": 2,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.08496
+      }
+    },
+    {
+      "id": "1272-141231-0017",
+      "samples": 59760,
+      "speaker": 1272,
+      "clean": {
+        "ref": 10,
+        "hyp": 10,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.10349
+      },
+      "noise": {
+        "ref": 10,
+        "hyp": 11,
+        "edits": [
+          7,
+          6,
+          0,
+          1
+        ],
+        "seconds": 0.1016
+      }
+    },
+    {
+      "id": "1272-141231-0018",
+      "samples": 96000,
+      "speaker": 1272,
+      "clean": {
+        "ref": 14,
+        "hyp": 14,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10805
+      },
+      "noise": {
+        "ref": 14,
+        "hyp": 12,
+        "edits": [
+          9,
+          5,
+          3,
+          1
+        ],
+        "seconds": 0.10209
+      }
+    },
+    {
+      "id": "1272-141231-0019",
+      "samples": 75200,
+      "speaker": 1272,
+      "clean": {
+        "ref": 13,
+        "hyp": 14,
+        "edits": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "seconds": 0.10569
+      },
+      "noise": {
+        "ref": 13,
+        "hyp": 14,
+        "edits": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "seconds": 0.11261
+      }
+    },
+    {
+      "id": "1272-141231-0020",
+      "samples": 69120,
+      "speaker": 1272,
+      "clean": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10791
+      },
+      "noise": {
+        "ref": 9,
+        "hyp": 9,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.10093
+      }
+    },
+    {
+      "id": "1272-141231-0021",
+      "samples": 74400,
+      "speaker": 1272,
+      "clean": {
+        "ref": 11,
+        "hyp": 11,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.1161
+      },
+      "noise": {
+        "ref": 11,
+        "hyp": 11,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.09736
+      }
+    },
+    {
+      "id": "1272-141231-0022",
+      "samples": 133600,
+      "speaker": 1272,
+      "clean": {
+        "ref": 20,
+        "hyp": 20,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.1972
+      },
+      "noise": {
+        "ref": 20,
+        "hyp": 23,
+        "edits": [
+          7,
+          4,
+          0,
+          3
+        ],
+        "seconds": 0.20154
+      }
+    },
+    {
+      "id": "1272-141231-0023",
+      "samples": 138560,
+      "speaker": 1272,
+      "clean": {
+        "ref": 23,
+        "hyp": 23,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.12618
+      },
+      "noise": {
+        "ref": 23,
+        "hyp": 22,
+        "edits": [
+          3,
+          2,
+          1,
+          0
+        ],
+        "seconds": 0.12081
+      }
+    },
+    {
+      "id": "1272-141231-0024",
+      "samples": 58240,
+      "speaker": 1272,
+      "clean": {
+        "ref": 6,
+        "hyp": 6,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.09072
+      },
+      "noise": {
+        "ref": 6,
+        "hyp": 6,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.09141
+      }
+    },
+    {
+      "id": "1272-141231-0025",
+      "samples": 139600,
+      "speaker": 1272,
+      "clean": {
+        "ref": 20,
+        "hyp": 20,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.11492
+      },
+      "noise": {
+        "ref": 20,
+        "hyp": 20,
+        "edits": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "seconds": 0.11484
+      }
+    },
+    {
+      "id": "1272-141231-0026",
+      "samples": 106160,
+      "speaker": 1272,
+      "clean": {
+        "ref": 13,
+        "hyp": 13,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.10837
+      },
+      "noise": {
+        "ref": 13,
+        "hyp": 15,
+        "edits": [
+          8,
+          6,
+          0,
+          2
+        ],
+        "seconds": 0.11337
+      }
+    },
+    {
+      "id": "1272-141231-0027",
+      "samples": 105120,
+      "speaker": 1272,
+      "clean": {
+        "ref": 16,
+        "hyp": 16,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.11034
+      },
+      "noise": {
+        "ref": 16,
+        "hyp": 16,
+        "edits": [
+          3,
+          3,
+          0,
+          0
+        ],
+        "seconds": 0.11152
+      }
+    },
+    {
+      "id": "1272-141231-0028",
+      "samples": 90400,
+      "speaker": 1272,
+      "clean": {
+        "ref": 12,
+        "hyp": 14,
+        "edits": [
+          5,
+          3,
+          0,
+          2
+        ],
+        "seconds": 0.10315
+      },
+      "noise": {
+        "ref": 12,
+        "hyp": 14,
+        "edits": [
+          7,
+          5,
+          0,
+          2
+        ],
+        "seconds": 0.10376
+      }
+    },
+    {
+      "id": "1272-141231-0029",
+      "samples": 110080,
+      "speaker": 1272,
+      "clean": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.11849
+      },
+      "noise": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.1158
+      }
+    },
+    {
+      "id": "1272-141231-0030",
+      "samples": 114080,
+      "speaker": 1272,
+      "clean": {
+        "ref": 17,
+        "hyp": 17,
+        "edits": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "seconds": 0.12056
+      },
+      "noise": {
+        "ref": 17,
+        "hyp": 17,
+        "edits": [
+          2,
+          2,
+          0,
+          0
+        ],
+        "seconds": 0.11022
+      }
+    },
+    {
+      "id": "1272-141231-0031",
+      "samples": 113840,
+      "speaker": 1272,
+      "clean": {
+        "ref": 18,
+        "hyp": 19,
+        "edits": [
+          4,
+          3,
+          0,
+          1
+        ],
+        "seconds": 0.12098
+      },
+      "noise": {
+        "ref": 18,
+        "hyp": 18,
+        "edits": [
+          8,
+          8,
+          0,
+          0
+        ],
+        "seconds": 0.19019
+      }
+    },
+    {
+      "id": "1272-141231-0032",
+      "samples": 71680,
+      "speaker": 1272,
+      "clean": {
+        "ref": 13,
+        "hyp": 14,
+        "edits": [
+          5,
+          4,
+          0,
+          1
+        ],
+        "seconds": 0.10499
+      },
+      "noise": {
+        "ref": 13,
+        "hyp": 14,
+        "edits": [
+          5,
+          4,
+          0,
+          1
+        ],
+        "seconds": 0.10405
+      }
+    }
+  ],
+  "tts": [
+    {
+      "text": "Please return the blue book on Friday.",
+      "scale": 1.0,
+      "samples": 46848,
+      "heard": "Please return the Blue Book on Friday.",
+      "ref": 7,
+      "hyp": 7,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "4544502e5728a23a24a12d6f26fc482320873da3b8918adc5dca187f56a80163",
+      "slot": 9
+    },
+    {
+      "text": "Please return the blue book on Friday.",
+      "scale": 0.72,
+      "samples": 36864,
+      "heard": "Please return the Blue Book on Friday.",
+      "ref": 7,
+      "hyp": 7,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "47203ede93a2c1b540f76960e801643d17f76b561fcac73c9aa1e99be18d9475",
+      "slot": 8
+    },
+    {
+      "text": "The library closes at six.",
+      "scale": 1.0,
+      "samples": 44288,
+      "heard": "library closes at 6.",
+      "ref": 5,
+      "hyp": 4,
+      "edits": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "pcm_digest": "4d3ec57ec8bb6cca5af3f4968749efe0a9984b7f44e0e7864e628d9209bc5377",
+      "slot": 1
+    },
+    {
+      "text": "The library closes at six.",
+      "scale": 0.72,
+      "samples": 35328,
+      "heard": "library closes at 6.",
+      "ref": 5,
+      "hyp": 4,
+      "edits": [
+        2,
+        1,
+        1,
+        0
+      ],
+      "pcm_digest": "b7da7c228a7edebd0465922859ab5a4bca116715f70c922821fc7282ae47bc12",
+      "slot": 5
+    },
+    {
+      "text": "Are you looking for a map?",
+      "scale": 1.0,
+      "samples": 32768,
+      "heard": "are you looking for a map?",
+      "ref": 6,
+      "hyp": 6,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "3e40a5476c5aac6bd4c47408579f36cf3f289e2890ecfc9240987d318fc942f7",
+      "slot": 10
+    },
+    {
+      "text": "Are you looking for a map?",
+      "scale": 0.72,
+      "samples": 26880,
+      "heard": "Are you looking for a map?",
+      "ref": 6,
+      "hyp": 6,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "2fd1e24bf5b0864fa84f40f7e98327e9d3c0d8bfe46ab27297a181de6061b63c",
+      "slot": 7
+    },
+    {
+      "text": "I ordered thirteen books, not thirty.",
+      "scale": 1.0,
+      "samples": 53504,
+      "heard": "I ordered 13 books, not 30.",
+      "ref": 6,
+      "hyp": 6,
+      "edits": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "pcm_digest": "ef24ab7dae6344ee9e1b0003dd9a811b3b2e7141646392424a67731c0dbc6fea",
+      "slot": 2
+    },
+    {
+      "text": "I ordered thirteen books, not thirty.",
+      "scale": 0.72,
+      "samples": 42496,
+      "heard": "I ordered 13 books, not 30.",
+      "ref": 6,
+      "hyp": 6,
+      "edits": [
+        2,
+        2,
+        0,
+        0
+      ],
+      "pcm_digest": "329686f6a6a47a91c6005d8c2fc01ec3cc6ffa48c7b3609062b1760b1d7677e4",
+      "slot": 6
+    },
+    {
+      "text": "Put the first box on the left.",
+      "scale": 1.0,
+      "samples": 39680,
+      "heard": "put the first box on the left.",
+      "ref": 7,
+      "hyp": 7,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "ec60800233c54feff8545eac4b2d89390dab3e16d02ec6398dcdc7f1de82aaeb",
+      "slot": 11
+    },
+    {
+      "text": "Put the first box on the left.",
+      "scale": 0.72,
+      "samples": 31488,
+      "heard": "put the first box on the left.",
+      "ref": 7,
+      "hyp": 7,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "7b102ba6fe769502bd18e3505adf8967ccc72f29e3a1d9a50f3a246526534a48",
+      "slot": 12
+    },
+    {
+      "text": "Did you say Tuesday or Thursday?",
+      "scale": 1.0,
+      "samples": 47104,
+      "heard": "Did you say Tuesday or Thursday?",
+      "ref": 6,
+      "hyp": 6,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "2d07f230e76a7308b3242688df795af2a92442f414952e181f81fe153b2278bb",
+      "slot": 3
+    },
+    {
+      "text": "Did you say Tuesday or Thursday?",
+      "scale": 0.72,
+      "samples": 40704,
+      "heard": "Did you say Tuesday or Thursday?",
+      "ref": 6,
+      "hyp": 6,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "e274dc74f87a5d3b1606989ee747756b7f92197f7996c4711136fabe4fc34c87",
+      "slot": 13
+    },
+    {
+      "text": "We have two copies of the new edition.",
+      "scale": 1.0,
+      "samples": 52480,
+      "heard": "We have two copies of the new edition.",
+      "ref": 8,
+      "hyp": 8,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "0a6545d494b177bd06dcd7d69c83add591da150d81e4bc49c5b678f446f03aaa",
+      "slot": 4
+    },
+    {
+      "text": "We have two copies of the new edition.",
+      "scale": 0.72,
+      "samples": 41728,
+      "heard": "We have two copies of the new edition.",
+      "ref": 8,
+      "hyp": 8,
+      "edits": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "pcm_digest": "b2823ed76c689c02ddc25aaced3c5f246fa75a46ef03f44207f4866219824299",
+      "slot": 14
+    }
+  ]
+}

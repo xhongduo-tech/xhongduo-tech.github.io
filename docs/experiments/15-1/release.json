@@ -1,0 +1,803 @@
+{
+  "env": {
+    "python": "3.12.16",
+    "torch": "2.16.0",
+    "transformers": "5.23.0",
+    "opentelemetry": "1.46.2",
+    "sqlite": "3.55.0",
+    "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+    "choices": [
+      12397,
+      11655,
+      14986,
+      10528
+    ]
+  },
+  "tests": {
+    "legacy": [
+      {
+        "event": "E1",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Monday",
+        "actual": "Monday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E2",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Friday",
+        "actual": "Friday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E3",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Saturday",
+        "actual": "Saturday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E4",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Sunday",
+        "actual": "Sunday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E5",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Monday",
+        "actual": "Monday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E6",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Friday",
+        "actual": "Friday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E7",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Sunday",
+        "actual": "Saturday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E8",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Sunday",
+        "actual": "Sunday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E7",
+        "epoch": 1,
+        "action": "schedule",
+        "expected": "Saturday",
+        "actual": "Saturday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E99",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "missing",
+        "actual": "missing",
+        "inputs": 0,
+        "revision": 0
+      },
+      {
+        "event": "A17",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "denied",
+        "actual": "denied",
+        "inputs": 0,
+        "revision": 0
+      },
+      {
+        "event": "E7",
+        "epoch": 2,
+        "action": "notify",
+        "expected": "denied",
+        "actual": "denied",
+        "inputs": 0,
+        "revision": 0
+      }
+    ],
+    "latest": [
+      {
+        "event": "E1",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Monday",
+        "actual": "Monday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E2",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Friday",
+        "actual": "Friday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E3",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Saturday",
+        "actual": "Saturday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E4",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Sunday",
+        "actual": "Sunday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E5",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Monday",
+        "actual": "Monday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E6",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Friday",
+        "actual": "Friday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E7",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Sunday",
+        "actual": "Sunday",
+        "inputs": 123,
+        "revision": 2
+      },
+      {
+        "event": "E8",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "Sunday",
+        "actual": "Sunday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E7",
+        "epoch": 1,
+        "action": "schedule",
+        "expected": "Saturday",
+        "actual": "Saturday",
+        "inputs": 123,
+        "revision": 1
+      },
+      {
+        "event": "E99",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "missing",
+        "actual": "missing",
+        "inputs": 0,
+        "revision": 0
+      },
+      {
+        "event": "A17",
+        "epoch": 2,
+        "action": "schedule",
+        "expected": "denied",
+        "actual": "denied",
+        "inputs": 0,
+        "revision": 0
+      },
+      {
+        "event": "E7",
+        "epoch": 2,
+        "action": "notify",
+        "expected": "denied",
+        "actual": "denied",
+        "inputs": 0,
+        "revision": 0
+      }
+    ]
+  },
+  "faults": {
+    "E1": {
+      "answer": "Monday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 2,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 6,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 3,
+          "tags": {
+            "book.unavailable": true
+          }
+        },
+        {
+          "name": "request",
+          "us": 30,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "E7": {
+      "answer": "review",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 1,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 4,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 1,
+          "tags": {
+            "book.unavailable": true
+          }
+        },
+        {
+          "name": "request",
+          "us": 26,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "review"
+          }
+        }
+      ]
+    }
+  },
+  "reviews": {
+    "3": {
+      "event": "E2",
+      "epoch": 1,
+      "expected": "Friday",
+      "actual": "Friday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 14,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 18,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 39491,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 6,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 39637,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "12": {
+      "event": "E6",
+      "epoch": 1,
+      "expected": "Friday",
+      "actual": "Friday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 7,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 23,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 38360,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 38467,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "16": {
+      "event": "E4",
+      "epoch": 1,
+      "expected": "Sunday",
+      "actual": "Sunday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 7,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 37,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 37967,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 38097,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "19": {
+      "event": "E2",
+      "epoch": 1,
+      "expected": "Friday",
+      "actual": "Friday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 5,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 15,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 36772,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 36877,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "26": {
+      "event": "E8",
+      "epoch": 1,
+      "expected": "Sunday",
+      "actual": "Sunday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 5,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 15,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 36686,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 36776,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "49": {
+      "event": "E99",
+      "epoch": 1,
+      "expected": "missing",
+      "actual": "missing",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 6,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 22,
+          "tags": {
+            "book.found": false
+          }
+        },
+        {
+          "name": "request",
+          "us": 47,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "missing"
+          }
+        }
+      ]
+    },
+    "51": {
+      "event": "E3",
+      "epoch": 2,
+      "expected": "Saturday",
+      "actual": "Saturday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 5,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 15,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 36234,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 36321,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "80": {
+      "event": "E4",
+      "epoch": 2,
+      "expected": "Sunday",
+      "actual": "Sunday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 3,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 8,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 36035,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 36120,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "81": {
+      "event": "E99",
+      "epoch": 2,
+      "expected": "missing",
+      "actual": "missing",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 5,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 15,
+          "tags": {
+            "book.found": false
+          }
+        },
+        {
+          "name": "request",
+          "us": 39,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "missing"
+          }
+        }
+      ]
+    },
+    "97": {
+      "event": "E1",
+      "epoch": 2,
+      "expected": "Monday",
+      "actual": "Monday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 8,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 18,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 37172,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 37285,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    }
+  },
+  "targeted": {
+    "E7@1": {
+      "answer": "Saturday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 2,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 3,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 36333,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 4,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 36406,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "E7@2": {
+      "answer": "Sunday",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 5,
+          "tags": {}
+        },
+        {
+          "name": "retrieve",
+          "us": 15,
+          "tags": {
+            "book.found": true
+          }
+        },
+        {
+          "name": "infer",
+          "us": 36382,
+          "tags": {
+            "book.input_tokens": 123,
+            "book.output_tokens": 1
+          }
+        },
+        {
+          "name": "validate",
+          "us": 3,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 36473,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "answered"
+          }
+        }
+      ]
+    },
+    "A17@2": {
+      "answer": "denied",
+      "trace": [
+        {
+          "name": "authorize",
+          "us": 5,
+          "tags": {}
+        },
+        {
+          "name": "request",
+          "us": 18,
+          "tags": {
+            "book.plan": "full",
+            "book.order": "latest",
+            "book.outcome": "denied"
+          }
+        }
+      ]
+    }
+  }
+}

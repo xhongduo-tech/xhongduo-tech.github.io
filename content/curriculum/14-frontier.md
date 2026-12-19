@@ -65,9 +65,11 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 蒸馏 Transformer 到线性 / 混合架构：LoLCATs、MambaInLlama
 
 ## 14.3 测试时计算与推理扩展 {pace=13}
-> goal: 理解「用推理算力换智能」的各种方式，能分析成本—效果曲线。
-> lab: 在数学题上比较 best-of-n、多数投票、PRM 引导搜索与长思维链，在相同总 token 预算下画出准确率曲线。
-### 方法
+> goal: 区分多抽样、逐步搜索、串行计算与隐状态迭代。按具体任务比较正确数、等待、选择偏差和额外评卷开销。
+> lab: 同一组整数书卡，用四档输出预算比较结果评卷、投票、过程引导搜索和多行串行演算。逐题核对正误转移并画出曲线。
+> verified: 2026-12-20
+> src: [测试时分配](https://arxiv.org/abs/2408.03314) · [自一致性](https://arxiv.org/abs/2203.11171) · [过程监督](https://arxiv.org/abs/2305.20050) · [自我修正](https://arxiv.org/abs/2310.01798) · [Tree of Thoughts](https://arxiv.org/abs/2305.10601) · [s1](https://arxiv.org/abs/2501.19393) · [Parallel-R1](https://arxiv.org/abs/2509.07980) · [Coconut](https://arxiv.org/abs/2412.06769) · [Huginn](https://arxiv.org/abs/2502.05171) · [循环深度](https://arxiv.org/abs/2604.07822) · [pass@k](https://arxiv.org/abs/2107.03374) · [蒸馏与推理](https://arxiv.org/abs/2501.12948) · [过度思考](https://arxiv.org/abs/2412.21187) · [MonitorBench](https://arxiv.org/abs/2603.28590) · [可监控性](https://arxiv.org/abs/2512.18311) · [推理预算综述](https://arxiv.org/abs/2608.04001) · [CoBa](https://arxiv.org/abs/2608.07424) · [测量思考开销](https://arxiv.org/abs/2605.16938) · [自我修订训练](https://arxiv.org/abs/2409.12917) · [可验证搜索](https://arxiv.org/abs/2406.06592)
+### 同一份预算用来再写一份，还是多算一步
 - 测试时计算 scaling：与预训练 scaling 的互补 ~15
 - 并行采样：Best-of-N、多数投票（自一致性）~12
 - 验证器引导：ORM / PRM 重排 ~12
@@ -79,7 +81,7 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 并行思考与聚合：Parallel-R1、Self-Consistency 的变体
 - 隐式推理：连续潜空间推理（Coconut）~15
 - 循环深度模型：以迭代换深度（Huginn、Looped Transformer）~15
-### 分析
+### 读懂四条曲线与看不见的成本
 - pass@k 与 maj@k 的关系
 - 推理 scaling 曲线的形状与饱和
 - 推理成本：token、延迟与价格
@@ -91,9 +93,11 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 隐式推理的可监控性风险
 
 ## 14.4 扩散语言模型与非自回归生成 {pace=13}
-> goal: 理解离散扩散与掩码扩散语言模型，评估其作为自回归模型替代的潜力。
-> lab: 实现一个小型掩码扩散语言模型（MDLM 风格）：随机掩码训练 + 迭代去掩码采样，与同尺寸自回归模型对比生成质量与速度。
-### 离散扩散
+> goal: 用六格账单区分左到右生成、双向填空和块扩散，理解遮挡训练、选格与重算各自的代价。
+> lab: 用同一批书卡训练等参数量的因果模型和掩码模型。每轮确认一、二、三、六格，分别核对格式、总分、整行及 CPU 批量用时。
+> verified: 2026-12-20
+> src: [D3PM](https://arxiv.org/abs/2107.03006) · [SEDD](https://arxiv.org/abs/2310.16834) · [MDLM](https://arxiv.org/abs/2406.07524) · [Block Diffusion](https://arxiv.org/abs/2503.09573) · [LLaDA](https://arxiv.org/abs/2502.09992) · [Dream](https://arxiv.org/abs/2508.15487) · [Fast-dLLM](https://arxiv.org/abs/2505.22618) · [dKV-Cache](https://arxiv.org/abs/2505.15781) · [Mask-Predict](https://arxiv.org/abs/1904.09324) · [Insertion Transformer](https://arxiv.org/abs/1902.03249) · [Levenshtein Transformer](https://arxiv.org/abs/1905.11006) · [多词元预测](https://arxiv.org/abs/2404.19737) · [反转诅咒](https://arxiv.org/abs/2309.12288) · [Gemini Diffusion](https://deepmind.google/models/gemini-diffusion/) · [Mercury](https://www.inceptionlabs.ai/introducing-mercury) · [现代扩散语言模型](https://arxiv.org/abs/2610.33391) · [强化学习稳定性](https://arxiv.org/abs/2603.06743) · [结构掩码](https://arxiv.org/abs/2609.25927)
+### 把一行账单变成六道填空题
 - 为什么想要非自回归：并行解码、可修订、双向上下文 ~12
 - 离散扩散的前向过程：均匀噪声 vs 吸收（掩码）~20
 - D3PM 与 SEDD：得分熵 ~20
@@ -102,11 +106,11 @@ subtitle: 长上下文、状态空间模型、测试时扩展、扩散语言模�
 - 块扩散（Block Diffusion）：自回归与扩散混合 ~15
 - LLaDA、Dream：规模化的扩散 LLM ~20
 - Mercury、Gemini Diffusion：商业化探索
-- 诅咒：反转诅咒的缓解、任意顺序生成
-### 问题与展望
+- 反转诅咒、条件填空与任意顺序生成的能力边界
+### 少跑几轮，是否真的能更快交卷
 - 扩散 LLM 的训练效率与似然评估
 - KV cache 与加速（Fast-dLLM、dKV-Cache）~15
-- 与自回归在推理、长度控制上的差距
+- 自回归与扩散在推理和长度控制上的差异
 - 后训练：扩散 LLM 的 RL 与对齐难点 ~15
 - 其他非自回归：Mask-Predict、插入式 / 编辑式生成
 - 多 token 预测与自回归的并行化

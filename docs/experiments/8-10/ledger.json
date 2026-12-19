@@ -1,0 +1,352 @@
+{
+  "input_digest": "67825172c85696f2b48967eb7b7a306275fad60fe49bac0e59142a3450a173ec",
+  "trainer_digest": "8aeee77a5b36c6678b716c5ef2021421fa416d2985a6f725f102c3aa622bb56e",
+  "model_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "environment": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1"
+  },
+  "data_digests": {
+    "ordered": {
+      "calls": 144,
+      "questions": 432,
+      "digest": "05370ab45e5377aea192ea04f8e32e398b2fba33d168797e60217b93c7bd36e7"
+    },
+    "shuffled": {
+      "calls": 144,
+      "questions": 432,
+      "digest": "0e17813f8570a1c53da55d69cfd8296eb60a109ac78f2b3acbff4f2573b6c3b0"
+    },
+    "easy": {
+      "calls": 60,
+      "questions": 180,
+      "digest": "aa53e902c0047e69c3e1f5116e3af2a2ccbb66fbee9fe8322640d48893595669"
+    },
+    "challenge": {
+      "calls": 60,
+      "questions": 180,
+      "digest": "322e21a648553b54dd0c4c7f74ed249c33befe8adafaefa65a5c0076eedda4cf"
+    },
+    "bfcl": {
+      "calls": 99,
+      "questions": 206,
+      "digest": "e044d997a9e4393b33f245c503ae18f44c68aef717f449a8648629db5dfd2d7d"
+    },
+    "reversed": {
+      "calls": 60,
+      "questions": 180,
+      "digest": "03632ad00a8e8419d609e761744b0254c585b06cd8b23cb78e79bd698607ae73"
+    }
+  },
+  "bfcl_revision": "6ea57973c7a6097fd7c5915698c54c17c5b1b6c8",
+  "entries": [
+    {
+      "name": "position",
+      "parent": null,
+      "train_set": null,
+      "optimizer": null,
+      "parameters": 0,
+      "lr": null,
+      "batch": null,
+      "epochs": 0,
+      "updates": 0,
+      "seed": null,
+      "loss": [],
+      "tests": {
+        "ordered": {
+          "correct": 144,
+          "total": 144,
+          "submitted": 144
+        },
+        "shuffled": {
+          "correct": 30,
+          "total": 144,
+          "submitted": 144
+        },
+        "easy": {
+          "correct": 60,
+          "total": 60,
+          "submitted": 60
+        },
+        "challenge": {
+          "correct": 16,
+          "total": 60,
+          "submitted": 60
+        },
+        "bfcl": {
+          "correct": 52,
+          "total": 99,
+          "submitted": 92
+        },
+        "reversed": {
+          "correct": 15,
+          "total": 60,
+          "submitted": 60
+        }
+      },
+      "wrong_submissions": 44,
+      "decision": "review_only"
+    },
+    {
+      "name": "initial",
+      "parent": null,
+      "train_set": null,
+      "optimizer": null,
+      "parameters": 0,
+      "lr": null,
+      "batch": null,
+      "epochs": 0,
+      "updates": 0,
+      "seed": null,
+      "loss": [],
+      "tests": {
+        "ordered": {
+          "correct": 26,
+          "total": 144,
+          "submitted": 144
+        },
+        "shuffled": {
+          "correct": 11,
+          "total": 144,
+          "submitted": 144
+        },
+        "easy": {
+          "correct": 1,
+          "total": 60,
+          "submitted": 60
+        },
+        "challenge": {
+          "correct": 1,
+          "total": 60,
+          "submitted": 60
+        },
+        "bfcl": {
+          "correct": 17,
+          "total": 99,
+          "submitted": 94
+        },
+        "reversed": {
+          "correct": 0,
+          "total": 60,
+          "submitted": 60
+        }
+      },
+      "wrong_submissions": 59,
+      "decision": "review_only"
+    },
+    {
+      "name": "ordered",
+      "parent": "initial",
+      "train_set": "ordered",
+      "optimizer": "AdamW",
+      "parameters": 4608,
+      "lr": 0.001,
+      "batch": 24,
+      "epochs": 10,
+      "updates": 180,
+      "seed": 89,
+      "loss": [
+        1.10574,
+        1.004493,
+        1.097039,
+        0.910348,
+        0.908638,
+        0.881939,
+        0.847326,
+        0.818624,
+        0.797754,
+        0.790593
+      ],
+      "tests": {
+        "ordered": {
+          "correct": 49,
+          "total": 144,
+          "submitted": 144
+        },
+        "shuffled": {
+          "correct": 18,
+          "total": 144,
+          "submitted": 144
+        },
+        "easy": {
+          "correct": 4,
+          "total": 60,
+          "submitted": 60
+        },
+        "challenge": {
+          "correct": 3,
+          "total": 60,
+          "submitted": 60
+        },
+        "bfcl": {
+          "correct": 28,
+          "total": 99,
+          "submitted": 91
+        },
+        "reversed": {
+          "correct": 0,
+          "total": 60,
+          "submitted": 60
+        }
+      },
+      "changes_from_initial": {
+        "easy": {
+          "total": 60,
+          "kept": 0,
+          "fixed": 4,
+          "lost": 1,
+          "never": 55
+        },
+        "challenge": {
+          "total": 60,
+          "kept": 0,
+          "fixed": 3,
+          "lost": 1,
+          "never": 56
+        },
+        "reversed": {
+          "total": 60,
+          "kept": 0,
+          "fixed": 0,
+          "lost": 0,
+          "never": 60
+        },
+        "bfcl": {
+          "total": 99,
+          "kept": 17,
+          "fixed": 11,
+          "lost": 0,
+          "never": 71
+        }
+      },
+      "wrong_submissions": 57,
+      "decision": "review_only"
+    },
+    {
+      "name": "shuffled",
+      "parent": "initial",
+      "train_set": "shuffled",
+      "optimizer": "AdamW",
+      "parameters": 4608,
+      "lr": 0.001,
+      "batch": 24,
+      "epochs": 10,
+      "updates": 180,
+      "seed": 89,
+      "loss": [
+        1.119894,
+        1.151122,
+        1.148589,
+        1.098507,
+        1.095909,
+        1.094971,
+        1.138209,
+        1.107049,
+        1.128495,
+        1.081303
+      ],
+      "tests": {
+        "ordered": {
+          "correct": 21,
+          "total": 144,
+          "submitted": 144
+        },
+        "shuffled": {
+          "correct": 9,
+          "total": 144,
+          "submitted": 144
+        },
+        "easy": {
+          "correct": 0,
+          "total": 60,
+          "submitted": 60
+        },
+        "challenge": {
+          "correct": 0,
+          "total": 60,
+          "submitted": 60
+        },
+        "bfcl": {
+          "correct": 19,
+          "total": 99,
+          "submitted": 91
+        },
+        "reversed": {
+          "correct": 0,
+          "total": 60,
+          "submitted": 60
+        }
+      },
+      "changes_from_initial": {
+        "easy": {
+          "total": 60,
+          "kept": 0,
+          "fixed": 0,
+          "lost": 1,
+          "never": 59
+        },
+        "challenge": {
+          "total": 60,
+          "kept": 0,
+          "fixed": 0,
+          "lost": 1,
+          "never": 59
+        },
+        "reversed": {
+          "total": 60,
+          "kept": 0,
+          "fixed": 0,
+          "lost": 0,
+          "never": 60
+        },
+        "bfcl": {
+          "total": 99,
+          "kept": 17,
+          "fixed": 2,
+          "lost": 0,
+          "never": 80
+        }
+      },
+      "wrong_submissions": 60,
+      "decision": "review_only"
+    }
+  ],
+  "new_checks": {
+    "seed": 8100,
+    "digest": "d171cf7df64ce858121d343aa305ec745dd35ac0ff2f3a1aaf6e08f47dedf9c1",
+    "order": {
+      "ordinary": {
+        "correct": 60
+      },
+      "swapped": {
+        "wrong_call": 60
+      },
+      "absent": {
+        "wrong_call": 60
+      },
+      "duplicate": {
+        "wrong_call": 60
+      },
+      "paraphrase": {
+        "correct": 60
+      }
+    },
+    "strict": {
+      "ordinary": {
+        "correct": 60
+      },
+      "swapped": {
+        "correct": 60
+      },
+      "absent": {
+        "asked": 60
+      },
+      "duplicate": {
+        "asked": 60
+      },
+      "paraphrase": {
+        "deferred_valid": 60
+      }
+    }
+  }
+}
