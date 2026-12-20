@@ -118,16 +118,16 @@ def plot(items):
     baseline = scale_y(0)
     desc = f'横轴 {xlabel}，纵轴 {ylabel}。' + '。'.join(
         f'{name.lstrip("!*^")} 从 {points[0]} 到 {points[-1]}' for (name, _), points in zip(series, data))
-    svg = [f'<svg viewBox="0 0 420 204" role="img" aria-label="{escape(desc)}">']
+    svg = []
     ticks = {low, high, 0}
     for (name, _), coords in zip(series, data):
         if name.startswith("!"):
             for _, y in coords:
-                if all(abs(scale_y(y)-scale_y(t)) > 17 for t in ticks):
+                if all(abs(scale_y(y)-scale_y(t)) > 23 for t in ticks):
                     ticks.add(y)
     for y in sorted(ticks):
         sy = scale_y(y)
-        if y and abs(sy-baseline) < 16:
+        if y and abs(sy-baseline) < 23:
             continue
         svg.append(f'<text x="49" y="{sy+5}" text-anchor="end">{y:g}</text>'
                    f'<path d="M56 {sy}H366" stroke="currentColor" opacity="{.6 if not y else .2}"/>')
@@ -135,13 +135,16 @@ def plot(items):
     for (name, _), coords in zip(series, data):
         if name.startswith("!"):
             for x, _ in coords:
-                if all(abs(scale_x(x)-scale_x(t)) > 53 for t in xlabels):
+                if all(abs(scale_x(x)-scale_x(t)) > 7+5.5*(len(f'{x:g}')+len(f'{t:g}')) for t in xlabels):
                     xlabels.add(x)
     if len(xlabels) == 2:
         xlabels.add((left+right)/2)
+    # 刻度在坐标轴外侧。为数位和负号预留宽度，尤其要保住小数最前面的零。
+    pad = max(0, max(len(f'{t:g}') for t in ticks)*11 + 6 - 49)
+    svg.insert(0, f'<svg viewBox="{-pad} 0 {420+pad} 216" role="img" aria-label="{escape(desc)}">')
     for x in sorted(xlabels):
         sx = scale_x(x)
-        svg.append(f'<text x="{sx}" y="188" text-anchor="middle">{x:g}</text>'
+        svg.append(f'<text x="{sx}" y="198" text-anchor="middle">{x:g}</text>'
                    f'<path d="M{sx} 24V164" stroke="currentColor" opacity=".25"/>')
     keys = []
     for i, ((name, _), points) in enumerate(zip(series, data)):

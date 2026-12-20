@@ -104,6 +104,22 @@ def render(chrome, url, output, budget, written):
             page.evaluate("async () => { await document.fonts.ready }")
             if page.evaluate("[...document.fonts].some(f => f.status === 'error')"):
                 raise RuntimeError("打印字体加载失败")
+            bad_labels = page.locator(".study-plot svg").evaluate_all("""plots => {
+              const failed = [];
+              for (const svg of plots) {
+                const v = svg.viewBox.baseVal;
+                const boxes = [...svg.querySelectorAll('text')].map(n => n.getBBox());
+                if (boxes.some((r, i) => r.x < v.x || r.y < v.y ||
+                    r.x+r.width > v.x+v.width || r.y+r.height > v.y+v.height ||
+                    boxes.slice(i+1).some(b => b.x < r.x+r.width && r.x < b.x+b.width &&
+                                                b.y < r.y+r.height && r.y < b.y+b.height))) {
+                  failed.push(svg.closest('figure').querySelector('figcaption b').textContent);
+                }
+              }
+              return failed;
+            }""")
+            if bad_labels:
+                raise RuntimeError(f"图解文字越界或相互重叠 {bad_labels[:12]}")
             page.pdf(path=str(output), format="A4", print_background=True, prefer_css_page_size=True)
         finally:
             browser.close()
