@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 245" style="min-width:0" role="img" aria-label="甲乙丙到西仓的平方距离为二、二十、二十九，到东仓则为十、八、一。色标从零到三十。">
+  <g text-anchor="middle" style="font-variant-numeric:tabular-nums">
+    <g fill="#2068be">
+      <rect x="80" y="45" width="142" height="58" opacity=".067"/>
+      <rect x="226" y="45" width="142" height="58" opacity=".333"/>
+      <rect x="80" y="107" width="142" height="58" opacity=".667"/>
+      <rect x="226" y="107" width="142" height="58" opacity=".267"/>
+      <rect x="80" y="169" width="142" height="58" opacity=".967"/>
+      <rect x="226" y="169" width="142" height="58" opacity=".033"/>
+    </g>
+    <text x="151" y="30" style="font-size:20px">西仓</text><text x="297" y="30" style="font-size:20px">东仓</text>
+    <text x="39" y="81" style="font-size:20px">甲</text><text x="39" y="143" style="font-size:20px">乙</text><text x="39" y="205" style="font-size:20px">丙</text>
+    <text x="151" y="82" style="font-size:24px">2</text><text x="297" y="82" style="font-size:24px">10</text>
+    <text x="151" y="144" style="font-size:24px;fill:white;stroke:#173761;stroke-width:2;paint-order:stroke">20</text><text x="297" y="144" style="font-size:24px">8</text>
+    <text x="151" y="206" style="font-size:24px;fill:white;stroke:#173761;stroke-width:2;paint-order:stroke">29</text><text x="297" y="206" style="font-size:24px">1</text>
+    <g fill="#2068be"><rect x="392" y="45" width="18" height="6" opacity="1.000"/><rect x="392" y="51" width="18" height="6" opacity="0.967"/><rect x="392" y="57" width="18" height="6" opacity="0.933"/><rect x="392" y="63" width="18" height="6" opacity="0.900"/><rect x="392" y="69" width="18" height="6" opacity="0.867"/><rect x="392" y="75" width="18" height="6" opacity="0.833"/><rect x="392" y="81" width="18" height="6" opacity="0.800"/><rect x="392" y="87" width="18" height="6" opacity="0.767"/><rect x="392" y="93" width="18" height="6" opacity="0.733"/><rect x="392" y="99" width="18" height="6" opacity="0.700"/><rect x="392" y="105" width="18" height="6" opacity="0.667"/><rect x="392" y="111" width="18" height="6" opacity="0.633"/><rect x="392" y="117" width="18" height="6" opacity="0.600"/><rect x="392" y="123" width="18" height="6" opacity="0.567"/><rect x="392" y="129" width="18" height="6" opacity="0.533"/><rect x="392" y="135" width="18" height="6" opacity="0.500"/><rect x="392" y="141" width="18" height="6" opacity="0.467"/><rect x="392" y="147" width="18" height="6" opacity="0.433"/><rect x="392" y="153" width="18" height="6" opacity="0.400"/><rect x="392" y="159" width="18" height="6" opacity="0.367"/><rect x="392" y="165" width="18" height="6" opacity="0.333"/><rect x="392" y="171" width="18" height="6" opacity="0.300"/><rect x="392" y="177" width="18" height="6" opacity="0.267"/><rect x="392" y="183" width="18" height="6" opacity="0.233"/><rect x="392" y="189" width="18" height="6" opacity="0.200"/><rect x="392" y="195" width="18" height="6" opacity="0.167"/><rect x="392" y="201" width="18" height="6" opacity="0.133"/><rect x="392" y="207" width="18" height="6" opacity="0.100"/><rect x="392" y="213" width="18" height="6" opacity="0.067"/><rect x="392" y="219" width="18" height="6" opacity="0.033"/></g>
+    <text x="437" y="59" style="font-size:17px">30</text><text x="437" y="142" style="font-size:17px">15</text><text x="437" y="226" style="font-size:17px">0</text>
+  </g>
+</svg>
