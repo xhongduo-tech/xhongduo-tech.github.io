@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import functools
 import http.server
 import json
@@ -56,20 +57,26 @@ class BookServer(http.server.ThreadingHTTPServer):
     request_queue_size = 64
 
 
-def validate_pdf(path: Path, expected: set[str]) -> None:
+def validate_pdf(path: Path, expected: set[str], figures: list[str]) -> None:
     headings = set()
+    printed = Counter()
     with pdfium.PdfDocument(path) as book:
         for page in book:
             textpage = page.get_textpage()
             try:
                 text = re.sub(r"\s+", "", textpage.get_text_bounded())
                 headings.update(re.findall(r"第(\d+\.\d+\.\d+)节", text))
+                printed.update(re.findall(r"图解\d+\.\d+\.\d+·\d{2}", text))
             finally:
                 textpage.close()
                 page.close()
         if expected - headings:
             raise RuntimeError(f"PDF 缺少小节 {sorted(expected - headings)}")
-        print(f"PDF 已核对 {len(book)} 页，{len(expected)} 节")
+        wanted = Counter(figures)
+        if wanted != printed or len(wanted) != len(figures):
+            raise RuntimeError(f"图号不符，缺 {wanted-printed}，多 {printed-wanted}，"
+                               f"网页重复 {[key for key, n in wanted.items() if n > 1]}")
+        print(f"PDF 已核对 {len(book)} 页，{len(expected)} 节，{len(wanted)} 组知识点图练")
 
 
 def render(chrome, url, output, budget, written):
@@ -88,6 +95,11 @@ def render(chrome, url, output, budget, written):
                 raise RuntimeError(f"公式没有正确加载。{status}")
             if page.locator("#pdf-units .pdf-unit.k-s").count() != len(sections):
                 raise RuntimeError("打印视图与目录不一致")
+            figures = page.locator(".study-figure figcaption b").evaluate_all(
+                r"labels => labels.map(b => b.textContent.replace(/\s/g, ''))")
+            if (page.locator(".study-task[open] .study-answer").count() != 3 * len(figures)
+                    or page.locator(".point-study").count() != len(figures)):
+                raise RuntimeError("图号、练习和展开的答案数量不匹配")
             page.emulate_media(media="print")
             page.evaluate("async () => { await document.fonts.ready }")
             if page.evaluate("[...document.fonts].some(f => f.status === 'error')"):
@@ -95,14 +107,14 @@ def render(chrome, url, output, budget, written):
             page.pdf(path=str(output), format="A4", print_background=True, prefer_css_page_size=True)
         finally:
             browser.close()
-    validate_pdf(output, expected)
+    validate_pdf(output, expected, figures)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(DIST / "llm-book.pdf"))
     ap.add_argument("--written", action="store_true", help="只含已写成正文的章节")
-    ap.add_argument("--budget", type=int, default=240000, help="页面就绪超时（毫秒），页面多时调大")
+    ap.add_argument("--budget", type=int, default=720000, help="页面就绪超时（毫秒），页面多时调大")
     args = ap.parse_args()
 
     if not (DIST / "book" / "pdf" / "index.html").exists():
