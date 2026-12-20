@@ -8,7 +8,7 @@ from pathlib import Path
 LEVELS = ("基础", "应用", "进阶")
 KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts"}
 POINT = re.compile(r'<h2 id="(n\d\d)">')
-END = re.compile(r'<h2 |<div class="footnote"|<details class="ans"')
+END = re.compile(r'<h2 |<div class="footnote"|<p><strong>练习</strong>|<details class="ans"')
 
 
 @dataclass(frozen=True)
