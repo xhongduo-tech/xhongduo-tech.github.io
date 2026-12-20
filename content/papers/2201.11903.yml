@@ -90,3 +90,15 @@ diagram: '先看单位~三本和两箱不能直接相加|拆箱~每箱四本，�
 bridge: '自一致性保留分步示范，但让模型多次走不同路径，再按最终答案归票。它能降低个别路径算错的影响，也可能把同一个单位错误重复很多次。'
 related: '2203.11171'
 focus: '从题意到算式也需要推理'
+experiment: 两种解法在某些数字上都能得到标准答案。固定箱数和每箱本数，只改变起始库存，找出错误解法偶然答对的条件。若手头只有最终答案标签，这类碰巧答对的样本会掩盖推理错误。程序核验的是代数关系。
+implementation: |
+  from itertools import product
+  hits = []
+  for a,b,c in product(range(4), range(1,4), range(1,5)):
+      right = a + b*c
+      wrong = (a+b)*c
+      assert (right==wrong) == (a==0 or c==1)
+      if right==wrong:
+          hits.append((a,b,c))
+  assert len(hits) == 21
+  print("48 个设定中两种算法结果碰巧相同的个数", len(hits))

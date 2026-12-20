@@ -97,3 +97,34 @@ diagram: '横图切块~十四行，二十列|共享投影~每块从七百六十�
 bridge: 'ViT 把整幅图的信息收进分类表示。CLIP 可以沿用这台图像编码器，再把输出与文字向量投到共同空间，换一组文字就能指定新类别。'
 related: '2103.00020'
 focus: '亲手算出 197 个位置'
+implementation: |
+  image = [list(range(i, i + 4)) for i in (1, 5, 9, 13)]
+  weight = [1, 0, 0, -1]
+  origins = [(r, c) for r in (0, 2) for c in (0, 2)]
+  blocks = [[image[r + i][c + j] for i in range(2) for j in range(2)]
+            for r, c in origins]
+  project = [sum(x * w for x, w in zip(block, weight)) for block in blocks]
+  direct = [image[r][c] - image[r + 1][c + 1] for r, c in origins]
+  print("第一块、所有投影", blocks[0], project)
+  assert blocks[0] == [1, 2, 5, 6]
+  assert project == direct == [-5] * 4
+
+  # 单点变化还能检出四个图块的排列错误。
+  image[2][0] += 10
+  changed = [sum(image[r + j // 2][c + j % 2] * w
+                 for j, w in enumerate(weight)) for r, c in origins]
+  print("修改一个像素后", changed)
+  assert changed == [-5, -5, 5, -5]
+
+  # 反例：把整幅图排成一列后每四格切一次。
+  wrong = sum(image[0][i] * weight[i] for i in range(4))
+  print("错误切块的第一个结果", wrong)
+  assert wrong == -3
+
+  def pairs(side):
+      assert 224 % side == 0
+      return ((224 // side) ** 2 + 1) ** 2
+
+  print("边长减半后每头的分数格数倍率", round(pairs(8) / pairs(16), 2))
+  assert pairs(16) == 197 ** 2 and pairs(8) == 785 ** 2
+experiment: 把 4 行 4 列的小灰度图按行填入 1 到 16。用左上角减右下角给每块打分，第一块应为 1 减 6。程序分别走“摊平图块再点积”和“直接让同一组权重在图上跳格”两条路径，核对整个结果。再把第 3 行第 1 列的像素加 10，只有第三块应该响应。若直接取整幅图的前四个数，读到的却是第一行的四个像素。这个教学算例对应无补边、步幅等于块边长的共享投影，只输出一个通道。另算原文图幅下的分数格数，不据此预测实际耗时。

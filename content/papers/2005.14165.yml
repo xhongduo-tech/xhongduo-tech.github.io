@@ -97,3 +97,28 @@ diagram: '先留位置~问题与答复共二百四十八格|算余量~还剩一�
 bridge: 'BERT 常用标注例子更新编码器和分类头。GPT-3 让例子进入本次上下文，再给候选续写打分。两者若都说只用十例，还要追问十例参加了多少轮更新，或每次请求都要重读几例。'
 related: '1810.04805'
 focus: '为什么要单算每个词元的概率'
+implementation: |
+  from math import log, exp, isclose
+
+  # 每一步都以本题和已经给出的前缀为条件。
+  question = {"甲": [0.4], "乙": [0.5, 0.5], "丙": [0.1]}
+  prompt = {"甲": [0.4], "乙": [0.3, 0.4], "丙": [0.01]}
+
+  def score(probs):
+      return sum(log(p) for p in probs)
+
+  for table in (question, prompt):
+      assert sum(ps[0] for ps in table.values()) <= 1
+  rows = {}
+  for key, steps in question.items():
+      joint = score(steps)
+      rows[key] = (joint, joint / len(steps), joint - score(prompt[key]))
+      print(key, "整段、每步几何平均、倍率",
+            [round(exp(x), 5) for x in rows[key]])
+
+  # 在对数域比较，极长答案也无需先连乘。
+  winners = [max(rows, key=lambda k: rows[k][i]) for i in range(3)]
+  print("三种首选", winners)
+  assert winners == ["甲", "乙", "丙"]
+  assert isclose(exp(rows["丙"][2]), 10)
+experiment: 给三个不同开头的候选答案各写一串条件概率。甲一步走完得 0.4，乙两步相乘得 0.25，按每步几何平均却有 0.5。再用只有通用答题提示时的概率作分母，丙从 0.01 升到 0.1，倍率最高。程序对同一张表换三种评分法，观察第一名如何更替。候选以首词区分，未计终止符。教学数据只说明排序会受口径影响，无法据此判定哪条答案更正确。

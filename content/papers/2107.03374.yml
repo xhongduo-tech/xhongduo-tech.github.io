@@ -90,3 +90,16 @@ diagram: '固定候选池~五份中两份通过|选三份~共有十种组合|反
 bridge: 'SWE-bench 把补写单个函数换成在真实仓库里修问题。模型还得定位相关文件，原来能通过的测试也可能被改坏。比较两篇时先核对验收范围。'
 related: '2310.01889'
 focus: '不用真的列出全部组合'
+experiment: 每题生成数量固定，总通过数也相同。把两份正确解集中到同一题，再平均分给两题。单次平均保持不变，但两次尝试能覆盖的题数会变化。因此要逐题计算通过概率再汇总。实验只读预设对错，不会执行模型生成的代码。
+implementation: |
+  from math import comb, isclose
+  def estimate(counts, k):
+      n = 4  # 每题四份解答
+      assert 1 <= k <= n
+      scores = [1-comb(n-c,k)/comb(n,k) for c in counts]
+      return sum(scores)/len(scores)
+  concentrated, spread = [2,0], [1,1]
+  assert estimate(concentrated,1)==estimate(spread,1)==.25
+  assert isclose(estimate(concentrated,2), 5/12)
+  for k in (1,2,4):
+      print(k, estimate(concentrated,k), estimate(spread,k))

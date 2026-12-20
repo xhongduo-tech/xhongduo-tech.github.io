@@ -90,3 +90,18 @@ diagram: '一百题先查~七十题按时交卷|保留已答~其中五十六题�
 bridge: 'Toolformer 把是否值得调用工具变成训练数据筛选问题。ReAct 让模型在示范轨迹中交替行动和观察。对照时看工具调用能力主要来自提示，还是来自参数更新。'
 related: '2302.04761'
 focus: '先查再投票和先投票再查的触发器不同'
+experiment: 在完全相同的四条模拟轨迹上，把允许的工具调用从一次提高到三次。超出预算的题改走同一条备用路径。即使直接完成的题增多，总分也可能下降，因为备用路径偶尔比直接作答可靠。用这组反例检查触发条件，不能据此替真实系统设置上限。
+implementation: |
+  # 每行依次是直接作答所需调用数、直接结果、备用结果
+  rows = [(1,1,0),(2,0,1),(3,0,1),(4,1,1)]
+  def assess(cap):
+      right = calls = backup = 0
+      for steps, direct, other in rows:
+          calls += min(cap, steps)
+          backup += steps > cap
+          right += direct if steps <= cap else other
+      return right, calls, backup
+  assert assess(1) == (4,4,3)
+  assert assess(3) == (2,9,1)
+  for cap in range(1,5):
+      print("上限、答对数、调用数、备用次数", cap, *assess(cap))

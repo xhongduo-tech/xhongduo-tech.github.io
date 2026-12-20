@@ -83,3 +83,31 @@ diagram: 从开训计时~共约 56 天|前段合计~约 47 天|后训练~约 9 �
 bridge: V3 把计算资源列成不同阶段的卡时，Olmo 3 又给出日历跨度。想比较两组报告，先看哪些阶段同时发生、各占多少设备，再统一单位。
 related: '2412.19437'
 focus: 在日历上把终点圈住
+implementation: |
+  # 前四题要跨段找线索，后四题只需读一小段
+  before = (1, 0, 0, 0, 1, 0, 1, 0)
+  short =  (1, 1, 0, 0, 1, 1, 1, 0)
+  long =   (1, 1, 1, 0, 1, 1, 0, 1)
+
+  for name, region in [("跨段题", slice(4)), ("短题", slice(4, 8))]:
+      base = sum(before[region])
+      a = sum(short[region]) - base
+      b = sum(long[region]) - base
+      pairs = list(zip(short[region], long[region]))
+      gained = pairs.count((0, 1))
+      lost = pairs.count((1, 0))
+      assert b - a == gained - lost
+      print(name, "短文组增量、长文组增量、胜负题数", a, b, gained, lost)
+  assert sum(long) - sum(before) == 3
+  assert sum(long) - sum(short) == 1
+  assert short[4:] != long[4:] and sum(short[4:]) == sum(long[4:])
+
+  # 只算分叉后的资源，假定设备互不争抢
+  routes = [(512, 8, 100), (512, 10, 100)]
+  hours = max(t for cards, t, tokens in routes)
+  cost = sum(cards*t for cards, t, tokens in routes)
+  total = sum(tokens for cards, t, tokens in routes)
+  print("并行小时、合计卡时、合计十亿词元", hours, cost, total)
+  assert (hours, cost, total) == (10, 9216, 200)
+  assert routes[1][2] == 100  # 单一存档只继承自己这条分支
+experiment: '从同一中期存档出发，拿相同词元预算分别继续读短文和长文。用八道固定留出题做教学对照，短文组多答对两题，长文组多答对三题，但单看长文组前后变化会把继续训练本身也算进去。再模拟共用基座的两个分支并行运行，各读一千亿词元、各占 512 张卡。这个排期例子只借用报告的资源规格，与前面的虚构成绩分开计算。时间设为 8 小时和 10 小时，合计应为 9216 卡时。成绩和时长均为构造数据，少量题目的净差不能当作论文的因果结论。'

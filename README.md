@@ -120,3 +120,7 @@ subtitle: 一句话
 每篇的 `primer` 给出前置概念，`focus` 精确对应一个批注标题。在这里用 `diagram` 写三至五步图解，格式为 `名称~说明|名称~说明|名称~说明`，用 `derive` 写可复算的推导。标出原文数据、假设与结论的适用范围。`related` 用引号包住另一篇的 arXiv 编号，`bridge` 解释两篇研究问题之间的联系。跨篇路线见 [reading-paths.yml](content/reading-paths.yml)。可交互的教学算例位于 [paper-labs.js](static/js/paper-labs.js)。
 
 构建时会校验章号、页码顺序、批注类型、固定编号、图解结构、公式定界符、关联目标和坐标。安装 `requirements-pdf.txt` 后可用 `python tools/check_papers.py` 对照本机 `.paper-cache/<编号>v<版本>.pdf` 检查文件摘要、页数和框内是否有文字。图片和表格还要人工对照。原文只保留在本机，不随仓库、构建或站点分发。网站使用本地打包的 PDF.js 加载 arXiv 来源，若加载失败可选用同一版本的本机文件。
+
+[逐段精读](https://xhongduo-tech.github.io/article/?depth=full) 由 `scope` 字段标识，逐篇写明正文、附录、公式、图表和排除项。选段稿可独立补充 `experiment`，说明教学对照中的控制变量、预期结果与适用范围。把可运行代码放进 `implementation`，并在注释中列出所需依赖。构建仅检查 Python 语法，发布前需在本地核对断言和输出。后续研究以 `sources_extra` 列出题名 `title` 和原文链接 `url`。
+
+[来源分组](content/source-topics.yml) 用来源标识记录专题问题和阅读优先级。[题名数据](content/source-titles.json) 记录仅有原文的条目，取自 arXiv 的 Atom 接口以及 ACL Anthology、PMLR 页面中的引用元数据。书内简称与关联章号仍从各章资料区读取。补充新来源时，先按作者和完整题名核查会议版与预印本，在 `tools/papers.py` 的 `EDITIONS` 中登记已确认的映射。精读稿上线后按稿件的固定版本显示标题。读者可以从[优先阅读的原文](https://xhongduo-tech.github.io/article/?queue=priority#sources)查阅尚未配套精读的条目。

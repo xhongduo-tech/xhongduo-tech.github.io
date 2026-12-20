@@ -90,3 +90,16 @@ diagram: '候选甲~两个词都给九成|候选乙~两个词都给一成|整句
 bridge: 'DPR 用段落向量做检索，并可接抽取式阅读器。RAG 初始化后固定文档侧，训练查询侧和生成器。它能写出段中没原样出现的答案，也因此更需要验证引文。'
 related: '2004.04906'
 focus: '束中没出现就当零吗'
+experiment: 两篇文档各占一半权重。固定第一步，只反转第二步两篇文档支持正确词的强弱。整句合并与逐词合并之差等于两步条件概率的协方差。当同一篇文章连续支持两个词时差为正，轮流支持时差为负。这是给定正确前缀的概率比较，未做自由生成。
+implementation: |
+  from math import isclose
+  def compare(a, b):
+      whole = sum(x*y for x,y in zip(a,b))/2
+      token = (sum(a)/2)*(sum(b)/2)
+      diff = (a[0]-a[1])*(b[0]-b[1])/4
+      assert isclose(whole-token, diff, abs_tol=1e-10)
+      return round(whole, 4), round(token, 4)
+  a = [.9, .1]
+  for b in (a, a[::-1], [.5, .5]):
+      print("整句、逐词", compare(a, b))
+  assert compare(a, a[::-1]) == (.09, .25)

@@ -237,3 +237,33 @@ diagram: '可抽词片~二百个|圈出考题~预期三十个|改写输入~二�
 bridge: 'ELMo 把两个单向表示拼在一起。BERT 在每层都让两边词片互相读，训练时必须处理直接看到答案的问题，于是把部分输入改写后才要求模型恢复它们。'
 related: '1802.05365'
 focus: '起点和终点各自第一也可能拼不成答案'
+implementation: |
+  from itertools import product
+
+  def brute(a, b, limit):
+      return max((a[i] + b[j], i + 1, j + 1)
+                 for j in range(len(b))
+                 for i in range(max(0, j + 1 - limit), j + 1))
+
+  def scan(a, b):
+      # 同分时两种实现都按起点较晚、继而终点较晚破平。
+      best, start = None, 0
+      for end in range(len(b)):
+          if a[end] >= a[start]:
+              start = end
+          item = (a[start] + b[end], start + 1, end + 1)
+          if best is None or item > best:
+              best = item
+      return best
+
+  a, b = [1, 4, 0], [5, 0, 3]
+  print("总分、起点、终点", scan(a, b))
+  assert scan(a, b) == brute(a, b, 3) == (7, 2, 3)
+  print("限一格", brute(a, b, 1))
+  assert brute(a, b, 1) == (6, 1, 1)
+
+  for scores in product((-1, 0, 1), repeat=6):
+      a, b = scores[:3], scores[3:]
+      assert scan(a, b) == brute(a, b, 3)
+  print("核对分数表", 3 ** 6)
+experiment: 用三格短文演示抽取式问答。起点、终点各挑最高分会得到从第 2 格到第 1 格的倒序答案。枚举六个合法区间，最高分是第 2 至 3 格的 7 分。还能边读边记住至今最好的起点，每个终点只需配一次。程序再穷举 729 种小分数表，核对两种解法。教学算例允许单格答案，没有无答案选项和长度上限。若限定最长一格，原先的最优起点会过期。

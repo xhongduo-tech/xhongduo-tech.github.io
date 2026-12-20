@@ -83,3 +83,21 @@ diagram: '查询~向三段资料打分|归一化~候选分得四二一份|正例
 bridge: 'DPR 关注哪几段能进入阅读器。RAG 在生成答案时进一步用检索权重合并多段资料给出的答案概率，使生成损失也能为查询编码器提供训练信号。'
 related: '2005.11401'
 focus: '正例从哪里来'
+experiment: 给同一问题准备两段都能作答的证据，再加一段无关材料。用完全相同的分数只改标签。单正例训练会把第二份证据当成竞争者，多正例目标则把两份证据的概率相加。本例核对监督信号的方向，无法据此断言哪种处理在真实语料库里召回更好。
+implementation: |
+  from math import log, isclose
+  # 直接给出指数化后的三个分数
+  weights = [4, 3, 1]
+  def check(good):
+      total = sum(weights)
+      match = sum(weights[i] for i in good)
+      loss = log(total) - log(match)
+      # 损失对第二个原始分数的偏导
+      grad = weights[1]/total
+      if 1 in good:
+          grad -= weights[1]/match
+      return loss, grad
+  one, two = check([0]), check([0, 1])
+  assert isclose(one[0], log(2))
+  assert one[1] > 0 > two[1]
+  print("单正例与双正例的损失和导数", one, two)

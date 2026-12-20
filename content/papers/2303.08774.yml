@@ -104,3 +104,15 @@ diagram: '猜测~四选一得25%|可提升空间~还差75个百分点|实际提�
 bridge: 'MMLU 把多门学科放进同一选择题格式。GPT-4 报告又把题翻译到多种语言。要区分表达变化和能力变化，可以逐题对照专有名词、否定词和答案键。'
 related: '2009.03300'
 focus: '16.4 应该用什么单位'
+experiment: 两个模拟模型在同一百题上分别答对八十和八十五题。构造两种不同的逐题重叠，第一种只新增五个正确答案，第二种还丢了十五个原本答对的题。因此看总分无法判断一次替换会影响哪些用户。下列数据只用于演示配对比较。
+implementation: |
+  old = set(range(80))
+  def compare(new):
+      gains = len(new-old)
+      losses = len(old-new)
+      assert gains-losses == len(new)-len(old)
+      return gains, losses
+  a = compare(set(range(85)))
+  b = compare(set(range(15,100)))
+  assert a == (5,0) and b == (20,15)
+  print("新增正确与退步", a, b)

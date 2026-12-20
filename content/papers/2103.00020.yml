@@ -83,3 +83,27 @@ diagram: '先看首行~二分对零分|转看首列~二分对一分|同一正确
 bridge: 'CLIP 学会让图和句子靠近，要让语言模型按图逐字回答，还缺一座接口。BLIP-2 用可学习的查询从视觉特征中取信息，再训练它接到冻结的语言模型。'
 related: '2301.12597'
 focus: '先归一化，再沿两个方向算损失'
+implementation: |
+  from math import log, exp, isclose
+
+  def loss(rows):
+      # 每行的正确位置是对角线。减去行最大值稳定计算。
+      total = 0
+      for i, row in enumerate(rows):
+          m = max(row)
+          total += log(sum(exp(x - m) for x in row)) + m - row[i]
+      return total / len(rows)
+
+  def evaluate(scores):
+      image = loss(scores)
+      text = loss(list(zip(*scores)))
+      print("图找文、文找图、双向平均", round(image, 5),
+            round(text, 5), round((image + text) / 2, 5))
+      return image, text
+
+  before = evaluate([[2, 0], [1, 1]])
+  after = evaluate([[5, 3], [1, 1]])
+  assert isclose(before[0], after[0])
+  assert after[1] > before[1]
+  assert sum(after) > sum(before)
+experiment: 给第一张图与两段文字的分数同时加 3。它在两段文字间的偏好不变，但两段文字挑图时都会更偏向第一张图。观察第二段文字，原先第二张图以 1 分胜过 0 分，加分后反而输给 3 分。程序验证按行计算的损失完全看不出这次变化。教学算例直接干预已经缩放的打分表，未拟合图文编码器。

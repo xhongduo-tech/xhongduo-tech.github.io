@@ -76,3 +76,14 @@ diagram: '学生先写~写出自己的开头|老师读同一段~两项分配八�
 bridge: '经典知识蒸馏让学生学习老师在各类别上的软概率。生成任务多了一层选择，谁写出下一步要看的前文？GKD 把学生自己生成的前文也放进训练。'
 related: '1503.02531'
 focus: '交换老师和学生后谁更受惩罚'
+experiment: 固定两个前缀下的教师和学生分布，只改变学生自己生成前缀的占比。学生在第二个前缀上与教师分歧更大，所以即使模型参数完全不变，平均损失也会上升。比较训练曲线前，应先检查前缀的采样分布。
+implementation: |
+  from math import log, isclose
+  def kl(p,q):
+      return sum(a*log(a/b) for a,b in zip(p,q))
+  teacher = [.8,.2]
+  a = kl(teacher,[.8,.2])
+  b = kl(teacher,[.2,.8])
+  assert a==0 and isclose(b,.6*log(4))
+  for share in (0,.25,.5,1):
+      print("学生前缀比例与平均损失", share, (1-share)*a+share*b)

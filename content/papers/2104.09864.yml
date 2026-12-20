@@ -97,3 +97,32 @@ diagram: '第一支~从水平转三十度|第二支~从水平转九十度|相对
 bridge: '原版 Transformer 把位置波形加到输入，点积会混入内容与位置的交叉项。RoPE 让每对坐标一起转动，在查询和键相乘时直接留下位置差。'
 related: '1706.03762'
 focus: '为何有时写 m 减 n，有时反过来'
+implementation: |
+  from math import sin, cos, pi, isclose
+
+  def rotate(v, pos):
+      a = pos * pi / 6
+      x, y = v
+      return x * cos(a) - y * sin(a), x * sin(a) + y * cos(a)
+
+  def dot(a, b):
+      return sum(x * y for x, y in zip(a, b))
+
+  q, k = (1, 0), (0, 1)
+  m, n = 5, 2
+  cached = rotate(k, n)
+  direct = dot(rotate(q, m), cached)
+  relative = dot(q, rotate(k, n - m))
+  wrong = dot(q, rotate(k, m - n))
+  print("直接算、相对旋转、符号反转", direct, relative, wrong)
+  assert isclose(direct, 1) and isclose(relative, direct)
+  assert isclose(wrong, -1)
+
+  for shift in (-7, 0, 100):
+      score = dot(rotate(q, m + shift), rotate(k, n + shift))
+      assert isclose(score, direct)
+  # 缓存里已经记了位置，再转一次会额外多走 60 度。
+  twice = dot(rotate(q, m), rotate(cached, n))
+  print("重复旋转", twice)
+  assert isclose(twice, 0.5)
+experiment: 用互相垂直的查询和键检查旋转方向。每格转 30 度，查询在第 5 格，键在第 2 格。旋转后两支箭头都指向 150 度，点积为 1。把相对位置的减法写反，点积会变成负一。再让两端同时平移，最后故意把缓存键多转一次。教学算例只查一对通道，固定了内容和每格转角，不检验模型能读多长。

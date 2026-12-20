@@ -90,3 +90,29 @@ diagram: 词元总数~151646 个|假设均分八片~还差两行|最小补齐~�
 bridge: 早期 BPE 从字符序列出发反复合并常见相邻对。Qwen2 把基本单位放到字节层。对照时先追踪一串文字如何变成编号，再看编号怎样索引嵌入表。
 related: '1508.07909'
 focus: 表格多出来的行能代表新词吗
+implementation: |
+  from math import exp, sqrt
+
+  # 每组记录两个历史位置，每个位置保存一个键和一个标量值
+  history = [[((1, j), j), ((-1, j), j + 1)] for j in range(4)]
+  queries = [(i / 10, 1) for i in range(28)]
+  def attend(q, rows):
+      scores = [sum(x*y for x, y in zip(q, key)) / sqrt(2) for key, v in rows]
+      weights = [exp(s - max(scores)) for s in scores]
+      return sum(w*v for w, (_, v) in zip(weights, rows)) / sum(weights)
+
+  expanded = [rows.copy() for rows in history for _ in range(7)]
+  plain = [attend(q, rows) for q, rows in zip(queries, expanded)]
+  grouped = [attend(q, history[i // 7]) for i, q in enumerate(queries)]
+  wrong = [attend(q, history[i % 4]) for i, q in enumerate(queries)]
+  assert plain == grouped
+  bad = sum(abs(a-b) > 1e-10 for a, b in zip(plain, wrong))
+  print("头 1 正确值、轮流分组值、错位头数", grouped[1], wrong[1], bad)
+  assert bad == 20
+
+  def mib(heads):
+      return 4096 * 28 * heads * 128 * 2 * 2 // 2**20
+
+  print("四头、二十八头的缓存 MiB", mib(4), mib(28))
+  assert mib(4) == 224 and mib(28) == 1568
+experiment: '把 Qwen2 7B 的 28 个查询头和 4 个键值头保留下来，教学算例只给查询和键各两个分量，值取标量。先把每份键值复制七次，再改成同组各头按组号查原表，两种输出应逐头相等。故意把连续分组错写成轮流分组，形状完全相同，却有 20 个头给出不同结果。最后换回报告中的 128 维和 28 层估算两字节缓存。这里验证的是同组共享表示如何取用，不能推断把独立训练的 28 份键值直接合并就能保持质量。'

@@ -90,3 +90,25 @@ diagram: '限定条件~数据和训练足够|定目标~损失降到九成|求逆
 bridge: 'Chinchilla 把计算量固定后，对比多种参数和训练词元的组合。它改问同一笔预算怎么花，回答时不能只取这篇论文的数据充足曲线来倒推。'
 related: '2203.15556'
 focus: '把另一条限制推到无穷远'
+implementation: |
+  from math import log, isclose
+
+  a, b = 0.076, 0.095
+
+  def loss(n, d):
+      # n、d 已各自除以参考规模，必须为正。
+      return (n ** (-a / b) + 1 / d) ** b
+
+  slopes = []
+  for data in (0.01, 1, 10000):
+      ratio = loss(2, data) / loss(1, data)
+      slope = -log(ratio) / log(2)
+      slopes.append(slope)
+      print("数据倍数", data, "损失下降百分比", round(100 * (1 - ratio), 4),
+            "两点指数", round(slope, 5))
+  assert 0 < slopes[0] < slopes[1] < slopes[2] < a
+
+  # 把另一项压到极小，再与各自的单项曲线对照。
+  assert isclose(loss(2, 1e12), 2 ** (-a))
+  assert isclose(loss(1e16, 2), 2 ** (-b))
+experiment: 把参数量和数据量都换成相对于各自参考值的倍数。教学算例把单项指数 0.076 与 0.095 放进联合公式，依次试三种数据供应量。在每一行只增加一倍参数，损失降幅会随数据充足程度变化。还可以从两点反推出表观指数，观察它何时接近 0.076。两条限制同时存在时，用两个测量点推测普遍规律会低估参数项的指数。这里演算公式的性质，未重新拟合论文的训练记录。

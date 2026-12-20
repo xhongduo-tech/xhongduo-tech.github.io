@@ -76,3 +76,38 @@ diagram: '读旧表~原来两册|与目标比较~六减二差四|只写四分之
 bridge: 'Gated DeltaNet 在差值更新上再加入控制历史保留量的门。对照两篇时分别让新写入变弱和让旧内容衰减，观察没有被本次键直接命中的方向会怎样变化。'
 related: '2412.06464'
 focus: '把一次写入看作一步回归'
+implementation: |
+  from math import isclose
+
+  def dot(x, y):
+      return sum(a * b for a, b in zip(x, y))
+
+  start = (2, 0)
+  keys = [(1, 0), (1, 0), (0, 1)]
+  targets = [6, 6, 8]
+  beta = 0.25
+
+  state = start
+  steps = []
+  for k, v in zip(keys, targets):
+      delta = beta * (v - dot(state, k))
+      state = tuple(x + delta * y for x, y in zip(state, k))
+      steps.append(state)
+  print("逐笔状态", steps)
+
+  def solve(correct):
+      updates = []
+      for i, (k, v) in enumerate(zip(keys, targets)):
+          # 第 i 行只需前 i 笔修正，构成下三角依赖。
+          earlier = sum(u * dot(keys[j], k) for j, u in enumerate(updates))
+          error = v - dot(start, k)
+          updates.append(beta * (error - earlier if correct else error))
+      print("写入量", updates)
+      return tuple(x + sum(u * k[j] for u, k in zip(updates, keys))
+                   for j, x in enumerate(start))
+
+  fixed, stale = solve(True), solve(False)
+  print("计入历史、忽略历史", fixed, stale)
+  assert all(isclose(x, y) for x, y in zip(fixed, state))
+  assert fixed == (3.75, 2) and stale == (4, 2)
+experiment: 把一行记忆初始化为两个读数 2 和 0。沿第一把键连续写两次目标 6，每次补差额的四分之一。第一笔补 1，第二笔只补 0.75。第三把键与前两把垂直，完全不受它们影响。程序把逐条改表与按键的内积扣除前面写入量的算法对照，再故意漏掉扣除项。教学算例核对了块内依赖，使用顺序求解，未测并行吞吐。

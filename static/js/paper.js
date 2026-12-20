@@ -11,6 +11,48 @@ const indexOf = id => notes.findIndex(n => n.dataset.id === String(id));
 const boxOf = i => notes[i].dataset.box.split(',').map(Number);
 let pdf, TextLayer, task, revision = 0, loadId = 0, current = 0, page = 1;
 let memo = {};
+const finder = $('finder');
+function searchNotes(){
+  const query = $('find-query').value.toLowerCase().replace(/\s/g,'');
+  const kind = $('find-kind').value;
+  const results = $('found-notes');
+  results.replaceChildren();
+  notes.forEach((note,i) => {
+    if (kind && note.dataset.kind !== kind) return;
+    if (query && !note.textContent.toLowerCase().replace(/\s/g,'').includes(query)) return;
+    const row = document.createElement('button');
+    const label = document.createElement('small');
+    label.textContent = note.querySelector('.pin').textContent;
+    row.append(label, note.querySelector('h2').textContent);
+    row.onclick = () => {
+      finder.close();
+      choose(i);
+      note.querySelector('.pin').focus({preventScroll:true});
+    };
+    results.append(row);
+  });
+  $('found-count').textContent = results.childElementCount+' / '+notes.length+' 处批注';
+  results.scrollTop = 0;
+}
+$('find-note').onclick = () => {
+  searchNotes();
+  finder.showModal();
+  $('find-query').focus();
+};
+$('find-query').oninput = $('find-kind').onchange = searchNotes;
+$('find-query').onkeydown = e => {
+  if (!e.isComposing && e.key==='Enter') $('found-notes').firstElementChild?.click();
+};
+const copy = $('copy-impl');
+if (copy) copy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(document.querySelector('.implementation code').textContent);
+    copy.textContent = '已复制';
+  } catch {
+    copy.textContent = '请选中代码手动复制';
+  }
+  setTimeout(() => { copy.textContent = '复制代码'; }, 2300);
+};
 try { memo = JSON.parse(localStorage.getItem(key+'.notes')) || {}; } catch {}
 function save(id, value) {
   try { localStorage.setItem(key+id, JSON.stringify(value)); return true; } catch { return false; }
@@ -127,8 +169,8 @@ notes.forEach((n,i) => n.onclick = e => {
 });
 document.querySelectorAll('[data-jump]').forEach(button => button.onclick = () => {
   const id = button.dataset.jump;
-  if (id === 'intro' || id === 'compare') {
-    const to = pane.querySelector(id === 'intro' ? '.foreword' : '.afterword');
+  if (['intro', 'compare', 'code'].includes(id)) {
+    const to = pane.querySelector({intro:'.foreword',compare:'.afterword',code:'.implementation'}[id]);
     if (id === 'intro') {
       choose(0,false);
       history.replaceState(null,'',location.pathname+location.search);

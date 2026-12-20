@@ -97,3 +97,27 @@ diagram: '同一行~一和三|减均值~负一和一|除标准差~此例保持�
 bridge: 'RMSNorm 仍沿行统计，却直接对原始数平方求平均。给整行加十，层归一化的中心化结果不变，均方根归一化的输出却会变。省掉求均值也改变了对平移的反应。'
 related: '1910.07467'
 focus: '归一化后还能恢复不同尺度吗'
+implementation: |
+  from math import sqrt, isclose
+
+  def normalize(row, eps):
+      mean = sum(row) / len(row)
+      var = sum((x - mean) ** 2 for x in row) / len(row)
+      return [(x - mean) / sqrt(var + eps) for x in row]
+
+  eps = 1e-4
+  for row in [(1, 3), (101, 103), (0.01, 0.03)]:
+      raw = normalize(row, 0)
+      safe = normalize(row, eps)
+      print(row, "无稳定量", [round(x, 5) for x in raw],
+            "有稳定量", [round(x, 5) for x in safe])
+      assert isclose(raw[1], 1)
+  assert normalize((1, 3), eps) == normalize((101, 103), eps)
+  assert isclose(normalize((0.01, 0.03), eps)[1], 1 / sqrt(2))
+
+  # 常数行的方差为零，这时保留稳定量。
+  z = normalize((7, 7), eps)
+  out = [g * x + b for x, g, b in zip(z, (2, 3), (1, -1))]
+  print("常数行经过增益和偏置", out)
+  assert out == [1, -1]
+experiment: 把同一行的两个特征一起平移，中心化会消掉新增的常数。再把特征间距缩小到百分之一，比较分母加不加稳定量。这里故意把稳定量取成缩小后的方差 0.0001，标准化得到的幅值就由 1 变成约 0.707。最后试一行相同的数，看输出如何退到偏置。教学算例采用整行的总体方差，稳定量为观察现象而设，不代表应给模型选择这个值。

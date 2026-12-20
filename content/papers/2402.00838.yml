@@ -76,3 +76,37 @@ diagram: '每条训练序列~两千零四十八格|假设每批两千零四十�
 bridge: 'Olmo 3 把公开训练过程延伸到更完整的阶段链。回看第一代 OLMo 的批次重建做法，再检查后续报告能否分别定位基础训练、专项训练和偏好更新各自带来的变化。'
 related: '2512.13961'
 focus: '两次考试之间发生了多少更新'
+implementation: |
+  from collections import Counter
+  from random import Random
+
+  docs = ["AB", "CDEF", "GHI"]
+  def pack(items):
+      stream = "".join(x + "#" for x in items)
+      assert len(stream) % 4 == 0
+      return [stream[i:i+4] for i in range(0, len(stream), 4)]
+
+  def targets(rows):
+      # 各条样本内部做一位错开的预测
+      return Counter((a, b) for row in rows for a, b in zip(row, row[1:]))
+
+  blocks = pack(docs)
+  order = list(range(len(blocks)))
+  Random(7).shuffle(order)
+  first = [blocks[i] for i in order]
+  other = pack([docs[1], docs[2], docs[0]])
+  print("先切再洗、先换文档再切", first, other)
+  assert Counter("".join(first)) == Counter("".join(other))
+  assert targets(first) == targets(blocks)
+  assert targets(first) != targets(other)
+  assert targets(first)["C", "D"] == 0 and targets(other)["C", "D"] == 1
+  print("只在第一组多出的预测对", targets(first) - targets(other))
+
+  # 保存排列和下一个索引，恢复时不重抽
+  saved = (tuple(order), 1)
+  perm, cursor = saved
+  resumed = [blocks[j] for j in perm[cursor:]]
+  assert first[:cursor] + resumed == first
+  assert sum(targets(first).values()) == 9
+  print("恢复后剩余序列、已读总格数、预测目标数", resumed, 12, 9)
+experiment: '用三篇小文档做数据管道的教学实验。文末各加一个结束符后共有十二格，切成三条四格序列。第一组先切再洗牌，第二组先打乱文档再切。记录两种顺序下每条序列内部实际参加下一词预测的相邻对，每组同样有九个目标，第一组里从 C 推断 D 的连接却被切断。最后在读完首条后恢复一次。教学程序假设看不到跨序列的上一格，且不屏蔽文档边界。它能检验恢复时是否保留了数据次序，不能保证训练中所有随机操作都得到复原。'

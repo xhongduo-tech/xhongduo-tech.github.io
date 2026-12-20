@@ -34,6 +34,7 @@
           {% for n in guide.notes %}<option value="{{ loop.index0 }}">{{ loop.index }} / {{ loop.length }}　{{ n.heading }}</option>{% endfor %}
         </select>
         <button id="note-next" aria-label="下一条批注">↓</button>
+        <button id="find-note" aria-haspopup="dialog">查找</button>
         <button id="memo-open">笔记</button>
       </div>
       <div class="annotation-scroll prose">
@@ -42,18 +43,20 @@
           <strong lang="en">{{ guide.title }}</strong>
           {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
           <p>{{ guide.intro }}</p>
+          {% if guide.scope %}<p class="scope"><b>逐段精读</b>　{{ guide.scope }}</p>{% endif %}
           {% if guide.primer %}
           <section class="primer"><h2>读前准备</h2><p>{{ guide.primer }}</p></section>
           <nav class="jump" aria-label="阅读捷径">
             <button data-jump="0">从第一段读起</button>
             <button data-jump="{{ guide.focus_index }}" data-example>图解与推导</button>
+            {% if guide.implementation %}<button data-jump="code">动手验证</button>{% endif %}
             <button data-jump="compare">对读与自测</button>
           </nav>
           {% endif %}
         </header>
         {% for n in guide.notes %}
         <span hidden id="note-{{ n.id or loop.index }}"></span>
-        <article class="annotation" data-id="{{ n.id or loop.index }}" data-page="{{ n.page }}" data-box="{{ n.box|join(',') }}">
+        <article class="annotation" data-id="{{ n.id or loop.index }}" data-page="{{ n.page }}" data-kind="{{ n.kind }}" data-box="{{ n.box|join(',') }}">
           <button class="pin" aria-label="定位第 {{ n.page }} 页 · {{ n.heading }}"><b>{{ '%02d'|format(loop.index) }}</b> {{ n.kind }}　·　P.{{ n.page }}　{{ n.ref }}</button>
           <h2>{{ n.heading }}</h2>
           <p>{{ n.text }}</p>
@@ -72,6 +75,21 @@
           {% endif %}
         </article>
         {% endfor %}
+        {% if guide.implementation %}
+        <section class="implementation">
+          <h2>动手验证</h2>
+          {% if guide.experiment %}<p>{{ guide.experiment }}</p>{% endif %}
+          <p class="small muted">在本机用 Python 3 运行。算例检验文中指定的计算步骤，完整训练的结果仍以论文报告为准。</p>
+          <button type="button" id="copy-impl">复制代码</button>
+          <pre tabindex="0"><code>{{ guide.implementation | e }}</code></pre>
+        </section>
+        {% endif %}
+        {% if guide.sources_extra %}
+        <section class="implementation">
+          <h2>延伸阅读</h2>
+          {% for source in guide.sources_extra %}<a href="{{ source.url }}" target="_blank" rel="noopener">{{ source.title }} ↗</a>{% endfor %}
+        </section>
+        {% endif %}
         <section class="afterword">
           {% if companion %}
           <h2>技术脉络</h2>
@@ -94,6 +112,19 @@
       </div>
     </section>
   </div>
+  <dialog id="finder" aria-label="查找本篇批注">
+    <form method="dialog"><button>关闭</button></form>
+    <h2>查找本篇批注</h2>
+    <div class="guide-search">
+      <input type="search" placeholder="输入关键词、式号或表号" aria-label="搜索本篇批注" id="find-query">
+      <select id="find-kind" aria-label="批注类型">
+        <option value="">全部类型</option>
+        {% for kind in guide.notes|map(attribute='kind')|unique %}<option>{{ kind }}</option>{% endfor %}
+      </select>
+    </div>
+    <p id="found-count" aria-live="polite"></p>
+    <div id="found-notes"></div>
+  </dialog>
   <dialog id="memo">
     <form method="dialog"><button>关闭</button></form>
     <h2>我的笔记 · {{ guide.name }}</h2>

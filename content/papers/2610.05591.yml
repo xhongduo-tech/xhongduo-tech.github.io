@@ -83,3 +83,38 @@ diagram: '只读一次~一百个不同目标|第二遍结束~相当于一百八�
 bridge: 'Chinchilla 在给定训练预算下分配模型参数和阅读量。这篇把可取得的不同材料也列为限制。即使训练词元总数相同，两种方案的重复次数仍能改变最优分配。'
 related: '2203.15556'
 focus: '为什么分母要减掉第一遍'
+implementation: |
+  from fractions import Fraction as F
+
+  # 损失用百分之一位每字节为整数单位，避免舍入改变插值
+  curve = [(100, 110), (200, 100), (300, 90), (400, 85)]
+  def equivalent(loss):
+      for (a, high), (b, low) in zip(curve, curve[1:]):
+          assert high > low
+          if low <= loss <= high:
+              return a + (b-a)*F(high-loss, high-low)
+      return None
+
+  def value(unique, total, loss):
+      assert total >= unique
+      effective = equivalent(loss)
+      if effective is None or total == unique:
+          return None
+      return (effective - unique) / (total - unique)
+
+  second, third = equivalent(102), equivalent(98)
+  assert (second, third) == (180, 220)
+  average = value(100, 300, 98)
+  marginal = (third - second) / 100
+  print("重复平均价值、第三轮边际价值", average, marginal)
+  assert (average, marginal) == (F(3, 5), F(2, 5))
+
+  gap = F(98 - dict(curve)[300], 100)
+  print("同样读三百个目标的额外损失，位每字节", float(gap))
+  assert gap > 0 and 98 < dict(curve)[100]
+  print("损失上下浮动 0.01 时", [float(value(100, 300, t)) for t in (97, 98, 99)])
+
+  assert value(100, 100, 110) is None   # 没有重复，分母为零
+  assert value(100, 300, 111) is None   # 没有可插值的区间
+  assert value(100, 300, 110) == 0      # 有观测且没有新增收益
+experiment: '固定模型和留出语料，用假想的单轮曲线反查重复阅读相当于读了多少新材料。每轮一百个目标，读三轮后损失为 0.98 位每字节。它在单轮曲线的两百与三百个目标之间，对应约 220 个新目标，重复部分平均价值为 0.6。若读两轮已相当于 180 个新目标，则第三轮边际价值只有 0.4。再比较相同阅读量下的损失差与测量波动。教学程序只在观察区间内按目标数线性插值，超界返回缺测，未使用论文的整组拟合参数。'

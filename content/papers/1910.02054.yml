@@ -83,3 +83,39 @@ diagram: '四份数据~各卡处理不同样本|分更新记录~每参数平均�
 bridge: 'Megatron-LM 拆矩阵，让每张卡只计算一部分坐标。ZeRO 从数据并行里的重复状态着手，参数可在层计算前暂时收齐。长期都只存一部分，不等于前向时也执行同一种切分。'
 related: '1909.08053'
 focus: '参数取来就释放，下次从哪来'
+implementation: |
+  from fractions import Fraction as F
+
+  n, workers = 10, 4
+  w = list(range(n))
+  velocity = [F(i, 10) for i in w]
+  # 每份数据对每个参数都有一项梯度
+  local = [[(r + 1) * (j - 3) for j in w] for r in range(workers)]
+  mean = [F(sum(col), workers) for col in zip(*local)]
+
+  def step(j, grad):
+      v = F(9, 10) * velocity[j] + grad
+      return w[j] - v / 100, v
+
+  full = [step(j, g) for j, g in enumerate(mean)]
+  shared = []
+  budget = []
+  start = 0
+  for rank in range(workers):
+      size = n // workers + int(rank < n % workers)
+      # 每台只接收属于自己的归约结果，更新后按原次序拼回
+      for j in range(start, start + size):
+          reduced = F(sum(row[j] for row in local), workers)
+          shared.append(step(j, reduced))
+      start += size
+      budget.append((16*n, 4*n + 12*size, 2*n + 14*size, 16*size))
+
+  assert full == shared
+  print("第一项新权重、动量", *shared[0])
+  peaks = [max(col) for col in zip(*budget)]
+  print("不分片及三个阶段的最大常驻字节", peaks)
+  assert peaks == [160, 76, 62, 48]
+  assert sum(row[-1] for row in budget) / workers == 40
+  assert peaks[-1] + 2*n == 68
+  print("另开整份权重缓冲后的峰值", peaks[-1] + 2*n)
+experiment: '教学算例把十个参数分给四台设备，各管三、三、二、二项。先核对分片梯度汇总和一次带动量的更新是否与完整副本一致，再按权重、梯度、优化器每项分别占 2、2、12 字节估算各阶段的常驻模型状态。第三阶段平均每台 40 字节，最忙的两台却各要 48 字节。如果另开完整十项的低精度权重缓冲，还要再加 20 字节。更新示例用于检验归属与数值，字节预算单独按文中的混合精度假设估算，不代表 Python 对象占用。'

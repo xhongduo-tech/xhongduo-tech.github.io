@@ -97,3 +97,32 @@ diagram: '总量估计~一万亿词元|每步四百万~约二十五万步|预热
 bridge: 'Chinchilla 先给定训练开销寻找低损失组合。LLaMA 还考虑未来反复调用时小模型的成本优势，因此某些档位愿意让较小的网络多读资料。比较最优配方时，先列清楚哪几笔费用进入目标。'
 related: '2203.15556'
 focus: '从一行还原头宽与步数'
+implementation: |
+  from math import exp
+
+  values = [2, 6, 1, 9]
+  n = len(values)
+
+  def run(side):
+      assert n % side == 0
+      rows = [[] for _ in values]
+      touched = 0
+      for r in range(0, n, side):
+          for c in range(0, n, side):
+              if c >= r + side:
+                  continue  # 这块的最早键也晚于最后一个查询。
+              for i in range(r, r + side):
+                  for j in range(c, c + side):
+                      touched += 1
+                      if j <= i:
+                          rows[i].append((exp(j - i), values[j]))
+      result = [sum(w * v for w, v in row) / sum(w for w, v in row)
+                for row in rows]
+      print("块边长", side, "覆盖格数", touched, "读数", [round(x, 5) for x in result])
+      return touched, result
+
+  runs = [run(side) for side in (1, 2, 4)]
+  assert [x[0] for x in runs] == [10, 12, 16]
+  assert runs[0][1] == runs[1][1] == runs[2][1]
+  assert runs[0][1][0] == 2
+experiment: 让四个位置依次读自己和前文。完整方阵有 16 格，因果约束只允许 10 格。若按两行两列一块调度，只能跳过右上方整块，仍会访问 12 格，其中两格还要屏蔽。程序在同一组分数和值上改变块边长，逐行确认结果一致。教学算例统计整块读取时覆盖的格数，实际内核可能在块内继续省算，不能把格数比直接当成加速比。

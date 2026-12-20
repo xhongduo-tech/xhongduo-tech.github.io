@@ -76,3 +76,33 @@ diagram: '长文窗口~总计十三万一千零七十二格|扣去输入~已用�
 bridge: 'Qwen2 已使用分组查询注意力和长文扩展。Qwen2.5 报告把数据筛选、长文训练与推理扩展分别列出。比较两代时先对齐基础版或指令版，再核对实际启用的窗口。'
 related: '2407.10671'
 focus: '先在同一行对齐四个数字'
+implementation: |
+  from fractions import Fraction as F
+
+  def causal(n):
+      # 第 i 个查询可以读自己和之前的位置
+      return n * (n + 1) // 2
+
+  def inspect(short):
+      lengths = [32768] * 4 + [short] * 6
+      tokens = sum(lengths)
+      valid = sum(causal(n) for n in lengths)
+      long_tokens = F(4 * 32768, tokens)
+      long_pairs = F(4 * causal(32768), valid)
+      blanks = max(lengths) * len(lengths) - tokens
+
+      # 拼接后若不隔离，后面的每个查询都能读到之前的样本
+      cross = causal(tokens) - valid
+      direct = sum(n * sum(lengths[:i]) for i, n in enumerate(lengths))
+      assert cross == direct
+      print("短档、长档词元占比、长档配对占比", short, long_tokens, float(long_pairs))
+      print("统一填充的空格、未隔离时多出的连接", blanks, cross)
+      assert F(4, 10) < long_tokens < long_pairs
+      return long_tokens, long_pairs
+
+  first = inspect(8192)
+  second = inspect(16384)
+  assert first[0] == F(8, 11) and second[0] == F(4, 7)
+  assert round(float(first[1]) * 100, 1) == 91.4
+  assert first[1] > second[1]
+experiment: '设十条序列里四条长 32768，另外六条先取 8192，再换成 16384。最长档始终占四成，但它在第一组里贡献约 72.7% 的词元和 91.4% 的因果注意力配对。教学程序另算统一填充要增加多少空格，以及直接拼接却忘了隔离样本时会多出多少跨样本连接。这里数的是完整因果图里允许的配对，实际实现可以跳过某些块，不能把比例当作 GPU 时间占比。'

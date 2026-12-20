@@ -90,3 +90,33 @@ diagram: 总用量~210 万卡时|假设并行~1000 张卡|折合时长~约 87.5 
 bridge: DeepSeek-V3 报告 H800 卡时，这里的设备是 H100。把资源数字放在一起之前，先查硬件型号、训练阶段和词元量是否一致，两数相除并非架构效率比。
 related: '2412.19437'
 focus: 先读卡时，再决定能换算什么
+implementation: |
+  from collections import Counter
+  from math import exp, isclose
+
+  def route(t, rotate):
+      start = 4*t if rotate else 0
+      logits = [-float((j-start) % 32) for j in range(32)]
+      winners = sorted(range(32), key=logits.__getitem__, reverse=True)[:4]
+      # 只对入选者重新归一化
+      weights = [exp(logits[j]-logits[winners[0]]) for j in winners]
+      return {j: w/sum(weights) for j, w in zip(winners, weights)}
+
+  def audit(rotate):
+      calls = Counter()
+      for t in range(8):
+          selected = route(t, rotate)
+          assert len(selected) == 4 and isclose(sum(selected.values()), 1)
+          calls.update(selected.keys())
+      assert sum(calls.values()) == 8*4
+      return len(calls), max(calls.values())
+
+  # 一个教学专家恰有一组 32 个四位数，另带八位尺度
+  block = (32*4 + 8) // 8
+  same, different = audit(False), audit(True)
+  assert same == (4, 8) and different == (32, 1)
+  for covered, peak in (same, different):
+      print("触及专家、最忙专家处理位置数、触及字节", covered, peak, covered*block)
+  print("每个位置触及字节、全部常驻字节", 4*block, 32*block)
+  assert 4*block == 68 and 32*block == 544
+experiment: '取一层 32 个路由专家，每个位置选分数最高的四个。教学对照让八个位置始终选同一组，或轮换到互不相交的八组。单位置激活比例都为 12.5%，整批却分别触及 4 和 32 个专家。假设每个专家只有 32 个四位权重和一个八位尺度，共 17 字节。两批各自触及 68 和 544 字节的不同权重。路由分数为人为设置，忽略共享层、缓存、对齐和数据搬运，只用来区分激活量、覆盖量和存储量。'

@@ -307,3 +307,18 @@ diagram: '同题九答~人工排一次序|评分一次~缓存九个标量|两两
 bridge: 'DPO 从相同的优选与落选回答出发，把偏好差写成策略相对参考模型的对数概率差。读下一篇时找一找，显式训练奖励模型和再采样做 PPO 的步骤去了哪里。'
 related: '2305.18290'
 focus: '拆开比较会重复读同一份回答'
+experiment: 同一问题的四份回答可以形成六个比较对，另一题只有两份回答。先把七对直接平均，再让两道题权重相同。第一种方法给第一题六倍权重。两种平均的差别来自观察单位，实验用手设的分差演示，未训练奖励模型。
+implementation: |
+  from itertools import combinations
+  from math import exp, log1p, isclose
+  from statistics import mean
+  def pair_losses(scores):
+      # 输入按标注者从好到坏排序
+      return [log1p(exp(b-a)) for a,b in combinations(scores,2)]
+  a = pair_losses([3,2,1,0])
+  b = pair_losses([0,2])
+  flat = mean(a+b)
+  grouped = mean([mean(a),mean(b)])
+  assert isclose(flat, (6*mean(a)+mean(b))/7)
+  assert grouped > flat
+  print("逐对、逐题", round(flat,4), round(grouped,4))

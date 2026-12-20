@@ -76,3 +76,41 @@ diagram: '声音采样~每秒二万四千点|编码器降采样~每秒七十五�
 bridge: 'Whisper 需要把语音写成文字，EnCodec 需要把声音还原出来。同一句台词由不同人朗读时，理想字幕可以完全相同，高保真音频却要保留说话人的音色。'
 related: '2212.04356'
 focus: '用最低档反查编号数'
+implementation: |
+  coarse = [(0, 0), (0, 4), (4, 0), (4, 4)]
+  fine = [(0, 0), (1, 0), (0, 1), (-1, -1)]
+  frames = [(4, 4), (5, 4), (4, 5), (3, 3)]
+
+  def dist(a, b):
+      return sum((x-y)**2 for x, y in zip(a, b))
+
+  def closest(x, book):
+      return min(range(len(book)), key=lambda j: dist(x, book[j]))
+
+  def encode(x, residual=True):
+      i = closest(x, coarse)
+      err = tuple(a-b for a, b in zip(x, coarse[i]))
+      j = closest(err if residual else x, fine)
+      return 4*i + j
+
+  def decode(code):
+      i, j = divmod(code, 4)
+      return tuple(a+b for a, b in zip(coarse[i], fine[j]))
+
+  codes = [encode(x) for x in frames]
+  # 每帧四位，两个编号合成一字节
+  stream = bytes((codes[i] << 4) + codes[i+1] for i in (0, 2))
+  restored = [decode(c) for byte in stream for c in divmod(byte, 16)]
+  assert restored == frames and len(stream) == 2
+  base = sum(dist(x, coarse[closest(x, coarse)]) for x in frames)
+  wrong = sum(dist(x, decode(encode(x, False))) for x in frames)
+  print("只用第一本、残差、重复编码原输入的总误差", base, 0, wrong)
+  assert base == 4 and wrong == 6
+
+  # 第一帧已精确命中。强制补一个非零向量反而引入误差。
+  assert min(dist((0, 0), a) for a in fine[1:]) == 1
+  fps = 24000 // (2 * 4 * 5 * 8)
+  bps = fps * 8 * (1024 - 1).bit_length()
+  print("八本定长码本的位每秒", bps)
+  assert bps == 6000
+experiment: '用四帧二维特征做教学算例。每本码本只有四项，一个编号恰占两位。第二本若去逼近第一本留下的误差，解码时把两次查表的结果相加即可。对照组却把原输入再编码一次。残差组能精确重建四帧，对照组的总平方误差为 6。再删掉第二本的零向量，检查“多用一本不会更差”何时失效。小码本只演示残差与码流，最后按论文的 1024 项码本另算码率，特征误差不能替代听感评分。'

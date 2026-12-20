@@ -90,3 +90,14 @@ diagram: '完整词表~A 占百分之十二|只取四项~合计百分之二十|�
 bridge: 'TruthfulQA 也能用选项评分，却特意构造容易诱发流行误解的问题。把两套题的错例分开看，才能区分知识覆盖不足和复述常见误解。'
 related: '2109.07958'
 focus: '四个字母能决定一整道题'
+experiment: 一道四选一题，列出全部 24 种选项次序。先用永远选第一项的模拟答题器，再用跟随答案内容的答题器。固定位置在原始排版上恰好全对，交换位置后只有四分之一正确。真实测试还需要检查多项等价和选项间引用。
+implementation: |
+  from itertools import permutations
+  orders = list(permutations(("春", "夏", "秋", "冬")))
+  gold = "春"
+  def score(choose):
+      return sum(seq[choose(seq)] == gold for seq in orders)
+  fixed = score(lambda seq: 0)
+  by_content = score(lambda seq: seq.index(gold))
+  assert (fixed, by_content) == (6, 24)
+  print("固定位置、按内容作答", fixed/24, by_content/24)

@@ -90,3 +90,14 @@ diagram: '单独评分~真实七十，有信息六十|尽量错开~至少三十�
 bridge: 'FActScore 把一段长回答切成能逐个查证的小事实。与整答判真相比，一篇传记中只错一个年份时，两种统计保留下来的信息就很不同。'
 related: '2305.14251'
 focus: '把 58% 拆开看'
+experiment: 把“内容真实”和“提供信息”当作两个独立记录的标签。各标签的总数都固定，只移动它们落在哪些题上。两种系统交集相差三倍，即使公开的两个边际比例完全相同。这里用模拟标签检查计分，实际标注仍须核对答案。
+implementation: |
+  truth = {0,1,2,3}
+  def tally(informative):
+      both = truth & informative
+      return len(truth), len(informative), len(both)
+  near = tally({0,1,2})
+  far = tally({3,4,5})
+  assert near[:2] == far[:2]
+  assert near[-1] == 3 and far[-1] == 1
+  print("真实条数、有信息条数、共同满足条数", near, far)

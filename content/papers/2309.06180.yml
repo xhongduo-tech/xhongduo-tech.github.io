@@ -272,3 +272,48 @@ diagram: '共享提示~七项占两块|第八项分歧~一满块加三尾块|追
 bridge: 'PagedAttention 让完整历史分散存放。StreamingLLM 要控制单条流的历史总量，选择只保留开头和近期位置。物理块位置变化可以不改可见内容，淘汰历史则会改变可见集合。'
 related: '2309.17453'
 focus: '两条分支第一次写入时才分家'
+implementation: |
+  from collections import Counter
+
+  def fork(n):
+      # 物理块编号可以不连续。三份逻辑表起初指向相同的块。
+      pool = {i: list(range(i, min(i + 4, n))) for i in range(0, n, 4)}
+      tables = [list(pool) for _ in range(3)]
+      refs = Counter(k for row in tables for k in row)
+      copies = 0
+      for branch, row in enumerate(tables):
+          for token in (100 + 2*branch, 101 + 2*branch):
+              last = row[-1]
+              new = max(pool) + 7
+              if len(pool[last]) == 4:
+                  pool[new] = []
+                  row.append(new)
+                  refs[new] = 1
+              elif refs[last] > 1:
+                  pool[new] = pool[last].copy()
+                  refs[last] -= 1
+                  row[-1] = new
+                  refs[new] = 1
+                  copies += 1
+              pool[row[-1]].append(token)
+
+      def read(row):
+          return [v for k in row for v in pool[k]]
+
+      for b, row in enumerate(tables):
+          assert read(row) == list(range(n)) + [100 + 2*b, 101 + 2*b]
+      live = len(pool)
+      empty = sum(4 - len(page) for page in pool.values())
+      for k in tables.pop():
+          refs[k] -= 1
+          if refs[k] == 0:
+              del pool[k]
+      assert set(pool) == {k for row in tables for k in row}
+      assert refs[tables[0][0]] == 2
+      return copies, live, empty, len(pool)
+
+  for n, expected in [(7, (2, 7, 9, 5)), (8, (0, 5, 6, 4))]:
+      result = fork(n)
+      print("提示长度、复制数、物理块、空槽、撤销后块数", n, *result)
+      assert result == expected
+experiment: '用一张真实更新的块表模拟三条回答分支。每块四个位置，每条分支都追加两个词元，三条续写彼此不同。提示长七时，前两条分支写入共享尾块前各复制一次，第三条可原地写，最后占七块。提示只多一个位置，尾块刚好填满，三条回答都能直接申请新块，反而只占五块。程序逐条还原各自的逻辑序列，并撤销一条分支检查引用计数。教学实验用整数代替键值向量，只数存活块和复制次数。'

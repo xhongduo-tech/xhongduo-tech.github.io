@@ -1,4 +1,5 @@
 """固定版本的精读稿与全书中链接的论文索引。只在读者打开原文时向来源请求 PDF。"""
+import json
 import re
 from pathlib import Path
 from urllib.parse import urlparse
@@ -8,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ARXIV = re.compile(r'https?://(?:www\.)?arxiv\.org/(?:abs|html|pdf)/([0-9]{4}\.[0-9]{4,5})(?:v\d+)?')
 # 已对照作者与题名的会议版本。索引保留会议链接，批注仅对应标定的 arXiv 版本。
 EDITIONS = {
+    'https://aclanthology.org/2026.emnlp-main.1885': '2606.02388',
+    'https://aclanthology.org/D19-1410': '1908.10084',
     'https://aclanthology.org/P16-1162': '1508.07909',
     'https://aclanthology.org/P18-1031': '1801.06146',
     'https://aclanthology.org/N18-1202': '1802.05365',
@@ -46,6 +49,14 @@ def load_guides(chapters):
         pins = [n.get('id') for n in g['notes']]
         require(all(type(pin) is int and pin > 0 for pin in pins) and len(set(pins)) == len(pins),
                 '每条批注都需要固定且唯一的正整数 id')
+        if g.get('scope'):
+            require(g.get('implementation') and g.get('sources_extra'), '逐段稿需配代码与延伸来源')
+        if g.get('experiment'):
+            require(g.get('implementation') and g['experiment'].count('$') % 2 == 0, '算例或公式不完整')
+        if g.get('implementation'):
+            compile(g['implementation'], str(path), 'exec')
+        for source in g.get('sources_extra', []):
+            require(source['title'].strip() and source['url'].startswith('https://'), '延伸文献链接不正确')
         last = 0
         for n in g['notes']:
             require(n.get('kind') in ('问题', '概念', '方法', '公式', '图解', '实验', '边界'), '批注类型有误')
@@ -84,6 +95,8 @@ def source_index(chapters, guides):
                 item['edition'] = url
             if m:
                 item['url'] = url
+            elif item.get('edition') and item['url']==url:
+                item['url'] = 'https://arxiv.org/abs/' + key
             if link['text'] not in item['labels']:
                 item['labels'].append(link['text'])
             if ch.id not in item['chapters']:
@@ -98,4 +111,26 @@ def source_index(chapters, guides):
         item['chapters'] = sorted(set(item['chapters'] + g['chapters']),
                                   key=lambda ch: tuple(map(int,ch.split('.'))))
         item['title'] = g['title']
+        item['depth'] = '逐段' if g.get('scope') else '选段'
+        item['topic'] = g['track']
+        item['priority'] = '优先' if g['level']=='核心' else '进阶'
+    if guides:
+        tagged = set()
+        catalog = yaml.safe_load((ROOT / 'content/source-topics.yml').read_text(encoding='utf-8'))
+        for group in catalog:
+            for tier in ('优先', '进阶', '专题'):
+                for key in group.get(tier, []):
+                    if key in tagged or key not in seen:
+                        raise ValueError(f'来源分组重复或失效 {key}')
+                    tagged.add(key)
+                    seen[key].update(topic=group['topic'], priority=tier, prompt=group['question'])
+        titles = json.loads((ROOT / 'content/source-titles.json').read_text(encoding='utf-8'))
+        for item in seen.values():
+            if not item.get('guide'):
+                record = titles[item['id']]
+                if not record['title'].strip() or not record['first_author'].strip():
+                    raise ValueError(f"缺少题名或第一作者 {item['id']}")
+                item.update(record)
+            if 'priority' not in item:
+                raise ValueError(f"新来源尚未分组 {item['id']}")
     return list(seen.values())

@@ -90,3 +90,14 @@ diagram: '三次抽答~每次有六成机会正确|三次都对~概率为零点�
 bridge: '思维链提示说明怎样用示范引出中间步骤。自一致性又改变了测试时的计算量。若要分清收益来自哪里，可让两种提示都各试单次和多次作答。'
 related: '2201.11903'
 focus: '票最多不一定过半'
+experiment: 把两种写法的同一个错误答案拆开计票，再将等值数字合并。标准答案原本领先，归一化后反而落后。示例使用精确分数处理有限小数，真实题目还要统一单位、舍入规则与平票处理。
+implementation: |
+  from collections import Counter
+  from fractions import Fraction
+  answers = ["2","2","2","0.5","1/2","0.5","1/2"]
+  raw = Counter(answers)
+  normalized = Counter(Fraction(s) for s in answers)
+  assert raw.most_common(1)[0] == ("2",3)
+  assert normalized.most_common(1)[0] == (Fraction(1,2),4)
+  print("按文本", raw)
+  print("按数值", normalized)

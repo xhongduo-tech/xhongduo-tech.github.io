@@ -90,3 +90,30 @@ diagram: '训练总量~约两万亿词元|全局每步~约四百万词元|折算
 bridge: 'GQA 论文用现成多头检查点研究分组后的补训。Llama 2 把分组查询放进部分大模型的预训练配置。两篇可以对照键值头的作用，但不能把前者的补训比例直接记到后者的账上。'
 related: '2305.13245'
 focus: '日程末尾还留多少学习率'
+implementation: |
+  from fractions import Fraction as F
+  from itertools import product
+
+  # 0 是外表可信的错答，1 是唯一正确答案
+  def evaluate(k, scores):
+      covered = chosen = reward = 0
+      for batch in product(range(4), repeat=k):
+          winner = max(batch, key=scores.__getitem__)
+          covered += int(1 in batch)
+          chosen += int(winner == 1)
+          reward += scores[winner]
+      return tuple(F(s, 4**k) for s in (covered, chosen, reward))
+
+  old_reward = 0
+  for k in (1, 2, 4, 8):
+      hit, selected, highest = evaluate(k, [4, 3, 2, 1])
+      corrected = evaluate(k, [3, 4, 2, 1])
+      # 旧裁判要选对，必须没有 0 且至少出现一个 1
+      assert selected == F(3**k - 2**k, 4**k)
+      assert hit == 1 - F(3, 4)**k == corrected[1]
+      assert highest > old_reward
+      old_reward = highest
+      print("候选数、含正确项、旧裁判选对、平均最高分", k, hit, selected, float(highest))
+
+  assert evaluate(8, [4, 3, 2, 1])[1] < evaluate(4, [4, 3, 2, 1])[1]
+experiment: '设书店助手每次独立地从四种等可能的答案中给出一种，只有第二种正确，裁判却总给第一种错误答案更高分。教学实验枚举一、二、四、八份候选的全部组合，再交换前两种答案的评分作为对照。抽四次时至少有一份正确的概率为 175/256，旧裁判选对却只有 65/256。候选覆盖、最终选中率和最高奖励要分开记录。这里刻意制造固定误判，不能从中推断实际奖励模型的错误率。'

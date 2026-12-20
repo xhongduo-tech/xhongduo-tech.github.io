@@ -29,6 +29,19 @@ def report():
         cited = [s for s in sources if any(chapters[c].part.volume['id']==vol['id'] for c in s['chapters'])]
         n = sum(s["id"] in guides for s in cited)
         lines.append(f"| {vol['label']} {vol['title']} | {len(cited)} | {n} | {len(cited)-n} |")
+    lines.extend(["", "## 逐段稿与选段稿", "",
+                  "逐段稿列明正文、附录与图表范围，附有可运行算例和延伸文献。其余稿件讲解选段。核心篇均附有教学实验，实验用于复核关键计算或假设。",
+                  "", "| 论文 | 批注数 | 逐段精读范围 |", "|---|---:|---|"])
+    for g in guides.values():
+        if g.get('scope'):
+            lines.append(f"| [{g['name']}]({root}/article/{g['slug']}/) | {len(g['notes'])} | {g['scope']} |")
+    lines.extend(["", "## 来源阅读优先级", "",
+                  "优先指主线方法、基础文献和关键验证，进阶指重要变体或对照，专题供具体任务查阅。按书内学习依赖划分，不代表论文引用排名。",
+                  "", "| 阅读次序 | 已有精读 | 仅原文 |", "|---|---:|---:|"])
+    for level in ('优先', '进阶', '专题'):
+        items = [s for s in site.paper_sources if s['priority']==level]
+        n = sum(bool(s.get('guide')) for s in items)
+        lines.append(f"| {level} | {n} | {len(items)-n} |")
     lines.extend(["", "## 阅读顺序", "", "| 专题 | 层次 | 精读与原文 | 批注数 |", "|---|---|---|---:|"])
     for g in guides.values():
         lines.append(f"| {g['track']} | {g['level']} | [{g['name']}]({root}/article/{g['slug']}/) · "

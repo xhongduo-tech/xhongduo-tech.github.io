@@ -97,3 +97,27 @@ diagram: '预算十六~规模和用量相乘|规模一用量十六~额外损失�
 bridge: '早期 Scaling Laws 同样用幂律描述训练收益。Chinchilla 特别让学习率日程匹配各自的阅读预算，再比较固定开销的终点。训练过程中的截面与完整收尾后的成绩可能不同。'
 related: '2001.08361'
 focus: '把两种短板放进一个式子'
+implementation: |
+  from math import sqrt, isclose
+
+  def search(a, cap):
+      rows = []
+      # 穷举整数预算的所有整除方案，略去相同的常数损失。
+      for n in range(1, 17):
+          if 16 % n:
+              continue
+          d = 16 // n
+          if d > cap:
+              continue
+          model, data = a / sqrt(n), 1 / sqrt(d)
+          assert isclose(model * data, a / 4)
+          rows.append((model + data, n, d))
+      loss, n, d = min(rows)
+      print("参数项系数、数据上限", a, cap,
+            "最优分配", n, d, "误差和", round(loss, 5))
+      return n, d
+
+  assert search(1, 16) == (4, 4)
+  assert search(2, 16) == (8, 2)
+  assert search(1, 2) == (8, 2)
+experiment: 把计算预算缩写成参数量乘数据量等于 16。先让两种误差各自按平方根的倒数衰减，最优分配为 4 和 4。将参数误差的系数翻倍，最优点移到 8 和 2。因为代入预算后两项的乘积恒定，所以两项相等时总和最小。再把可读数据限制到 2 个单位，原来的均分点就消失了。这是教学用损失曲面，未用真实训练曲线拟合系数。

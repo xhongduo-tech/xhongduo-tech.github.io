@@ -1,6 +1,21 @@
 (() => {
   const $ = id => document.getElementById(id);
   const base = document.body.dataset.base;
+  const url = new URL(location.href);
+  if (url.searchParams.get('depth') === 'full') $('depth').value = '逐段';
+  if (url.searchParams.get('queue') === 'priority') {
+    $('priority').value = '优先';
+    $('guide-status').value = 'no';
+  }
+  function syncFilter() {
+    if ($('depth').value === '逐段') url.searchParams.set('depth','full');
+    else url.searchParams.delete('depth');
+    if ($('priority').value === '优先' && $('guide-status').value === 'no')
+      url.searchParams.set('queue','priority');
+    else url.searchParams.delete('queue');
+    url.hash = location.hash;
+    history.replaceState(null,'',url);
+  }
   const guides = Array.from(document.querySelectorAll('.guide-list li'));
   for (const item of guides) {
     try {
@@ -16,7 +31,7 @@
   function filter() {
     const query = $('guide-q').value.trim().toLowerCase();
     guides.forEach(item => {
-      item.hidden = ['track','level'].some(k => $(k).value && $(k).value !== item.dataset[k])
+      item.hidden = ['track','level','depth'].some(k => $(k).value && $(k).value !== item.dataset[k])
         || !(item.textContent + ' ' + item.dataset.search).toLowerCase().includes(query);
     });
     const visible = guides.filter(g => !g.hidden);
@@ -24,7 +39,8 @@
     $('guide-count').textContent = '核心 '+core+' 篇　·　拓展 '+(visible.length-core)+' 篇';
     $('guide-empty').hidden = visible.length > 0;
   }
-  for (const k of ['track','level','guide-q']) $(k).oninput = filter;
+  for (const k of ['track','level','depth','guide-q']) $(k).oninput = filter;
+  $('depth').addEventListener('change',syncFilter);
   filter();
   const results = $('source-list');
   let all = [], offset = 0;
@@ -38,9 +54,15 @@
   function show(start) {
     offset = start;
     const q = $('source-q').value.trim().toLowerCase(), status = $('guide-status').value;
-    const found = all.filter(item => (!status || Boolean(item.guide) === (status === 'yes'))
+    const topic = $('topic').value, tier = $('priority').value;
+    const question = topic && all.find(i => i.topic === topic)?.prompt;
+    $('reading-question').hidden = !question;
+    $('reading-question').textContent = question || '';
+    const found = all.filter(item => (!status || item.depth === status ||
+        (status === 'yes' && item.guide) || (status === 'no' && !item.guide))
+      && (!topic || topic === item.topic) && (!tier || tier === item.priority)
       && (/^\d+\.\d{1,2}$/.test(q) ? item.chapters.includes(q)
-        : [item.id,item.guide,item.title,...item.labels].join(' ').toLowerCase().includes(q)));
+        : [item.id,item.guide,item.title,item.first_author,item.topic,...item.labels].join(' ').toLowerCase().includes(q)));
     results.replaceChildren();
     found.slice(start,start+size).forEach(item => {
       const row = document.createElement('div');
@@ -48,8 +70,11 @@
       title.target = '_blank';
       title.rel = 'noopener';
       row.append(title);
+      const label = document.createElement('small');
+      label.textContent = [item.priority, item.topic, item.labels[0], item.first_author].filter(Boolean).join(' · ');
+      row.append(label);
       if (item.edition && item.edition!==item.url) row.append(link(item.edition,'会议版'));
-      if (item.guide) row.append(link(base+'/article/'+item.id+'/', '读批注'));
+      if (item.guide) row.append(link(base+'/article/'+item.id+'/', item.depth+'精读'));
       for (const key of item.chapters) row.append(link(base+'/book/'+key.replace('.','-')+'/', '§ '+key));
       results.append(row);
     });
@@ -59,9 +84,15 @@
   }
   fetch(base+'/papers.json').then(r => r.json()).then(items => {
     all = items;
+    const rank = ['优先','进阶','专题'];
+    all.sort((a,b) => rank.indexOf(a.priority)-rank.indexOf(b.priority));
+    for (const topic of [...new Set(items.map(i=>i.topic))].sort((a,b)=>a.localeCompare(b,'zh'))) {
+      $('topic').add(new Option(topic,topic));
+    }
     $('s-prev').onclick = () => show(offset-size);
     $('s-next').onclick = () => show(offset+size);
-    $('source-q').oninput = $('guide-status').oninput = () => show(0);
+    for (const id of ['source-q','guide-status','topic','priority']) $(id).oninput = () => show(0);
+    for (const id of ['priority','guide-status']) $(id).addEventListener('change',syncFilter);
     show(0);
   }).catch(() => { results.textContent = '索引加载失败，请刷新页面重试。'; });
 })();

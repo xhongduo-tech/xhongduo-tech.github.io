@@ -167,3 +167,26 @@ diagram: '先压缩~输入三乘二得到六|零初值展开~输出为零，误�
 bridge: 'QLoRA 继续追问显存里最重的那份冻结权重能否压缩。它低位保存基座，用较高精度做计算，仍把更新交给小矩阵。要分别登记基座位宽和可训练参数量。'
 related: '2305.14314'
 focus: '一条路从零起步，怎么还能学'
+implementation: |
+  from math import isclose
+
+  def loss(a, b):
+      return (3 * a * b - 1) ** 2 / 2
+
+  def step(a, b, rate):
+      err = 3 * a * b - 1
+      ga, gb = 3 * b * err, 3 * a * err
+      # 左右微扰时保持另一张表不动。
+      h = 1e-5
+      da = (loss(a + h, b) - loss(a - h, b)) / (2 * h)
+      db = (loss(a, b + h) - loss(a, b - h)) / (2 * h)
+      assert isclose(ga, da, abs_tol=1e-8)
+      assert isclose(gb, db, abs_tol=1e-8)
+      a, b = a - rate * ga, b - rate * gb
+      print("梯度", ga, gb, "新输出", round(3 * a * b, 5), "损失", round(loss(a, b), 5))
+      return loss(a, b)
+
+  assert step(0, 0, 0.1) == 0.5
+  assert step(2, 0, 0.1) > 0.5
+  assert step(2, 0, 1 / 36) == 0
+experiment: 固定输入 3 和目标 1，用一个数代表每张低秩因子表。两表全零时梯度都为零。只让第一张表从 2 起步，第二张表第一步的梯度就变成负六。学习率取 0.1 会越过目标，改为三十六分之一恰好命中。程序还用左右两次微扰核查解析梯度。这是缩放为一、基座输出为零的单样本教学算例，步长不能直接用于实际微调。

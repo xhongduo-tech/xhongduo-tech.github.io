@@ -90,3 +90,35 @@ diagram: '原始点积~相同两个输入得到二|先舍入一项~首项变成�
 bridge: 'AWQ 同样从少量真实激活判断哪些权重值得重点保护，却把着力点放在量化前调整通道尺度。对照两文，分别找出误差在舍入前和舍入后如何被处理。'
 related: '2306.00978'
 focus: '从剩余自由度借一点补偿'
+implementation: |
+  from math import isclose
+
+  train = [(2, 2), (1, 1), (1, 0)]
+  holdout = [(1, -1)]
+  w = (0.6, 0.6)
+  plain = tuple(round(a) for a in w)
+
+  def error(q, rows):
+      return sum(((q[0]-w[0])*x + (q[1]-w[1])*y)**2 for x, y in rows)
+
+  xx = sum(x*x for x, y in train)
+  xy = sum(x*y for x, y in train)
+  yy = sum(y*y for x, y in train)
+  damp = 0.01 * (xx + yy) / 2
+  # 对第二项改变量求导，令 (yy + damp)*delta + xy*delta1 = 0
+  delta = -xy * (plain[0] - w[0]) / (yy + damp)
+  adjusted = (plain[0], round(w[1] + delta))
+  print("直接舍入、补偿后再舍入", plain, adjusted)
+  assert plain == (1, 1) and adjusted == (1, 0)
+  for rows in (train, holdout):
+      print("两种输出平方误差", error(plain, rows), error(adjusted, rows))
+  assert isclose(error(plain, train), 3.36)
+  assert isclose(error(adjusted, train), 0.36)
+  assert error(plain, holdout) == 0 and error(adjusted, holdout) == 1
+
+  # 固定第一项，枚举第二项检验本例的离散选择
+  def objective(q):
+      return error(q, train) + damp * sum((a-b)**2 for a, b in zip(q, w))
+
+  assert adjusted == min(((1, j) for j in range(-3, 4)), key=objective)
+experiment: '两列权重都为 0.6，限制只能写入整数。教学算例先把第一项变成 1，改变量为 0.4，再求使校准输出平方误差最小的第二项补偿。两个输入列的内积为 5，第二列平方和也为 5，忽略阻尼时应补负 0.4。加入平均对角值百分之一的阻尼，检查第二项最后落到哪个整数。校准总平方误差从 3.36 降到 0.36，换成留出输入 (1, −1) 后，误差却从零升到一。这里是两列的条件最小二乘，不复现大矩阵的分块内核。'

@@ -12,7 +12,7 @@
     <a href="{{ base }}/article/{{ slug }}/">{{ label }} →</a>
     {% endfor %}
   </nav>
-  <div class="paper-totals"><b>{{ guides|length }}</b> 篇精读　<b>{{ guides|map(attribute='notes')|map('length')|sum }}</b> 处批注　<a href="#sources">{{ source_count }} 条来源索引 ↓</a></div>
+  <div class="paper-totals"><a href="?depth=full">{{ guides|selectattr('scope', 'defined')|list|length }} 篇逐段精读</a>　·　共 <b>{{ guides|length }}</b> 篇精读　<b>{{ guides|map(attribute='notes')|map('length')|sum }}</b> 处批注　<a href="#sources">{{ source_count }} 条来源索引 ↓</a></div>
 </header>
 <details class="reading-paths" id="paths">
   <summary>按技术演进读　·　{{ paths|length }} 条路线</summary>
@@ -32,15 +32,16 @@
   <div class="guide-search">
     <input type="search" placeholder="搜索篇名、作者、问题或编号" aria-label="搜索精读" id="guide-q">
     <select aria-label="专题" id="track"><option value="">全部专题</option>{% for t in guides|map(attribute='track')|unique %}<option>{{ t }}</option>{% endfor %}</select>
+    <select aria-label="批注范围" id="depth"><option value="">全部精读</option><option>逐段</option><option>选段</option></select>
     <select aria-label="阅读层次" id="level"><option value="">全部层次</option><option>核心</option><option>拓展</option></select>
   </div>
   <p class="small muted" id="guide-count" role="status"></p>
   <ol class="guide-list">
     {% for g in guides %}
-    <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
+    <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-depth="{{ '逐段' if g.scope else '选段' }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
       <a href="{{ base }}/article/{{ g.slug }}/">
         <span class="guide-id">{{ '%02d'|format(loop.index) }}</span>
-        <div><small>{{ g.track }}　·　{{ g.level }}　/　{{ g.year }}　{{ g.authors }}</small>
+        <div><small>{% if g.scope %}<b>逐段精读</b>　{% endif %}{{ g.track }}　·　{{ g.level }}　/　{{ g.year }}　{{ g.authors }}</small>
         <h2>{{ g.name }}　{{ g.question }}</h2>
         <span lang="en">{{ g.title }}</span></div>
         <small data-count="{{ g.notes|length }}">{{ g.notes|length }} 处批注　→</small>
@@ -52,8 +53,13 @@
 </section>
 <section id="sources">
   <h2>论文来源索引</h2>
-  <p>收录各章资料中的 arXiv、ACL Anthology、PMLR 链接和本站精读，按来源标识合并。部分条目沿用书中的简称，同一研究的不同出版版本可能分别列出。</p>
-  <div class="guide-search"><input id="source-q" type="search" placeholder="试试 RLHF、5.2 或论文编号" aria-label="查来源"><select id="guide-status" aria-label="批注状态"><option value="">全部来源</option><option value="yes">已有精读</option><option value="no">仅原文</option></select></div>
+  <p><a href="?queue=priority#sources">查看优先阅读的原文 →</a>　“优先”涵盖关键方法和理解主线所需的前置论文。“进阶”侧重替代方案、复核和重要变体。“专题”便于按任务查阅。阅读顺序由本站编排，与论文引用次数无关。</p>
+  <p>收录各章资料中的 arXiv、ACL Anthology、PMLR 链接和本站精读，按来源标识合并。仅原文条目列出第一作者和书中简称，同一研究的不同出版版本可能分别列出。</p>
+  <div class="guide-search"><input id="source-q" type="search" placeholder="搜题名、作者、章号或编号" aria-label="查来源">
+    <select id="priority" aria-label="阅读优先级"><option value="">全部优先级</option><option>优先</option><option>进阶</option><option>专题</option></select>
+    <select id="topic" aria-label="来源主题"><option value="">全部主题</option></select>
+    <select id="guide-status" aria-label="批注状态"><option value="">全部来源</option><option value="yes">已有精读</option><option value="逐段">逐段精读</option><option value="选段">选段精读</option><option value="no">仅原文</option></select></div>
+  <p id="reading-question" hidden></p>
   <div id="source-list"></div>
   <div class="source-nav"><button id="s-prev">上一页</button><span id="source-count" role="status"></span><button id="s-next">下一页</button></div>
 </section>

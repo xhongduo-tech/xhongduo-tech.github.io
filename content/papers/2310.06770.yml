@@ -83,3 +83,16 @@ diagram: '按题看检索~上限二万七千词元|一份未中~48.73%|部分命
 bridge: 'SWE-bench 的早期基线把检索出的文件一次交给模型。SWE-agent 研究怎样让模型分步查看、编辑并读取反馈。两种办法都要回到同一版本和同一测试口径才能公平比较。'
 related: '2405.15793'
 focus: '用补集检查正文里的过半描述'
+experiment: 把每道题需要修改的文件视作集合。两个检索器各返回两个文件，每题都至少命中一个，却不一定找齐全部文件。再加入一个独立的测试通过标记，就能看到检索命中和修复成功有不同分母。文件名是教学占位符。
+implementation: |
+  needed = [{"a","b"},{"c","d"}]
+  def coverage(rows):
+      some = sum(bool(g&r) for g,r in zip(needed,rows))
+      all_files = sum(g <= r for g,r in zip(needed,rows))
+      return some, all_files
+  a = [{"a","e"},{"d","f"}]
+  b = [{"a","b"},{"c","d"}]
+  assert coverage(a)==(2,0) and coverage(b)==(2,2)
+  passed = [True, False]
+  print("至少一份、全部命中", coverage(a), coverage(b))
+  print("第二组实际修复比例", sum(passed)/len(needed))
