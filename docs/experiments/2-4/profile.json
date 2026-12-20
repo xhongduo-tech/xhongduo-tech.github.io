@@ -1,0 +1,91 @@
+{
+  "system": "Darwin",
+  "machine": "arm64",
+  "python": "3.12.16",
+  "trials": [
+    {
+      "method": "full",
+      "steps": 1,
+      "seconds": 0.10949579099542461,
+      "peak_bytes": 64487424,
+      "visits": 100000
+    },
+    {
+      "method": "indexed",
+      "steps": 1,
+      "seconds": 0.3803499580026255,
+      "peak_bytes": 100352000,
+      "visits": 100000
+    },
+    {
+      "method": "indexed",
+      "steps": 1,
+      "seconds": 0.3766774579999037,
+      "peak_bytes": 100417536,
+      "visits": 100000
+    },
+    {
+      "method": "full",
+      "steps": 1,
+      "seconds": 0.109806500004197,
+      "peak_bytes": 63635456,
+      "visits": 100000
+    },
+    {
+      "method": "full",
+      "steps": 1,
+      "seconds": 0.10833608399843797,
+      "peak_bytes": 63635456,
+      "visits": 100000
+    },
+    {
+      "method": "indexed",
+      "steps": 1,
+      "seconds": 0.3783596249995753,
+      "peak_bytes": 100679680,
+      "visits": 100000
+    },
+    {
+      "method": "full",
+      "steps": 96,
+      "seconds": 5.350297750002937,
+      "peak_bytes": 67305472,
+      "visits": 9600000
+    },
+    {
+      "method": "indexed",
+      "steps": 96,
+      "seconds": 1.1848572909948416,
+      "peak_bytes": 140427264,
+      "visits": 552860
+    },
+    {
+      "method": "indexed",
+      "steps": 96,
+      "seconds": 1.2044507919999887,
+      "peak_bytes": 140443648,
+      "visits": 552860
+    },
+    {
+      "method": "full",
+      "steps": 96,
+      "seconds": 5.342885541002033,
+      "peak_bytes": 67371008,
+      "visits": 9600000
+    },
+    {
+      "method": "full",
+      "steps": 96,
+      "seconds": 5.326051791998907,
+      "peak_bytes": 68222976,
+      "visits": 9600000
+    },
+    {
+      "method": "indexed",
+      "steps": 96,
+      "seconds": 1.195049125002697,
+      "peak_bytes": 140623872,
+      "visits": 552860
+    }
+  ]
+}
