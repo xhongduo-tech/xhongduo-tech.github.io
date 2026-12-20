@@ -1,0 +1,25 @@
+{
+  "python": "3.12.16",
+  "implementation": "CPython",
+  "system": "Darwin",
+  "machine": "arm64",
+  "count": 1000000,
+  "runs": [
+    {
+      "kind": "Plain",
+      "bytes": 88451720
+    },
+    {
+      "kind": "Slotted",
+      "bytes": 56448784
+    },
+    {
+      "kind": "Slotted",
+      "bytes": 56448784
+    },
+    {
+      "kind": "Plain",
+      "bytes": 88448784
+    }
+  ]
+}

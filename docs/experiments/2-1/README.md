@@ -27,3 +27,7 @@ python -m cProfile -s cumulative measure.py
 ```
 
 在[下一章](../2-2/)可看到相同的计算怎样影响 Linux 的进程监控。
+
+## 2.1.2 一百万张卡片
+
+在仓库根目录运行 `python3.12 docs/experiments/2-1/measure_cards.py`。对照 [cards.json](cards.json) 中两次正反顺序的测量。每轮在列表仍持有所有卡片时记录 tracemalloc 的当前值，统一复用书名和整数。分配器、解释器版本以及预热状态会影响读数，比较时请同时报告环境和运行顺序。
