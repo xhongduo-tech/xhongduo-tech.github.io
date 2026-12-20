@@ -27,12 +27,11 @@ jobs:
       - name: Validate curriculum
         run: |
           python tools/audit_manuscript.py
-          python tools/audit_studies.py
+          python tools/audit_studies.py --complete
           python tools/build.py --check
       - name: Build site
         run: python tools/build.py
-      - name: Render book PDF (best effort)
-        continue-on-error: true
+      - name: Render and verify book PDF
         run: |
           python -m pip install -r requirements-pdf.txt
           python tools/make_pdf.py
