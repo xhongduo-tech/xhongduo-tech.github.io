@@ -42,3 +42,24 @@ python tools/jax_book_2_6.py
 ```
 
 两者都是 CPU 实跑。前者直接读取骨干网络的最后一层，输出形状 (2, 5, 576)，有效末位下标为 0 和 4。与单条前向相比，误取末列的最大分量绝对差分别为 16.69949722290039 和 0。后者得到三条斜率 -4、0、4。未做 JAX 多设备或 CUDA 实测。
+
+## 出版复核
+
+2026 年 12 月 20 日用本章固定的四个数据包和 CPU 设置重跑十二轮。输出 JSON 与 metrics.json 逐字节一致。另起进程运行计时脚本，保存[复测记录](replay-times.json)。四次矩阵乘法的左矩阵行数仍为 16、14、4、16。按位置配对以前，应先核对脚本中的轮换规则，确认每一组各测了四种情况。
+
+在本目录可以用下面的代码核对原记录。每轮各计时四百次取平均，再按轮比较，差值为正表示按长度分组用时较短。
+
+```python
+import json
+from pathlib import Path
+from statistics import median
+
+t = json.loads(Path("times.json").read_text())["times_us"]
+for scope in ["compute", "total"]:
+    differences = [x - y for x, y in zip(t["given_" + scope], t["bucket_" + scope], strict=True)]
+    print(scope, sum(d > 0 for d in differences), median(differences))
+```
+
+只算前向时十二组均为正，中位差约 0.283 微秒。包括拼批时十二组也均为正，中位差约 0.412 微秒。这里按组作差，和两列中位数之差略有不同。
+
+[左右补齐的逐项复核](padding.txt)使用同一版模型和普通文本。有效位置编号由掩码累加再减一取得，负数截到零，补位仍由掩码排除。先排除整行为空的情形，再取每行有效列号的最大值。短句左右补齐的正确列分别为 4 和 0，单独推理作参考时，两次最大绝对差都约为 0.000151。脚本逐分量同时考虑绝对、相对容差。错误读取补位得到的数仅用来展示本次偏差，其他模型和后端未必相同。

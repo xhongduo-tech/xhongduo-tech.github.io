@@ -1,0 +1,11 @@
+2.16.0 5.23.0
+right [[15654, 2, 2, 2, 2], [14362, 260, 1863, 1834, 30]] [[1, 0, 0, 0, 0], [1, 1, 1, 1, 1]] (2, 5, 576)
+worst component 199 reference 21.638826370239258 limit 0.002263882663100958
+0 column 0 error 0.0001506805419921875 last column 16.69949722290039 count minus one 0.0001506805419921875
+worst component 0 reference -1.2843528985977173 limit 0.00022843529586680233
+1 column 4 error 0.0 last column 0.0 count minus one 0.0
+left [[2, 2, 2, 2, 15654], [14362, 260, 1863, 1834, 30]] [[0, 0, 0, 0, 1], [1, 1, 1, 1, 1]] (2, 5, 576)
+worst component 199 reference 21.638826370239258 limit 0.002263882663100958
+0 column 4 error 0.0001506805419921875 last column 0.0001506805419921875 count minus one 0.47121262550354004
+worst component 0 reference -1.2843528985977173 limit 0.00022843529586680233
+1 column 4 error 0.0 last column 0.0 count minus one 0.0
