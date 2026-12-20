@@ -257,7 +257,10 @@ class Site:
         self.paper_sources = source_index(self.chapters, self.guides)
         for source in self.paper_sources:
             if source.get('guide'):
-                self.guides_by_id[source['id']]['priority'] = source['priority']
+                guide = self.guides_by_id[source['id']]
+                guide['priority'] = source['priority']
+                if 'study' in source:
+                    guide['study'] = source['study']
         self.guides_by_chapter = {ch.id: [] for ch in self.chapters}
         indexed = {item['id']: item for item in self.paper_sources}
         for g in self.guides:
@@ -475,7 +478,8 @@ class Site:
         # 读论文
         self.write("papers.json", json.dumps(self.paper_sources, ensure_ascii=False, separators=(",", ":")))
         self.page("article/index.html", "articles.html", title="论文精读", items=self.articles,
-                  guides=self.guides, source_count=len(self.paper_sources), paths=self.paths, path="/article/")
+                  guides=self.guides, source_count=len(self.paper_sources), paths=self.paths, path="/article/",
+                  studies=[p['study'] for p in self.paper_sources if p.get('study')])
         for i, g in enumerate(self.guides):
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True,

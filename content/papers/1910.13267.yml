@@ -1,0 +1,130 @@
+version: 2
+pages: 11
+title: 'BPE-Dropout: Simple and Effective Subword Regularization'
+authors: Provilkov、Emelianenko、Voita
+year: 2019
+chapters:
+- '4.2'
+sha256: 44f4e84ddebc86e4d48dfa401879c677cbad57d60730eb36a232efc7f2fabd0a
+order: 1001
+name: BPE-Dropout
+track: 预训练
+level: 拓展
+question: 词表不变，为什么同一个词可以有多种切法？
+intro: 把合并表想成一份有先后顺序的操作清单。训练时偶尔跳过某处的操作，就能让模型看见原来藏在大词里的小片段。
+quiz: 把训练时的跳过率设成 1，推断时仍设成 0，会发生什么？
+answer: 在文中的字符起点上，训练只见单个字符，推断却恢复合并后的子词。很多完整子词没有得到预期的训练，覆盖同一段文字不等于输入表示一致。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.8
+  - 29.82
+  - 31.25
+  - 41.24
+  ref: 摘要
+  kind: 问题
+  heading: 把词表和切分区分开
+  text: 词表说明允许用哪些块，切分说明这一次实际用了哪些块。同一个拼写可能对应多条合法路径。
+- id: 2
+  page: 2
+  box:
+  - 11.95
+  - 19.94
+  - 76.49
+  - 4.34
+  ref: 图 1
+  kind: 图解
+  heading: 从第一次分叉读起
+  text: 上下两条路径共享初始字符和规则。沿着不同颜色的合并看下去，早一步的选择会让某个后继候选出现或消失。
+- id: 3
+  page: 2
+  box:
+  - 51.47
+  - 30.47
+  - 36.97
+  - 14.47
+  ref: §2.1
+  kind: 概念
+  heading: 先跑通确定性基线
+  text: 每轮先找能用的规则，再选优先级最高的相邻对。这里查的是学习阶段已经定下的次序，无须在新句子里重新统计全语料频次。
+- id: 4
+  page: 3
+  box:
+  - 13.78
+  - 32.38
+  - 34.22
+  - 28.9
+  ref: 算法 1
+  kind: 公式
+  heading: 同一轮全部跳过就停止
+  text: 如果本轮有两个独立候选，同时被跳过的概率是 $p^2$。若程序一直重抽到有规则可用，就删掉了这种可能性，改变了算法。
+- id: 5
+  page: 3
+  box:
+  - 11.95
+  - 70.75
+  - 36.97
+  - 8.06
+  ref: §3
+  kind: 方法
+  heading: 训练开，推断关
+  text: 推断时恢复普通 BPE 可以复用原有分词器。训练若事先只缓存一次切分，后续轮次将无法获得新的随机视图。
+- id: 6
+  page: 3
+  box:
+  - 11.95
+  - 85.93
+  - 36.97
+  - 5.1
+  ref: 脚注 1
+  kind: 边界
+  heading: 同一条规则也能掷两次硬币
+  text: 一个词中同一相邻对出现两次，按出现位置独立决定。把随机开关挂在规则编号上会错误地联动两个位置。
+- id: 7
+  page: 5
+  box:
+  - 51.47
+  - 7.9
+  - 36.97
+  - 21.98
+  ref: 表 3
+  kind: 实验
+  heading: 单侧与双侧消融
+  text: 英法 50 万句对时基线 29.28，仅源端 30.12，仅目标端 29.40，两端 29.89。源端单独启用的点估计最高，不能把两次单侧增益相加。
+- id: 8
+  page: 6
+  box:
+  - 11.95
+  - 31.45
+  - 36.97
+  - 12.86
+  ref: 图 2 讨论
+  kind: 边界
+  heading: 为何不能无限加大扰动
+  text: 这组英法子集实验在 0.1 附近表现最好。提高跳过率会增加训练与推断的切分差异，换语言、词表和数据量仍需重新验证。
+- id: 9
+  page: 8
+  box:
+  - 51.47
+  - 46.73
+  - 36.97
+  - 10.43
+  ref: 表 5
+  kind: 实验
+  heading: 用拼写错误做压力测试
+  text: 英法大样本设置中，干净输入提高 0.45 BLEU，加入拼写错误后提高 1.71。比较的是相同输入条件下两种训练法的差值，两种方法各自都因拼写错误而退步。
+related: '1804.10959'
+bridge: 对读 Kudo 的子词正则化，那里为整条切分路径赋概率。这里的概率来自一连串局部决定。再对照 ByT5，彻底改用字节输入还会改变长度和算力，不能直接当作把跳过率调满的效果。
+primer: 普通 BPE 先从训练语料学习合并规则，再按优先级切分新文本。这里保留规则表，随机性发生在运用规则时。没有一个字符被随机删除。
+derive: 取 abc，规则 ab 优先于 bc，合成后没有其他规则。若各候选独立以概率 $p$ 跳过，得到 ab 与 c 的概率是 $1-p$，得到 a 与 bc 的概率是 $p(1-p)$，完全不合并的概率是 $p^2$。于是平均长度 $2(1-p)+2p(1-p)+3p^2=2+p^2$。这只适用于当前两项重叠且合并后立刻结束的例子。
+diagram: 列举~找出当前可合并的位置|独立抽签~暂时跳过部分候选|按优先级合并~改变相邻关系|重新枚举~直到本轮无可用候选
+implementation: "from itertools import product\nfrom math import isclose\n\nfor p in (0, .1, .5, 1):\n    paths = {}\n    for skip_ab, skip_bc in product([False, True], repeat=2):\n        prob = (p if skip_ab else 1-p)*(p if skip_bc else 1-p)\n        path = (\"ab\",\"c\") if not skip_ab else (\n            (\"a\",\"bc\") if not skip_bc else (\"a\",\"b\",\"c\"))\n        paths[path] = paths.get(path, 0) + prob\n    assert isclose(sum(paths.values()), 1)\n    mean = sum(len(k)*v for k,v in paths.items())\n\
+  \    assert isclose(mean, 2+p*p)\n    print(p, paths, mean)\n"
+experiment: 枚举两个候选保留与跳过的四种组合。即使两个都保留，也只能先合并优先级更高的一项。输出概率之和与平均长度都有解析值可核对。
+sources_extra:
+- title: Unigram 的候选切分
+  url: https://arxiv.org/abs/1804.10959
+- title: ByT5 的字节输入
+  url: https://arxiv.org/abs/2105.13626
+focus: 同一轮全部跳过就停止

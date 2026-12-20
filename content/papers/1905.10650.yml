@@ -1,0 +1,151 @@
+version: 3
+pages: 13
+title: Are Sixteen Heads Really Better than One?
+authors: Michel、Levy、Neubig
+year: 2019
+chapters:
+- '5.2'
+sha256: f47955ececb443ded32e995d82a9e3fd936f7e85815e7831d4dfcb0cae46d10c
+order: 1002
+name: 注意力头剪枝
+track: 模型架构
+level: 拓展
+question: 关掉一个头几乎没影响，能否把其他头也一起关掉？
+intro: 两个人都带了备用钥匙，拿走其中任何一把都能开门。要判断注意力头是否也在互相替代，得改变一次移除的数量。
+quiz: 若两个头的输出分别为 3 和 −3，目标是零，单删与双删的损失相同吗？
+answer: 平方损失取一半时，单删任何一个都会得到 4.5，双删反而仍为零。各头的损失变化通常不能直接相加。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.3
+  - 43.19
+  - 53.4
+  - 22.22
+  ref: 摘要
+  kind: 问题
+  heading: 先限定问题发生的时刻
+  text: 模型已经由多头训练完成。测试时暂时移除某个头，检验的是当前预测是否依赖它。训练初期这个头可能承担过完全不同的任务。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 69.92
+  - 65.01
+  - 2.97
+  ref: §2.2
+  kind: 图解
+  heading: 拼接和求和怎样对应
+  text: 把输出投影的行按头切成若干块，每个头只乘自己的块，结果相加。这样每个开关都控制一项完整贡献。
+- id: 3
+  page: 3
+  box:
+  - 17.44
+  - 34.62
+  - 65.06
+  - 9.4
+  ref: §2.3
+  kind: 方法
+  heading: 关闭前先选好位置
+  text: 将头的贡献乘零，不改变其他头的注意力归一化。若只把打分设为零，softmax 仍会给可见位置平均分配权重。
+- id: 4
+  page: 4
+  box:
+  - 17.45
+  - 69.15
+  - 65.06
+  - 5.68
+  ref: §3.3
+  kind: 方法
+  heading: 保留一颗头也有多种做法
+  text: 作者逐层测试，在该层选出表现最好的单头方案。每次只改一层，其他层仍保留补偿能力。
+- id: 5
+  page: 4
+  box:
+  - 17.45
+  - 27.44
+  - 29.75
+  - 16.99
+  ref: 表 2
+  kind: 实验
+  heading: 最后一层是反例
+  text: 第六层编码器自注意力只留最好的一个头，BLEU 变化 −0.36。相同层号的交叉注意力却为 −13.56。注意读表时按连接类型分列。
+- id: 6
+  page: 6
+  box:
+  - 17.44
+  - 36.96
+  - 65.11
+  - 16.76
+  ref: §4.1
+  kind: 概念
+  heading: 先取绝对值再跨样本平均
+  text: 若两条样本的梯度为 2 和 −2，先平均会得到零，平均绝对值则为 2。后者保留了对两条样本都敏感的信息。
+- id: 7
+  page: 6
+  box:
+  - 17.37
+  - 56.18
+  - 65.33
+  - 8.36
+  ref: §4.1
+  kind: 公式
+  heading: 用局部斜率近似删除代价
+  text: 开关只改变当前头的输出比例，因而梯度是输出向量与上游梯度的内积。开关从一跳到零是有限变化，局部近似有可能漏掉曲率。
+- id: 8
+  page: 6
+  box:
+  - 17.44
+  - 65.02
+  - 65.07
+  - 5.91
+  ref: §4.1
+  kind: 方法
+  heading: 比较前统一层内尺度
+  text: 基于训练样本估计分数，并按层做二范数归一化。复核排序时应同时保存原始分数和归一化分数。
+- id: 9
+  page: 6
+  box:
+  - 17.42
+  - 81.36
+  - 65.14
+  - 7.1
+  ref: 图 3 讨论
+  kind: 实验
+  heading: 多头同时移除要重新测
+  text: 按文中方法逐步剪枝，WMT 和 BERT 分别约到 20% 和 40% 仍未观察到明显损失。这个区间随任务与剪枝次序而变。
+- id: 10
+  page: 7
+  box:
+  - 17.45
+  - 20.59
+  - 65.06
+  - 9.58
+  ref: 表 4
+  kind: 实验
+  heading: 吞吐的对照用了另一档比例
+  text: 实际裁去一半头后，批量 64 从每秒 124.7 条到 146.6 条，约增 17.6%。批量 1 只从 17.0 到 17.3。表中 50% 已超过上一段 BERT 的 40% 观察点。
+- id: 11
+  page: 7
+  box:
+  - 17.5
+  - 32.06
+  - 65.21
+  - 9.83
+  ref: §4.3
+  kind: 边界
+  heading: 掩码本身不省矩阵乘
+  text: 若算完所有头再把某些结果乘零，设备仍然做了原来的工作。真正测速要切掉参数块、调整维度，并在同一批量下重复运行。
+related: '1706.03762'
+bridge: 与 Voita 等人的专门化分析比较，不同剪枝训练方式对「可删」的定义不同。再看 GQA，那里保留了多条查询并让它们共用键值。查询头删减量无法直接换算为键值缓存节省量。
+primer: 每颗头先从上下文取回向量，再经输出投影的一部分映射回模型宽度。把投影矩阵按头切开，原来的拼接再投影就等于把各头投影结果相加。
+derive: 写 $z=\sum_h \xi_h a_h$，其中 $a_h$ 包含输出投影。由链式法则 $\partial L/\partial\xi_h=a_h^\top\nabla_z L$。将开关从 1 改为 0，一阶损失变化约为 $-a_h^\top\nabla_z L$。若 $L=(z-t)^2/2$，完整变化还要加上 $a_h^2/2$。模型正好预测对时，一阶项全部为零，移除大贡献仍可能造成大损失。
+diagram: 加开关~乘以零或一|评估~比较关掉前后的任务分数|排序~估计损失对开关的敏感度|重测~逐批删头并验证吞吐
+implementation: "from math import isclose\n\nheads = [3., -3.]\nz = sum(heads)\nfor target in (0., 1.):\n    def loss(x):\n        return (x-target)**2/2\n    for a in heads:\n        estimate = -a*(z-target)\n        exact = loss(z-a)-loss(z)\n        assert isclose(exact, estimate+a*a/2)\n        print(target, a, estimate, exact)\n    assert loss(z-sum(heads)) == loss(z)\n\ngrad = [2., -2.]\nassert abs(sum(grad))/2 == 0 and sum(map(abs,grad))/2 == 2\n"
+experiment: 用两个标量头逐个验证泰勒余项，再一起移除。比较有符号梯度的均值和绝对梯度的均值，注意两种抵消发生在不同层次。
+sources_extra:
+- title: 专门化注意力头与剪枝
+  url: https://arxiv.org/abs/1905.09418
+- title: GQA 中的键值共享
+  url: https://arxiv.org/abs/2305.13245
+focus: 用局部斜率近似删除代价

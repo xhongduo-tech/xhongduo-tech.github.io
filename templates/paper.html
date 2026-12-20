@@ -92,6 +92,10 @@
         </section>
         {% endif %}
         <section class="afterword">
+          {% if guide.study %}
+          <p>{{ guide.study.kind }}　{{ guide.study.question }}</p>
+          <a class="companion" href="{{ base }}/article/?group={{ guide.study.group|urlencode }}#sources">查看本组 {{ guide.study.size }} 条来源 →</a>
+          {% endif %}
           {% if companion %}
           <h2>技术脉络</h2>
           <p>{{ guide.bridge }}</p>

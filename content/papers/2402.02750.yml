@@ -1,0 +1,152 @@
+version: 2
+pages: 15
+title: 'KIVI: A Tuning-Free Asymmetric 2bit Quantization for KV Cache'
+authors: Liu、Yuan、Jin 等
+year: 2024
+chapters:
+- '9.2'
+- '9.10'
+sha256: df31ef32d71bfb280c533c5db8220cadf5ef42076bf45d82ba4c8da8e50ea5f4
+order: 1005
+name: KIVI 缓存量化
+track: 系统工程
+level: 拓展
+question: 同一张缓存，为什么键和值要沿不同方向压缩？
+intro: 把缓存画成表格。一行对应一个词，一列对应一个通道。如果某一列总有极大值，让它与其他列共用刻度会怎样？
+quiz: 每组扩大一倍，元数据均摊减少，误差上限也一定减少吗？
+answer: 不一定。合并组会扩大或保持取值范围，刻度间隔可能增大。还需测注意力输出误差以及具体任务分数。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.11
+  - 26.72
+  - 32.35
+  - 49.85
+  ref: 摘要
+  kind: 问题
+  heading: 上下文为何挤占并发容量
+  text: 生成到第几千个词时，先前的键值仍要被后续查询读取。请求数和长度同时翻倍，理想化的稠密缓存总量就变为四倍。
+- id: 2
+  page: 2
+  box:
+  - 8.91
+  - 23.05
+  - 38.81
+  - 6.27
+  ref: 图 1
+  kind: 图解
+  heading: 按通道指谁共享刻度
+  text: 固定一列，在一段连续位置上共用量化参数，这叫按通道。固定一行，在一组特征维上共用参数，这叫按词元。两个方向恰好互换。
+- id: 3
+  page: 3
+  box:
+  - 8.85
+  - 83.13
+  - 38.86
+  - 7.62
+  ref: §3.1
+  kind: 公式
+  heading: 量化多省了哪些字节
+  text: 把最小值作为浮点起点，再按组内跨度等分。若一组从 0 到 300，2 比特只能还原为 0、100、200、300，1 和 2 会一起被抹到零。
+- id: 4
+  page: 3
+  box:
+  - 50.03
+  - 8.41
+  - 38.59
+  - 18.86
+  ref: 表 1
+  kind: 实验
+  heading: 固定比特数只换方向
+  text: Llama-2-13B 的 CoQA，2 比特键值均按词元为 52.93。只把键改成按通道升至 63.53，两者都按通道却降至 2.88。这里是模拟量化，尚无速度结论。
+- id: 5
+  page: 4
+  box:
+  - 8.91
+  - 45.66
+  - 79.77
+  - 3.06
+  ref: 图 2
+  kind: 图解
+  heading: 关键是异常值反复出现在哪
+  text: 键的部分通道跨位置持续偏大，单独给这些列刻度可以隔离误差。值缺少同样固定的模式，应结合加权输出判断。
+- id: 6
+  page: 5
+  box:
+  - 8.85
+  - 61.25
+  - 38.86
+  - 27.22
+  ref: §3.3
+  kind: 方法
+  heading: 流式追加打破了整列量化
+  text: 新词每次只到一行，未来的列范围尚不可知。把历史按固定数量的词分组，已完成的组就无需因新词而反复更新刻度。
+- id: 7
+  page: 5
+  box:
+  - 50.01
+  - 32.47
+  - 38.9
+  - 12.15
+  ref: §3.3
+  kind: 方法
+  heading: 键的尾段会周期性清空
+  text: 保留未量化的近期键，累到 R 个再按每 G 个一组编码。要求 R 是 G 的倍数。测试时应覆盖刚好填满和多出一个词的边界。
+- id: 8
+  page: 5
+  box:
+  - 50.03
+  - 53.65
+  - 38.86
+  - 13.64
+  ref: §3.3
+  kind: 方法
+  heading: 值的尾段是队列
+  text: 新值入队，旧值出队时可以独立量化。与键不同，一行的特征已经齐全，无需等待下一个时间位置。
+- id: 9
+  page: 5
+  box:
+  - 50.03
+  - 67.99
+  - 38.59
+  - 7.61
+  ref: §3.3
+  kind: 边界
+  heading: 预填充和解码分开计时
+  text: 预填充计算能直接使用原精度键值，留下供后续解码的缓存才按压缩格式管理。只测首词等待可能看不到主要收益。
+- id: 10
+  page: 9
+  box:
+  - 8.86
+  - 44.34
+  - 38.59
+  - 10.55
+  ref: 表 5 上
+  kind: 实验
+  heading: 元数据和精度的取舍
+  text: 固定残留长度为 128，组大小 32、64、128 对应 GSM8K 为 20.77、21.00、17.29。更大的组节约刻度参数，却可能拉低任务分数。
+- id: 11
+  page: 9
+  box:
+  - 14.43
+  - 55.73
+  - 27.12
+  - 7.11
+  ref: 表 5 下
+  kind: 边界
+  heading: 一次只读一个横轴
+  text: 固定组大小 32，残留长度从 32 改到 64、96、128，分数依次是 20.62、19.86、20.55、20.77。没有呈现严格单调关系。
+related: '2309.06180'
+bridge: 对读 PagedAttention，分页减少分配浪费，量化改变单个元素的存储成本。再读同期 KVQuant，检查键是否在旋转前量化以及异常值如何处理。只拿标称位宽不能判断端到端收益。
+primer: 键 K 参与查询打分，值 V 由注意力权重加权求和。2 比特只能给每个数四个编号。同一组数共享还原编号所需的起点和步长。
+derive: 设组内最小值为 $a$，最大值为 $b$。四个刻度有三个间隔，步长 $s=(b-a)/3$，编号 $q=\mathrm{round}((x-a)/s)$，重建 $\hat x=a+sq$。最近舍入时绝对误差不超过 $s/2$，常数组另存一个值即可。若每组 $G$ 个数另存两个 16 位参数，平均每数 $2+32/G$ 位。取 $G=32$ 得 3 位，还未计入高精度尾段、对齐与索引。
+diagram: 观察~检查离群值所在轴|分组~键沿时间，值沿特征|暂存~保留近期高精度数据|读取~组合压缩段和尾段
+implementation: "def restore(xs):\n    a, b = min(xs), max(xs)\n    if a == b:\n        return list(xs)\n    s = (b-a)/3\n    return [a+s*round((x-a)/s) for x in xs]\n\ndef error(rows):\n    return sum((x-y)**2 for row in rows\n               for x,y in zip(row,restore(row)))\n\nkeys = [[i, 1+i, 300+i, 7+i] for i in range(4)]\ncols = list(zip(*keys))\nassert error(cols) == 0 < error(keys)\nassert error(list(zip(*cols))) == error(keys)\nassert restore([2,2]) == [2,2]\nprint(error(keys), error(cols))\n"
+experiment: 构造一列持续很大的键，比较按行和按列还原的平方误差。随后把矩阵转置，误差优势也会换向。这里检验的是分布与分组的关系，未实现真实位打包与 GPU 内核。
+sources_extra:
+- title: KVQuant 的键值缓存量化
+  url: https://arxiv.org/abs/2401.18079
+- title: 分页管理的存储代价
+  url: https://arxiv.org/abs/2309.06180
+focus: 量化多省了哪些字节

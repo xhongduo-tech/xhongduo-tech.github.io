@@ -2,18 +2,25 @@
   const $ = id => document.getElementById(id);
   const base = document.body.dataset.base;
   const url = new URL(location.href);
+  const group = url.searchParams.get('group');
+  $('study-group').hidden = !group;
+  $('study').value = url.searchParams.get('study') || '';
   if (url.searchParams.get('depth') === 'full') $('depth').value = '逐段';
   if (url.searchParams.get('level') === 'priority') $('level').value = 'priority';
   if (url.searchParams.get('queue') === 'priority') $('priority').value = '优先';
   if (url.searchParams.get('status') === 'no') $('guide-status').value = 'no';
   function syncFilter() {
+    for (const key of ['study', 'topic', 'source-q']) {
+      if ($(key).value) url.searchParams.set(key, $(key).value);
+      else url.searchParams.delete(key);
+    }
     if ($('depth').value === '逐段') url.searchParams.set('depth','full');
     else url.searchParams.delete('depth');
     if ($('level').value === 'priority') url.searchParams.set('level','priority');
     else url.searchParams.delete('level');
-    if ($('priority').value === '优先') url.searchParams.set('queue','priority');
+    if ($('priority').value) url.searchParams.set('queue',$('priority').value === '优先' ? 'priority' : $('priority').value);
     else url.searchParams.delete('queue');
-    if ($('guide-status').value === 'no') url.searchParams.set('status','no');
+    if ($('guide-status').value) url.searchParams.set('status',$('guide-status').value);
     else url.searchParams.delete('status');
     url.hash = location.hash;
     history.replaceState(null,'',url);
@@ -80,14 +87,17 @@
     offset = start;
     const q = $('source-q').value.trim().toLowerCase(), status = $('guide-status').value;
     const topic = $('topic').value, tier = $('priority').value;
+    const study = $('study').value;
     const question = topic && all.find(i => i.topic === topic)?.prompt;
     $('reading-question').hidden = !question;
     $('reading-question').textContent = question || '';
     const found = all.filter(item => (!status || item.depth === status ||
         (status === 'yes' && item.guide) || (status === 'no' && !item.guide))
       && (!topic || topic === item.topic) && (!tier || tier === item.priority)
+      && (!group || item.study?.group === group)
+      && (!study || (study === 'all' ? item.study : item.study?.kind === study))
       && (/^\d+\.\d{1,2}$/.test(q) ? item.chapters.includes(q)
-        : [item.id,item.guide,item.title,item.first_author,item.topic,...item.labels].join(' ').toLowerCase().includes(q)));
+        : [item.id,item.guide,item.title,item.first_author,item.topic,item.study?.name,item.study?.question,...item.labels].join(' ').toLowerCase().includes(q)));
     results.replaceChildren();
     found.slice(start,start+size).forEach(item => {
       const row = document.createElement('div');
@@ -101,6 +111,18 @@
       if (item.edition && item.edition!==item.url) row.append(link(item.edition,'会议版'));
       if (item.guide) row.append(link(base+'/article/'+(item.slug || item.id)+'/', item.depth+'精读'));
       for (const key of item.chapters) row.append(link(base+'/book/'+key.replace('.','-')+'/', '§ '+key));
+      if (item.study && (!group || item === found[start])) {
+        const task = document.createElement('p');
+        task.className = 'study-task';
+        const {kind, question, primer, name, size} = item.study;
+        const label = document.createElement('strong');
+        label.textContent = kind;
+        task.append(label, '　'+question, document.createElement('br'),
+          link(base+'/article/'+primer+'/', '先读「'+name+'」'));
+        if (size > 1 && !group) task.append('　',
+          link('?group='+encodeURIComponent(item.study.group)+'#sources', '对读本组 '+size+' 篇 →'));
+        row.append(task);
+      }
       results.append(row);
     });
     $('source-count').textContent = found.length ? (start+1)+'–'+Math.min(start+size,found.length)+' / '+found.length : '没有匹配的来源';
@@ -114,10 +136,16 @@
     for (const topic of [...new Set(items.map(i=>i.topic))].sort((a,b)=>a.localeCompare(b,'zh'))) {
       $('topic').add(new Option(topic,topic));
     }
+    for (const [key, param] of [['source-q','source-q'],['topic','topic'],['priority','queue'],['guide-status','status']]) {
+      const value = url.searchParams.get(param);
+      if (value && !(key === 'priority' && value === 'priority')) $(key).value = value;
+    }
     $('s-prev').onclick = () => show(offset-size);
     $('s-next').onclick = () => show(offset+size);
-    for (const id of ['source-q','guide-status','topic','priority']) $(id).oninput = () => show(0);
-    for (const id of ['priority','guide-status']) $(id).addEventListener('change',syncFilter);
+    for (const id of ['source-q','guide-status','topic','priority','study']) {
+      $(id).oninput = () => show(0);
+      $(id).addEventListener('change',syncFilter);
+    }
     show(0);
   }).catch(() => { results.textContent = '索引加载失败，请刷新页面重试。'; });
 })();

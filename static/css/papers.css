@@ -167,6 +167,8 @@ body[data-page=paper]>.footer { display:none }
 #source-list a:first-child { flex:1 0 100%; line-height:1.5 }
 #source-list small { flex:1 1 14rem; overflow-wrap:anywhere }
 #source-list>div { gap:.4rem .9rem; padding:.95rem 0 }
+.study-task { flex:1 0 100%; margin:.25rem 0 0; padding:.55rem .9rem; background:var(--bg-2); border-inline-start:2px solid var(--acc); line-height:1.8 }
+.study-task strong { color:var(--fg) }
 #route-q { box-sizing:border-box; width:100%; padding:.55rem .8rem; border-radius:.4rem; font:inherit; font-size:.95rem; color:var(--fg); background:var(--bg); border:1px solid var(--line-2); margin-bottom:.8rem }
 .reading-paths details { scroll-margin-top:5rem }
 .desk .paper-route { display:block; border-left:2px solid var(--line-2); padding-left:.8rem; margin:1rem 0; font:.9rem/1.65 var(--sans) }

@@ -1,0 +1,140 @@
+version: 5
+pages: 13
+title: Categorical Reparameterization with Gumbel-Softmax
+authors: Jang、Gu、Poole
+year: 2016
+chapters:
+- '1.3'
+sha256: e424dbd5b4e8f5b66103bb1e5096e75b592e08f7f354dd4937d829620b7c0147
+order: 1000
+name: Gumbel-Softmax
+track: 基础方法
+level: 拓展
+question: 抽签只能选一项，梯度怎么穿过抽签这一步？
+intro: 把「抽到猫」和「七成像猫、三成像狗」分开。先理解哪一个是真正的抽样，再看训练为何愿意接受另一个。
+quiz: 已经固定两枚随机数，调低正温度会换掉赢的类别吗？
+answer: 不会。所有分数除以同一个正数，最大项保持不变。变化的是软向量和代理梯度。相等分数需要另定平局规则。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 29.62
+  - 53.29
+  - 14.01
+  ref: 摘要
+  kind: 问题
+  heading: 抽样与求导是两件事
+  text: 离散采样本身并不难。障碍出在下游损失想沿着这一次选择，反推每个类别应该多加多少分。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 13.51
+  - 65.01
+  - 8.48
+  ref: §2
+  kind: 图解
+  heading: 在三角形里画三个类别
+  text: 三个角分别表示三种确定选择，内部点表示总和为一的软权重。抽很多次取平均可以落在内部，单次硬抽样只能落在角上。
+- id: 3
+  page: 2
+  box:
+  - 17.5
+  - 22.56
+  - 65.01
+  - 6.26
+  ref: 式 1
+  kind: 方法
+  heading: 把抽签看成赛跑
+  text: 给每个类别一只随机计时器，权重越大通常越快。最短时间对应最大扰动分数。用下面的积分可以算出确切胜率。
+- id: 4
+  page: 2
+  box:
+  - 17.5
+  - 30.23
+  - 65.01
+  - 6.5
+  ref: 式 2
+  kind: 公式
+  heading: 把获胜者变成一组软权重
+  text: 二分类时，令带噪分差为 $d$，第一项就是 $\sigma(d/\tau)$。若 $d=\tau\log 3$，第一项占四分之三。不同类别必须使用独立噪声，共用噪声会在分差里抵消。
+- id: 5
+  page: 2
+  box:
+  - 17.5
+  - 69.66
+  - 65.01
+  - 9.86
+  ref: 图 1
+  kind: 图解
+  heading: 一次抽样与多次平均
+  text: 看散点是否聚到角上，再看跨样本均值。温度很高时每次都接近平均分配，温度很低时每次接近一个角，长期频率仍由输入权重控制。
+- id: 6
+  page: 2
+  box:
+  - 17.5
+  - 89.69
+  - 65.01
+  - 2.88
+  ref: 脚注 1
+  kind: 方法
+  heading: 两个对数的定义域
+  text: 均匀随机数必须严格位于零与一之间。工程实现要处理端点，并在指数运算前减去最大分数。
+- id: 7
+  page: 3
+  box:
+  - 17.5
+  - 14.01
+  - 65.01
+  - 7.09
+  ref: §2.1
+  kind: 边界
+  heading: 低温并不总给出好梯度
+  text: 两类打平时斜率为 $1/(4\tau)$，远离平局时则接近零。低温把更新集中在少数几乎打平的样本上。
+- id: 8
+  page: 3
+  box:
+  - 17.5
+  - 32.95
+  - 65.01
+  - 9.86
+  ref: §2.2
+  kind: 方法
+  heading: 前向硬选，反向走软路径
+  text: 自动微分中可用软值加上停止求导的「硬值减软值」。前向抵消为硬值，反向只剩软值导数。一般不能把它视为原离散期望的无偏梯度。
+- id: 9
+  page: 7
+  box:
+  - 17.5
+  - 55.61
+  - 65.43
+  - 14.39
+  ref: 表 1
+  kind: 实验
+  heading: 先分清哪一列要求硬输出
+  text: 类别潜变量 VAE 的负下界，连续估计为 101.5，直通版为 107.8，越低越好。硬输出有额外约束，不能把两列当成同一种训练目标。
+- id: 10
+  page: 8
+  box:
+  - 17.5
+  - 23.57
+  - 65.01
+  - 10.55
+  ref: 表 2
+  kind: 实验
+  heading: 两个指标的第一名不同
+  text: 枚举类别的下界为 −106.8，直通版为 −110.7，前者更高。分类准确率则是 92.6% 与 93.6%。一个指标上的优势不能替另一个指标背书。
+related: '1312.6114'
+bridge: 与同期 Concrete 论文对读密度与连续目标。再读后来的 Rao–Blackwell 化工作，关注在已知硬样本后能否减少梯度方差。降低方差本身不会消除直通估计的偏差。
+primer: 类别参数决定每张签的概率。把结果写成独热向量，选中的位置为一，其余为零。参数微调通常不改变这次的获胜者，因此固定噪声后直接求导很难学习。
+derive: 设类别权重为 $w_i>0$，取独立均匀数 $U_i$。则 $T_i=-\log U_i/w_i$ 满足 $P(T_i>t)=e^{-w_it}$。最先到达者为 $i$ 的概率是 $\int_0^\infty w_i e^{-t\sum_j w_j}dt=w_i/\sum_j w_j$。对时间取负对数，最小时间就变为最大分数 $\log w_i-\log(-\log U_i)$。把获胜规则换成温度为 $\tau$ 的 softmax，分子分母求导得 $\partial y_i/\partial\log w_j=y_i(\mathbf1_{i=j}-y_j)/\tau$。
+diagram: 打分~每类一个对数权重|扰动~各自加独立噪声|降温~放大胜负差距|反传~沿连续概率分配求导
+implementation: "from math import log, exp, isclose\n\ndef gumbel(u):\n    return -log(-log(u))\n\ngap = log(3) + gumbel(.4) - gumbel(.6)\ndef prob(x, t):\n    return 1/(1+exp(-x/t))\n\nfor t in (2, 1, .1):\n    p = prob(gap, t)\n    h = 1e-5\n    diff = (prob(gap+h,t)-prob(gap-h,t))/(2*h)\n    assert isclose(diff, p*(1-p)/t, abs_tol=1e-8)\n    assert (p > .5) == (gap > 0)\n    print(t, round(p,4), round(diff,4), 1/(4*t))\n"
+experiment: 用同一对随机数比较三种温度。中心差分必须复用同一份噪声，否则差商同时混进了两次抽签的差异。再比较分差为零和非零时的斜率。
+sources_extra:
+- title: Concrete 的连续松弛
+  url: https://arxiv.org/abs/1611.00712
+- title: 直通估计的条件平均
+  url: https://arxiv.org/abs/2010.04838
+focus: 把获胜者变成一组软权重

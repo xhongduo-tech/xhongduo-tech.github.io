@@ -148,4 +148,23 @@ def source_index(chapters, guides):
                 item.update(record)
             if 'priority' not in item:
                 raise ValueError(f"新来源尚未分组 {item['id']}")
+        add_reading_tasks(seen, guides)
     return list(seen.values())
+
+
+def add_reading_tasks(seen, guides):
+    """Keep comparisons intact when a candidate receives its own guide."""
+    primers = {g['slug']: g['name'] for g in guides}
+    tasks = yaml.safe_load((ROOT / 'content/source-tasks.yml').read_text(encoding='utf-8'))
+    for task in tasks:
+        papers, primer = task['papers'], task['primer']
+        if not papers or primer not in primers or not task['task'].strip() or not task['kind'].strip():
+            raise ValueError(f'对读任务不完整 {task}')
+        for key in papers:
+            if key not in seen or 'study' in seen[key] or seen[key].get('slug', key) == primer:
+                raise ValueError(f'来源重复、失效或与前置精读相同 {key}')
+            seen[key]['study'] = dict(group=papers[0], size=len(papers), kind=task['kind'],
+                                      question=task['task'], primer=primer, name=primers[primer])
+    missing = [key for key, item in seen.items() if not item.get('guide') and 'study' not in item]
+    if missing:
+        raise ValueError(f'未编排阅读任务的来源 {missing}')

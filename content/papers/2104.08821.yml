@@ -1,0 +1,129 @@
+version: 4
+pages: 17
+title: 'SimCSE: Simple Contrastive Learning of Sentence Embeddings'
+authors: Gao、Yao、Chen
+year: 2021
+chapters:
+- '6.2'
+sha256: 964f6eaf602bcded15e77ea846355a2174887f90e862d501dd4cb3229853877f
+order: 1003
+name: SimCSE 句向量
+track: 检索与应用
+level: 拓展
+question: 同一句话读两遍，模型能学到新的相似性吗？
+intro: 把一句话交给同一个编码器两次。文字没有变化，两次前向却随机关闭不同单元。训练要在一批候选中找回另一个自己。
+quiz: 固定所有文字，把批量降到一对，原始无监督式还能学到东西吗？
+answer: 没有额外候选时，分母和分子相同，损失与梯度均为零。两次独立 dropout 能制造不同视图，却无法独自提供对比项。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 51.03
+  - 38.59
+  - 37.24
+  - 11.29
+  ref: §1
+  kind: 问题
+  heading: 复制输入有什么意义
+  text: 训练时随机屏蔽一部分内部信号。模型必须在细节受扰动时仍能认出相同的句子，同时避免所有句子都挤到一起。
+- id: 2
+  page: 2
+  box:
+  - 11.75
+  - 27.05
+  - 76.77
+  - 4.32
+  ref: 图 1
+  kind: 图解
+  heading: 两种监督来源
+  text: 无监督版把同一句的另一次表示当正例。监督版改用蕴含句，额外加入与前提矛盾的句子。相似的词汇并不能保证含义一致。
+- id: 3
+  page: 2
+  box:
+  - 51.23
+  - 55.05
+  - 37.32
+  - 17.01
+  ref: 式 1
+  kind: 公式
+  heading: 逐行做一道选择题
+  text: 第 i 行表示第 i 个查询，正确答案位于同编号列。分母包含正确列和其他列。降低温度会放大分差，也会改变梯度尺度。
+- id: 4
+  page: 3
+  box:
+  - 11.69
+  - 74.35
+  - 37.25
+  - 17.7
+  ref: §3
+  kind: 方法
+  heading: 共享参数，独立掩码
+  text: 可以把两份输入堆成一个批次。关键是随机掩码要独立，直接复制已有向量、重设同一随机种子或关闭训练模式都会改动实验。
+- id: 5
+  page: 4
+  box:
+  - 11.7
+  - 8.77
+  - 37.3
+  - 14.3
+  ref: 表 3
+  kind: 实验
+  heading: 概率相同也可能相差很大
+  text: 在 STS-B 开发集上，独立 0.1 为 82.5，同一对复用掩码的 0.1 为 43.6，关闭 dropout 为 71.1。数字是放大百倍的秩相关系数，不能读成分类准确率。
+- id: 6
+  page: 4
+  box:
+  - 51.06
+  - 26.14
+  - 37.4
+  - 2.93
+  ref: 图 2
+  kind: 概念
+  heading: 既要靠近也要铺开
+  text: 对齐度看相关句子距离，均匀性看所有表示在单位球上的分布。点都挤在一起会让相关句距离很小，同时也使无关句难以区分。
+- id: 7
+  page: 5
+  box:
+  - 11.7
+  - 30.18
+  - 37.34
+  - 16.09
+  ref: §4
+  kind: 方法
+  heading: 困难负例为什么有价值
+  text: 前提与矛盾句可以只差一个否定词。若编码器只依赖词面重合，它会给矛盾句高分，恰好形成强纠错信号。
+- id: 8
+  page: 8
+  box:
+  - 11.68
+  - 8.86
+  - 37.13
+  - 18.79
+  ref: 表 6
+  kind: 实验
+  heading: 训练和上线要分开配置
+  text: 无监督设置下，训练时用投影层、测试时移除得到 82.5，始终保留得到 81.7。复现时要同时保存取向量位置和推断路径。
+- id: 9
+  page: 8
+  box:
+  - 11.7
+  - 29.95
+  - 37.02
+  - 11.54
+  ref: 表 7
+  kind: 边界
+  heading: 更多负例也可能产生歧义
+  text: 无额外困难负例为 84.9，加权重一的矛盾句为 86.2，再纳入中立句为 85.3。中立只表示不能推出，部分语义仍可能相近。
+related: '1908.10084'
+bridge: 在 Sentence-BERT 中找出句对监督的位置，再对照 MTEB 的多任务评测。语义相似度使用相关系数，检索更在意相关文档的名次。换成检索系统还要复测困难负例和近义重复项的影响。
+primer: 把句子映射成向量并归一化，两个单位向量的点积就是余弦相似度。批内负例指同一批中其他句子的表示，它们有时也会恰好与当前句子同义。
+derive: 令 $s_j$ 为当前句与第 $j$ 个候选的余弦，正确列为 $i$。损失 $L=\log\sum_j e^{s_j/\tau}-s_i/\tau$，微分得到 $\partial L/\partial s_j=(p_j-\mathbf1_{j=i})/\tau$。负例越像正确答案，分到的 $p_j$ 越大，排斥梯度也越强。两列时还可写成 $\log(1+\exp((s_--s_+)/\tau))$。
+diagram: 复制~每句构造两个视图|编码~共享参数并独立采样掩码|打分~组成批内相似度矩阵|分类~让每行找到自己的配对列
+implementation: "from math import exp, log, isclose\n\ndef row(scores, t=.1):\n    shifted = [(s-max(scores))/t for s in scores]\n    z = sum(exp(x) for x in shifted)\n    p = [exp(x)/z for x in shifted]\n    grad = [(v-int(j==0))/t for j,v in enumerate(p)]\n    assert isclose(sum(grad), 0, abs_tol=1e-12)\n    return log(z)-shifted[0], grad\n\nfar, near = row([.8,.1]), row([.8,.75])\nassert near[1][1] > far[1][1] > 0\nassert row([.8]) == (0, [0])\nprint(far, near)\n"
+experiment: 用同一个正例先配远负例，再配近负例，验证负例的梯度随相似度上升。最后把分母缩到只含正确列，检查边界情况。
+sources_extra:
+- title: Sentence-BERT 的句对训练
+  url: https://arxiv.org/abs/1908.10084
+- title: MTEB 的多任务评测
+  url: https://arxiv.org/abs/2210.07316
+focus: 逐行做一道选择题
