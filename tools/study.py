@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 LEVELS = ("基础", "应用", "进阶")
-KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts", "ranges", "bits"}
+KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts", "ranges", "bits", "triangle"}
 POINT = re.compile(r'<h2 id="(n\d\d)">')
 END = re.compile(r'<h2 |<div class="footnote"|<p><strong>(?:练习|章末练习|章末任务)</strong>|<details class="ans"')
 
@@ -77,6 +77,33 @@ def plane(items):
                      f'<text x="{a + (-10 if x < 0 else 10)}" text-anchor="{"end" if x < 0 else "start"}" '
                      f'y="{b + (18 if below else 1)}">{escape(name)}</text></g>')
     return ''.join(parts) + '</svg>'
+
+
+def triangle(items):
+    """平行辅助线与三角形内角。字母和弧线在灰度印刷时也可辨认。"""
+    if items != (("左底角", "α"), ("顶角", "γ"), ("右底角", "β")):
+        raise ValueError("三角形需按左、顶、右排列三个内角")
+    # A=(156,40), B=(60,168), C=(316,168)
+    return """<svg viewBox="0 0 380 210" role="img"
+        aria-label="过顶点 A 作与底边 BC 平行的直线。直线下方从左到右为角 α、γ、β，两端分别等于底角 B 与 C。">
+      <g fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 40H362" stroke-dasharray="7 4"/>
+        <path d="M156 40L60 168H316Z"/>
+        <path d="M236 34l9 6-9 6M236 162l9 6-9 6"/>
+        <g stroke="var(--acc)" stroke-width="2.5">
+          <path d="M126 40A30 30 0 0 0 138 64M90 168A30 30 0 0 0 78 144"/>
+          <path d="M186 40A30 30 0 0 1 179.43 58.74M286 168A30 30 0 0 1 292.57 149.26"/>
+          <path d="M192 40A36 36 0 0 1 184.11 62.49M280 168A36 36 0 0 1 287.89 145.51"/>
+        </g>
+        <path d="M141 60A25 25 0 0 0 175.52 55.62"/>
+      </g>
+      <g text-anchor="middle">
+        <text x="156" y="28">A</text><text x="54" y="191">B</text><text x="322" y="191">C</text>
+        <text x="114" y="67">α</text><text x="102" y="151">α</text>
+        <text x="209" y="64">β</text><text x="263" y="153">β</text>
+        <text x="160" y="90">γ</text>
+      </g>
+    </svg>"""
 
 
 def regions(items):
@@ -252,6 +279,8 @@ def diagram(study):
         return counts(study.items)
     if kind == 'chart':
         return plot(study.items)
+    if kind == 'triangle':
+        return triangle(study.items)
     if kind == 'regions':
         return regions(study.items)
     if kind == 'plane':

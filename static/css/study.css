@@ -48,7 +48,7 @@
 .study-bar > div { background: var(--ink-line); height: .65em; align-self: center; }
 .study-bar i { display: block; background: var(--acc); height: 100%; }
 .study-bar b { font-variant-numeric: tabular-nums; text-align: right; }
-.study-plane svg { width: 100%; max-width: 25em; margin: auto; fill: currentColor; font: 16px var(--sans); }
+.study-plane svg, .study-triangle svg { width: 100%; max-width: 25em; margin: auto; fill: currentColor; font: 16px var(--sans); }
 .study-vector { color: var(--acc); fill: currentColor; }
 .study-vector.v1, .study-vector.v3 { color: var(--ink); }
 .study-vector.v2 { color: var(--ink-dim); }
@@ -151,3 +151,5 @@
 .study-bits span + span { border-left: 0; }
 .study-bits .field-1 { color: var(--acc); border-block-width: 3px; line-height: calc(1.5em - 4px); }
 .study-bits .field-0 { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+
+.study-triangle svg { font: 19px var(--sans); }
