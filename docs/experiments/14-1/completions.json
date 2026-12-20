@@ -1,0 +1,1278 @@
+[
+  {
+    "length": 256,
+    "position": 0,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 0,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 4461,
+    "tokens": [
+      4461,
+      284,
+      2654,
+      30,
+      2
+    ],
+    "text": " blue and green.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 0,
+    "truth": "green",
+    "choice": "green",
+    "first": 2654,
+    "tokens": [
+      2654,
+      284,
+      5724,
+      30,
+      2
+    ],
+    "text": " green and yellow.",
+    "colors": [
+      "green",
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 0,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 5724,
+    "tokens": [
+      5724,
+      284,
+      2382,
+      30,
+      2
+    ],
+    "text": " yellow and red.",
+    "colors": [
+      "yellow",
+      "red"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 1,
+    "truth": "red",
+    "choice": "red",
+    "first": 2382,
+    "tokens": [
+      2382,
+      284,
+      4461,
+      30,
+      2
+    ],
+    "text": " red and blue.",
+    "colors": [
+      "red",
+      "blue"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 1,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 4461,
+    "tokens": [
+      4461,
+      284,
+      2654,
+      30,
+      2
+    ],
+    "text": " blue and green.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 1,
+    "truth": "green",
+    "choice": "green",
+    "first": 2654,
+    "tokens": [
+      2654,
+      284,
+      5724,
+      30,
+      2
+    ],
+    "text": " green and yellow.",
+    "colors": [
+      "green",
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 1,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 5724,
+    "tokens": [
+      5724,
+      284,
+      2382,
+      30,
+      2
+    ],
+    "text": " yellow and red.",
+    "colors": [
+      "yellow",
+      "red"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 2,
+    "truth": "red",
+    "choice": "green",
+    "first": 2654,
+    "tokens": [
+      2654,
+      284,
+      2382,
+      30,
+      2
+    ],
+    "text": " green and red.",
+    "colors": [
+      "green",
+      "red"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 2,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 4461,
+    "tokens": [
+      4461,
+      284,
+      2654,
+      30,
+      2
+    ],
+    "text": " blue and green.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 2,
+    "truth": "green",
+    "choice": "green",
+    "first": 2654,
+    "tokens": [
+      2654,
+      284,
+      5724,
+      30,
+      2
+    ],
+    "text": " green and yellow.",
+    "colors": [
+      "green",
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 256,
+    "position": 2,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 5724,
+    "tokens": [
+      5724,
+      284,
+      2382,
+      30,
+      2
+    ],
+    "text": " yellow and red.",
+    "colors": [
+      "yellow",
+      "red"
+    ],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 0,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 0,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 0,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 0,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 1,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 1,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 1,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 1,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 2,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 2,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 4461,
+    "tokens": [
+      4461,
+      284,
+      2654,
+      30,
+      2
+    ],
+    "text": " blue and green.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 2,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 512,
+    "position": 2,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 0,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 0,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 0,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 0,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 1,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 1,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 1,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 1,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 2,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      2654,
+      284,
+      2382,
+      30,
+      2
+    ],
+    "text": " that they both have green and red.",
+    "colors": [
+      "green",
+      "red"
+    ],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 2,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      4461,
+      284,
+      2654,
+      30,
+      2
+    ],
+    "text": " that they both have blue and green.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 2,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      2654,
+      284,
+      5724,
+      281,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have green and yellow in their colors.",
+    "colors": [
+      "green",
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 1024,
+    "position": 2,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      253,
+      4461,
+      284,
+      5724,
+      2380,
+      30,
+      2
+    ],
+    "text": " that they both have a blue and yellow color.",
+    "colors": [
+      "blue",
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 0,
+    "truth": "red",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      253,
+      2654,
+      2380,
+      30,
+      2
+    ],
+    "text": " that they both have a green color.",
+    "colors": [
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 0,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      253,
+      4461,
+      284,
+      2654,
+      2380,
+      26619,
+      30,
+      2
+    ],
+    "text": " that they both have a blue and green color palette.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 0,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      253,
+      2654,
+      2380,
+      30,
+      2
+    ],
+    "text": " that they both have a green color.",
+    "colors": [
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 0,
+    "truth": "yellow",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      253,
+      4461,
+      2380,
+      30,
+      2
+    ],
+    "text": " that they both have a blue color.",
+    "colors": [
+      "blue"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 1,
+    "truth": "red",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      2654,
+      284,
+      4461,
+      281,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have green and blue in their colors.",
+    "colors": [
+      "green",
+      "blue"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 1,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      4461,
+      284,
+      2654,
+      281,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have blue and green in their colors.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 1,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      2654,
+      284,
+      5724,
+      281,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have green and yellow in their colors.",
+    "colors": [
+      "green",
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 1,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      5724,
+      284,
+      2382,
+      281,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have yellow and red in their colors.",
+    "colors": [
+      "yellow",
+      "red"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 2,
+    "truth": "red",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      2382,
+      284,
+      4461,
+      281,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have red and blue in their colors.",
+    "colors": [
+      "red",
+      "blue"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 2,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      4461,
+      284,
+      2654,
+      30,
+      2
+    ],
+    "text": " that they both have blue and green.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 2,
+    "truth": "green",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      2654,
+      284,
+      5724,
+      347,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have green and yellow as their colors.",
+    "colors": [
+      "green",
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 2048,
+    "position": 2,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      1062,
+      457,
+      5724,
+      284,
+      2382,
+      281,
+      480,
+      4683,
+      30,
+      2
+    ],
+    "text": " that they both have yellow and red in their colors.",
+    "colors": [
+      "yellow",
+      "red"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 0,
+    "truth": "red",
+    "choice": "green",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 0,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      4461,
+      30,
+      2
+    ],
+    "text": " that they are both blue.",
+    "colors": [
+      "blue"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 0,
+    "truth": "green",
+    "choice": "red",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 0,
+    "truth": "yellow",
+    "choice": "blue",
+    "first": 338,
+    "tokens": [
+      338,
+      502,
+      359,
+      1062,
+      2477,
+      10971,
+      30,
+      2
+    ],
+    "text": " that they are both music workshops.",
+    "colors": [],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 1,
+    "truth": "red",
+    "choice": "green",
+    "first": 2654,
+    "tokens": [
+      2654,
+      30,
+      2
+    ],
+    "text": " green.",
+    "colors": [
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 1,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 4461,
+    "tokens": [
+      4461,
+      30,
+      2
+    ],
+    "text": " blue.",
+    "colors": [
+      "blue"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 1,
+    "truth": "green",
+    "choice": "green",
+    "first": 2654,
+    "tokens": [
+      2654,
+      30,
+      2
+    ],
+    "text": " green.",
+    "colors": [
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 1,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 5724,
+    "tokens": [
+      5724,
+      30,
+      2
+    ],
+    "text": " yellow.",
+    "colors": [
+      "yellow"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 2,
+    "truth": "red",
+    "choice": "red",
+    "first": 2382,
+    "tokens": [
+      2382,
+      284,
+      4461,
+      30,
+      2
+    ],
+    "text": " red and blue.",
+    "colors": [
+      "red",
+      "blue"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 2,
+    "truth": "blue",
+    "choice": "blue",
+    "first": 4461,
+    "tokens": [
+      4461,
+      284,
+      2654,
+      30,
+      2
+    ],
+    "text": " blue and green.",
+    "colors": [
+      "blue",
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 2,
+    "truth": "green",
+    "choice": "green",
+    "first": 2654,
+    "tokens": [
+      2654,
+      30,
+      2
+    ],
+    "text": " green.",
+    "colors": [
+      "green"
+    ],
+    "ended": true
+  },
+  {
+    "length": 4096,
+    "position": 2,
+    "truth": "yellow",
+    "choice": "yellow",
+    "first": 5724,
+    "tokens": [
+      5724,
+      284,
+      2382,
+      30,
+      2
+    ],
+    "text": " yellow and red.",
+    "colors": [
+      "yellow",
+      "red"
+    ],
+    "ended": true
+  }
+]
