@@ -1,0 +1,96 @@
+version: 3
+pages: 32
+title: 'SimPO: Simple Preference Optimization with a Reference-Free Reward'
+authors: Meng 等
+year: 2024
+chapters:
+- '8.4'
+sha256: d14add6e630c8f7c1e3969e1cc5d8f463642d5d972fe96e5dd977fc06ca0e7c6
+order: 865
+name: SimPO
+track: 对齐与推理
+level: 拓展
+question: 不用参照模型，怎样让偏好训练同时考虑回答长度和胜负差距？
+intro: 从两份长短不一的回答算起，比较对数概率的总和与均值，再看加入目标间隔后，哪一对还值得继续学习。
+quiz: 胜方分数刚好高出目标间隔时，梯度消失了吗？
+answer: 没有。令损失对分差求导得 $-\sigma(\gamma-d)$，此时等于负二分之一。目标间隔是平滑损失的中心，超过它之后仍有训练信号。
+notes:
+- id: 1
+  page: 3
+  box:
+  - 17.45
+  - 37.76
+  - 65.34
+  - 13.96
+  ref: §2.2 · 动机
+  kind: 问题
+  heading: 对参照的改善能代表模型最常说什么吗
+  text: 一个本来极罕见的句子概率提高十倍，仍可能远低于一个只改善一成的常用句子。相对提升与当前生成偏好可以给出相反排序。
+- id: 2
+  page: 3
+  box:
+  - 17.44
+  - 66.34
+  - 65.27
+  - 18.06
+  ref: 式 4
+  kind: 公式
+  heading: 算出每个有效位置的平均分
+  text: 只把回答位置的对数概率相加并除以回答长度，再乘正的尺度。若把共同的长提示也计进分母，两份回答被稀释的比例不同。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 26.53
+  - 65.11
+  - 6.73
+  ref: 式 6
+  kind: 公式
+  heading: 间隔从哪一边扣
+  text: 先算胜方减败方，再减目标间隔。写成负对数逻辑函数后，等价于对间隔减分差取平滑正部。符号写反会让大间隔更容易满足。
+- id: 4
+  page: 4
+  box:
+  - 17.5
+  - 41.35
+  - 65.01
+  - 8.45
+  ref: 遗忘讨论
+  kind: 边界
+  heading: 没有显式约束不保证离起点很近
+  text: 作者在小学习率、较多样偏好题与特定基座组合下观察到较小偏移。换成窄领域数据长期训练，还应单测旧任务表现与分布变化。
+- id: 5
+  page: 7
+  box:
+  - 18.2
+  - 18.02
+  - 63.61
+  - 8.36
+  ref: 表 5
+  kind: 实验
+  heading: 去掉长度归一的代价因起点而异
+  text: 看 AlpacaEval 2 的长度控制胜率，Mistral 基座设置从 21.5% 到 11.9%，指令版从 32.1% 到 19.1%。相差 9.6 与 13.0 个百分点，别和右边未经调整的胜率混读。
+- id: 6
+  page: 8
+  box:
+  - 17.5
+  - 54.26
+  - 65.01
+  - 11.23
+  ref: 图 3a 解读
+  kind: 边界
+  heading: 选对现成候选与自己写好答案有距离
+  text: 增大目标间隔后，留出偏好对的排序准确率上升，生成评审胜率却先升后降。只按前一项选择间隔，可能错过后一项的最佳点。
+related: '2305.18290'
+bridge: DPO 用相对冻结参照策略的对数概率增量。SimPO 直接用策略自己的平均对数概率，并要求好坏回答的差距超过一个可调目标，省去参照推理。
+primer: 每写一个词元就乘一次条件概率，取对数后变成连加。若每个位置同样容易预测，长回答仍会积累更多负数。
+derive: 设人选的长回答四个词元对数概率和为 $-4$，落选短回答两个词元和为 $-3$。取 $\beta=2$，均分差经缩放为 $d=2(-4/4+3/2)=1$。目标间隔 $\gamma=0.8$ 时，损失 $\log(1+\exp(\gamma-d))\approx0.598$。若直接用总和，缩放后反而为 $-2$。长度只数实际作答位置。
+diagram: 求和~两句各得负三和负四|除长度~分别除以二和四|乘尺度~两分相差一|减间隔~剩下零点二
+implementation: "from math import exp, log1p\ndef loss(d, margin):\n    x = margin - d\n    return max(x, 0) + log1p(exp(-abs(x)))\nfor gap in (2*(-4+3), 2*(-4/4+3/2)):\n    print(gap, [round(loss(gap,m),3) for m in (0,.8)])\nassert round(loss(1,.8),3) == .598\n"
+experiment: 固定两份回答，分别用总和与均值，比较间隔为零和非零的四个结果。用稳定写法避免指数上溢。
+sources_extra:
+- title: DPO 的参照策略推导
+  url: https://arxiv.org/abs/2305.18290
+- title: InstructGPT 的显式奖励模型
+  url: https://arxiv.org/abs/2203.02155
+focus: 算出每个有效位置的平均分

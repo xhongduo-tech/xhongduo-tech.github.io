@@ -1,0 +1,97 @@
+version: 2
+pages: 14
+title: Are Emergent Abilities of Large Language Models a Mirage?
+authors: Schaeffer 等
+year: 2023
+chapters:
+- '6.1'
+- '14.8'
+sha256: e3ecd65d314d8383d6e696abc9fa7a3fd58f79bf4e54e5f5bb0e46dd15faefc5
+order: 841
+name: 涌现与评分
+track: 评测与安全
+level: 拓展
+question: 如果冻结模型、保留输出，只换评分函数，跃升还在吗？
+intro: 给同一张答卷两种分数。先隔离评分的影响，再单独改变题量，检验全错到底提供了多少证据。
+quiz: 把 1234 写成 123，和写成 9999，在两套尺子下有何不同？
+answer: 完全匹配都得零，字符编辑距离分别是 1 和 4。若账户编号错一位就会导致操作失败，前一种尺子仍适合验收。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 33.89
+  - 53.29
+  - 27.75
+  ref: 摘要
+  kind: 问题
+  heading: 替代解释要给出可检验预测
+  text: 如果评分本身制造突变，锁住输出再计算另一种分数，就应该能改变曲线形状。这样避免重新训练引入混杂因素。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 40.72
+  - 65.01
+  - 2.96
+  ref: 图 1
+  kind: 图解
+  heading: 顺着生成与测量两条路径读
+  text: 先标出模型实际产生的预测，再找研究者怎样将它压成一个数字。一个数字的突变不能直接定位到内部某层。
+- id: 3
+  page: 3
+  box:
+  - 17.5
+  - 36.97
+  - 65.01
+  - 20.85
+  ref: 图 2
+  kind: 方法
+  heading: 读清模型推演的条件
+  text: 假设单步损失随规模平稳改善。把多个位置都正确作为得分条件，便能让曲线前段贴近零。这个构造展示了一种可能机制。
+- id: 4
+  page: 5
+  box:
+  - 17.5
+  - 36.19
+  - 65.01
+  - 8.46
+  ref: 图 3
+  kind: 实验
+  heading: 先读同一列，再跨任务比较
+  text: 两位数乘法和四位数加法都能按完全正确或词元编辑距离打分。距离越小越好，读趋势时注意纵轴方向。
+- id: 5
+  page: 5
+  box:
+  - 17.5
+  - 60.15
+  - 65.01
+  - 8.46
+  ref: 图 4
+  kind: 公式
+  heading: 题量也是实验变量
+  text: 增加新生成的测试题可以识别很低的成功率。若每种规模用的题量不同，应连同置信区间和生成分布一起报告。
+- id: 6
+  page: 7
+  box:
+  - 17.5
+  - 49.42
+  - 65.01
+  - 5.7
+  ref: 图 6
+  kind: 边界
+  heading: 多选题还可以评估概率
+  text: Brier 损失把各选项概率与独热答案的差平方后求和。正确项从 0.49 升到 0.51 时，二选一首选项可以翻转，概率损失只小幅变化。
+related: '2206.07682'
+bridge: 与 Wei 等合读。测量足以解释某些跳变，并不保证所有任务的学习过程都平滑。若应用要求完整执行成功，整题正确率仍有实际意义。
+primer: 编辑距离是把一个序列变成另一个所需的最少插入、删除与替换次数。完全匹配只问这个数是否为零。
+derive: N 道独立同分布的题，单题成功率 p，零次成功的概率是 $(1-p)^N$。若 p 为 1%，50 题全错的概率约 60.5%，500 题时约 0.66%。准确率最小非零刻度也从 2% 变为 0.2%。重复同一批题无法得到这种改善。
+diagram: 冻结~固定每题预测|重算~全对与编辑距离|增样~提高低分辨识能力|对照~概率分布与首选项
+implementation: "def dist(a,b):\n    row=list(range(len(b)+1))\n    for i,x in enumerate(a,1):\n        r=[i]\n        for j,y in enumerate(b,1):\n            r.append(min(row[j]+1,r[-1]+1,row[j-1]+(x!=y)))\n        row=r\n    return row[-1]\nscores=[dist(p,'1234') for p in ['1000','1230','1234']]\nassert scores==[3,1,0]\nprint(scores)\n"
+experiment: 用动态规划重评上篇三份预测。每格从删除、插入和匹配或替换中取最低成本。例子按字符计，论文实验还需对齐词元化。
+sources_extra:
+- title: 涌现的操作性定义
+  url: https://arxiv.org/abs/2206.07682
+- title: BIG-Bench 评测协议
+  url: https://arxiv.org/abs/2206.04615
+focus: 题量也是实验变量

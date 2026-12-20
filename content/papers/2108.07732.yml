@@ -1,0 +1,97 @@
+version: 1
+pages: 34
+title: Program Synthesis with Large Language Models
+authors: Austin 等
+year: 2021
+chapters:
+- '10.9'
+- '12.2'
+sha256: 820a8de4a9fe8aef947a40d5da13db0d660baf3658b4a9cebf6d30ac5ba351ab
+order: 892
+name: MBPP 与程序合成
+track: 评测与安全
+level: 拓展
+question: 十份程序里有一份通过，和十道题中做对一道，能算同一个指标吗？
+intro: 把每道题的生成结果排成一行，先数通过测试的格子，再数至少有一个成功的行。
+quiz: 如果每题只生成一份，两个指标还会不同吗？
+answer: 这时计数只有零或一，每题权重相同且无缺失时两个指标相等。增加候选数以后要同时报告采样预算。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 15.63
+  - 37.33
+  - 68.97
+  - 26.35
+  ref: 摘要
+  kind: 问题
+  heading: 两个基准要求什么
+  text: 一般编程任务从文字生成函数，数学文字题还要找出运算关系。应先确定是题意理解失败还是程序实现失败。
+- id: 2
+  page: 2
+  box:
+  - 11.61
+  - 50.45
+  - 76.77
+  - 4.32
+  ref: 图 1
+  kind: 图解
+  heading: 从示例恢复函数契约
+  text: 找出输入类型、输出形式和边界条件。若两个实现都通过图示样本，试着补一个能区分它们的合法输入。
+- id: 3
+  page: 6
+  box:
+  - 11.61
+  - 52.55
+  - 76.83
+  - 7.1
+  ref: 图 3
+  kind: 公式
+  heading: 两幅图的分母不同
+  text: 左图只要一份成功就把该题计为通过，右图计算所有候选的通过比例。增加生成次数会直接改变前者的机会。
+- id: 4
+  page: 7
+  box:
+  - 11.56
+  - 85.75
+  - 76.86
+  - 4.32
+  ref: 表 1
+  kind: 实验
+  heading: 零示例仍提供什么信息
+  text: 零示例行仍给函数名。作者还注明 59.0 与 59.6 的差别涉及运行间波动，小幅改进应重复采样。
+- id: 5
+  page: 8
+  box:
+  - 11.61
+  - 27.85
+  - 45.46
+  - 7.08
+  ref: 图 5
+  kind: 方法
+  heading: 把失败按阶段归类
+  text: 先标语法和类型，再看运行异常与产生错误结果。图中分母是全部测试任务的采样程序，不能当成只在失败集合里统计。
+- id: 6
+  page: 8
+  box:
+  - 58.21
+  - 25.1
+  - 30.46
+  - 9.83
+  ref: 图 6
+  kind: 边界
+  heading: 换一批示例就可能改变排名
+  text: 把示例选择也当作随机因素。两种方法若各自挑对自己最有利的一组提示，就难以分离选题和训练效果。
+related: '2107.03374'
+bridge: 接读 Codex 与 HumanEval 的无放回估计，再到 EvalPlus 加强测试。覆盖更多题和更容易选中正确程序是两种进步。
+primer: MBPP 用简短的自然语言任务考查 Python 程序合成。通过测试只能保证程序在这些输入上符合预期。
+derive: 设每题生成 K 份，第 i 题有 $c_i$ 份通过。程序通过比例是 $\sum_i c_i/(nK)$。题目覆盖率先把每个非零计数改成 1，再除以 n。三题各十份、通过数为 1、0、8，则分别为 30% 与约 66.7%。
+diagram: 需求~文字说明与函数约定|生成~每题多份候选|测试~逐份运行用例|汇总~按程序或按题
+implementation: "def metrics(counts):\n    return sum(counts)/(10*len(counts)),sum(c>0 for c in counts)/len(counts)\na,b=metrics([9,0,0]),metrics([3,3,3])\nassert a[0]==b[0] and a[1]<b[1]\nprint(a,b)\n"
+experiment: 让两组模型各有九份通过，比较成功集中在一道题与分布在三道题的区别。
+sources_extra:
+- title: HumanEval 的 pass@k
+  url: https://arxiv.org/abs/2107.03374
+- title: EvalPlus 的测试增强
+  url: https://arxiv.org/abs/2305.01210
+focus: 两幅图的分母不同

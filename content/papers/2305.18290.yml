@@ -1539,3 +1539,4 @@ implementation: |
   other = pair(0.16, 0.08)
   assert all(a < b for a, b in zip(other, ref))
   assert isclose(loss(margin(other)), loss(z))
+experiment: 标出哪些词元参与序列打分。试着同时降低两个回答的概率并维持相对比例，检查偏好损失能否发现这种变化。

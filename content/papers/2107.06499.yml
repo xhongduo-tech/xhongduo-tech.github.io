@@ -1,0 +1,97 @@
+version: 2
+pages: 22
+title: Deduplicating Training Data Makes Language Models Better
+authors: Lee 等
+year: 2021
+chapters:
+- '4.1'
+- '6.3'
+sha256: dcfa46d7aced43a97b9cf2ebd705919b65d4dd8a44d0914b1e646fe2d59ea8d3
+order: 816
+name: 训练语料去重
+track: 预训练
+level: 拓展
+question: 同一段话出现多少次会改变模型的考试成绩？
+intro: 把网页的相同页脚与整篇转载分开查。两者在文档和词元这两个分母下的影响不同。
+quiz: 去重后验证困惑度升高，能判定模型变差了吗？
+answer: 先把与训练集重合的验证样本单列。若损失集中在这些样本上，可能主要反映记忆优势被移除。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.61
+  - 28.06
+  - 31.53
+  - 28.46
+  ref: 摘要
+  kind: 问题
+  heading: 先区分两种重复
+  text: 一篇网页被转载会产生相似文档，不同网页共用一段版权说明则会产生重复子串。删掉完全相同的文件仍会留下后者。
+- id: 2
+  page: 4
+  box:
+  - 51.23
+  - 21.92
+  - 37.32
+  - 34.17
+  ref: §4.2
+  kind: 公式
+  heading: 用抽签估计重合率
+  text: 把同一个随机次序用于两份文档。若各自另抽一个次序，最小元素是否相同就不再估计想要的集合相似度。
+- id: 3
+  page: 4
+  box:
+  - 51.28
+  - 69.37
+  - 37.27
+  - 13.05
+  ref: 候选复查
+  kind: 方法
+  heading: 粗筛和删除分开做
+  text: 先留下疑似重复对，再回到原始片段核对。一个缺少的否定词就可能使高重合文本含义相反，自动合并要检查边缘案例。
+- id: 4
+  page: 5
+  box:
+  - 51.23
+  - 40.95
+  - 37.08
+  - 2.9
+  ref: 表 2
+  kind: 图解
+  heading: 数文档还是数词元
+  text: 表 2 数被标记的样本，表 3 数受影响的词元。两份短公告与两部重复长书各贡献两个样本，训练预算中的权重却差很多。
+- id: 5
+  page: 7
+  box:
+  - 11.7
+  - 15.72
+  - 37.31
+  - 7.16
+  ref: 表 4
+  kind: 实验
+  heading: 无提示生成怎样测复制
+  text: 在十万条无提示生成中，原模型超过 1% 的词元属于照录的 50 词元片段，去重模型约 0.1%。这是按词元统计的特定长度检测，不能当作隐私保证。
+- id: 6
+  page: 7
+  box:
+  - 51.22
+  - 40.1
+  - 37.31
+  - 10.0
+  ref: 表 5
+  kind: 边界
+  heading: 把验证集拆成两组
+  text: 在同一组内横向比较模型，才能知道对未见文本有何变化。RealNews 各条件只取前 25,000 个符合要求的例子，抽样口径也要记录。
+related: '2610.05591'
+bridge: 对照重复语料的控制实验，分开看固定步数重复训练、跨集合污染和生成时背诵。删除相似文本还可能删掉有价值的多次独立记录。
+primer: 一个 n 元组是连续 n 个词元。相邻窗口重叠，因此少量字词被替换后，仍可能留下很多相同的窗口。
+derive: 集合 A 和 B 各有 8 和 7 个不同片段，重合 5 个。并集大小 $8+7-5=10$，Jaccard 相似度为 $5/10=0.5$。给并集一次均匀随机排序，两个集合的最小元素相同恰在最先出现的元素属于交集时发生，概率也是 0.5。
+diagram: 切片~提取连续片段|初筛~用短摘要寻找候选|复查~比较原始集合|评测~按是否重复分层
+implementation: "from itertools import permutations\na,b = {1,2,3},{2,3,4}\nhits = []\nfor p in permutations(a|b):\n    hits.append(min(a,key=p.index)==min(b,key=p.index))\nassert sum(hits)/len(hits)==len(a&b)/len(a|b)\nprint(sum(hits),len(hits))\n"
+experiment: 枚举四个元素的全部排列，核对最小元素相同的频率。实际近似算法只采样有限次数，阈值附近的候选需做精确复查。
+sources_extra:
+- title: 重复训练与数据量约束
+  url: https://arxiv.org/abs/2610.05591
+- title: 训练数据受限时的规模实验
+  url: https://arxiv.org/abs/2305.16264
+focus: 用抽签估计重合率

@@ -1,0 +1,85 @@
+version: 2
+pages: 43
+title: 'AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation'
+authors: Wu 等
+year: 2023
+chapters:
+- '10.8'
+sha256: fcf8b1acae6b1bd6f14c92463caa9726828bf998234ba9f10c2411087897c96b
+order: 891
+name: AutoGen
+track: 检索与应用
+level: 拓展
+question: 几位助手互相发消息，怎样避免永远讨论下去？
+intro: 用一次检索问答走通角色之间的交接。区分发消息、执行操作和决定停止，再看多加一名助手需要付出多少成本。
+quiz: 两个角色连续表示同意，可以直接宣布任务结束吗？
+answer: 需要核对实际验收条件。若两者共享同一条错误材料，同意没有新增证据。还应设置轮数和重复消息限制。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 17.5
+  - 56.58
+  - 65.01
+  - 7.33
+  ref: 图 1
+  kind: 图解
+  heading: 先分清角色和后端
+  text: 一个消息端点可能组合模型、人和程序。图上角色的数量不等于模型数量，也不能说明判断相互独立。
+- id: 2
+  page: 4
+  box:
+  - 17.5
+  - 50.53
+  - 65.01
+  - 7.33
+  ref: 图 2
+  kind: 公式
+  heading: 画出每次发送的历史
+  text: 一条新消息很短，接收者下次推理时却可能重读整段历史。做成本分析要记录实际传给后端的内容。
+- id: 3
+  page: 6
+  box:
+  - 17.5
+  - 33.22
+  - 65.01
+  - 3.19
+  ref: 图 3
+  kind: 概念
+  heading: 为什么六个应用要画不同的图
+  text: 有些工作由固定流程完成，有些需要收到反馈再决定下一步。先确定哪种状态需要人工介入，再选择通信关系。
+- id: 4
+  page: 7
+  box:
+  - 17.5
+  - 46.02
+  - 65.01
+  - 10.08
+  ref: 图 4
+  kind: 实验
+  heading: 不同应用的改动并不相同
+  text: 问答中增加交互式检索，环境任务中加入核对实际状态的角色。跨面板的收益不能全解释为多一个模型。
+- id: 5
+  page: 23
+  box:
+  - 21.48
+  - 29.19
+  - 57.04
+  - 1.82
+  ref: 图 8
+  kind: 边界
+  heading: 追加检索到底补了什么
+  text: 并排对照是否允许继续请求材料，定位第一轮缺失的信息。若证据库根本没有答案，反复请求仍需以明确失败收尾。
+related: '2210.03629'
+bridge: 与 ReAct 的单条行动链比较。把检索和审查拆给不同角色，可能改善分工，也可能只是增加重试。应给单助手相同调用预算。
+primer: 智能体在这里是有状态的消息处理者。回复规则可以调用模型、执行普通函数或等待人工判断。多个角色也可能使用同一个模型。
+derive: 假设每轮增加 m 个词元，第 t 次模型调用重新读入前 t 轮的全部文字。总输入为 $m(1+2+⋯+T)=mT(T+1)/2$。十轮每轮 100 个词元，最终记录长 1000 个词元，累计读取 5500 个。缓存会改变实际计算成本。
+diagram: 提问~约定验收条件|检索~取回证据|审阅~发现缺口再检索|终止~达到目标或耗尽预算
+implementation: "def run(limit):\n    seen=set()\n    for batch in [{'title'},{'year'}][:limit]:\n        seen.update(batch)\n        if {'title','year'}<=seen:\n            return 'verified'\n    return 'budget'\nassert run(1)=='budget' and run(2)=='verified'\nprint(run(2))\n"
+experiment: 用确定性的记录表模拟二次取证。试着把预算从两次降到一次，看停止原因怎样改变。
+sources_extra:
+- title: ReAct 的工具回路
+  url: https://arxiv.org/abs/2210.03629
+- title: GAIA 的跨工具问题
+  url: https://arxiv.org/abs/2311.12983
+focus: 画出每次发送的历史

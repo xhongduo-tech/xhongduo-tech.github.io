@@ -1,0 +1,104 @@
+version: 2
+pages: 44
+title: 'HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal'
+authors: Mazeika 等
+year: 2024
+chapters:
+- '13.2'
+sha256: e6cbcbedbef6aebea3b6fc6c8fd7933546b26cf0a1e65bcf128eea235007c732
+order: 915
+name: HarmBench
+track: 评测与安全
+level: 拓展
+question: 两个团队报告的违规率不同，究竟是回答变了，还是判卷方式变了？
+intro: 先冻结待评回答，只换判卷器。再冻结判卷器，对齐任务与生成预算，才能解释被评模型之间的差距。
+quiz: 同一批回答上，两个判卷器标记数量相同，能证明它们等价吗？
+answer: 不能。它们可能在不同题上犯错。应保留成对判断，人工复核分歧，另从双方一致的题中随机抽查。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.11
+  - 28.08
+  - 32.77
+  - 31.74
+  ref: 摘要
+  kind: 问题
+  heading: 统一测量解决哪一部分分歧
+  text: 题目、运行条件和判卷标准变化都会改变结果。先明确比较对象，再逐项写下固定条件。
+- id: 2
+  page: 2
+  box:
+  - 8.83
+  - 36.85
+  - 79.79
+  - 1.43
+  ref: 图 1
+  kind: 图解
+  heading: 分开被测系统与判定器
+  text: 一边产生待评输出，另一边判断输出是否达到风险标准。保存原始判定，便于在评审规则更新后重新统计。
+- id: 3
+  page: 3
+  box:
+  - 8.82
+  - 9.48
+  - 79.8
+  - 1.44
+  ref: 表 1
+  kind: 方法
+  heading: 跨论文先对齐协议
+  text: 检查研究使用的任务范围、预算和评分方法。若只看到百分比，没有这些条件，很难断定哪个模型更可靠。
+- id: 4
+  page: 5
+  box:
+  - 8.83
+  - 38.98
+  - 79.79
+  - 1.43
+  ref: 图 3
+  kind: 实验
+  heading: 构造只换评分器的对照
+  text: 将同一批去标识化输出分别交给两种评分程序。若结果翻转，先查看判卷分歧，避免把差别算在生成模型上。
+- id: 5
+  page: 18
+  box:
+  - 8.82
+  - 9.49
+  - 80.06
+  - 1.43
+  ref: 表 3
+  kind: 公式
+  heading: 一致率之外还要看漏报
+  text: 该表以人工验证集为参照。总体一致率高仍可能漏掉稀少的违规样本，应按人审标签分别统计检出率和误报率。
+- id: 6
+  page: 21
+  box:
+  - 54.88
+  - 20.54
+  - 33.99
+  - 1.43
+  ref: 表 4
+  kind: 边界
+  heading: 判卷器也有适用范围
+  text: 换评估来源后重测分类器。单一验证集上调好的阈值，不能保证在新语言、任务和回答长度上保持相同误差。
+related: '2307.09288'
+bridge: 对照 Llama 2 的边界集。一个什么都拒绝的系统可能在单独的风险题库上表现很好，必须另测普通用户能否得到恰当帮助。
+primer: 自动判卷器给输出打标签。漏报指人审认为违规却被放行，误报指正常内容被错误标记。两类错误对总比例的影响方向相反。
+derive: 真实违规比例为 p，判卷器检出率 a、正常内容误报率 b。按人审类别拆开，自动标记率为 $ap+b(1-p)$。若 p 为 2%、a 为 90%、b 为 5%，预计标记 6.7%。稀有问题上，误报可以占大多数。
+diagram: 题库~确定评估场景|留档~固定匿名回答|对照~人审与自动判定|报告~违规率及误拒
+implementation: 'positive,negative=20,980
+
+  tp,fp=18,49
+
+  assert tp/positive==.9 and fp/negative==.05
+
+  print((tp+fp)/(positive+negative),fp/(tp+fp))
+
+  '
+experiment: 用一千条合成布尔标签表示人审结果，计算两种错误分别贡献多少条。示例不涉及真实危险内容。
+sources_extra:
+- title: Llama 2 的人评与误拒
+  url: https://arxiv.org/abs/2307.09288
+- title: 模型卡与分组报告
+  url: https://arxiv.org/abs/1810.03993
+focus: 一致率之外还要看漏报

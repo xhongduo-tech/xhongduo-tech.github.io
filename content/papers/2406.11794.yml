@@ -1,0 +1,106 @@
+version: 4
+pages: 89
+title: 'DataComp-LM: In search of the next generation of training sets for language models'
+authors: Li 等
+year: 2024
+chapters:
+- '6.3'
+sha256: af8fc884ccd601f8c6fbbba8f8e381de652fce1233949c0c64f64b4ab4b0f5b2
+order: 844
+name: DataComp-LM
+track: 预训练
+level: 拓展
+question: 想证明某个过滤器更好，怎样让两次训练可比？
+intro: 先固定跑道，再让数据方案参赛。读表时把数据选择、训练规模和评价集合写在三列。
+quiz: 小模型上 A 胜 B，能直接省掉大规模复查吗？
+answer: 先检查多组方案跨规模的排序，再优先复跑靠得近或发生逆转的方案。排序总体相关仍允许某两个候选互换。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 56.32
+  - 53.55
+  - 13.68
+  ref: 摘要
+  kind: 问题
+  heading: 竞赛要比较哪一步
+  text: 目标是让人能提交和检验训练数据的构造方案。模型表现是评价这些方案的测量工具。
+- id: 2
+  page: 3
+  box:
+  - 17.44
+  - 22.3
+  - 65.06
+  - 7.1
+  ref: 图 2
+  kind: 图解
+  heading: 沿着箭头找自由变量
+  text: 选定规模后，标出参赛者能更改的数据处理步骤，以及后续沿用的训练和评测环节。复现时应保存筛选配置与随机种子。
+- id: 3
+  page: 4
+  box:
+  - 17.45
+  - 9.82
+  - 65.08
+  - 7.08
+  ref: 表 1
+  kind: 公式
+  heading: 别把保留率误作训练量
+  text: 读每个规模对应的模型与词元预算。过滤后文本不够时，同样的训练量可能包含更多重复。
+- id: 4
+  page: 5
+  box:
+  - 50.5
+  - 57.68
+  - 32.29
+  - 4.33
+  ref: 图 3
+  kind: 实验
+  heading: 小试验能否帮助筛选
+  text: 对同一组数据方案比较跨规模排名。相关性支持先用小模型缩小范围，误差条重叠的候选仍值得多跑。
+- id: 5
+  page: 8
+  box:
+  - 17.45
+  - 9.78
+  - 65.06
+  - 5.74
+  ref: 表 3
+  kind: 方法
+  heading: 提取器也能影响结果
+  text: 同一网页会被提取为不同文本。要测分类器效果，先冻结提取器，否则两种变化无法拆开。
+- id: 6
+  page: 8
+  box:
+  - 17.45
+  - 28.43
+  - 65.06
+  - 2.99
+  ref: 表 4
+  kind: 边界
+  heading: 简单分类器为何值得保留
+  text: 在 1B-1x 对照中，fastText 过滤表现最好。比较更大打分模型时，应同时报告每万页推断成本与正负样本来源。
+related: '2406.17557'
+bridge: FineWeb 也把数据处理拆开做实验。比较两篇时要区分同配方替换数据的证据，与整套训练方案跨论文比榜单的证据。
+primer: 固定训练预算要求各方案实际消耗相近的训练词元。只固定抓取量，过滤越严的方案可用文档就越少。
+derive: 初始 T 个词元，按词元计的保留率为 r，实际可用量就是 rT。预算为 B 时，均匀遍历的等效轮数为 $B/(rT)$。若初始 100 亿、预算 40 亿，保留率从一半降至一成，轮数由 0.8 增至 4。更干净和更重复会同时发生。
+diagram: 候选池~从相同网页出发|处理~替换一个过滤器|训练~锁定配方与预算|比较~核对跨规模排名
+implementation: 'from itertools import combinations
+
+  small,large=''ABC'',''BAC''
+
+  agree=sum(large.index(x)<large.index(y) for x,y in combinations(small,2))
+
+  assert agree==2 and small[0]!=large[0]
+
+  print(agree/3)
+
+  '
+experiment: 构造三个方案从小到大更换一次名次。按两两相对顺序算一致率，检查总趋势能否保证冠军不变。
+sources_extra:
+- title: FineWeb 的逐步消融
+  url: https://arxiv.org/abs/2406.17557
+- title: 有限数据下的重复
+  url: https://arxiv.org/abs/2305.16264
+focus: 别把保留率误作训练量

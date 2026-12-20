@@ -1,0 +1,97 @@
+version: 3
+pages: 18
+title: 'DistServe: Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving'
+authors: Zhong 等
+year: 2024
+chapters:
+- '9.1'
+- '9.6'
+sha256: 3ef8776301629419e97d7f6dc08b9a46f3577e05e96538a17dd4a526762f42f0
+order: 878
+name: DistServe 的服务容量
+track: 系统工程
+level: 拓展
+question: 两套服务每秒生成同样多的词，为什么能接待的用户数可能相差很大？
+intro: 用户既关心发出问题后多久见到第一个字，也关心之后能否流畅地读。把一批长问题插进生成过程，可能提高设备利用率，却让已经开始的回答停顿。
+quiz: 四张卡，三个压力档位分别为每秒 8、12、16 个请求，联合达标率为 98%、91%、84%。90% 目标下报告多少？
+answer: 最高合格档位为 12，折合每卡每秒 3 个请求。这是已测档位中的结果，若想更精确，应在 12 与 16 之间加密测量。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 51.74
+  - 52.35
+  - 39.86
+  - 10.62
+  ref: 图 1
+  kind: 图解
+  heading: 先选达标线再看横轴
+  text: 在同一目标处读出各条曲线能支撑的负载。脱离目标单独比较最右端的吞吐会改变问题。
+- id: 2
+  page: 2
+  box:
+  - 8.67
+  - 21.32
+  - 39.82
+  - 9.11
+  ref: 引言
+  kind: 公式
+  heading: 先按请求判断两项条件
+  text: 同一用户需要首字与后续阅读都流畅。只看两段的全局平均值无法判断多少请求同时达标。
+- id: 3
+  page: 5
+  box:
+  - 8.67
+  - 23.67
+  - 39.54
+  - 3.05
+  ref: 图 3
+  kind: 方法
+  heading: 两阶段分别调批次
+  text: 找出两条曲线在何处开始变平。用同一批大小承担两种负载，可能让其中一个阶段错过最佳区间。
+- id: 4
+  page: 8
+  box:
+  - 55.17
+  - 25.22
+  - 32.79
+  - 1.56
+  ref: 图 6
+  kind: 图解
+  heading: 追踪缓存的交接
+  text: 实例分开后，解码端需要前缀的键和值。压测报告要包含传输与目标端等待的时间。
+- id: 5
+  page: 9
+  box:
+  - 8.96
+  - 9.33
+  - 38.91
+  - 9.91
+  ref: 表 1
+  kind: 实验
+  heading: 目标随任务改变
+  text: 相同 OPT-66B，代码补全首词元目标 0.125 秒，摘要为 15 秒。输入长度和延迟要求同时改变，不能只按模型名称比较。
+- id: 6
+  page: 12
+  box:
+  - 8.6
+  - 42.57
+  - 39.88
+  - 18.17
+  ref: §6.4
+  kind: 边界
+  heading: 标出模拟实验
+  text: 作者还给基线搜索并行配置，并区分不同带宽假设。这组消融使用模拟，读者需要回看表 2 中模拟器与实机的差值。
+related: '2403.02310'
+bridge: Sarathi-Serve 在同一批次内协调两段工作。分离部署则要传输缓存，评估时须统一到达过程和硬件预算，并把网络排队计入时延。
+primer: 预填充一次处理提示，解码逐步生成。TTFT 记录首词元等待时间，TPOT 衡量之后平均每个输出词元的时间。SLO 是约定的服务目标。
+derive: 设每秒到达 r 个请求，使用 G 张卡，同时满足两项约束的比例为 $a(r)$。要求至少 90% 达标时，在实测档位中取 $\max_{r:a(r)\ge0.9}r/G$。若两项分别有 95% 达标，失败人群可能不重合，所以联合比例可能低至 90%。
+diagram: 测量~分别采集两段延迟|规划~分配各自的并行度|交接~把键值缓存送往解码端|压测~寻找达标的最大请求率
+implementation: "loads=[(8,.98),(12,.91),(16,.84)]\ndef capacity(goal):\n    return max((r/4 for r,a in loads if a>=goal),default=0)\nassert capacity(.90)==3 and capacity(.95)==2\nprint(capacity(.90),capacity(.95))\n"
+experiment: 计算不同达标目标下的每卡容量，检查收紧约束时容量是否增加。
+sources_extra:
+- title: 混合调度与分块
+  url: https://arxiv.org/abs/2403.02310
+- title: Mooncake 的缓存池
+  url: https://arxiv.org/abs/2407.00079
+focus: 先按请求判断两项条件

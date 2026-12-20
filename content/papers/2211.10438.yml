@@ -1,0 +1,86 @@
+version: 7
+pages: 13
+title: 'SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models'
+authors: Xiao 等
+year: 2022
+chapters:
+- '5.4'
+- '9.3'
+sha256: d17856490ff664a99f8d08fe76eabd83219ed048cd1bc18ce3d0571e71056ff8
+order: 833
+name: SmoothQuant
+track: 系统工程
+level: 拓展
+question: 能把激活里的大数挪到权重那边，又不改原来的答案吗？
+intro: 先在纸上做一次等价变形，再分别舍入。只有第二步才会产生误差。
+quiz: 能把缩放随意跨过一个非线性函数折叠吗？
+answer: 一般不行。要核对该函数是否满足相应缩放关系，还要检查同一上游张量是否被别的分支共用。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.09
+  - 28.32
+  - 32.39
+  - 37.8
+  ref: 摘要
+  kind: 问题
+  heading: 哪些值最难塞进八位
+  text: 若激活的某个通道经常很大，共享量化尺度会让其他通道只能使用很少的格点。问题出在通道间范围差距。
+- id: 2
+  page: 2
+  box:
+  - 8.91
+  - 31.17
+  - 38.74
+  - 10.64
+  ref: 图 2
+  kind: 图解
+  heading: 先看大数落在哪里
+  text: 沿输入通道对齐两张图。输入的尖峰被压低，相应的权重行放大。每个乘积在舍入前仍保持不变。
+- id: 3
+  page: 3
+  box:
+  - 50.03
+  - 8.42
+  - 38.86
+  - 7.6
+  ref: 表 1
+  kind: 边界
+  heading: 准确和易部署是两项要求
+  text: 输入通道是矩阵乘法求和的那一维。各通道若有不同尺度，通常无法在总和算完后只乘一个数恢复，这会影响整数矩阵内核的使用。
+- id: 4
+  page: 4
+  box:
+  - 57.54
+  - 59.88
+  - 31.19
+  - 1.98
+  ref: 式 4
+  kind: 公式
+  heading: 指数怎样分摊难度
+  text: 记两侧峰值为 A 和 B，取 $s=A^\alpha/B^{1-\alpha}$。变换后分别为 $(AB)^{1-\alpha}$ 与 $(AB)^\alpha$。一半时恰好平衡。
+- id: 5
+  page: 5
+  box:
+  - 50.03
+  - 41.73
+  - 38.86
+  - 18.19
+  ref: 校准设置
+  kind: 实验
+  heading: 换模型还用同一个指数吗
+  text: 作者给 OPT 与 BLOOM 使用 0.5，GLM-130B 用 0.75。更大的指数代表把更大一部分范围负担交给权重。选择时要用独立校准数据。
+related: '2210.17323'
+bridge: GPTQ 重点处理权重误差，SmoothQuant 同时面对权重与激活的整数运算。比较时检查实际执行的乘法精度以及是否调用对应硬件内核。
+primer: 线性层的每个输入通道乘权重中对应的一行。量化把连续范围压到有限格点，一个离群值可能拉大整组的格距。
+derive: 对正对角矩阵 S，$(XS^{-1})(SW)=XW$。一个通道的输入峰值为 100，权重峰值为 4，取 $s=\sqrt{100/4}=5$，变换后两个峰值都是 20。若任一峰值为零，代码要显式保护，不能盲除。
+diagram: 校准~找出通道峰值|分摊~计算正缩放系数|折叠~输入除而权重乘|量化~分别映到整数网格
+implementation: "def quant(v):\n    step = max(map(abs,v))/127 or 1\n    return [round(x/step)*step for x in v]\ndef dot(a,b):\n    return sum(x*y for x,y in zip(a,b))\nx,w = [100,1],[4,1]\na,b = [20,1],[20,1]\nassert dot(x,w)==dot(a,b)\nfor p,q in [(x,w),(a,b)]:\n    print(dot(quant(p),quant(q))-dot(p,q))\n"
+experiment: 固定两维点积，先核对浮点相等，再用各自张量的最大绝对值模拟对称 INT8。这个例子展示误差迁移，不保证每个样本必然受益。
+sources_extra:
+- title: GPTQ · 只量化权重时的补偿
+  url: https://arxiv.org/abs/2210.17323
+- title: FP8 · 格式与范围
+  url: https://arxiv.org/abs/2209.05433
+focus: 指数怎样分摊难度

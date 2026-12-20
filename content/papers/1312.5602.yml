@@ -1,0 +1,96 @@
+version: 1
+pages: 9
+title: Playing Atari with Deep Reinforcement Learning
+authors: Mnih 等
+year: 2013
+chapters:
+- '3.12'
+sha256: 8db04120cace173151c77e0faa6f3eaa4207009da66b9417597dc70bfee56d9c
+order: 815
+name: DQN 初版
+track: 对齐与推理
+level: 拓展
+question: 一次行动暂时没有奖励，怎样知道它是否有用？
+intro: 把游戏的一步存成一张记录卡，写下画面、动作、得分变化和下一幅画面。稍后抽出这张卡，利用对未来的估计更新当时的选择。
+quiz: 同样的即时得分，如果游戏已经终止，还保留下一帧的估值吗？
+answer: 真正的终止只用即时奖励。若只是采集器到达时间上限，要按任务定义确认是否仍需自举。把自动重置后的新局画面接上会串错样本。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 38.16
+  - 53.29
+  - 11.24
+  ref: 摘要
+  kind: 问题
+  heading: 画面如何对应一组动作
+  text: 模型读屏幕信息，输出每个可选动作的长期收益估计。某个动作的数值大，表示估计收益高。这组数无需相加为一。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 19.65
+  - 65.01
+  - 2.96
+  ref: 图 1
+  kind: 图解
+  heading: 一帧能看出运动方向吗
+  text: 同一位置的物体可能向左也可能向右。连续几帧让网络有机会推断速度，单帧看似相同的状态可以要求完全不同的动作。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 76.44
+  - 65.01
+  - 12.65
+  ref: 经验回放
+  kind: 方法
+  heading: 旧回合也能产生训练信号
+  text: 将经历存起来，稍后混合抽样。这样能复用稀少的奖励事件，也降低连续帧过于相似的影响。随机抽样并不能使整个池子的来源独立。
+- id: 4
+  page: 5
+  box:
+  - 19.13
+  - 28.25
+  - 57.36
+  - 6.87
+  ref: 算法 1
+  kind: 公式
+  heading: 终止指示量决定第二项
+  text: 更新只拟合当时执行动作的输出。按这份 2013 年原稿的伪代码读，计算目标时用当前参数。后来的独立目标网络不能倒填为这版算法的既有步骤。
+- id: 5
+  page: 7
+  box:
+  - 17.5
+  - 21.83
+  - 65.01
+  - 7.09
+  ref: 图 2
+  kind: 实验
+  heading: 两种曲线会出现分歧
+  text: 左边把策略实际放回游戏看得分，右边是在留出的状态上看最大预测值。后者上升也可能是过度估计。评价策略改进优先看真实回报。
+- id: 6
+  page: 8
+  box:
+  - 17.5
+  - 24.68
+  - 65.01
+  - 5.71
+  ref: 表 1
+  kind: 边界
+  heading: 平均局和最佳局不能混排
+  text: 上表给固定步数下的平均回报，下表包含单局最好成绩。比较方法先对齐探索概率和评测预算。单局极值尤其容易受尝试次数影响。
+related: '1707.06347'
+bridge: 与 PPO 对读，DQN 在旧经历上学习动作价值，PPO 则显式跟踪生成样本的旧策略概率。Double DQN 进一步分开选动作和给动作估值，检验最大化造成的偏高。
+primer: 动作价值 Q 估计在某状态采取一个动作后能得到的折扣回报。折扣率控制远期收益的权重，终止状态没有下一段回报。
+derive: 非终止时 $y=r+\gamma\max_{a'}Q(s',a')$，终止时 $y=r$。若奖励 1、折扣 0.9、下一步最大估值 4，目标为 4.6。当前估值 3 时，把目标视作常数，平方损失对当前估值的导数为 $2(3-4.6)=-3.2$，下降一步会提高估值。
+diagram: 行动~偶尔探索别的动作|记录~写入回放池|抽取~随机取一批旧经历|修正~拟合一步目标
+implementation: "online = [4,3]\nother = [2,5]\na = max(range(len(online)),key=online.__getitem__)\ndef target(terminal, values):\n    return 1 if terminal else 1+.9*values[a]\nassert target(True,other) == 1\nassert target(False,other) < target(False,online)\nprint(target(False,online),target(False,other))\n"
+experiment: 把动作选择和估值交给两组不同的数，再检查终止分支。这是一步目标示例，不包含游戏模拟器和训练循环。
+sources_extra:
+- title: Double DQN · 检查取最大值带来的偏差
+  url: https://arxiv.org/abs/1509.06461
+- title: PPO · 不同的数据复用方式
+  url: https://arxiv.org/abs/1707.06347
+focus: 终止指示量决定第二项

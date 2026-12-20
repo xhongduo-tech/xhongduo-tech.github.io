@@ -1,0 +1,107 @@
+version: 2
+pages: 14
+title: Deep Learning with Differential Privacy
+authors: Abadi 等
+year: 2016
+chapters:
+- '13.5'
+sha256: c88a9b68a2cdf2eff61e1e9e1f8c493c72a13a673293a3b3bbce9ffe326b48f0
+order: 919
+name: 差分隐私训练
+track: 评测与安全
+level: 拓展
+question: 如果少一条训练记录，怎样限制这条记录对最终模型的影响？
+intro: 先想象一次投票。有人投一票，也有人一次投一百票。若不限制个人票数，就很难决定要加多少随机扰动才能掩盖一个人的加入。
+quiz: 同一人有一百条记录，能直接宣称已限制每个人的贡献吗？
+answer: 不能。一个人退出会一起移除多条记录。需明确隐私单位，考虑按用户汇总后裁剪和抽样，并重新核算。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 8.64
+  - 28.09
+  - 39.38
+  - 15.96
+  ref: 摘要
+  kind: 问题
+  heading: 模型发布后还剩什么风险
+  text: 不提供训练文件，仍可能从学习结果推断样本信息。论文把保护目标放在随机训练过程的输出上。
+- id: 2
+  page: 3
+  box:
+  - 11.65
+  - 51.45
+  - 36.37
+  - 8.47
+  ref: 算法 1
+  kind: 方法
+  heading: 先找到循环中的每个样本
+  text: 如果框架默认只保存批平均梯度，已经难以从中恢复每条记录的长度。先检查梯度张量有无样本轴。
+- id: 3
+  page: 3
+  box:
+  - 11.65
+  - 59.51
+  - 22.51
+  - 3.09
+  ref: 算法 1
+  kind: 公式
+  heading: 噪声加在括号内
+  text: 除数作用于整个带噪总和。把相同尺度的噪声直接加到平均值会放大扰动。
+- id: 4
+  page: 3
+  box:
+  - 8.64
+  - 70.14
+  - 39.38
+  - 14.78
+  ref: §3.1
+  kind: 公式
+  heading: 限制长度但保留方向
+  text: 取 C 为 1，向量 (3,4) 长度为 5，变为 (0.6,0.8)。短向量保持原样。
+- id: 5
+  page: 6
+  box:
+  - 51.62
+  - 30.98
+  - 39.37
+  - 4.07
+  ref: 图 2
+  kind: 图解
+  heading: 同一次训练的两本账
+  text: 固定采样率、噪声和容许失败参数，比较两种推导给出的隐私上界。更紧的界不会让已经训练好的模型改变预测。
+- id: 6
+  page: 7
+  box:
+  - 8.64
+  - 24.98
+  - 82.35
+  - 5.39
+  ref: 图 3
+  kind: 实验
+  heading: 注意两处噪声一起变了
+  text: 神经网络与主成分投影的噪声成对改变。要单独归因给训练噪声，需要再固定投影环节。
+- id: 7
+  page: 8
+  box:
+  - 11.65
+  - 42.04
+  - 76.32
+  - 1.43
+  ref: 图 5
+  kind: 边界
+  heading: 阈值调大不保证更好
+  text: 固定噪声倍率，放宽裁剪既减少方向失真，也增大实际噪声。对照曲线时要同时看训练进度。
+related: '1412.6980'
+bridge: 可以把加噪后的梯度交给 Adam。训练全程还需匹配采样方案的隐私核算器。重新访问私有数据调参也要考虑，优化器本身没有给出预算。
+primer: 梯度是一次参数调整的依据。差分隐私约束相邻数据集上输出分布的差异，保证取决于相邻的定义。逐条记录的保证未必等同于逐用户保证。
+derive: 取阈值 C，令 $\bar g=g/\max(1,\|g\|_2/C)$。对增删一条记录的邻接关系，固定其余贡献时，和的变化至多为 C；若替换一条，三角不等式给出上界 2C。对和加入各坐标标准差为 $\sigma C$ 的高斯噪声，再除以固定 L，标准差也除以 L。这只描述一步的尺度。
+diagram: 抽样~随机选记录|裁剪~分别限制梯度长度|加噪~扰动总和后再归一化|核算~累计多次更新的隐私代价
+implementation: "from math import hypot\ndef clip(v):\n    return tuple(x/max(1,hypot(*v)) for x in v)\ndef add(a,b):\n    return tuple(x+y for x,y in zip(a,b))\na,b=(3,4),(-.6,-.8)\nfirst=add(clip(a),clip(b))\nlast=clip(add(a,b))\nassert first==(0,0) and hypot(*last)>.99\nprint(first,last)\n"
+experiment: 用两条二维梯度检验逐条裁剪与合并后裁剪的差别。演示只计算几何量，实际训练应使用经过验证的隐私训练库。
+sources_extra:
+- title: Adam 的一阶与二阶矩
+  url: https://arxiv.org/abs/1412.6980
+- title: Opacus 训练库
+  url: https://opacus.ai/
+focus: 限制长度但保留方向

@@ -243,14 +243,25 @@ class Site:
         )
         self.guides = load_guides(self.chapters)
         self.guides_by_id = {g["slug"]: g for g in self.guides}
+        self.guides_by_id.update((g["source_id"], g) for g in self.guides if g["acl"])
         self.paths = yaml.safe_load((ROOT / "content/reading-paths.yml").read_text(encoding="utf-8"))
-        for path in self.paths:
+        self.routes_by_paper = {}
+        for number, path in enumerate(self.paths, 1):
+            path['anchor'] = f"route-{number}"
             path['sequence'] = [(self.guides_by_id[key], why) for key, why in path['steps'].items()]
+            for i, (paper, why) in enumerate(path['sequence']):
+                self.routes_by_paper.setdefault(paper['slug'], []).append({
+                    'route': path, 'position': i + 1, 'why': why,
+                    'next': path['sequence'][i + 1] if i + 1 < len(path['sequence']) else None,
+                })
         self.paper_sources = source_index(self.chapters, self.guides)
+        for source in self.paper_sources:
+            if source.get('guide'):
+                self.guides_by_id[source['id']]['priority'] = source['priority']
         self.guides_by_chapter = {ch.id: [] for ch in self.chapters}
         indexed = {item['id']: item for item in self.paper_sources}
         for g in self.guides:
-            for cid in indexed[g['slug']]['chapters']:
+            for cid in indexed[g['source_id']]['chapters']:
                 self.guides_by_chapter[cid].append(g)
         self.articles = self.load_essays("articles")
         self.projects = self.load_essays("projects")
@@ -367,7 +378,8 @@ class Site:
         related = {}
         for url in re.findall(r'<a [^>]*href="(https?://[^"]+)"', html_body):
             match = ARXIV.match(url)
-            key = match[1] if match else EDITIONS.get(url.rstrip("/"))
+            source = url.split("#")[0].rstrip("/").removesuffix(".pdf")
+            key = match[1] if match else EDITIONS.get(source, source)
             if key in self.guides_by_id:
                 related[key] = self.guides_by_id[key]
         marks = [t for t in toc if re.fullmatch(r"n\d\d", t["id"])]
@@ -467,6 +479,7 @@ class Site:
         for i, g in enumerate(self.guides):
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True,
+                      routes=self.routes_by_paper.get(g['slug'], []),
                       companion=self.guides_by_id.get(g.get('related')),
                       previous=self.guides[i-1] if i else None,
                       following=self.guides[i+1] if i+1 < len(self.guides) else None,
@@ -553,9 +566,9 @@ class Site:
         for g in self.guides:
             idx.append({"t": g["name"]+" · "+g["question"],"u": self.url(f"/article/{g['slug']}/"),
                         "k":"精读","s":g["track"],"x":" ".join([g["title"], g["authors"], g["slug"]])})
-            for number, note in enumerate(g["notes"], 1):
+            for note in g["notes"]:
                 idx.append({"t": note["heading"], "k": "批注",
-                            "u": self.url(f"/article/{g['slug']}/#note-{number}"),
+                            "u": self.url(f"/article/{g['slug']}/#note-{note['id']}"),
                             "s": f"{g['name']} · 第 {note['page']} 页 · {note['ref']}",
                             "x": note["text"]})
         for p in self.articles:

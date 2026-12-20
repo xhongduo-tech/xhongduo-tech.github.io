@@ -1,0 +1,85 @@
+version: 1
+pages: 49
+title: 'Weak-to-Strong Generalization: Eliciting Strong Capabilities With Weak Supervision'
+authors: Burns 等
+year: 2023
+chapters:
+- '13.3'
+sha256: 720656b49d4c00dac26d6ebe10dad0d8482d3bcc87640a66b73867730b89515f
+order: 916
+name: 弱到强泛化
+track: 对齐与推理
+level: 拓展
+question: 只让强学生看弱老师的答案，它能学得比老师更好吗？
+intro: 把实验拆成三场考试。弱老师、用弱标签训练的强学生、用真实标签训练的强模型都做同一套独立测试。
+quiz: 学生取得 82 分而真标签对照只有 80 分，公式是否失效？
+answer: 恢复比例可以超过一。这里的参照是一次训练获得的经验成绩，没有保证它是数学上界。先检查随机波动与调参预算。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 34.97
+  - 53.29
+  - 26.46
+  ref: 摘要
+  kind: 问题
+  heading: 为什么故意让老师更弱
+  text: 为模拟监督能力不足的情形，实验者保留真实标签做事后核验，训练学生时只给较弱模型的判断。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 39.96
+  - 65.01
+  - 5.72
+  ref: 图 1
+  kind: 图解
+  heading: 看清哪些箭头携带真值
+  text: 让强学生看到真实标签会改变实验问题。比较时还要核对验证集怎样用于选检查点，避免间接泄露。
+- id: 3
+  page: 3
+  box:
+  - 17.5
+  - 29.31
+  - 65.01
+  - 14.02
+  ref: 图 2
+  kind: 实验
+  heading: 三种任务不要共用一个结论
+  text: 语言任务、棋题和奖励建模的结果不同。辅助置信目标与分阶段传授分别在不同设置更有效，不是统一处方。
+- id: 4
+  page: 6
+  box:
+  - 17.5
+  - 19.53
+  - 65.01
+  - 24.98
+  ref: 恢复比例
+  kind: 公式
+  heading: 先写三列再做除法
+  text: 分子是超过弱老师的部分，分母是同规格真标签对照超过弱老师的部分。测试协议不同或分母为零时不能直接比较。
+- id: 5
+  page: 12
+  box:
+  - 17.5
+  - 29.89
+  - 65.01
+  - 12.64
+  ref: 图 7
+  kind: 边界
+  heading: 最好的一步和最后一步
+  text: 部分差距较大的奖励建模设置，学生在一轮内就可能过拟合弱标签。事后用真值挑出的最好成绩，未必是实际可选到的检查点。
+related: '2307.09288'
+bridge: Llama 2 里裁判与助手也可能有能力差距。本篇以真实标签可见的任务模拟弱监督，结论移到人无法验真的任务上还缺独立证据。
+primer: 弱标签是监督模型给出的预测，可能存在系统性错误。强学生已经经历预训练，微调时可能调用原本就学到的知识。
+derive: 弱老师成绩 W，强学生成绩 S，强模型真标签对照 C。把可能追回的差距 $C-W$ 当一整段，恢复比例为 $(S-W)/(C-W)$。若三者是 60、72、80，恢复比例为 60%。当 C 接近 W 时分母很小，应同时给原始分数。
+diagram: 对照~训练弱老师|转授~给新题生成弱标签|微调~只让学生看弱标签|标尺~用真标签训练同规格模型
+implementation: "def recovered(w,s,c):\n    return (s-w)/(c-w) if c!=w else None\nassert recovered(60,72,80)==.6\nprint([recovered(60,62,c) for c in [80,64,60]])\n"
+experiment: 保持学生比老师多答对两题，改变两个参照之间的间距，观察相同比分差怎样放大为不同恢复比例。
+sources_extra:
+- title: Llama 2 的奖励监督
+  url: https://arxiv.org/abs/2307.09288
+- title: 优化代理目标的风险
+  url: https://arxiv.org/abs/2210.10760
+focus: 先写三列再做除法

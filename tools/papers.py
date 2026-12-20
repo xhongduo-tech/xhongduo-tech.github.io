@@ -1,4 +1,4 @@
-"""固定版本的精读稿与全书中链接的论文索引。只在读者打开原文时向来源请求 PDF。"""
+"""固定版本的精读稿与全书中链接的论文索引。ACL 会议版按许可保留，预印本由浏览器向 arXiv 请求。"""
 import json
 import re
 from pathlib import Path
@@ -28,7 +28,8 @@ def load_guides(chapters):
         def require(ok, msg):
             if not ok:
                 raise ValueError(f'{path.name} {msg}')
-        require(re.fullmatch(r'\d{4}\.\d{4,5}', key), '需要 arXiv 编号')
+        acl = (ROOT / "static/acl" / (key + ".pdf")).is_file()
+        require(acl or re.fullmatch(r'\d{4}\.\d{4,5}', key), '需要 arXiv 编号或已授权的 ACL 会议版')
         for k in 'year order pages version'.split():
             require(type(g.get(k)) is int and g[k] > 0, k)
         for k in 'title name authors question intro quiz answer primer diagram derive focus bridge related'.split():
@@ -50,7 +51,7 @@ def load_guides(chapters):
         require(all(type(pin) is int and pin > 0 for pin in pins) and len(set(pins)) == len(pins),
                 '每条批注都需要固定且唯一的正整数 id')
         if g.get('scope'):
-            require(g.get('implementation') and g.get('sources_extra'), '逐段稿需配代码与延伸来源')
+            require(g.get('implementation') and g.get('experiment') and g.get('sources_extra'), '逐段稿需配验证说明、代码与延伸来源')
         if g.get('experiment'):
             require(g.get('implementation') and g['experiment'].count('$') % 2 == 0, '算例或公式不完整')
         if g.get('implementation'):
@@ -66,8 +67,16 @@ def load_guides(chapters):
             x, y, w, h = n['box']
             require(min(x,y) >= 0 and min(w,h)>0 and x+w <= 100 and y+h <= 100, '批注越界')
             require(all(isinstance(n.get(k),str) and n[k].strip() for k in ['ref','kind','heading','text']), '缺少标注信息')
-        g.update(slug=key, pdf=f"https://arxiv.org/pdf/{key}v{g['version']}",
-                 source=f"https://arxiv.org/abs/{key}v{g['version']}")
+        g.update(slug=key, acl=acl)
+        if acl:
+            from hashlib import sha256
+            source = "https://aclanthology.org/" + key
+            require(sha256((ROOT/"static/acl"/(key+".pdf")).read_bytes()).hexdigest() == g["sha256"], "会议版校验失败")
+            g.update(source=source, pdf=source+".pdf", source_id=source,
+                     license="by/4.0" if g["year"] >= 2016 else "by-nc-sa/3.0")
+        else:
+            g.update(source_id=key, pdf=f"https://arxiv.org/pdf/{key}v{g['version']}",
+                     source=f"https://arxiv.org/abs/{key}v{g['version']}")
         guides.append(g)
     slugs = {guide['slug'] for guide in guides}
     for guide in guides:
@@ -102,12 +111,15 @@ def source_index(chapters, guides):
             if ch.id not in item['chapters']:
                 item['chapters'].append(ch.id)
     for g in guides:
-        key = g['slug']
+        key = g['source_id']
         item = seen.setdefault(key,dict(id=key, url=g['source'], labels=[], chapters=g['chapters']))
+        item['url'] = g['source'] + ('/' if g['acl'] else '')
+        item['first_author'] = g['authors']
         if 'edition' in item:
-            item['url'] = g['source']
             g['edition'] = item['edition']
         item['guide'] = g['name']
+        if g['acl']:
+            item['slug'] = g['slug']
         item['chapters'] = sorted(set(item['chapters'] + g['chapters']),
                                   key=lambda ch: tuple(map(int,ch.split('.'))))
         item['title'] = g['title']
@@ -126,6 +138,9 @@ def source_index(chapters, guides):
                     seen[key].update(topic=group['topic'], priority=tier, prompt=group['question'])
         titles = json.loads((ROOT / 'content/source-titles.json').read_text(encoding='utf-8'))
         for item in seen.values():
+            # Preserve the searchable full author name when the byline uses a short form.
+            if item.get('guide') and item['id'] in titles:
+                item['first_author'] = titles[item['id']]['first_author'] or item['first_author']
             if not item.get('guide'):
                 record = titles[item['id']]
                 if not record['title'].strip() or not record['first_author'].strip():

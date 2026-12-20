@@ -1,0 +1,107 @@
+version: 2
+pages: 19
+title: 'LongBench: A Bilingual, Multitask Benchmark for Long Context Understanding'
+authors: Bai 等
+year: 2023
+chapters:
+- '8.9'
+- '12.2'
+sha256: 2ef5a32cc11976d7d706e24bd608e2dfe859f91b24ed1e02c9acc6a9cf6b87ce
+order: 875
+name: LongBench 的长文评测
+track: 评测与安全
+level: 拓展
+question: 能输入更长的文档，是否意味着更会读长文档？
+intro: 同一份材料可以要求查名字、跨段推断、写摘要。让三个任务都报一个分数，再把它们汇总，才有机会看清模型究竟在哪个环节受益。
+quiz: 一个模型在长样本组比短样本组低 15 分，能据此估计将同一篇文章加长的代价吗？
+answer: 不能。长组可能题型更难。可固定题目、答案和证据，插入不同长度的无关上下文，并控制证据位置。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 11.75
+  - 27.0
+  - 76.49
+  - 2.9
+  ref: 图 1
+  kind: 图解
+  heading: 先看长度分布
+  text: 若大多数样本集中在较短范围，报出高均分仍难以说明极长输入下的表现。
+- id: 2
+  page: 4
+  box:
+  - 11.69
+  - 54.6
+  - 76.76
+  - 5.75
+  ref: 表 1
+  kind: 概念
+  heading: 长度的单位藏在表注
+  text: 英文和代码按词计，中文按字符计。换算到某个模型实际占用的词元，需要重新分词。
+- id: 3
+  page: 6
+  box:
+  - 11.7
+  - 41.86
+  - 76.55
+  - 4.33
+  ref: 表 3
+  kind: 公式
+  heading: 先算类别，再算总分
+  text: 先对主要任务类别的均分做宏平均。代码任务同时计入两种语言结果，不能把中英文两列当作互不相交的数据。
+- id: 4
+  page: 7
+  box:
+  - 11.75
+  - 25.72
+  - 36.97
+  - 1.47
+  ref: 图 2
+  kind: 实验
+  heading: 改变同一模型能看到的长度
+  text: 读同一模型在 4K、8K 和最大长度下的表现。若关键信息正好被截掉，得分变化也包含证据是否可见的影响。
+- id: 5
+  page: 7
+  box:
+  - 51.28
+  - 27.9
+  - 36.97
+  - 2.91
+  ref: 图 3
+  kind: 边界
+  heading: 换到分桶结果
+  text: 原始上下文更长，题目组成也可能改变。与上一图的干预实验并列解读，避免倒置因果。
+- id: 6
+  page: 8
+  box:
+  - 11.7
+  - 35.84
+  - 37.23
+  - 10.01
+  ref: 表 4
+  kind: 方法
+  heading: 检索压缩多留了什么
+  text: 先核对每段长度和取回段数。相同的总长度预算下，多取短段可能召回分散证据，也可能破坏局部连续性。
+related: '2307.03172'
+bridge: 位置敏感性研究固定材料后移动证据。LongBench 增加任务和语言覆盖。要解释长文本上的失败，可再人为移动同一条关键证据。
+primer: 截断会丢弃一部分输入。长度分桶把不同长度的原始样本分组。前者改变一题能看到多少内容，后者可能连题目本身的难度也改变了。
+derive: 若 A 类两个数据集得 80、60 分，B 类一个得 30 分，先按类别平均得到 $(70+30)/2=50$，直接平均三个数据集则约为 56.7。宏平均先给每个大类同等发言权，仍需报告各类明细。
+diagram: 选题~按语言和任务拆分|计量~核对长度单位|干预~在相同样本上限制输入|比较~分别汇总各任务
+implementation: 'groups=[[80,60],[30]]
+
+  macro=sum(sum(g)/len(g) for g in groups)/len(groups)
+
+  flat=sum(map(sum,groups))/sum(map(len,groups))
+
+  assert macro==50 and flat>macro
+
+  print(macro,round(flat,2))
+
+  '
+experiment: 用两个类别演示宏平均，交换数据集数量后观察谁对总分影响更大。
+sources_extra:
+- title: 证据位置与利用率
+  url: https://arxiv.org/abs/2307.03172
+- title: 控制长上下文难度
+  url: https://arxiv.org/abs/2404.06654
+focus: 先算类别，再算总分

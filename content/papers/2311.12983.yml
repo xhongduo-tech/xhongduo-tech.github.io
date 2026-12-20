@@ -1,0 +1,96 @@
+version: 1
+pages: 24
+title: 'GAIA: a benchmark for General AI Assistants'
+authors: Mialon 等
+year: 2023
+chapters:
+- '10.5'
+- '12.2'
+sha256: 5bf6f968d4f5cd20acdfca6e81e3c9f5277bb66061fad7a02e35442dff812ba0
+order: 890
+name: GAIA
+track: 评测与安全
+level: 拓展
+question: 一道答案只有一个数字的题，为什么仍要用好几种工具？
+intro: 把最后的数字倒推回资料、附件和运算。读分数之前先圈出人类替系统完成了哪些决定。
+quiz: 只在答对的问题上统计耗时，会有什么偏差？
+answer: 难题超时被排除后，系统看起来更快。应同时列成功率、全部尝试用时、超时预算与成功条件下的耗时。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.2
+  - 24.68
+  - 71.94
+  - 16.94
+  ref: 摘要
+  kind: 问题
+  heading: 日常任务也会连续考多项能力
+  text: 复杂之处可能在找资料和整合信息。摘要的 92% 与 15% 来自当时特定人员和模型配置，应回图 4 查比较条件。
+- id: 2
+  page: 2
+  box:
+  - 11.43
+  - 42.08
+  - 77.4
+  - 5.84
+  ref: 图 1
+  kind: 方法
+  heading: 把短答案拆成证据链
+  text: 先写出要找的对象、单位和截止日期，再列哪些信息可从题面直接取得，哪些必须另查。
+- id: 3
+  page: 5
+  box:
+  - 11.43
+  - 62.17
+  - 77.14
+  - 3.05
+  ref: 图 2
+  kind: 图解
+  heading: 哪一步出错会传到末尾
+  text: 顺着一次示范看每次工具返回如何改变下一步。若早期选错文档，后面算术全对仍会得到错误答案。
+- id: 4
+  page: 6
+  box:
+  - 11.43
+  - 30.57
+  - 77.36
+  - 5.59
+  ref: 图 3
+  kind: 边界
+  heading: 能力标签可以重叠
+  text: 同一题可以同时需要检索与文件处理。将各能力对应的题数相加，会把交叉任务重复计入。
+- id: 5
+  page: 8
+  box:
+  - 11.43
+  - 71.03
+  - 77.15
+  - 4.2
+  ref: 图 4
+  kind: 实验
+  heading: 谁替模型选了插件
+  text: 作者说明插件按题人工选择，人的成绩来自核题人员。这更接近提供选工具帮助的条件，部署评估还需恢复自动选择这一步。
+related: '2404.07972'
+bridge: OSWorld 允许多条操作路线达到相同终态。GAIA 也可能有多条解法，因此只算一条指定路线的连乘，可能低估全部成功概率。
+primer: 工具选择和工具使用要分开评估。有人事先告诉助手应该打开哪一个工具，系统就少做了一次判断。
+derive: 设选择正确工具的概率为 a，选对后拿到有效资料的概率为 b，资料齐备后答对的概率为 c。若成功只能经此路径，端到端概率为 $abc$。给定正确工具后可到 $bc$。例取 0.8、0.9、0.75，两者为 54% 和 67.5%。这是条件概率练习。
+diagram: 拆题~列出必需证据|选工具~找网页或解析附件|合并~按题意计算|核验~统一单位与格式
+implementation: 'runs=[(True,12),(True,18),(False,60),(False,60)]
+
+  done=[t for ok,t in runs if ok]
+
+  alltimes=[t for ok,t in runs]
+
+  assert sum(done)/len(done)==15
+
+  print(sum(alltimes)/len(alltimes))
+
+  '
+experiment: 固定四道任务，比较只看成功题和计入超时题的平均耗时，观察同一份运行日志如何给出两个数字。
+sources_extra:
+- title: OSWorld 的任务验收
+  url: https://arxiv.org/abs/2404.07972
+- title: ReAct 的行动与观察
+  url: https://arxiv.org/abs/2210.03629
+focus: 谁替模型选了插件

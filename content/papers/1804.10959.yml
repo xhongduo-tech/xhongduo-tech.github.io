@@ -1,0 +1,85 @@
+version: 1
+pages: 10
+title: 'Subword Regularization: Improving Neural Network Translation Models with Multiple Subword Candidates'
+authors: Kudo
+year: 2018
+chapters:
+- '4.2'
+sha256: 61af976a1b16ccf94c1b47e400febc61e802982583afeb055f08c7ba697fe44f
+order: 817
+name: Unigram 子词采样
+track: 基础方法
+level: 拓展
+question: 同一句话每轮切得不一样，为什么有帮助？
+intro: 把“研究生”同时切成“研究／生”和“研究生”。训练时模型会看见不同的词元边界，原字符串没有变。
+quiz: 把指数增大到很大时是否接近均匀？
+answer: 相反，相对比值变为原比值的高次幂，质量集中在最高分路径。有多个并列最优时仍可能随机选择。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.8
+  - 29.41
+  - 31.25
+  - 35.39
+  ref: 摘要
+  kind: 问题
+  heading: 多种拼法共享一个原句
+  text: 固定切分总让某个罕见片段作为整体出现。随机拆分使模型也练习利用更短的成分。要区分训练增强和推理时重复解码的成本。
+- id: 2
+  page: 3
+  box:
+  - 51.47
+  - 7.6
+  - 36.97
+  - 7.46
+  ref: 式 6
+  kind: 公式
+  heading: 整条路径如何评分
+  text: 独立子词假设下，两个片段的概率为 0.2 与 0.3，组合得 0.06。它们的和 0.5 不能用来表示依次走过这两条边。
+- id: 3
+  page: 3
+  box:
+  - 51.47
+  - 30.99
+  - 36.97
+  - 4.86
+  ref: 最优切分
+  kind: 图解
+  heading: 在每个终点保留最好前缀
+  text: 把字符串边界画成节点，可用子词画成边。Viterbi 累加对数概率并存前驱，从末尾回溯取最优切分。只保留最好的一条会丧失抽样多样性。
+- id: 4
+  page: 4
+  box:
+  - 11.95
+  - 53.07
+  - 36.97
+  - 8.26
+  ref: 采样平滑
+  kind: 方法
+  heading: 改变路径之间的赔率
+  text: 固定候选集再调指数。若只抽前两名，即使调得很平也不会抽到第三名。因此需要把候选截断和指数分别记录。
+- id: 5
+  page: 8
+  box:
+  - 11.95
+  - 71.79
+  - 36.97
+  - 19.3
+  ref: 表 6
+  kind: 实验
+  heading: 只让源端或目标端变化
+  text: 作者把双侧采样拆成单侧实验，单侧仍有收益，但总体不及两侧同时使用。这说明编码器输入变化与目标序列变化值得分开测。
+related: '1508.07909'
+bridge: BPE 根据合并次序构造子词。比较两者要分别固定词表大小、训练语料和解码时的切分规则，避免把采样收益全算给建词表方法。
+primer: 一条切分路径要完整覆盖文本且没有重叠。Unigram 模型给每个子词一个概率，用乘积给整条路径打分。
+derive: 假设两条路径的未归一分数为 0.09 和 0.01。以 $p_i^\alpha/\sum_jp_j^\alpha$ 抽样，$\alpha=1$ 时第一条占 90%，$\alpha=1/2$ 时为 $0.3/(0.3+0.1)=75\%$。较小指数使弱候选更常出现。
+diagram: 列路径~找能拼回原句的片段|连乘~得到候选分数|调温~对分数取幂|抽取~归一化后采一条
+implementation: "from math import exp,log\nfor a in (.5,1,2):\n    z = [a*log(p) for p in (.09,.01)]\n    w = [exp(x-max(z)) for x in z]\n    p = w[0]/sum(w)\n    assert abs(p-9**a/(1+9**a))<1e-9\n    print(a,p)\n"
+experiment: 把路径分数转换成对数，减去最大对数再取指数，避免长句中许多小数连乘下溢。
+sources_extra:
+- title: BPE · 确定的合并规则
+  url: https://arxiv.org/abs/1508.07909
+- title: SentencePiece · 原始文本到词元编号
+  url: https://arxiv.org/abs/1808.06226
+focus: 改变路径之间的赔率

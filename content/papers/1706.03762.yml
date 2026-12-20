@@ -858,3 +858,4 @@ implementation: |
   analytic = p[2] * (values[2] - a)
   assert isclose(numerical, analytic, abs_tol=1e-8)
   print("数值导数与公式", round(numerical, 6), analytic)
+experiment: 从已经投影的查询、键和值出发，分别控制缩放与遮挡。最后只改变一个分数，用数值差分检查手推导数。

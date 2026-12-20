@@ -1,0 +1,96 @@
+version: 2
+pages: 10
+title: Model Cards for Model Reporting
+authors: Mitchell 等
+year: 2018
+chapters:
+- '13.7'
+- '15.3'
+sha256: a4049cdc78c3d635bdfb5165e495b0672d85690d66ccd6f149079d6e11e64aa1
+order: 921
+name: 模型卡
+track: 评测与安全
+level: 拓展
+question: 一个模型总准确率有 95%，为什么还得追问在哪里测的？
+intro: 假设你要把分类器换到另一条业务线。试着从模型卡里找到三个答案，它为谁设计、在哪里测过、犯错的代价是什么。
+quiz: 两组的假阳性率可以按全组人数直接平均吗？
+answer: 应按各组真实负例数加权。若只知道每组总人数，就缺少合并所需的分母。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 8.57
+  - 23.18
+  - 39.87
+  - 40.17
+  ref: 摘要
+  kind: 问题
+  heading: 说明书面向谁
+  text: 使用者要据此决定能否把一个模型带到新场景。没有记录的群体或任务应被标为证据不足。
+- id: 2
+  page: 2
+  box:
+  - 8.59
+  - 14.69
+  - 39.86
+  - 18.05
+  ref: 分组报告
+  kind: 方法
+  heading: 交叉切片能暴露什么
+  text: 先画出两种条件各自的平均，再看同时满足两者的样本。切得越细，越需要同时给出样本量与不确定性。
+- id: 3
+  page: 3
+  box:
+  - 51.8
+  - 72.63
+  - 39.56
+  - 2.82
+  ref: 图 1
+  kind: 图解
+  heading: 顺着用途追到指标
+  text: 从预期用途找到重要影响因素，再到评价数据和定量结果，检查每个关键场景有没有对应的证据。
+- id: 4
+  page: 5
+  box:
+  - 8.57
+  - 54.58
+  - 39.85
+  - 6.97
+  ref: 分类指标
+  kind: 公式
+  heading: 分母由错误类型决定
+  text: 把实际负例中的误报数除以实际负例总数才是假阳性率。改判定阈值会同时改变漏报和误报，应注明使用点。
+- id: 5
+  page: 8
+  box:
+  - 21.73
+  - 82.41
+  - 56.54
+  - 1.43
+  ref: 图 3
+  kind: 实验
+  heading: 如何阅读两个版本的示例
+  text: 先核对同一测试条件下分组表现的变化。若阈值或评价集变化，需要把新旧版本放回相同条件重跑才能判断升级收益。
+related: '1803.09010'
+bridge: 对读数据说明书。模型卡中某组只有几十条测试记录，下一步就该去查采集过程和筛选规则，了解为何该组如此少。
+primer: 分组评测把总体拆成可解释的使用条件。假阳性率只在实际为负的样本里计算，分母与总错误率不同。
+derive: 若两组准确率为 a、b，第一组占比 w，总体为 $wa+(1-w)b$。取 99% 和 59%，当 w 从 90% 变为 50%，总体从 95% 降到 79%。这个换权演示假设组内表现不变，真实部署还需抽样复测。
+diagram: 定位~版本与预期用途|拆组~场景与样本量|测量~阈值与错误类型|决策~缺证据的地方补测
+implementation: 'groups=[(2,10),(9,90)]
+
+  macro=sum(x/n for x,n in groups)/len(groups)
+
+  pooled=sum(x for x,n in groups)/sum(n for x,n in groups)
+
+  assert macro>pooled
+
+  print(macro,pooled)
+
+  '
+experiment: 比较两组假阳性率的简单平均与合并计数后的比例。样本极少的组还要报告区间。
+sources_extra:
+- title: 数据说明书的采样记录
+  url: https://arxiv.org/abs/1803.09010
+- title: 事实题中的回答覆盖
+  url: https://arxiv.org/abs/2411.04368
+focus: 分母由错误类型决定

@@ -247,7 +247,7 @@ async function openPaper(file) {
   const old = pdf;
   pdf = null;
   sheet.replaceChildren();
-  message(file ? '正在打开本地文件…' : '正在读取 arXiv 原文…');
+  message(file ? '正在打开本地文件…' : '正在读取论文原文…');
   const timer = setTimeout(() => {
     if (id===loadId) message('加载较慢，可点「原文」下载 '+doc+'，再用「本地 PDF」打开。');
   },12000);

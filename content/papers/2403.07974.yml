@@ -1,0 +1,86 @@
+version: 2
+pages: 46
+title: 'LiveCodeBench: Holistic and Contamination Free Evaluation of Large Language Models for Code'
+authors: Jain 等
+year: 2024
+chapters:
+- '10.9'
+- '12.4'
+sha256: a9bd3f7b96ac846ac53506e7b58197d9213919f18f402a27910dcf9fc948b427
+order: 893
+name: LiveCodeBench
+track: 评测与安全
+level: 拓展
+question: 同一个代码模型，为什么只换评测月份就会改变成绩？
+intro: 先把题目发布日期和模型可能接触资料的时间画在一条线上，再分开考写程序、修程序和读程序。
+quiz: 两模型训练数据截止日期不同，应该各自挑最新题比较吗？
+answer: 先取两者都不应接触过的共同时间窗，让它们做同样的题。再分别延长时间窗做敏感性分析，避免把卷面变化算作模型优势。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 16.07
+  - 57.3
+  - 67.87
+  - 21.46
+  ref: 摘要
+  kind: 问题
+  heading: 程序题什么时候可能提前泄露
+  text: 赛题公开后，题面、题解与代码都可能被转载。记录题目日期还要记录模型版本与测试时是否能访问外部资料。
+- id: 2
+  page: 2
+  box:
+  - 11.61
+  - 74.58
+  - 76.78
+  - 15.54
+  ref: 图 1
+  kind: 图解
+  heading: 先找每个模型的时间边界
+  text: 分别核对模型发布或训练截止时间与题目月份。边界前后落差是值得排查的信号，不能独自证明模型见过答案。
+- id: 3
+  page: 6
+  box:
+  - 11.61
+  - 41.28
+  - 76.78
+  - 6.99
+  ref: 图 3
+  kind: 概念
+  heading: 能修错不代表能从头写
+  text: 代码生成、自我修复、执行结果推断和测试输出预测的输入不同。先圈出模型已经拿到的程序、题面或报错信息。
+- id: 4
+  page: 8
+  box:
+  - 11.61
+  - 25.79
+  - 76.78
+  - 8.7
+  ref: 表 1
+  kind: 公式
+  heading: 每个月哪类题占比更高
+  text: 先按平台和难度统计题量。若某月新加了大量简单题，应以固定权重重算，才容易判断同一难度内的变化。
+- id: 5
+  page: 12
+  box:
+  - 11.61
+  - 52.57
+  - 76.77
+  - 8.7
+  ref: 图 4
+  kind: 实验
+  heading: 不同子图未必用同一套题
+  text: 上排展示生成和修复的不同难度切片，困难题另在附录。不能直接用两条柱子的差估算给反馈后的修复收益。
+related: '2411.03923'
+bridge: 接读评测污染的阈值分析。按日期选题与按文本重合找题使用不同证据。若两者同时指向同一批题，再逐题审查答案是否也曾出现。
+primer: 时间切分按题目发布时间选题。它能减少见过原题的可能性，题型和难度随时间变化又会引入新的偏差。
+derive: 两期易题比例为 $w_1,w_2$。假设易题与难题的通过率 a、b 不变，总分变化为 $(w_2-w_1)(a-b)$。易题从八成降到四成，a 为 0.9、b 为 0.3，仅构成变化就会使均分下降 24 个百分点。
+diagram: 收题~记录首次发布日期|分层~平台月份与难度|评测~区分四种能力|复核~同构成比较
+implementation: "def score(w):\n    return .9*w+.3*(1-w)\nassert abs(score(.4)-score(.8)+.24)<1e-9\nfor w in [.8,.4]:\n    print(score(w),score(.5))\n"
+experiment: 用两个月相同的分层通过率、不同的题型比例，计算原始均分和统一构成后的均分。
+sources_extra:
+- title: ConTAM 的污染度量
+  url: https://arxiv.org/abs/2411.03923
+- title: EvalPlus 的测试集强度
+  url: https://arxiv.org/abs/2305.01210
+focus: 每个月哪类题占比更高

@@ -1,0 +1,85 @@
+version: 5
+pages: 50
+title: Scaling Data-Constrained Language Models
+authors: Muennighoff 等
+year: 2023
+chapters:
+- '6.3'
+sha256: 5a7d42a4ccac89d5629b651cab796a5dff311e276833239f5d1f7ff8eb980b2d
+order: 845
+name: 数据受限的规模规律
+track: 预训练
+level: 拓展
+question: 新文本用完之后，再读一遍值多少？
+intro: 假设只剩一箱教材。把训练总量分成新读和复习，再用固定算力的曲线估计复习何时开始吃亏。
+quiz: 论文提到四轮左右差异小，可以给任意训练任务设四轮吗？
+answer: 这是特定模型和语料下与等量新数据比较的结果。域内近重复、学习率与验证集都会影响转折，应画出自己的验证曲线。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 34.68
+  - 53.57
+  - 20.88
+  ref: 摘要
+  kind: 问题
+  heading: 先找到对照组
+  text: 同样算力下一边每轮换新，另一边重复手头材料。作者观察到前几轮损失差异很小，并没有承诺重复永远免费。
+- id: 2
+  page: 4
+  box:
+  - 17.44
+  - 83.59
+  - 65.26
+  - 4.51
+  ref: 有效数据量
+  kind: 公式
+  heading: 平均价值与最后一份的价值不同
+  text: 读到衰减尺度处，当前新增一小份约值原来的 37%，此前复习的平均价值约 63%。两个数字都来自同一条曲线。
+- id: 3
+  page: 5
+  box:
+  - 56.26
+  - 61.69
+  - 26.51
+  - 5.69
+  ref: 图 2
+  kind: 图解
+  heading: 让小集合嵌套在大集合里
+  text: 高重复率方案使用低重复率方案的一个子集。两组共享部分文本，减少了换一本完全不同教材带来的波动。
+- id: 4
+  page: 6
+  box:
+  - 17.5
+  - 41.54
+  - 65.29
+  - 8.46
+  ref: 图 4
+  kind: 实验
+  heading: 在同一预算内横向比较
+  text: 模型大小和总训练量对齐后，读不同颜色的损失差。过多重复时差距会拉大，极端配置还会训练发散。
+- id: 5
+  page: 7
+  box:
+  - 17.5
+  - 32.74
+  - 65.14
+  - 8.48
+  ref: 图 5
+  kind: 边界
+  heading: 实测与外推分开看
+  text: 先标出做过训练的范围，再看拟合曲线向外延伸的部分。不能把估算的最优配置当成已训练模型的成绩。
+related: '2203.15556'
+bridge: Chinchilla 讨论预算怎样在模型与数据间分配。这里增加了新文本上限，直接用累计读取量替代新文本量会高估后期收益。
+primer: 一轮表示完整读过一次训练集。验证损失来自留出的文本，能检查复习是否帮助模型预测未见内容。
+derive: 记不同词元量为 U，首轮之后又读 R 轮，衰减尺度为 a。若第 r 轮附近的边际价值是 $Ue^{-r/a}$，把它从零积到 R 并加回首轮，得到 $U[1+a(1-e^{-R/a})]$。当 R 等于 a，追加部分平均每个词元约值新词元的 63%。a 需要拟合。
+diagram: 约束~固定不同文本的总量|复习~多次读取|折算~每轮新增价值递减|检验~同算力看验证损失
+implementation: "from math import exp\ndef value(r,a=2):\n    return 1+a*(1-exp(-r/a))\ngains=[value(i+1)-value(i) for i in range(6)]\nassert 1>gains[0]>gains[-1]>0\nprint(gains)\n"
+experiment: 设首轮为一个单位，对比不同复习次数带来的等效增量。把 a 改小，观察上界怎样移动。
+sources_extra:
+- title: Chinchilla 的算力分配
+  url: https://arxiv.org/abs/2203.15556
+- title: 去重与数据构成
+  url: https://arxiv.org/abs/2406.17557
+focus: 平均价值与最后一份的价值不同

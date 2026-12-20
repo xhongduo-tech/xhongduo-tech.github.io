@@ -1,0 +1,96 @@
+version: 5
+pages: 11
+title: Effective Approaches to Attention-based Neural Machine Translation
+authors: Luong 等
+year: 2015
+chapters:
+- '4.5'
+sha256: a5c2cad84e769520e7c66f3193fdd206505e322a2ca801a411581375d2c4b5e2
+order: 821
+name: 全局与局部注意力
+track: 模型架构
+level: 拓展
+question: 翻译一个词时，能先猜它大概对应原文哪里吗？
+intro: 把注意力拆成两步，先圈出可看的位置，再在这些位置里决定各读多少。
+quiz: 把中心四舍五入后再计算距离，会损失什么？
+answer: 距离权重会变成分段常数，中心的小幅移动不能平滑改变分数。窗口内索引是整数，距离公式仍应保留实数中心。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.81
+  - 26.99
+  - 31.26
+  - 42.25
+  ref: 摘要
+  kind: 问题
+  heading: 每步都读全句要花多少次比较
+  text: 源长 S、目标长 T，全局方案有 ST 对位置需要打分。若窗口固定，候选对数量可降到约 $T(2D+1)$，还需计算窗口中心。
+- id: 2
+  page: 3
+  box:
+  - 51.5
+  - 28.75
+  - 36.97
+  - 10.13
+  ref: 图 2
+  kind: 图解
+  heading: 全局注意力保留哪些竞争者
+  text: 当前译文状态与所有源位置比较。近处与远处都能参与，代价随着源句增长。图中汇合处是多个源状态的加权和。
+- id: 3
+  page: 4
+  box:
+  - 51.5
+  - 42.66
+  - 36.97
+  - 7.04
+  ref: 单调对齐
+  kind: 方法
+  heading: 让中心跟着译文走
+  text: 直接拿当前步号作中心，适合两端顺序接近的情况。插入长定语后，后续多个位置都可能错开。
+- id: 4
+  page: 4
+  box:
+  - 51.5
+  - 49.09
+  - 36.97
+  - 21.28
+  ref: 式 9、10
+  kind: 公式
+  heading: 模型自己预测读到哪里
+  text: 先由当前状态预测连续位置，再给附近位置施加平滑偏好。中心在句首或句末时，还要截掉不存在的候选。
+- id: 5
+  page: 5
+  box:
+  - 11.95
+  - 28.68
+  - 36.97
+  - 5.24
+  ref: 图 4
+  kind: 概念
+  heading: 把上一步看过的内容带回来
+  text: 把上一时刻的注意力输出也作为下一步输入。模型因而有机会记住已经翻过什么，但这条连接没有硬性禁止重复。
+- id: 6
+  page: 8
+  box:
+  - 11.95
+  - 27.22
+  - 36.95
+  - 20.86
+  ref: 表 4
+  kind: 实验
+  heading: 先固定未知词处理
+  text: 替换未知词前，global-dot 与 local-p-dot 的 BLEU 为 18.6 和 18.0，替换后为 20.5 和 19.6。若比较不同处理阶段，会把后处理收益混进结构差异。
+related: '1409.0473'
+bridge: 对读 Bahdanau 的内容对齐。中心预测能省去部分打分，却可能错过跨越窗口的语序调整。对齐误差与翻译质量也未必同向。
+primer: 源句长度为 S，当前译文的状态为 h。对齐函数给每个源位置一个相关分数。局部窗口限制候选位置。
+derive: 原文局部预测令 $p=S\sigma(v^T\tanh(Wh))$。若括号内得分为零且 $S=10$，则中心是 5。取半宽 $D=4$，标准差为 2，偏离 2 个位置的乘数 $e^{-2^2/(2\times2^2)}\approx0.607$，偏离 4 个位置则仅约 0.135。
+diagram: 找中心~预测实数坐标|划窗口~取附近整数位置|调权~按离中心距离衰减|回馈~把本次摘要交给下一步
+implementation: "from math import exp\ndef bias(p,j):\n    return exp(-(j-p)**2/8)\nassert bias(5.5,5)==bias(5.5,6)\nfor p in (5,5.5,6):\n    print(p,bias(p,5),bias(p,6))\n"
+experiment: 移动半个位置，观察两个候选的权重怎样交换高低。只核验高斯乘数，实际打分还要乘内容权重。
+sources_extra:
+- title: 早期神经翻译对齐
+  url: https://arxiv.org/abs/1409.0473
+- title: Transformer · 并行计算注意力
+  url: https://arxiv.org/abs/1706.03762
+focus: 模型自己预测读到哪里

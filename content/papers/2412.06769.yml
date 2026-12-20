@@ -1,0 +1,107 @@
+version: 4
+pages: 18
+title: Training Large Language Models to Reason in a Continuous Latent Space
+authors: Hao 等
+year: 2024
+chapters:
+- '14.3'
+sha256: 27db5069d4361a607f02133ab4da4d9dae601bfbff0677191b3ba7febe2f987c
+order: 926
+name: Coconut 的连续推理
+track: 对齐与推理
+level: 拓展
+question: 模型能否暂时跳过选词，先用自己的状态再算几步？
+intro: 遇到一道有多条分支的题，把当前信息压成一个词，可能太早做了选择。作者尝试让向量直接成为下一步输入，再检查这种做法在哪些题上有帮助。
+quiz: 若隐状态为 (0.51,0.49)，词表投影和嵌入都是单位阵，贪心选词会抹去哪部分信息？
+answer: 选第一项后查表只剩 (1,0)，与 (0.99,0.01) 的结果相同。直接回送向量能区分两者，但后续网络未必利用这点差异。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 11.43
+  - 25.68
+  - 77.15
+  - 5.82
+  ref: 图 1
+  kind: 图解
+  heading: 沿着回路找选词的位置
+  text: 图的两条路径共用语言模型。问下一步拿到的是刚选出的词的嵌入，还是上一轮产生的状态。
+- id: 2
+  page: 4
+  box:
+  - 11.37
+  - 52.39
+  - 77.52
+  - 9.22
+  ref: §3
+  kind: 公式
+  heading: 替换输入槽位
+  text: 注意下标相差一。写缓存时要保留已经处理的前缀，并将新向量放入下一个位置。
+- id: 3
+  page: 4
+  box:
+  - 11.24
+  - 62.07
+  - 77.64
+  - 6.24
+  ref: 训练流程
+  kind: 方法
+  heading: 从文字示范逐步过渡
+  text: 分阶段用连续步骤取代前面的文字步骤。最后一次训练用的输入形式，不能代表整个学习过程。
+- id: 4
+  page: 7
+  box:
+  - 11.43
+  - 37.53
+  - 77.33
+  - 4.33
+  ref: 图 4
+  kind: 边界
+  heading: 多算一步改变了案例结局
+  text: 一个连续步骤走向无关节点，两个步骤成功。这说明应检查步数的影响，单例没有给出成功概率。
+- id: 5
+  page: 9
+  box:
+  - 11.39
+  - 8.43
+  - 77.19
+  - 22.0
+  ref: 表 1
+  kind: 实验
+  heading: 先横看任务，再纵看消融
+  text: GSM8k 上文字推理 42.9%，Coconut 34.1%，去掉课程降至 14.4%。ProsQA 上两种完整方法为 77.5% 与 97.0%，排序反转。
+- id: 6
+  page: 9
+  box:
+  - 11.35
+  - 84.49
+  - 77.26
+  - 6.37
+  ref: §5.2
+  kind: 方法
+  heading: 保留课程，再拿掉连续步骤
+  text: 这一组更接近隔离状态回送的作用。比较时还要记录实际计算步数，两组的成本并不相同。
+- id: 7
+  page: 17
+  box:
+  - 25.52
+  - 41.2
+  - 48.93
+  - 1.58
+  ref: 表 4
+  kind: 实验
+  heading: 用秒数复核节省
+  text: 把三个任务各自的推理用时与表 1 的长度放在一起看，避免把少写几个词直接折算成等比例加速。
+related: '2201.11903'
+bridge: 对比文字思维链时要给两种方法相近的计算预算。图中某些分支同时获得较高预测概率，与并行保留候选的解释相容，仍不足以证明内部实现了广度优先搜索。
+primer: 隐藏状态是当前计算得到的一组数。语言模型通常把它映射成词表分数，选出词元，再查表得到下一步输入。这里换掉中间的选词环节。
+derive: 设每个输入向量有 d 维，词表有 V 项。普通路径从 $h_t\in\mathbb R^d$ 得到 $Wh_t\in\mathbb R^V$，选出 j 后查表取 $E_j$。连续步骤直接令 $e_{t+1}=h_t$。若连续走 k 步，仍有 k 次依次依赖的状态更新。绕开词表不能消除串行依赖。
+diagram: 文字输入~读题并进入指定模式|连续步骤~把末位状态送回输入|切回文字~输出答案|评价~分开记正确率和推理时间
+implementation: "def discrete(h):\n    j=max(range(len(h)),key=h.__getitem__)\n    return tuple(int(i==j) for i in range(len(h)))\na,b=(.51,.49),(.99,.01)\nassert discrete(a)==discrete(b) and a!=b\nprint(discrete(a),a[1]-b[1])\n"
+experiment: 构造两个首选项相同的状态，比较离散回送与直接回送能否保留第二维差距。
+sources_extra:
+- title: 文字推理示例
+  url: https://arxiv.org/abs/2201.11903
+- title: 推理解释的忠实性
+  url: https://arxiv.org/abs/2505.05410
+focus: 替换输入槽位

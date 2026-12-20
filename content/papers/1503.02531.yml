@@ -530,3 +530,4 @@ implementation: |
   gains = [0, 1421, 1572, 1124, 835, 561, 362, 232, 182, 208, 324]
   assert len(sizes) == len(gains) == 11
   print("表 4 总张数、净增、百分点", sum(sizes), sum(gains), round(100*sum(gains)/sum(sizes), 3))
+experiment: 调节温度后，先看原来分数低的类别分到了多少概率，再对照梯度的尺度。最后把表 4 的分组结果按样本数合并。

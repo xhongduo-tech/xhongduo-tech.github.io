@@ -1,0 +1,97 @@
+version: 1
+pages: 10
+title: 'BART: Denoising Sequence-to-Sequence Pre-training for Natural Language Generation, Translation, and Comprehension'
+authors: Lewis 等
+year: 2019
+chapters:
+- '4.5'
+- '5.9'
+sha256: c884c393e817e408e581a3ac219263f54e086b0703e0b079e41c2f2e71f63195
+order: 822
+name: BART
+track: 预训练
+level: 拓展
+question: 删掉连续几个词，只留一个空格，模型怎么猜该补多长？
+intro: 把损坏的文章交给能双向阅读的编码器，解码器按顺序重写完整文章。
+quiz: 连续三个词只换一个标记，损坏序列少了几个词元？
+answer: 少两个。若抽到长度零则相当于插入一个额外标记，模型还要学会某些标记无需补词。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.8
+  - 29.13
+  - 31.25
+  - 44.08
+  ref: 摘要
+  kind: 问题
+  heading: 哪里能看到未来
+  text: 编码器可以阅读损坏输入里后面的词。解码器不能看到标准答案的未来位置。两条序列的可见范围必须分开设置。
+- id: 2
+  page: 2
+  box:
+  - 13.4
+  - 41.3
+  - 73.59
+  - 1.48
+  ref: 图 1
+  kind: 图解
+  heading: 沿三张小图查信息流
+  text: 先看同一序列内是否能双向通信，再看有没有一条独立的输出序列。BART 解码器还可跨注意力读取编码结果。
+- id: 3
+  page: 3
+  box:
+  - 11.95
+  - 18.85
+  - 76.49
+  - 1.48
+  ref: 图 2
+  kind: 概念
+  heading: 删除和遮盖给的提示不同
+  text: 逐词遮盖保留了缺失位置数量，删除连位置线索也拿走。句子置换则保留词汇，却需要模型恢复篇章顺序。
+- id: 4
+  page: 3
+  box:
+  - 11.95
+  - 24.24
+  - 36.97
+  - 15.69
+  ref: 片段填空
+  kind: 公式
+  heading: 一次抽多长
+  text: 长度服从均值 3 的泊松分布，抽到零的概率是 $e^{-3}\approx4.98\%$。这时只插入标记，目标原文没有增加任何内容。
+- id: 5
+  page: 4
+  box:
+  - 29.41
+  - 23.11
+  - 41.57
+  - 1.48
+  ref: 图 3
+  kind: 方法
+  heading: 先看下游需要哪种输出
+  text: 分类读取一个用于决策的表示，翻译则要输出变长序列。预训练骨干相同，评估指标和下游接口不同。
+- id: 6
+  page: 5
+  box:
+  - 11.95
+  - 7.82
+  - 76.49
+  - 33.75
+  ref: 表 1
+  kind: 实验
+  heading: 按列判断方向
+  text: 把逐词遮盖换为片段填空，XSum 困惑度 7.08 降至 6.61，MNLI 准确率 84.1 变 84.0。生成任务的改善没有同步出现在每个分类任务。
+related: '1810.04805'
+bridge: BERT 主要在掩码位置恢复词，BART 还需学习输出顺序。对读 T5，检查目标是重写全文还是只生成缺失的片段，比较计算量时要计入输出长度。
+primer: 去噪训练用原文自己提供标准答案。输入允许缺词和乱序，输出端每一步只能看已生成的前缀。
+derive: 损坏文本为 c，原文为 x。链式法则给 $-\log p(x|c)=-\sum_t\log p(x_t|x_{<t},c)$。若某两步的正确概率为 0.8 和 0.5，两步合计损失 $-\ln0.4\approx0.916$。输入长度不出现在求和上限里。
+diagram: 破坏~连续片段换成一个标记|编码~从左右文收集线索|生成~依次恢复整篇原文|核对~逐位置累加损失
+implementation: "def damage(words,i,n):\n    return words[:i]+['[MASK]']+words[i+n:]\nx = '今天 我 在 公园 散步'.split()\nfor n in (0,1,3):\n    y = damage(x,1,n)\n    assert len(y)==len(x)-n+1\n    print(y)\n"
+experiment: 用同一个函数执行片段替换和零长插入。多段替换时若就地编辑，从右往左处理可以避免先前长度变化使后续坐标失效。
+sources_extra:
+- title: BERT · 掩码目标
+  url: https://arxiv.org/abs/1810.04805
+- title: T5 · 文本到文本与片段恢复
+  url: https://arxiv.org/abs/1910.10683
+focus: 一次抽多长

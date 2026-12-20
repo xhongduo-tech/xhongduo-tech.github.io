@@ -1,0 +1,85 @@
+version: 1
+pages: 29
+title: 'Chatbot Arena: An Open Platform for Evaluating LLMs by Human Preference'
+authors: Chiang 等
+year: 2024
+chapters:
+- '12.3'
+sha256: 039bccd60a7d49bfda80ce17ea627654736928eee9a7ee75767a38d04a01562f
+order: 910
+name: Chatbot Arena
+track: 评测与安全
+level: 拓展
+question: 甲胜乙六成，乙又常胜丙，怎样从不完整的对局排出相对名次？
+intro: 先看对局数，再看胜率。把每个模型想成数轴上的一点，距离决定一对模型的预测胜率。
+quiz: 若两个模型群从未跨群对战，可以比较两个冠军吗？
+answer: 单独给一群所有分数加同一常数，群内预测完全不变。需要跨群对局或其他可解释的共同参照才能确定相对位置。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 8.83
+  - 15.41
+  - 38.9
+  - 27.23
+  ref: 引言
+  kind: 问题
+  heading: 把偏好放回提问现场
+  text: 同一用户同时看到两种匿名回答，减少了题目差异。愿意参与投票的用户仍然有自己的话题与语言分布。
+- id: 2
+  page: 4
+  box:
+  - 20.93
+  - 46.85
+  - 55.68
+  - 1.43
+  ref: 图 2
+  kind: 图解
+  heading: 热力图要成对读
+  text: 先查左图两模型之间的胜率，再看右图对应对局数。颜色很深的格子如果只来自少数几场，结论可能不稳定。
+- id: 3
+  page: 4
+  box:
+  - 8.86
+  - 56.43
+  - 80.05
+  - 34.31
+  ref: 式 2
+  kind: 公式
+  heading: 为什么固定一个分数为零
+  text: 概率只依赖分差。选定基准模型是为了给数轴固定原点，零分本身没有能力达标的含义。
+- id: 4
+  page: 5
+  box:
+  - 8.86
+  - 69.33
+  - 38.86
+  - 12.12
+  ref: 区间估计
+  kind: 方法
+  heading: 榜单上的一行也有误差
+  text: 作者比较重采样与稳健标准误，并依据模拟选择后者。若直接关心甲乙差距，应估计分差的不确定性。
+- id: 5
+  page: 6
+  box:
+  - 50.0
+  - 8.22
+  - 38.62
+  - 1.44
+  ref: 表 2
+  kind: 实验
+  heading: 固定对手再按主题切片
+  text: 同一对模型在不同主题下的胜率未必相同。用产品自身的主题占比重算平均，可能改变实际选型。
+related: '2406.19314'
+bridge: 对读 LiveBench。偏好对战可以接纳没有唯一答案的任务，客观评分有助于识别受欢迎但事实错误的回答。两类排名出现分歧时先核对题目构成。
+primer: 匿名对战让读者在同一道问题下选更喜欢的回答。偏好可能来自正确性、表达或篇幅，要结合题目理解。
+derive: 暂不计平局。Bradley–Terry 模型令胜算 $p/(1-p)=e^{s_A-s_B}$。取对数得到 $s_A-s_B=\log[p/(1-p)]$。孤立的一对模型若胜率 60%，分差约 0.405。多组对战要共同拟合，不能把每组经验胜率都当成精确值。
+diagram: 对战~随机匿名呈现|投票~记录偏好|拟合~用分差预测胜率|检查~区间与主题
+implementation: "from math import log,exp,sqrt\nd=log(.6/.4)\ndef win(a,b):\n    return 1/(1+exp(b-a))\nassert abs(win(d,0)-win(d+3,3))<1e-10\nprint([sqrt(.6*.4/n) for n in [10,100]])\n"
+experiment: 把两位选手的分数一起平移，再比较六胜四负与六十胜四十负的简化标准误。
+sources_extra:
+- title: LiveBench 的客观评分
+  url: https://arxiv.org/abs/2406.19314
+- title: SimpleQA 的事实核查
+  url: https://arxiv.org/abs/2411.04368
+focus: 为什么固定一个分数为零

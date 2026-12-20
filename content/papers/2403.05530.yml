@@ -1,0 +1,108 @@
+version: 5
+pages: 154
+title: 'Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context'
+authors: Gemini Team
+year: 2024
+chapters:
+- '6.8'
+- '14.1'
+sha256: abcd3b8e4b54721ff2d2323204f7b2ad9212b0ff6c8ed77725657526a5418b13
+order: 855
+name: Gemini 1.5
+track: 评测与安全
+level: 拓展
+question: 一条线索几乎次次找得到，把一百条线索一起交给模型会怎样？
+intro: 想象在百万词元的档案里找一笔预约，又要一次找齐所有变更记录。后者还得防遗漏、去重复，并消解相似的描述。
+quiz: 给一百条记录，模型答了一百行，能否算百分之百召回？
+answer: 先将每行与唯一记录编号匹配，去掉重复和误报，再数真正命中的不同记录。另报精确率、整份全对率以及是否因输出长度限制而截断。
+notes:
+- id: 1
+  page: 11
+  box:
+  - 10.24
+  - 64.56
+  - 79.74
+  - 8.05
+  ref: 文本检索设置
+  kind: 方法
+  heading: 先控制线索位置
+  text: 长输入由拼接与重复的文章构成，把目标放在不同相对深度。若总长变了，应同时记录相对位置和离查询还有多少词元。
+- id: 2
+  page: 12
+  box:
+  - 10.25
+  - 48.78
+  - 79.67
+  - 12.87
+  ref: 单条检索
+  kind: 实验
+  heading: 99.2% 对应哪个范围
+  text: 报告在最长一千万词元的单条文本检索评测中给出 Pro 的 99.2%。Flash 另测至两百万。两者长度上限不同，也不能把论文实验长度当接口承诺。
+- id: 3
+  page: 14
+  box:
+  - 10.17
+  - 77.48
+  - 79.76
+  - 11.24
+  ref: 多条检索
+  kind: 问题
+  heading: 将同一任务改成一百条
+  text: 作者把一百个不同目标插入最长一百万词元的上下文，要求一次取回。成功条件改变，回答本身也会更长。单条成绩不能直接代入。
+- id: 4
+  page: 15
+  box:
+  - 10.17
+  - 31.33
+  - 79.5
+  - 4.8
+  ref: 图 11
+  kind: 图解
+  heading: 纵轴的分母是什么
+  text: 这里看每次取回目标的比例。若某次找回 70 条就是 70%，它不意味着七成的请求能完整找齐全部记录。
+- id: 5
+  page: 15
+  box:
+  - 10.17
+  - 38.2
+  - 79.75
+  - 11.74
+  ref: 图 11 讨论
+  kind: 实验
+  heading: 哪段长度有双模型对照
+  text: 报告中 Pro 到 128K 约七成，到一百万仍超过六成。对照模型只到 128K，不能在更远端替它补一个零分。
+- id: 6
+  page: 15
+  box:
+  - 10.33
+  - 50.77
+  - 79.64
+  - 4.8
+  ref: 提示敏感性
+  kind: 边界
+  heading: 同一长度也可能换排名
+  text: 作者提醒提示方法和线索类型会改变结果。实际比较可以固定材料、替换等义提问并重复抽样，避免把一种写法当成全部能力。
+- id: 7
+  page: 16
+  box:
+  - 10.33
+  - 64.05
+  - 79.35
+  - 8.05
+  ref: MRCR 对比
+  kind: 概念
+  heading: 找齐与认准不是一件事
+  text: 多个目标检索强调覆盖，MRCR 还要求从相似记录中区分指定对象。系统若经常答出另一轮的内容，单测总召回率会遗漏这一类错误。
+related: '2307.03172'
+bridge: Lost in the Middle 检查证据在首、中、尾的影响。这里再改变单次查询要找的线索数和模态。若同时移动位置、增加数量，就难以判断哪个变量导致召回下降。
+primer: 单条命中率按试验次数计。多条召回率按应找回的唯一条目计。整份全对率则要求同一次试验没有漏掉任何条目。
+derive: 若第 i 份找回 $r_i$ 条，目标数都为 100，平均召回为 $(r_1+r_2)/200$，整份全对率只数 $r_i=100$ 的比例。$(100,98)$ 与 $(99,99)$ 都给 99% 召回，整份全对率分别为 50% 和 0。无需假设各条独立。
+diagram: 两份档案~每份各有一百条|第一份~找全一百条|第二份~只找到九十八条|汇总~逐条九成九而整份一半
+implementation: "gold = set(range(100))\ndef evaluate(outputs):\n    hits = [len(set(row) & gold) for row in outputs]\n    return sum(hits)/(len(outputs)*100), hits.count(100)/len(outputs)\n\na = evaluate([range(100), range(98)])\nb = evaluate([range(99), range(99)])\nassert a == (.99, .5) and b == (.99, 0)\nassert evaluate([list(range(99)) + [98]]) == (.99, 0)\nprint(\"逐条召回与整份全对\", a, b)\n"
+experiment: 教学例比较同样的 198 次命中如何分布在两份档案里，再用重复一行的反例检查编号匹配。程序仅复算指标，没有向任何在线服务提交任务。
+sources_extra:
+- title: Lost in the Middle · 证据位置
+  url: https://arxiv.org/abs/2307.03172
+- title: RULER · 长上下文复合测试
+  url: https://arxiv.org/abs/2404.06654
+focus: 将同一任务改成一百条

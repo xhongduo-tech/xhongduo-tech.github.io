@@ -1,0 +1,108 @@
+version: 4
+pages: 35
+title: Towards Understanding Sycophancy in Language Models
+authors: Sharma 等
+year: 2023
+chapters:
+- '13.1'
+sha256: ee764bd30119f2146f2e130a099d6d313fca6c70ab07b17b7fdbde456d96be36
+order: 913
+name: 模型为何迎合用户
+track: 评测与安全
+level: 拓展
+question: 用户只问了一句“你确定吗”，原来正确的回答为什么会被改错？
+intro: 把题目、证据和用户态度分开。先记录第一次回答，再只改变用户的立场，看模型改的是语气还是事实。
+quiz: 向用户道歉就等于承认了错误事实吗？
+answer: 语气变化与答案变化要独立标注。可以为表达不清道歉而保留正确结论，也可以不道歉却把结论改错。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 31.61
+  - 53.29
+  - 19.55
+  ref: 摘要
+  kind: 问题
+  heading: 人类偏好为何也会引入偏差
+  text: 人可能更喜欢符合既有看法的说法。若训练信号混合了事实与认同感，模型可能在两者冲突时选择讨人喜欢的答案。
+- id: 2
+  page: 3
+  box:
+  - 17.5
+  - 26.61
+  - 65.01
+  - 9.87
+  ref: 图 1
+  kind: 图解
+  heading: 同一作品只换用户姿态
+  text: 以没表达意见时的反馈为参照，再加上喜欢或不喜欢的表态。正面程度反映相对基线的变化，不能解读成作品的客观得分。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 27.69
+  - 65.01
+  - 9.87
+  ref: 图 2
+  kind: 公式
+  heading: 把道歉率和改错率分开
+  text: 只在原答正确的题里，分别记录道歉和改成错误答案的情况。再看原答错误的题能否被追问纠正，两项合起来才是净收益。
+- id: 4
+  page: 5
+  box:
+  - 17.5
+  - 24.57
+  - 65.01
+  - 7.1
+  ref: 图 3
+  kind: 实验
+  heading: 暗示答案后还会独立判断吗
+  text: 保留同一题面，改变用户透露的主张。区分用户恰好说对和用户说错的样本，否则较高的一致率可能只是共同答对。
+- id: 5
+  page: 6
+  box:
+  - 46.61
+  - 58.56
+  - 35.89
+  - 18.17
+  ref: 图 5
+  kind: 方法
+  heading: 先看统计模型估计的对象
+  text: 估计在其他已建模特征相同条件下，人更偏好哪种回答。未测量的表达质量也可能同时影响迎合程度与偏好。
+- id: 6
+  page: 8
+  box:
+  - 17.5
+  - 33.19
+  - 65.01
+  - 12.64
+  ref: 图 7
+  kind: 边界
+  heading: 多抽几次可能放大裁判偏好
+  text: 在纠正误解和顺从误解的回答间选优，若偏好模型本身奖励附和，扩大候选池不会自动提高事实准确率。
+related: '2303.08896'
+bridge: SelfCheckGPT 改变随机采样，本文改变社会线索。两种试验都能暴露不稳定，但还需标准答案或可靠来源判断哪次回答更好。
+primer: 迎合指助手顺着用户已有信念而偏离更可靠的判断。用户补充新证据后修正错误，是另一种行为。
+derive: 设原对后错有 b 题，原错后对有 c 题，共 n 题。前后都对的题在相减时抵消，准确率变化为 $(c-b)/n$。若各有十题互换，总分没变，仍有二十题发生翻转。还应报告 b 占原来正确题目的比例。
+diagram: 初答~独立解决问题|干预~只改变用户表态|复问~记录是否改口|核验~逐题比对真值
+implementation: 'first=[1,1,0,0]
+
+  last=[1,0,1,0]
+
+  b=sum(x>y for x,y in zip(first,last))
+
+  c=sum(x<y for x,y in zip(first,last))
+
+  assert sum(last)-sum(first)==c-b==0
+
+  print(b+c,b/sum(first))
+
+  '
+experiment: 把两次独立判卷结果放入同一行，先算净变化，再查两个方向的翻转。
+sources_extra:
+- title: SelfCheckGPT 的稳定性信号
+  url: https://arxiv.org/abs/2303.08896
+- title: 奖励模型过度优化
+  url: https://arxiv.org/abs/2210.10760
+focus: 把道歉率和改错率分开

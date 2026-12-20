@@ -1,0 +1,117 @@
+version: 1
+pages: 12
+title: 'GloVe: Global Vectors for Word Representation'
+authors: Pennington、Socher、Manning
+year: 2014
+chapters:
+- '4.3'
+sha256: 6631a1719122a89b3941d851a55ecf38c55971c36b30ae9c0cec617124056adf
+order: 819
+name: GloVe
+track: 基础方法
+level: 拓展
+question: 知道两个词各自的邻居，怎样学到它们之间的差别？
+intro: 把一段文字做成座位表，行写中心词，列写邻居。先观察“冰”和“蒸汽”两行，再看作者为什么拿两个向量的差表示意义。
+quiz: 某词只出现一次，唯一的邻居就是“冷”。条件概率为 1，证据可靠吗？
+answer: 概率估计只来自一次观测。式 9 给低频格较小权重，限制这一次相遇对梯度的影响。它仍无法区分偶然和真实的罕见搭配。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.8
+  - 26.73
+  - 31.25
+  - 38.61
+  ref: 摘要
+  kind: 问题
+  heading: 类比题到底量什么
+  text: 若“北京到中国”和“东京到日本”的位移相似，就可以拿前三个词猜第四个。只比较两个词有多近，无法判断两对词是否沿相同方向移动。
+- id: 2
+  page: 3
+  box:
+  - 11.95
+  - 8.34
+  - 76.49
+  - 6.42
+  ref: 表 1
+  kind: 图解
+  heading: 横着读第三行
+  text: 某邻居若同样常和冰、蒸汽一起出现，两个概率的比值接近 1。看比值偏向哪一侧，才能区分更能提示冰还是蒸汽的线索。两个极小概率的比也可能很大。
+- id: 3
+  page: 4
+  box:
+  - 11.95
+  - 7.58
+  - 36.97
+  - 12.83
+  ref: 式 6 至 7
+  kind: 公式
+  heading: 一列共享的量如何消去
+  text: 把中心词的总频次吸收到一个可学习的行偏置，再给上下文一个列偏置。交换两类词时，模型形式仍然相同；它们使用两套参数，训练中不要求两向量相等。
+- id: 4
+  page: 4
+  box:
+  - 11.95
+  - 21.28
+  - 36.97
+  - 33.78
+  ref: 式 8
+  kind: 方法
+  heading: 先筛掉空格再取对数
+  text: 训练只遍历非零格。直接把满是零的稠密矩阵先取对数再乘零会产生非数值。工程上可保存三元组，依次读取行、列和正计数。
+- id: 5
+  page: 4
+  box:
+  - 16.94
+  - 86.98
+  - 31.98
+  - 4.22
+  ref: 式 9
+  kind: 公式
+  heading: 看清权重的上限
+  text: 按文中的常用设置，计数 1 的权重是 $(1/100)^{3/4}\approx0.0316$，计数 100 和 1000 都是 1。上限约束的是乘数，每项残差仍可不同。
+- id: 6
+  page: 7
+  box:
+  - 11.95
+  - 23.87
+  - 76.49
+  - 3.21
+  ref: 图 2
+  kind: 实验
+  heading: 把窗口和维数拆开
+  text: 第一幅固定窗口宽度为 10，另两幅固定维度为 100。沿同一条曲线改变横轴，分别记录语义和句法题的走势。直接把不同子图的最高点作差，会混入两种因素。
+- id: 7
+  page: 8
+  box:
+  - 51.47
+  - 56.64
+  - 36.97
+  - 30.56
+  ref: 表 4 前的讨论
+  kind: 实验
+  heading: 把词向量放回任务中
+  text: 命名实体识别需要找出人名、地名的起止位置。表中的 F1 还受到标注器和离散特征影响。应先比较特征相同、只替换词向量的行。
+- id: 8
+  page: 9
+  box:
+  - 51.47
+  - 68.46
+  - 36.97
+  - 22.57
+  ref: §4.7
+  kind: 边界
+  heading: 相同轮数能保证公平吗
+  text: 一轮可以遍历非零格，也可以重新扫描每次词出现。先列出建表耗时、迭代耗时、语料和窗口，再看相同墙钟时间下谁学得更快。
+related: '1301.3781'
+bridge: 回到 word2vec，把一次遇见的上下文和整张共现表对照。Levy 等复核了窗口、采样和向量加工对排名的影响。换损失前先固定这些选择，再报告训练时间。
+primer: 共现次数是两词在窗口内相遇的次数，可以按距离折算。行内每格除以行总数，得到已知中心词时邻居的条件概率。点积把两个等长向量对应相乘再相加。
+derive: 设冰与蒸汽两行总数分别为 100 和 200，某邻居出现 20 和 4 次。概率比是 $(20/100)/(4/200)=10$。取对数得 $\ln20-\ln4-\ln100+\ln200=\ln10$。若式 7 拟合准确，前两项之差等于 $(w_i-w_j)^T\tilde w_k+b_i-b_j$，同一列的偏置抵消。行总数与行偏置仍须计入，不能直接把点积差等同于对数概率比。
+diagram: 统计~沿语料移动窗口|归一~一行除以行和|比较~取两行同一列的概率比|拟合~用向量差解释对数比
+implementation: "from math import isclose, log\n\ndef loss(pred, count, weighted=True):\n    if count == 0:\n        return 0.0\n    weight = min(1, (count / 100) ** .75) if weighted else 1\n    return weight * (pred - log(count)) ** 2\n\nfor n in [1, 10, 100, 1000]:\n    p, h = log(n) + 1, 1e-5\n    for weighted in [False, True]:\n        grad = (loss(p+h,n,weighted)-loss(p-h,n,weighted))/(2*h)\n        assert isclose(grad, 2*loss(p,n,weighted), rel_tol=1e-7)\n        print(n, weighted, round(grad,\
+  \ 5))\nassert loss(1, 0) == 0\n"
+experiment: 把预测值固定在真实对数次数上方 1，再改变格子的频数。对照组取消加权，所有格子对预测值的梯度都为 2。改回原权重，只有达到阈值后才保持这个值。
+sources_extra:
+- title: Levy 等 · 控制词向量实验中的训练选择
+  url: https://aclanthology.org/Q15-1016/
+focus: 一列共享的量如何消去

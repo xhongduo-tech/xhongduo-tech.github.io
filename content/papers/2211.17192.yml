@@ -1024,3 +1024,4 @@ implementation: |
       print(length, round(best, 2))
   # 7 2.33，9 2.94，10 3.45，15 4.79
   print([round(speed(a, 8, 0.015), 2) for a in (0.75, 0.75, 0.8, 0.87)])
+experiment: 用分数精确计算接受与校正后的概率，再用随机样本核对频率。最后改变草稿长度，看看更长的草稿是否总能提高理论速度。

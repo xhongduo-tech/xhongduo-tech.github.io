@@ -1,0 +1,96 @@
+version: 5
+pages: 13
+title: Efficient Large-Scale Language Model Training on GPU Clusters Using Megatron-LM
+authors: Narayanan 等
+year: 2021
+chapters:
+- '7.5'
+sha256: 7d78344f7fd322c901ad14046eeeaa9fd798416ad35190ffc6a6ecca0f7f79b0
+order: 858
+name: Megatron 的三维并行
+track: 系统工程
+level: 拓展
+question: 为什么把模型分给四个流水级，有时仍会看到三张卡在等？
+intro: 把装配线分给四个人，第一件产品必须依次经过四双手。连续送入多件产品才有机会让所有人同时工作。反向传播还要沿相反方向再走一遍。
+quiz: 16 张卡，每组张量并行 2 路，流水并行 4 路，还有几个数据并行副本？
+answer: 一个副本用 8 张卡，共两个副本。若每个副本累积 8 个微批，每个微批 2 条样本，一次更新处理 32 条。
+notes:
+- id: 1
+  page: 3
+  box:
+  - 15.07
+  - 23.55
+  - 69.85
+  - 1.31
+  ref: 图 2
+  kind: 图解
+  heading: 沿同一份样本找设备
+  text: 同一流水级内部切张量，跨流水级传中间表示。先分清有哪些设备在共同处理这一份样本。
+- id: 2
+  page: 3
+  box:
+  - 8.64
+  - 70.97
+  - 82.72
+  - 3.82
+  ref: 图 4
+  kind: 方法
+  heading: 把同一颜色的工作连起来
+  text: 交错后要分清逻辑上的层段和物理设备。相邻两段任务可能执行在不同设备上。
+- id: 3
+  page: 4
+  box:
+  - 8.64
+  - 10.57
+  - 39.8
+  - 17.02
+  ref: §2.2.1
+  kind: 公式
+  heading: 先圈出理想时间
+  text: 原文以理想时间为分母，所以报告的额外时间比例甚至可以大于 100%。把它直接从 1 中减去可能得到荒谬的利用率。
+- id: 4
+  page: 4
+  box:
+  - 51.75
+  - 10.57
+  - 39.84
+  - 9.99
+  ref: §2.2.2
+  kind: 边界
+  heading: 交错并不免费
+  text: 切成更多虚拟流水级会增加消息次数。把通信时间叠到调度图上，才看得到实际收益。
+- id: 5
+  page: 9
+  box:
+  - 8.64
+  - 67.99
+  - 39.56
+  - 2.56
+  ref: 图 12
+  kind: 实验
+  heading: 小批次时检查空闲代价
+  text: 同一 175B 模型在 96 张卡上比较两种调度。再读本页 §5.3.2，检查交错方案搭配的通信优化。
+- id: 6
+  page: 9
+  box:
+  - 51.8
+  - 49.74
+  - 39.6
+  - 3.82
+  ref: 图 13
+  kind: 实验
+  heading: 固定总卡数再变并行比例
+  text: 总卡数 64，增加一种并行度就挤压另一种。应记录节点内外的带宽差别，不能把最优比例直接迁移到另一台集群。
+related: '2205.05198'
+bridge: 交错调度让一张卡分管多段，缩短空闲时间却增加交接。结合激活重计算论文，还要核算尚未完成反向的微批占用了多少显存。
+primer: 张量并行切开一层的矩阵，流水并行分配不同层，数据并行复制模型并拆分样本。流水线还会把一批样本分成多个微批。
+derive: 设 p 级耗时均衡，m 个微批，每个微批在一级的前后向时间和为 T。填充与排空多用 $(p-1)T$。除以理想时间得到 $(p-1)/m$，除以实际时间才得到 $(p-1)/(m+p-1)$。取 p 为 4、m 为 8，分别为 37.5% 和 27.3%。
+diagram: 拆层~按设备划分流水级|拆批~送入多个微批|交错~穿插正向和反向|同步~聚合后更新权重
+implementation: "p=4\nfor m in (2,8,32):\n    overhead=(p-1)/m\n    idle=(p-1)/(m+p-1)\n    assert abs(idle-overhead/(1+overhead))<1e-9\n    print(m,overhead,idle)\n"
+experiment: 在四级流水线上增加微批数，比较两个分母下的空闲比例。假定通信免费且各级等速。
+sources_extra:
+- title: 在途激活的存储成本
+  url: https://arxiv.org/abs/2205.05198
+- title: 从序列维切分训练
+  url: https://arxiv.org/abs/2309.14509
+focus: 先圈出理想时间

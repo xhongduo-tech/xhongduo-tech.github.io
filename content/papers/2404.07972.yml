@@ -1,0 +1,97 @@
+version: 2
+pages: 51
+title: 'OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments'
+authors: Xie 等
+year: 2024
+chapters:
+- '10.5'
+- '12.2'
+sha256: d4c6e20dd59467f005561b1e97199f9842fd3b0e9fdd93e66e06ba0ec09edfdb
+order: 889
+name: OSWorld
+track: 评测与安全
+level: 拓展
+question: 助手说“文件保存好了”，怎样检查它真的做完了？
+intro: 把一次桌面任务拆成准备、观察、操作和验收。跟着配置文件走一遍，找出谁负责检查磁盘上的结果。
+quiz: 两条轨迹点击顺序不同，一条使用快捷键，能都算成功吗？
+answer: 若约定只要求最终文件满足条件且没有越权副作用，两条都可通过。若任务明确要求过程，另设过程检查。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.3
+  - 33.53
+  - 53.61
+  - 33.26
+  ref: 摘要
+  kind: 问题
+  heading: 交互为什么需要环境
+  text: 模型每做一步，下一屏可能完全不同。静态问答能考识图，无法独自检验一次操作失败后能否恢复。
+- id: 2
+  page: 4
+  box:
+  - 17.5
+  - 31.22
+  - 65.28
+  - 7.07
+  ref: 图 2
+  kind: 图解
+  heading: 按颜色分清操作与评分
+  text: 配置先准备环境。智能体停止后，框架再取文件或状态交给评价函数。复现失败时要保留初态、轨迹和终态。
+- id: 3
+  page: 5
+  box:
+  - 17.45
+  - 8.58
+  - 65.33
+  - 5.69
+  ref: 表 1
+  kind: 方法
+  heading: 检查结果需要专门读取器
+  text: 先确定产物类型，再决定比较值、属性还是可见效果。把所有文件都按二进制完全相同判分，可能误伤有效解。
+- id: 4
+  page: 10
+  box:
+  - 17.45
+  - 7.07
+  - 65.33
+  - 5.68
+  ref: 表 5
+  kind: 公式
+  heading: 一项任务只投一票
+  text: 成功率的分子是验收通过的任务数。按动作计的正确率再高，最后一步保存错位置仍可能丢掉整题。
+- id: 5
+  page: 13
+  box:
+  - 17.44
+  - 40.8
+  - 32.71
+  - 5.7
+  ref: 图 5
+  kind: 实验
+  heading: 缩小截图时还剩多少线索
+  text: 在约一成样本上做四档缩放。应同时复核坐标映射和细小文字的可读性，不要把子集结果当全库结论。
+- id: 6
+  page: 13
+  box:
+  - 17.5
+  - 87.74
+  - 32.92
+  - 4.31
+  ref: 图 7
+  kind: 边界
+  heading: 历史越长越好吗
+  text: 保留更多旧界面有助于记住已做操作，也可能让过时的弹窗干扰判断。比较时还要记录总输入量与每步等待时间。
+related: '2311.12983'
+bridge: 对读 GAIA。短答案可以与参考值比对，桌面任务则要检查环境。即便目标文件存在，也要查内容和是否有多余改动。
+primer: 环境状态包括界面背后的文件和应用设置。无障碍树把控件名称、层级等整理成结构化信息，截图则保留视觉细节。
+derive: 若必须连续完成五步，前面成功时下一步也成功的条件概率均为 0.9，按链式法则全程成功率为 $0.9^5≈0.59$。允许重试、撤销或换路径后，目标应直接定义在终态上，不能再只按这一条路径相乘。
+diagram: 重置~载入相同初始状态|观察~读取画面或控件信息|行动~执行一步再观察|验收~独立读取结果
+implementation: "def ok(files):\n    return files=={'original':'abc','copy':'abc'}\nstates=[{'original':x,'copy':y} for x,y in [('abc','abc'),('abc',''),('','abc')]]\nassert all('copy' in s for s in states)\nassert sum(map(ok,states))==1\nprint(list(map(ok,states)))\n"
+experiment: 用字典模拟一次另存副本。分别测试正确复制、只创建空文件、复制后破坏原文，比较存在性与内容验收。
+sources_extra:
+- title: GAIA 的多步任务
+  url: https://arxiv.org/abs/2311.12983
+- title: WebArena 的网页环境
+  url: https://arxiv.org/abs/2307.13854
+focus: 一项任务只投一票

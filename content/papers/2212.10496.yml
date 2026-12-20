@@ -1,0 +1,96 @@
+version: 1
+pages: 11
+title: Precise Zero-Shot Dense Retrieval without Relevance Labels
+authors: Gao 等
+year: 2022
+chapters:
+- '10.3'
+sha256: dc0ae3c5584ed146beee122e6a9ad9c48547dde048d53e9be8435d8f1d354531
+order: 885
+name: HyDE 的假想文档
+track: 检索与应用
+level: 拓展
+question: 模型编写的一段未核实文字，为什么可能帮助找到真实资料？
+intro: 用户输入“冬天车难启动”，维修手册可能写“低温下蓄电池放电能力下降”。先写一段像手册的文字，可能拉近检索用语。最终原因还要查真实资料。
+quiz: 两次检索时，文档甲得分 1 与 0，乙为 0 与 1，丙为 0.6 与 0.6。平均后谁排首位？
+answer: 丙。只取每次冠军会遗漏它。真实索引还应测近似搜索的召回损失。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 11.69
+  - 23.7
+  - 76.55
+  - 2.94
+  ref: 图 1
+  kind: 图解
+  heading: 区分两个文档集合
+  text: 模型写的段落只用于查询，索引里的真实段落才是待核对的材料。两者应使用不同字段保存。
+- id: 2
+  page: 3
+  box:
+  - 51.28
+  - 50.26
+  - 37.27
+  - 13.01
+  ref: §3
+  kind: 方法
+  heading: 为什么能共用编码器
+  text: 改写以后两边都像文档，模型可以直接比较文档与文档的相似性。文体相近仍不保证相关。
+- id: 3
+  page: 4
+  box:
+  - 11.67
+  - 8.54
+  - 37.36
+  - 20.95
+  ref: 假想文档
+  kind: 边界
+  heading: 不要把假设写成引文
+  text: 作者明确承认生成内容可能缺乏事实依据。若返回文档与它冲突，应回到来源核查。
+- id: 4
+  page: 4
+  box:
+  - 19.2
+  - 32.12
+  - 29.53
+  - 18.07
+  ref: 式 5、6
+  kind: 公式
+  heading: 多次采样近似期望
+  text: 先对每一篇假想文档分别编码，再平均。把几篇文字拼接后编码通常不会得到相同结果。
+- id: 5
+  page: 4
+  box:
+  - 11.67
+  - 57.65
+  - 37.28
+  - 5.83
+  ref: 式 8
+  kind: 方法
+  heading: 给原问题留一票
+  text: 把原查询作为额外向量纳入平均，分母也增加一。增加生成样本会降低原问题的相对权重。
+- id: 6
+  page: 6
+  box:
+  - 51.23
+  - 13.73
+  - 37.3
+  - 18.1
+  ref: 表 4
+  kind: 实验
+  heading: 固定生成器再换编码器
+  text: GPT 这一行，DL19 指标由 61.3 到 67.4。后者使用微调过的编码器，报告零标注效果时要分开列。
+related: '2004.04906'
+bridge: 对照 DPR 学习问题与文档的对应关系，HyDE 借生成器改写检索输入。若生成器对主题有共同偏见，增加采样次数也可能只是重复同一种误解。
+primer: 向量检索把文本映射成一组数。HyDE 先生成可能回答问题的文档，将它编码成向量，再去真实语料库找相近文档。
+derive: 设候选向量为 $v_i$，真实文档为 d。由内积线性性，$(\sum_i v_i/N)^\top d=\sum_i(v_i^\top d)/N$。所以先平均向量再做内积，等价于对同一文档的分数求平均。若每次仅保留前几名再合并，可能丢失两边都排第二的文档。
+diagram: 生成~写出若干可能的说明|编码~分别映射到文档空间|聚合~求向量均值|返回~只把真实库中的出处交给读者
+implementation: "docs=[(1,0),(0,1),(.6,.6)]\ndef best(q):\n    return max(range(3),key=lambda i:sum(x*y for x,y in zip(q,docs[i])))\nassert [best(q) for q in [(1,0),(0,1),(.5,.5)]]==[0,1,2]\nprint(best((.5,.5)))\n"
+experiment: 构造三个文档的二维向量，比较每次取首名与对平均向量检索。
+sources_extra:
+- title: DPR 的监督检索
+  url: https://arxiv.org/abs/2004.04906
+- title: ColBERT 的细粒度匹配
+  url: https://arxiv.org/abs/2004.12832
+focus: 多次采样近似期望

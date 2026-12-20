@@ -1,0 +1,131 @@
+version: 2
+pages: 25
+title: Scalable Diffusion Models with Transformers
+authors: Peebles 与 Xie
+year: 2022
+chapters:
+- '11.4'
+- '11.10'
+sha256: 5fbb0ec35e3ae76826240171ca63ed4c27de6cb43180367453019e9d28a8b076
+order: 898
+name: DiT
+track: 多模态
+level: 拓展
+question: 同一个扩散 Transformer，把图块边长减半，为什么参数近似不变而计算明显增加？
+intro: 从一张 256 像素见方的图开始，先进入压缩空间，再数一次去噪要处理多少位置。图块尺寸与原始像素尺寸不要混淆。
+quiz: 同样用 XL 主干训练四十万步，较小图块得到更低 FID，能否说它同等计算下更好？
+answer: 每一步的计算已变多。可再固定总训练浮点量，按每步有效算量调整更新次数，并报告相同采样器、引导强度和样本数下的指标。若关注部署还要实测时延。
+notes:
+- id: 1
+  page: 4
+  box:
+  - 50.32
+  - 41.32
+  - 38.9
+  - 19.7
+  ref: 输入切块
+  kind: 公式
+  heading: 一个词元最初装多少数
+  text: 网格为 $32×32×4$。边长四的块先含 $4×4×4=64$ 个标量，再线性投到隐藏宽度。边长二时每块只有 16 个标量，但块数增加。
+- id: 2
+  page: 5
+  box:
+  - 8.04
+  - 30.43
+  - 38.9
+  - 4.21
+  ref: 图 5
+  kind: 实验
+  heading: 条件信号从何处进入
+  text: 图中比较把条件放进上下文、跨注意力和两种自适应归一化。作者在这些配置中观察到零初始化版本较优，不能直接推广到所有文图生成架构。
+- id: 3
+  page: 5
+  box:
+  - 53.57
+  - 24.57
+  - 35.65
+  - 6.09
+  ref: 自适应归一化
+  kind: 概念
+  heading: 初始等于恒等映射的原因
+  text: 控制残差支路的系数先为零。写成 $x+\alpha f(x)$，初始输出为 x，仍有 $\partial y/\partial\alpha=f(x)$。只把归一化偏置置零不保证这一点。
+- id: 4
+  page: 5
+  box:
+  - 50.32
+  - 51.28
+  - 38.9
+  - 15.15
+  ref: 输出投影
+  kind: 图解
+  heading: 解码为什么要乘二
+  text: 每个位置预测噪声和对角协方差两组量。边长二、通道四时每个词元解出 $2×2×8=32$ 个数，256 份合成 $32×32×8$ 的网格。
+- id: 5
+  page: 6
+  box:
+  - 8.04
+  - 33.74
+  - 81.18
+  - 4.21
+  ref: 图 6
+  kind: 方法
+  heading: 两排分别固定谁
+  text: 第一排固定图块大小再比较不同模型，第二排固定主干改图块。横轴是训练步数。相同步数不能保证两组消耗相同浮点量。
+- id: 6
+  page: 6
+  box:
+  - 8.04
+  - 65.74
+  - 38.9
+  - 15.31
+  ref: 扩散空间
+  kind: 边界
+  heading: 为什么图块不是原图两像素
+  text: 自编码器先把边长缩至八分之一。潜网格两格对应原图名义尺度约十六像素，实际特征具有跨位置感受野，不是一对一像素复制。
+- id: 7
+  page: 8
+  box:
+  - 8.04
+  - 64.51
+  - 38.9
+  - 25.72
+  ref: 计算与质量
+  kind: 概念
+  heading: 参数量相似也能拉开差距
+  text: 论文在四十万步时检查计算量与 FID 的关系，举出小主干小块和大主干大块可得近似结果。它支持报告计算量，不能凭单一关联判定原因。
+- id: 8
+  page: 8
+  box:
+  - 50.32
+  - 72.02
+  - 38.9
+  - 18.21
+  ref: 最终训练
+  kind: 实验
+  heading: 四十万步和七百万步别混用
+  text: 最终 256 像素的 XL/2 继续训练到七百万步。2.27 来自更长训练和带引导采样，不是前面架构扫描在四十万步的成绩。
+- id: 9
+  page: 9
+  box:
+  - 9.13
+  - 27.67
+  - 36.52
+  - 3.47
+  ref: 表 2
+  kind: 边界
+  heading: 只报最低 FID 漏了什么
+  text: 同一 XL/2 不加引导时 FID 9.62，引导 1.50 时为 2.27。对应召回率从 0.67 降到 0.57，提示质量指标改善的同时样本覆盖可能收窄。
+related: '2010.11929'
+bridge: ViT 把图块编码后用于视觉理解。DiT 还要在不同噪声时刻注入条件并还原每个位置的预测，因此要逐块解码并拼回二维网格，单个分类向量不够。
+primer: 变分自编码器先把图像压到潜变量网格。扩散模型在这个网格上学习去噪。每个图块被映射成固定宽度的向量，序列长度由块数决定。
+derive: 固定网格边长 I 与隐藏宽度 d，图块边长 p 整除 I 时 $T=(I/p)^2$。从四改为二，长度由 64 增至 256，逐位置投影的 $Td^2$ 项变四倍，注意力交互的 $T^2d$ 项变十六倍。端到端倍率还取决于两项权重和采样次数。
+diagram: 输入图片~二百五十六见方|潜变量~三十二见方四通道|四格见方切块~六十四个位置|两格见方切块~二百五十六个位置
+implementation: "def patch_count(p):\n    blocks = []\n    for r in range(0, 32, p):\n        for c in range(0, 32, p):\n            blocks.append([(r+i)*32+c+j for i in range(p) for j in range(p)])\n    restored = [None]*1024\n    for k, block in enumerate(blocks):\n        row, col = divmod(k, 32//p)\n        for pos, value in enumerate(block):\n            i, j = divmod(pos, p)\n            restored[(row*p+i)*32 + col*p+j] = value\n    assert restored == list(range(1024))\n    return len(blocks)\n\
+  \na, b = patch_count(4), patch_count(2)\nassert (a, b, b//a, b*b//(a*a)) == (64, 256, 4, 16)\nprint(\"两种长度和配对数\", a, b, a*a, b*b)\n"
+experiment: 把网格位置用整数编号，切成两种尺寸后再按空间顺序拼回，检查没有漏格或错位。另算序列长度与配对数，省略真实通道投影和扩散采样。
+sources_extra:
+- title: ViT · 图块序列与位置
+  url: https://arxiv.org/abs/2010.11929
+- title: DDPM · 去噪目标
+  url: https://arxiv.org/abs/2006.11239
+focus: 解码为什么要乘二

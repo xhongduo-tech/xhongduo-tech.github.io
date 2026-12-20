@@ -1,0 +1,130 @@
+version: 1
+pages: 8
+title: 'Bleu: a Method for Automatic Evaluation of Machine Translation'
+authors: Papineni、Roukos、Ward、Zhu
+year: 2002
+chapters:
+- '4.6'
+sha256: c0ee6aedcb674da26a640578ead33f66eb5bec87daa2656d4f845da37e096997
+order: 823
+name: BLEU
+track: 评测与安全
+level: 拓展
+question: 机器把一个正确的词重复七遍，会得满分吗？
+intro: 先拿笔给候选译文里每个匹配词打钩。第二次打钩时，参考译文里还有对应的词可用吗？这个细节决定了 BLEU 怎样处理重复。
+quiz: 两句一元精确率为 1/1 和 1/9，语料级精确率是多少？
+answer: 匹配总数为 2，候选总数为 10，故为 0.2。若直接均分两个句子的精确率会得到约 0.556，短句获得了额外权重。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 15.18
+  - 32.4
+  - 30.17
+  - 22.65
+  ref: 摘要
+  kind: 问题
+  heading: 测量对象是一套系统
+  text: 人工评价慢且换一批输出就需要重新做。作者尝试重复使用同一套参考译文比较多个系统。单句话的歧义可能很大，系统层面的相关性需要单独验证。
+- id: 2
+  page: 2
+  box:
+  - 51.03
+  - 63.95
+  - 34.75
+  - 8.59
+  ref: 例 2
+  kind: 图解
+  heading: 七个相同词只留下两个
+  text: 两份参考里该词出现次数的最大值是 2。候选出现七次，最多记两次命中。多份参考提供不同的可选表达，同一个词的额度不能累加。
+- id: 3
+  page: 3
+  box:
+  - 11.61
+  - 43.55
+  - 37.33
+  - 22.67
+  ref: §2.1
+  kind: 方法
+  heading: 先分句匹配再相加
+  text: 只和这句话的参考比较，防止第一句多出来的词被第二句“借走”。对每阶分别累计截断计数和可能的总数，最后才做除法。
+- id: 4
+  page: 4
+  box:
+  - 11.61
+  - 75.22
+  - 37.34
+  - 12.38
+  ref: 脚注 5
+  kind: 边界
+  heading: 一个零为什么会清空得分
+  text: 几何平均含乘法。只要有一阶精确率为零，原始未平滑分数就是零。实现时先判断零值，避免直接取对数。句级平滑改变了指标定义。
+- id: 5
+  page: 5
+  box:
+  - 51.03
+  - 15.57
+  - 37.31
+  - 19.24
+  ref: §2.3
+  kind: 公式
+  heading: 四个好词未必是好译文
+  text: 只输出有把握的一小段，精确率会虚高。先为每句找最接近候选长度的参考长度，再累加为有效参考长度。候选总长度达到参考长度后，惩罚封顶为 1。
+- id: 6
+  page: 6
+  box:
+  - 12.6
+  - 9.69
+  - 32.52
+  - 6.2
+  ref: 表 1
+  kind: 实验
+  heading: 先读原始量纲
+  text: 在 500 句上，S2 和 S3 分别约为 0.0829 和 0.0930，差为 0.0101，即百分制 1.01 分。分数差本身没有给出抽样波动。
+- id: 7
+  page: 6
+  box:
+  - 11.61
+  - 41.41
+  - 37.28
+  - 15.82
+  ref: 表 2
+  kind: 实验
+  heading: 让两个系统做同一套题
+  text: 原文用 20 组各 25 句的样本做配对比较。在同一组里先求分差，能减少题目难度差异的干扰。分组均值与整套语料算一次的结果可不同。
+- id: 8
+  page: 6
+  box:
+  - 11.61
+  - 77.34
+  - 37.28
+  - 14.11
+  ref: 单参考对照
+  kind: 实验
+  heading: 减少参考译文会改变什么
+  text: 每句随机留一份参考，会缩小可匹配表达的集合，也会改变有效参考长度。即使系统排序稳定，也不能拿新旧两次的绝对分差直接比较模型进步。
+- id: 9
+  page: 7
+  box:
+  - 51.03
+  - 11.48
+  - 37.27
+  - 15.83
+  ref: 图 5
+  kind: 边界
+  heading: 相关性的样本单位
+  text: 横纵坐标是系统级指标和人评。两套系统的平均分同向变化，并不保证同一系统里每对句子都能正确排序。遇到意译须回读源文。
+related: '1409.0473'
+bridge: 对读神经机器翻译论文，找原文中大小写、分词与未知词处理的约定。Post 追问分数能否跨实现比较，COMET 则引入源文和人工评分信号。后者同样需要检查语言对与评审数据覆盖。
+primer: 连续相邻的 n 个词组成一个 n 元组。句子有四个词，就有四个一元组、三个二元组。分母始终从候选译文一侧数。
+derive: 只算到二元组。候选“我 喜欢 看 书”，参考“我 爱 看 书 吗”，有三个词和一个相邻词对命中。$p_1=3/4,p_2=1/3$。等权对数平均再取指数得 $\sqrt{p_1p_2}=1/2$。长度为 4 和 5，惩罚为 $\exp(1-5/4)=0.779$，所以 BLEU-2 约为 0.3894，按百分制报 38.94。
+diagram: 切片~每句独立数词组|截断~按参考中的最大次数封顶|汇总~全语料逐阶相除|合成~几何平均乘长度惩罚
+implementation: "from collections import Counter\nfrom math import exp, sqrt\n\ndef bleu2(c, r, penalize=True):\n    def grams(s, n):\n        return Counter(tuple(s[i:i+n]) for i in range(len(s)-n+1))\n    if len(c) < 2:\n        return 0.0\n    p = []\n    for n in (1, 2):\n        hits = sum((grams(c,n) & grams(r,n)).values())\n        p.append(hits/(len(c)-n+1))\n    bp = exp(min(0, 1-len(r)/len(c))) if penalize else 1\n    return bp*sqrt(p[0]*p[1])\n\nc, r = '我 喜欢 看 书'.split(), '我 爱 看 书 吗'.split()\n\
+  assert bleu2(c, r, False) == .5\nassert bleu2(c[::-1], r) == 0\nprint(bleu2(c, r), bleu2(c, r, False))\n"
+experiment: 这段实现只算单参考、无平滑的 BLEU-2，输入已经分词。比较移除长度惩罚后的分数，再把词序打乱。前者只改变长度项，后者保留词频却会破坏相邻关系。
+sources_extra:
+- title: Post · 如何报告可复核的 BLEU
+  url: https://arxiv.org/abs/1804.08771
+- title: COMET · 用学习到的指标评估翻译
+  url: https://arxiv.org/abs/2009.09025
+focus: 四个好词未必是好译文

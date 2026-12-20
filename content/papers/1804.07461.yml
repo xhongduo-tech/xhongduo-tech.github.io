@@ -1,0 +1,96 @@
+version: 3
+pages: 20
+title: 'GLUE: A Multi-Task Benchmark and Analysis Platform for Natural Language Understanding'
+authors: Wang 等
+year: 2018
+chapters:
+- '4.6'
+sha256: 4c1aaf622c6ee3166bb4af2999b866e05019e5a35ac5f832018a887e7b44508a
+order: 825
+name: GLUE
+track: 评测与安全
+level: 拓展
+question: 九种考试平均在一起，究竟奖励了什么？
+intro: 把表 4 还原成按任务计分的成绩单。它既考分类，也考相似度和蕴含方向。
+quiz: 把蕴含判断题的两句话交换顺序，标签一定不变吗？
+answer: “一只黑猫在睡觉”能推出“一只猫在睡觉”。反向推不出颜色，通常是信息不足。相似度和蕴含方向应分开评估。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 37.59
+  - 53.29
+  - 16.78
+  ref: 摘要
+  kind: 问题
+  heading: 通用性怎样检验
+  text: 在多种任务上比较同一套表示，能检查迁移是否广泛。每项任务仍可有自己的训练数据。多任务评测不等同于零样本通用能力。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 32.39
+  - 65.01
+  - 4.33
+  ref: 表 1
+  kind: 图解
+  heading: 沿输入和输出两轴读
+  text: 先分单句和句对，再分离散类别和连续相似度。STS-B 是回归，MNLI 有三类，不能用同一个二分类输出层直接覆盖。
+- id: 3
+  page: 5
+  box:
+  - 17.5
+  - 27.96
+  - 65.01
+  - 5.73
+  ref: 表 3
+  kind: 方法
+  heading: 在诊断集里交换前提与结论
+  text: 对每一对句子分别做正向和反向判断。若模型只看共有词数量，两个方向得分很接近，却可能漏掉量词和否定带来的逻辑差别。
+- id: 4
+  page: 7
+  box:
+  - 18.53
+  - 15.79
+  - 62.93
+  - 17.88
+  ref: 表 4 · 训练方式
+  kind: 实验
+  heading: 比较同一行模型
+  text: 裸 BiLSTM 的单任务和多任务平均分别为 63.9 与 64.2，但 CoLA 从 15.7 降到 11.6。整体小幅上升可以和局部明显下降同时出现。
+- id: 5
+  page: 7
+  box:
+  - 17.5
+  - 43.98
+  - 65.01
+  - 7.09
+  ref: 表 4 · 表注
+  kind: 公式
+  heading: 斜线不总是同一种分隔
+  text: MRPC 的两项为准确率和 F1，MNLI 的两项来自不同测试域，STS-B 为两种相关系数。数据都乘一百只是为了展示，不能据此说全是百分比准确率。
+- id: 6
+  page: 8
+  box:
+  - 17.5
+  - 43.96
+  - 65.01
+  - 7.12
+  ref: 表 5
+  kind: 边界
+  heading: 诊断分能支持什么结论
+  text: 这里用多类相关系数检查预测与标签的一致程度。按否定、指代等现象分层后，一条题可能属于多个类别，不能把分组大小直接求和。
+related: '1810.04805'
+bridge: BERT 的主结果表选取的任务与列不同。对照 SuperGLUE 时还要确认换了哪些任务，不能把两个榜单的同名总分直接相减。
+primer: 准确率、F1 和相关系数是不同的统计量。有些任务报告两项成绩，需要先确认在哪一层做平均。
+derive: 假设任务甲报准确率 90 和 F1 70，任务乙只报准确率 60。等任务权重得 $((90+70)/2+60)/2=70$，逐列平均为 $220/3\approx73.33$。后者给甲两倍权重。这个小例用于辨认汇总规则。
+diagram: 任务~区分回归与分类|指标~确定各列含义|汇总~先处理单任务多指标|诊断~回到具体语言现象
+implementation: "from statistics import mean\nfor a in ([90,70],[90,70,90,70]):\n    tasks = [a,[60]]\n    weighted = mean(mean(t) for t in tasks)\n    assert weighted==70\n    print(weighted,mean(v for t in tasks for v in t))\n"
+experiment: 对两项虚构任务分别按列与按任务汇总，再把第一项拆成更多重复列，检验哪种平均更容易受报表结构影响。
+sources_extra:
+- title: BERT · GLUE 成绩表
+  url: https://arxiv.org/abs/1810.04805
+- title: SuperGLUE · 任务难度如何升级
+  url: https://arxiv.org/abs/1905.00537
+focus: 斜线不总是同一种分隔

@@ -1,0 +1,107 @@
+version: 6
+pages: 23
+title: 'DoRA: Weight-Decomposed Low-Rank Adaptation'
+authors: Liu 等
+year: 2024
+chapters:
+- '8.2'
+sha256: f048986e4d0b1c5b0a3f6c3c709ab245a5bcb993aa92704d6170304b413f08a4
+order: 863
+name: DoRA
+track: 对齐与推理
+level: 拓展
+question: 一列权重想变长，是否还得跟着转向？
+intro: 先在纸上画一个从原点到 (3,4) 的箭头。伸长箭头和改变朝向是两个独立动作，DoRA 给它们不同的参数。
+quiz: 方向矩阵整体乘二，同时保持 m 和其余条件不变，输出会改变吗？
+answer: 若乘二的是更新后的整列，方向不变，输出不变。若只把原始矩阵乘二却保留旧增量，合成的列可能转向。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.11
+  - 23.59
+  - 32.37
+  - 41.38
+  ref: 摘要
+  kind: 问题
+  heading: 小参数量有没有限制学习方式
+  text: 作者先比较整模型微调与 LoRA 改动权重的几何特征，再设计参数化。两种方法训练参数很接近时，允许的更新方向仍可能不同。
+- id: 2
+  page: 1
+  box:
+  - 50.0
+  - 48.02
+  - 38.62
+  - 1.43
+  ref: 图 1
+  kind: 图解
+  heading: 两条支路在哪里相遇
+  text: 一侧保存每列幅值，另一侧学习方向改动。合成新权重后再用于线性映射。实现若转置存储权重，求范数的轴也要对应改变。
+- id: 3
+  page: 3
+  box:
+  - 8.85
+  - 55.17
+  - 38.59
+  - 9.55
+  ref: 权重分解
+  kind: 公式
+  heading: 先拿一列验算
+  text: 矩阵有 k 列，幅值就有 k 个。对整张矩阵求一个总范数会把无关列连在一起。若含零列，应明确数值保护与初始化策略。
+- id: 4
+  page: 3
+  box:
+  - 50.03
+  - 25.96
+  - 38.88
+  - 37.81
+  ref: 图 2
+  kind: 边界
+  heading: 散点斜率不等于表达能力证明
+  text: 点汇集了不同层和不同训练步的变化。LoRA 与全量微调的变化趋势有别，仍可能受尺度、秩和任务影响。需要控制预算再做性能对照。
+- id: 5
+  page: 5
+  box:
+  - 8.86
+  - 59.01
+  - 38.87
+  - 18.61
+  ref: 反向传播
+  kind: 方法
+  heading: 停止梯度不等于缓存旧范数
+  text: 每次前向仍按当前列更新范数。断开的是反向穿过分母的路径。若把第一次算出的数保存到训练结束，前向函数也变了。
+- id: 6
+  page: 9
+  box:
+  - 11.65
+  - 17.8
+  - 34.75
+  - 4.79
+  ref: 表 6 · 7B
+  kind: 实验
+  heading: 精度换来多少可训练参数
+  text: 同看两行 DoRA，训练比例从 0.84% 到 0.39%，平均分 78.1 到 77.5。幅值覆盖更多模块而方向只改 QKV，两个集合一起变了。
+- id: 7
+  page: 9
+  box:
+  - 10.03
+  - 23.27
+  - 36.3
+  - 3.57
+  ref: 表 6 · 13B
+  kind: 实验
+  heading: 换规模再看一遍
+  text: 13B 两行从 81.5 到 81.3，下降 0.2 分。没有种子波动信息时只报告观测差。不能据此规定所有模型都只改 QKV。
+related: '2106.09685'
+bridge: 回读 LoRA 的可合并性。DoRA 推理前也能算出完整权重，但训练涉及逐列范数。比较显存和收敛时，务必确认是否对归一化分母停止求导。
+primer: 向量的长度是分量平方和的平方根。非零向量除以自身长度，方向保留，长度成为 1。低秩更新用两个窄矩阵相乘构造方向改动。
+derive: 写成 $w=mv/r$，其中 $r=\lVert v\rVert>0$，$u=v/r$。因 $dr=u^Tdv$，有 $dw=u\,dm+(m/r)(I-uu^T)dv$。让 $dv$ 平行于 v，第二项为零。若截断分母梯度，这个投影就消失了。取 $v=(3,4),m=10$，前向输出为 (6,8)。
+diagram: 分列~量每一列的长度|更新~给方向矩阵加低秩改动|归一~逐列恢复单位长度|缩放~乘可训练的幅值
+implementation: "from math import hypot, isclose\ndef first(t, frozen):\n    x,y = 3*(1+t), 4*(1+t)\n    return 10*x/(5 if frozen else hypot(x,y))\nfor frozen in (False,True):\n    h = 1e-5\n    grad = (first(h,frozen)-first(-h,frozen))/(2*h)\n    assert isclose(grad, 6 if frozen else 0, abs_tol=1e-8)\n    print(frozen, grad)\n"
+experiment: 用有限差分检测径向扰动。前向重算范数时导数为零，若把分母冻结在基点则不为零。这里专门比较两条反向规则。
+sources_extra:
+- title: LoRA · 低秩增量
+  url: https://arxiv.org/abs/2106.09685
+- title: QLoRA · 量化基座上的微调
+  url: https://arxiv.org/abs/2305.14314
+focus: 先拿一列验算

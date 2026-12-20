@@ -876,3 +876,4 @@ implementation: |
       u += 0.25 * slope
   # 第一次更新便越过了 1.2。裁剪让单项变平，没有把概率投回折点。
   assert ratio > 1.2 and isclose(term(ratio, 2), 2.4)
+experiment: 用两步轨迹分别模拟真正终止和时间截断。再把一次更新推过裁剪折点，观察目标变平后概率比是否真的被限制在区间内。

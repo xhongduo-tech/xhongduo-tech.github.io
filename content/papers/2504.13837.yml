@@ -1,0 +1,107 @@
+version: 5
+pages: 31
+title: Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?
+authors: Yue 等
+year: 2025
+chapters:
+- '8.6'
+sha256: 76139ea0ba0e9155569c7aa7b8153502f6a5b23fed717af0ca9934ec9d764f9a
+order: 870
+name: RLVR 的能力边界
+track: 对齐与推理
+level: 拓展
+question: 强化学习让第一次更容易答对，却可能让大量重试后仍然解不出的题变多吗？
+intro: 分别追踪一题答对的频率和整套题被覆盖的范围。对照 MATH500 的四格表，先找对双方各自独占的题，再判断能否谈新能力。
+quiz: 若表中只有强化学习模型能过的题占百分之一，还能说它的已解题集严格包含在基座里吗？
+answer: 不能。MATH500 上该栏对应五题。要证明发现了基座绝不可能生成的新策略，还需排除有限采样漏检和答案偶然命中等解释。
+notes:
+- id: 1
+  page: 5
+  box:
+  - 8.91
+  - 8.5
+  - 79.96
+  - 15.57
+  ref: §2.2 · 指标
+  kind: 概念
+  heading: 整题只有一个零或一
+  text: 同一道题采样一百次，对一次和对一百次都算覆盖一题。先按题折叠再平均，无法由覆盖率单独还原每次成功的频率。
+- id: 2
+  page: 5
+  box:
+  - 8.86
+  - 24.63
+  - 79.81
+  - 10.73
+  ref: 选择器对照
+  kind: 边界
+  heading: 多数票会看不见罕见正确解
+  text: 若十份输出九份给出同一错误，一份正确，覆盖得一分而多数票得零。前者假设事后能识别正确候选，不能照抄为用户到手准确率。
+- id: 3
+  page: 5
+  box:
+  - 8.86
+  - 81.49
+  - 79.98
+  - 9.22
+  ref: §3 · 采样协议
+  kind: 方法
+  heading: 预算还包括每次能写多长
+  text: 正文默认温度 0.6、top-p 0.95、最多 16,384 个词元。不给基座额外少例示范。若一方更常被截断，同样本数也未必等同于同算力。
+- id: 4
+  page: 6
+  box:
+  - 8.84
+  - 37.41
+  - 80.11
+  - 15.25
+  ref: 图 2 解读
+  kind: 实验
+  heading: 曲线交叉改变了什么结论
+  text: 作者观察数学题上小预算时 RL 版占优，预算增大后基座赶上并超过。应用只允许一次回答时应看左端，要估计发现解法的范围才看右端。
+- id: 5
+  page: 8
+  box:
+  - 52.53
+  - 31.9
+  - 36.34
+  - 11.35
+  ref: 表 2
+  kind: 公式
+  heading: 把百分数还原为五百道题
+  text: MATH500 在 128 次下双方都过 462 题，仅基座过 18 题，仅 SimpleRLZoo 过 5 题，都没过 15 题。基座覆盖 480，后者 467，净差 13 题，实际有 23 题归属发生变化。
+- id: 6
+  page: 8
+  box:
+  - 8.85
+  - 44.88
+  - 79.75
+  - 4.61
+  ref: 表 2 解读
+  kind: 边界
+  heading: 近似包含不代表路径完全相同
+  text: 同一道题两边都解出，可能分别采用代数和枚举。仅凭已解题号相交不能推出具体推导过程相同。还要看解法内容和采样频率。
+- id: 7
+  page: 8
+  box:
+  - 8.91
+  - 49.91
+  - 79.73
+  - 4.61
+  ref: 困惑度分析
+  kind: 问题
+  heading: 给定一条解答再打分能测出什么
+  text: 在基座上逐词计分可以检查这条文本在给定前文后是否自然。它与从头采样整条路线的概率不同，平均词元概率很高时，长串联合概率仍可能极低。
+related: '2107.03374'
+bridge: Codex 用 pass@k 衡量程序通过测试的可能性。这篇扩展到数学与视觉题，额外面对猜中最终答案、题目判定宽松等问题。Liu 等（2025）的 ProRL 在更长训练与不同配方上报告了覆盖扩展，不能把某一预算下的结果当作 RL 的普遍定理。
+primer: 固定一道题，模型偶尔能生成正确结果，与它通常能给出正确结果有很大区别。增大重试次数会放大前一种能力对总分的贡献。
+derive: 若每次独立、同题单次通过率为 $p$，则 $k$ 次全错为 $(1-p)^k$，至少通过一次为 $1-(1-p)^k$。即使 $p=0.001$，1024 次仍有约 $0.999^{1024}=35.9\%$ 的概率从未通过。测得零次不足以证明概率为零。
+diagram: 固定条件~同一提示和采样预算|逐题记录~至少一次通过|交叉~列出两方独占题|复核~检查偶然猜中
+implementation: "def coverage(ps,k):\n    return sum(1-(1-p)**k for p in ps)/len(ps)\nbase, rl = [.35,.10], [.8,0]\nfor k in (1,4,8,128):\n    print(k,round(coverage(base,k),4),round(coverage(rl,k),4))\nassert coverage(base,1)<coverage(rl,1) and coverage(base,8)>coverage(rl,8)\nassert 462+18+5+15 == 500\n"
+experiment: 假设两道题等权，训练前两题都有机会答对，训练后成功集中到第一题。算几档重试次数，看平均单答和覆盖排序在哪里翻转。
+sources_extra:
+- title: Codex 的 pass@k
+  url: https://arxiv.org/abs/2107.03374
+- title: Liu 等的 ProRL 长训练对照
+  url: https://arxiv.org/abs/2505.24864
+focus: 把百分数还原为五百道题

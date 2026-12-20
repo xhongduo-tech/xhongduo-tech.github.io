@@ -556,3 +556,4 @@ implementation: |
   assert numeric == 0 and surrogate == -1 and loss(b) == 0
   print("数值导数、替代梯度、更新前后损失", numeric, surrogate, loss(a), loss(b))
   print("算术能耗比、最大批量吞吐比", round((0.16 + 0.34) / 0.007, 2), round(2977 / 333, 2))
+experiment: 先用极小的权重数组验证三值化和编码，最后分开核对算术能耗比与吞吐比。两者的分母不同，不能相乘来估计系统加速。

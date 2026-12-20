@@ -1,0 +1,108 @@
+version: 4
+pages: 13
+title: Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs
+authors: Malkov、Yashunin
+year: 2016
+chapters:
+- '2.4'
+- '10.4'
+sha256: f78da128a3ea9ac08d37cfe6c4b641f371f88adb677d6d2bf637d90bad8d414a
+order: 804
+name: HNSW
+track: 检索与应用
+level: 拓展
+question: 不和整个文库逐一比较，怎样找到可能最近的段落？
+intro: 把每个向量画成一个点，边表示可以直接去看的邻居。先在稀疏的上层跨远距离，再回到底层仔细比较。
+quiz: 把搜索候选数从 20 加到 100，为什么不能承诺一定找到真最近邻？
+answer: 图上可能缺少通向目标区域的连接，停止条件也可能过早触发。扩大候选集会增加探索机会，不能构成穷举保证。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 10.44
+  - 23.49
+  - 80.56
+  - 16.38
+  ref: 摘要
+  kind: 问题
+  heading: 为什么图要分层
+  text: 若一个街区内的点互相很近，沿着短边穿过全城就很慢。上层点更少，有机会形成跨区连接，底层则保留局部细节。
+- id: 2
+  page: 3
+  box:
+  - 6.2
+  - 64.8
+  - 43.1
+  - 27.7
+  ref: 图 1
+  kind: 图解
+  heading: 从最上面的入口读起
+  text: 在同一层反复找到更近的邻居，走不动后将当前节点交给下一层。节点在多层出现，下降时无需另做一次全库定位。
+- id: 3
+  page: 3
+  box:
+  - 50.6
+  - 64.8
+  - 43.1
+  - 32.4
+  ref: 图 2
+  kind: 方法
+  heading: 近邻之间也可能重复
+  text: 若最近的几个点都挤在一个方向，给它们全部连边会浪费有限名额。启发式选邻试图保留不同方向的入口，即便其中某个点稍远。
+- id: 4
+  page: 4
+  box:
+  - 5.27
+  - 59.66
+  - 43.22
+  - 26.44
+  ref: 算法 1
+  kind: 公式
+  heading: 哪一步产生高度差
+  text: 每个新点只抽一次最高层，低于该层的各层也包含它。工程实现要避免把零送进对数。固定随机种子和插入顺序有助于复核建图差异。
+- id: 5
+  page: 4
+  box:
+  - 50.25
+  - 66.65
+  - 41.65
+  - 32.1
+  ref: 算法 2
+  kind: 方法
+  heading: 分别管理待探索和已找到的点
+  text: 待探索集合优先弹出最近点，当前结果需要迅速知道最远点，以决定是否接纳新候选。两个队列的堆顶方向相反，另用访问记录防止反复绕圈。
+- id: 6
+  page: 6
+  box:
+  - 35.48
+  - 92.21
+  - 27.28
+  - 6.31
+  ref: 图 7
+  kind: 实验
+  heading: 什么数据能检验连边策略
+  text: 分别在存在孤立簇和不分簇的数据上比较两种选邻法。应先匹配召回水平再读耗时，簇间桥梁的价值往往容易在均匀数据中被低估。
+- id: 7
+  page: 6
+  box:
+  - 63.97
+  - 92.21
+  - 27.25
+  - 3.93
+  ref: 图 8
+  kind: 边界
+  heading: 三个旋钮不要混在一起
+  text: M 影响连边预算，构建时的搜索宽度影响图质量，查询时的宽度影响单次开销。先固定已建索引扫描查询宽度，再重建图比较 M。
+related: '2004.04906'
+bridge: DPR 把图搜索用于最大内积检索。先对照暴力内积检验近似召回，再问候选中是否有答案。即使前者满分，后者也可能很低。
+primer: 最近邻是给定距离下离查询最近的对象。近似搜索只访问部分点，节省的时间可能换来漏检。用穷举答案作为索引的独立对照。
+derive: 令 $U$ 在零与一之间均匀分布，最高层 $L=\lfloor-m_L\ln U\rfloor$。对非负整数 h，$P(L\ge h)=P(U\le e^{-h/m_L})=e^{-h/m_L}$。若 $m_L=1/\ln16$，每升一层平均留下十六分之一，4096 个点到第三层期望剩一个。期望不是硬性上限。
+diagram: 建图~每个点随机决定最高层|上层~朝更近的邻居走|底层~保留多个候选方向|返回~按距离取前 k 项
+implementation: "from math import log, floor\nn = 65536\nlevels = [floor(-log((i+.5)/n)/log(16)) for i in range(n)]\nfor h in range(5):\n    count = sum(l>=h for l in levels)\n    assert count == n//16**h\n    print(h, count)\n"
+experiment: 对固定均匀分位点做层级抽样，核验逐层留存。实际插入还需要搜索和连边，代码只检查随机层级这一步。
+sources_extra:
+- title: DPR · 语义检索器与索引
+  url: https://arxiv.org/abs/2004.04906
+- title: ColBERT · 保留词级匹配信息
+  url: https://arxiv.org/abs/2004.12832
+focus: 哪一步产生高度差

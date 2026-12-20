@@ -1,0 +1,96 @@
+version: 2
+pages: 21
+title: Differential Transformer
+authors: Ye 等
+year: 2024
+chapters:
+- '14.7'
+sha256: 1f38ccd2b4e6459ab76cb949a963feeb6a6d2e354d3d5ab59aa5e4b23d23eaa3
+order: 929
+name: 差分注意力
+track: 模型架构
+level: 拓展
+question: 两张注意力图相减后，负权重代表什么？
+intro: 两支注意力若都在意同一段背景，做差可能削弱背景。也要考虑相反的情形，两支都找到了正确答案，做差反而会削弱证据。
+quiz: 两支权重完全一样且系数为 1，注意力结果为零，整个网络层输出也为零吗？
+answer: 不一定。问题中的零仅指这次加权读值，残差分支仍能传递原来的表示。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 17.5
+  - 87.04
+  - 65.03
+  - 2.93
+  ref: 图 1
+  kind: 图解
+  heading: 别急着用颜色判断
+  text: 先看图例和数值范围。负权重意味着该位置的值会被扣除，和没有读取该位置不同。
+- id: 2
+  page: 2
+  box:
+  - 17.44
+  - 77.98
+  - 65.07
+  - 9.02
+  ref: §2.1
+  kind: 公式
+  heading: 两个 softmax 各算一次
+  text: 若先把打分相减再归一化，结果仍是非负且和为 1，无法表示文中需要的负权重。
+- id: 3
+  page: 2
+  box:
+  - 35.08
+  - 87.38
+  - 47.53
+  - 1.87
+  ref: 式 2
+  kind: 方法
+  heading: 区分初值与训练值
+  text: 指数内积之差加初值可以学习。初始化常数的范围不等于训练中系数的硬约束。
+- id: 4
+  page: 7
+  box:
+  - 17.45
+  - 16.89
+  - 65.08
+  - 4.32
+  ref: 表 3
+  kind: 实验
+  heading: 把证据段和背景分开
+  text: 表中对位置权重做统计。若要确认网络依赖证据，还可遮住相同长度的证据段和无关段，比较答案变化。
+- id: 5
+  page: 10
+  box:
+  - 17.45
+  - 10.78
+  - 65.35
+  - 23.15
+  ref: 表 6
+  kind: 实验
+  heading: 拿掉归一化会怎样
+  text: 差分模型的验证损失由 3.062 升到 3.122。普通模型同头数配置增加归一化仅从 3.088 到 3.086，提示组件间可能存在交互。
+- id: 6
+  page: 15
+  box:
+  - 24.88
+  - 67.55
+  - 47.48
+  - 15.87
+  ref: 表 7
+  kind: 边界
+  heading: 加速需要单独验证
+  text: 3B 模型、2K 长度下，前向吞吐从 51,228 降到 46,811 词元每秒。对比时勿把含反向传播的列与纯前向混算。
+related: '1706.03762'
+bridge: 普通注意力的概率直觉在这里有边界。复现时还需对齐头数、值向量维度及逐头归一化。比较实际吞吐与验证损失才知道计算代价是否值得。
+primer: 对同一个查询，普通 softmax 权重非负且总和为 1。做差后它们可以带符号，这时更适合把输出看成对值向量的线性组合。
+derive: 令两支归一化结果为 p、q，$w=p-\lambda q$，于是 $\sum_i w_i=1-\lambda$。若所有值向量都加上同一偏移 b，输出改变 $(1-\lambda)b$。取系数 1 可消去这个公共量，却不保证所有无关内容都相同。
+diagram: 拆分~两组查询与键|归一化~各自得到一行权重|相减~第二行乘系数后扣除|读值~共同作用于值矩阵
+implementation: "p,q=[.8,.2],[.3,.7]\nfor lam in (1,.5):\n    w=[x-lam*y for x,y in zip(p,q)]\n    def read(b):\n        return sum(a*(v+b) for a,v in zip(w,[2,5]))\n    delta=read(3)-read(0)\n    assert abs(delta-3*(1-lam))<1e-8\n    print(w,delta)\n"
+experiment: 检验值向量整体平移的影响，分别运行两个不同系数。
+sources_extra:
+- title: 标准多头注意力
+  url: https://arxiv.org/abs/1706.03762
+- title: FlashAttention 的分块实现
+  url: https://arxiv.org/abs/2205.14135
+focus: 两个 softmax 各算一次

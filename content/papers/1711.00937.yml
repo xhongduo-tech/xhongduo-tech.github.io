@@ -1,0 +1,97 @@
+version: 2
+pages: 11
+title: Neural Discrete Representation Learning
+authors: van den Oord 等
+year: 2017
+chapters:
+- '3.10'
+- '4.2'
+sha256: d62036803c190a82718b718f59a87adb2be8b586e4887a394ad0cef15c56301e
+order: 811
+name: VQ-VAE
+track: 多模态
+level: 拓展
+question: 选最近的编号没有平滑导数，编码器怎么学？
+intro: 假设只有红、蓝两种颜料。编码器给出连续颜色，传输时却只能寄出一个编号。反向训练需要另外设计路线。
+quiz: 只传 256 个可能编号中的一个，固定宽度至少几位？
+answer: 八位。若每秒有 50 个位置，单级原始索引率是 400 比特每秒，另计协议开销和可能的熵编码收益。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.3
+  - 31.17
+  - 53.61
+  - 18.1
+  ref: 摘要
+  kind: 问题
+  heading: 把连续潜变量换成索引
+  text: 离散表示形成有限符号表，后续先验模型就能预测下一个编号。它仍需同时解决码本学习和重建质量问题。
+- id: 2
+  page: 3
+  box:
+  - 17.5
+  - 85.66
+  - 65.01
+  - 5.7
+  ref: 梯度近似
+  kind: 公式
+  heading: 前向查表，反向借路
+  text: 先把解码器传回来的梯度直接复制给编码器。若误以为正常求导能穿过最近邻索引，编码端通常无法从重建误差得到这份信号。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 25.4
+  - 65.01
+  - 4.31
+  ref: 图 1
+  kind: 图解
+  heading: 箭头跨过分界线会怎样
+  text: 点在同一个区域移动时，最近码字不变。越过边界后下次前向可能突然换码。对连续坐标的小修改未必带来平滑的重建变化。
+- id: 4
+  page: 4
+  box:
+  - 17.45
+  - 42.88
+  - 65.34
+  - 20.16
+  ref: 式 3
+  kind: 方法
+  heading: 三份损失分别更新谁
+  text: 重建项教解码器并借直通规则教编码器。码本项让被选向量靠近编码结果，承诺项让编码结果别离码字太远。检查两端停止梯度的方向是调试关键。
+- id: 5
+  page: 5
+  box:
+  - 17.5
+  - 88.16
+  - 65.13
+  - 2.93
+  ref: 图 2
+  kind: 边界
+  heading: 重建和无条件生成分开展示
+  text: 有原图时，编码器提供了每个位置的编号。凭空生成时，还需要模型自行给出合理的编号组合。两组图片不能直接评价同一项能力。
+- id: 6
+  page: 7
+  box:
+  - 17.44
+  - 39.62
+  - 65.06
+  - 2.93
+  ref: 图 6
+  kind: 实验
+  heading: 固定内容再换说话者
+  text: 比较相同说话者与另一说话者条件下的重建。若内容能保持而音色改变，支持内容可复用。单个音频案例无法证明编码里完全没有身份信息。
+related: '2210.13438'
+bridge: EnCodec 用多级码本量化剩余误差。增加级数与增大单个码本都会改变码率，但会产生不同的查表成本和索引序列。
+primer: 码本是可学习向量表。每个输入位置只选择一个编号，解码器读取对应向量。停止梯度运算保留数值，阻止反向更新穿过。
+derive: 码本为 0 和 4，输入 $z=3$，平方距离为 9 和 1，故选 4。写成 $q=z+\mathrm{sg}(4-z)$，前向为 4，按这套反传规则对 z 的导数为 1。真实最近邻函数在此处局部恒定，导数是零。这说明直通梯度是一种近似。
+diagram: 编码~产生连续向量|选码~查最近邻|解码~使用选中的向量|反传~给不同损失指定更新对象
+implementation: "def quant(x):\n    return min((0.,4.),key=lambda e:(x-e)**2)\nx,h = 3.,1e-4\nnumerical = (quant(x+h)-quant(x-h))/(2*h)\nstraight_through = 1.\nassert quant(x)==4 and numerical==0\nprint(numerical,straight_through)\n"
+experiment: 直接计算最近邻的有限差分，再和直通规则对比。两者故意不相同。移动输入到分界线附近还可观察跳变。
+sources_extra:
+- title: VAE · 连续变量的路径导数
+  url: https://arxiv.org/abs/1312.6114
+- title: EnCodec · 多级残差量化
+  url: https://arxiv.org/abs/2210.13438
+focus: 前向查表，反向借路

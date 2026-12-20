@@ -992,3 +992,4 @@ sources_extra:
   url: https://arxiv.org/abs/2503.14476
 implementation: "# Python 3，四个离散回答组成一组。\n# 使用总体标准差，零方差时把奖励优势置零是本例的约定。\nfrom math import fsum, log, isclose\nfrom statistics import mean, pstdev\n\ndef advantages(rewards):\n    m, s = mean(rewards), pstdev(rewards)\n    if s == 0:\n        return [0.0]*len(rewards)\n    return [(r-m)/s for r in rewards]\n\ndef surrogate(ratio, a, eps=.2):\n    clipped = min(1+eps, max(1-eps, ratio))\n    return min(ratio*a, clipped*a)\n\np = [.10, .20, .30, .40]\nref = [.25]*4\npenalty = [b/a-log(b/a)-1 for a,b in\
   \ zip(p,ref)]\nkl = fsum(a*log(a/b) for a,b in zip(p,ref))\nassert isclose(fsum(a*x for a,x in zip(p,penalty)), kl)\nassert advantages([1]*4) == [0.0]*4\nassert advantages([0,0,1,1]) == [-1,-1,1,1]\nassert surrogate(1.5, 1) == 1.2\nassert surrogate(1.5, -1) == -1.5\nprint(\"按当前策略加权后的偏离代价\", round(kl,6))"
+experiment: 先让四条回答的奖励有差异，再让它们完全一样。检查标准差为零时采用的约定，然后对照正负优势如何改变裁剪结果。

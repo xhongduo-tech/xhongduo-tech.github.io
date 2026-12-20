@@ -1642,3 +1642,4 @@ implementation: |
 
   for width in (1, 2, 3, 7):
       check(width)
+experiment: 准备好 NumPy，把七个位置分别按 1、2、3 和 7 个位置分块。比较完整注意力和分块计算的数值结果与梯度。块宽为 3 时尤其留心最后一个不满的块。

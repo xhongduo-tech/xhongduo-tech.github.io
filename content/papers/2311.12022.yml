@@ -1,0 +1,95 @@
+version: 1
+pages: 28
+title: 'GPQA: A Graduate-Level Google-Proof Q&A Benchmark'
+authors: Rein 等
+year: 2023
+chapters:
+- '12.2'
+sha256: 58a85a21b653a01d5794f84952936f58e6a5218d781588f44ae183bb749bf023
+order: 905
+name: GPQA
+track: 评测与安全
+level: 拓展
+question: 专家做对得更多，能证明 Diamond 这套题更容易吗？
+intro: 先查选题规则。参与出题审核的人也参与筛选样本时，表里的正确率就带着筛选条件。
+quiz: 主集和 Diamond 的题数能否相加得到独立试题总量？
+answer: Diamond 的筛选条件更严格，满足它也满足主集条件。把两个集合相加会重复计算相交题。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.3
+  - 40.49
+  - 53.4
+  - 22.21
+  ref: 摘要
+  kind: 问题
+  heading: 如何理解允许上网
+  text: 这些验证者在指定任务和时间投入下得分较低。它不能证明答案在网络上不存在，也无法保证日后不会被检索到。
+- id: 2
+  page: 3
+  box:
+  - 17.5
+  - 48.7
+  - 65.21
+  - 9.82
+  ref: 图 1
+  kind: 图解
+  heading: 记下反馈发生的时间
+  text: 作答、看到解释、确认错误或提出异议分属不同阶段。用反馈后的认可率代替独立考试成绩会夸大表现。
+- id: 3
+  page: 6
+  box:
+  - 18.47
+  - 14.34
+  - 60.03
+  - 6.67
+  ref: 表 2
+  kind: 公式
+  heading: 读懂三个分母
+  text: 扩展集 546 题，主集 448 题，Diamond 198 题。后者要求两位专家均认可且三名非专家至多一人答对。星号提醒读者筛选会改变统计量。
+- id: 4
+  page: 8
+  box:
+  - 17.45
+  - 25.92
+  - 65.06
+  - 3.22
+  ref: 表 4
+  kind: 方法
+  heading: 不要把每个分歧都记为粗心
+  text: 把第二位专家的异议与建议一起读，区分计算失误、题意歧义和参考答案有问题。三类情形需要不同复核。
+- id: 5
+  page: 10
+  box:
+  - 17.45
+  - 22.35
+  - 65.08
+  - 7.05
+  ref: 表 5
+  kind: 实验
+  heading: 切换子集时还改了什么
+  text: 横向比较相同基线在不同题集的成绩，再固定子集比较方法。小子集上的几道题就可能改变名次。
+related: '2406.01574'
+bridge: 与 MMLU-Pro 的干扰项复核对照。难度既受题目影响，也受筛选过程影响。换新验证者能检验原来观测到的差距是否重现。
+primer: 专家与非专家按具体学科区分。复核者看过解释后认可答案，与第一次独立作答就正确，记录的是不同事件。
+derive: 设 E 为两名专家均认可，N 为三名非专家至多一人答对。Diamond 的入选事件为 $D=E∩N$。因为 D 包含的每道题都满足 E，$P(E|D)=1$。这里的 1 表示入选规则，不能据此推出独立专家的正确率。
+diagram: 出题~写题与解释|验证~分别作答|筛选~按认可和答对人数分组|测试~另找独立答题者
+implementation: 'rows=[(2,1),(1,2),(2,3)]
+
+  main={i for i,(e,n) in enumerate(rows) if e>=1 and n<=2}
+
+  diamond={i for i,(e,n) in enumerate(rows) if e==2 and n<=1}
+
+  assert diamond<main and len(main)==2
+
+  print(sorted(main),sorted(diamond))
+
+  '
+experiment: 用三道假想题复算两道筛选门槛。分别存认可人数和非专家首次答对人数，避免混成同一列。
+sources_extra:
+- title: MMLU-Pro 的题库设计
+  url: https://arxiv.org/abs/2406.01574
+- title: BIG-Bench 的跨任务对比
+  url: https://arxiv.org/abs/2206.04615
+focus: 读懂三个分母

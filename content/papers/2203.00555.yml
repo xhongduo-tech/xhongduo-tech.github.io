@@ -1,0 +1,86 @@
+version: 1
+pages: 22
+title: 'DeepNet: Scaling Transformers to 1,000 Layers'
+authors: Wang 等
+year: 2022
+chapters:
+- '3.7'
+- '5.5'
+sha256: be1944f5a461dbb075d59f35594a7e8315ef10f73673a3bdabf759fad07e04a9
+order: 808
+name: DeepNet 与 DeepNorm
+track: 模型架构
+level: 拓展
+question: 把残差支路放大，为什么反而可能让深网更新更稳？
+intro: 盯住同一层的两条输入。一条沿用旧表示，一条提交新改动。相加后才做层归一化。
+quiz: 若残差和新改动一起乘相同的正数，会持续压低新改动的相对贡献吗？
+answer: 不会。两者的比例没有变。这里依赖的是只放大旧表示，并在初始化时另外缩放指定权重。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.3
+  - 31.14
+  - 53.61
+  - 18.1
+  ref: 摘要
+  kind: 问题
+  heading: 先数清楚层数
+  text: 深度、总参数和每步计算量是三个量。读到极深模型时，应先看编码器和解码器各有几层，再看每层宽度和实际训练任务。
+- id: 2
+  page: 2
+  box:
+  - 18.59
+  - 58.47
+  - 24.63
+  - 7.78
+  ref: 图 2a
+  kind: 方法
+  heading: 不要把所有权重一起缩小
+  text: 伪代码只给前馈、值和输出投影指定增益。查询和键仍用增益 1。误把这两项也缩小会改变初始注意力分布。
+- id: 3
+  page: 2
+  box:
+  - 46.3
+  - 57.7
+  - 36.4
+  - 8.8
+  ref: 图 2b
+  kind: 公式
+  heading: 先选架构，再代入层数
+  text: 只有解码器时使用 M 那一行。编码器加解码器时还多了交叉注意力，不能把总层数塞进单塔公式。残差放大系数在训练中固定。
+- id: 4
+  page: 3
+  box:
+  - 17.5
+  - 22.54
+  - 65.09
+  - 4.31
+  ref: 图 3
+  kind: 图解
+  heading: 在同一次更新里上下比较
+  text: 顶层与底层梯度量级差很大时，统一学习率可能让某些层动得太多。除了梯度，还要看图 4 追踪的模型输出变化，二者量纲不同。
+- id: 5
+  page: 7
+  box:
+  - 17.45
+  - 21.03
+  - 65.14
+  - 10.33
+  ref: 表 1
+  kind: 实验
+  heading: 沿一行增加深度
+  text: DeepNet 从 50 加 50 层的 29.0 到 100 加 100 层的 28.9 BLEU。能训练到更深与分数随深度严格增加是两个主张。这组结果只支持前者。
+related: '1607.06450'
+bridge: 回到 LayerNorm 的尺度不变性证明。实际存在保护项和有限精度，尤其在方差极小时，近似等价的变换也可能产生差别。
+primer: 残差连接把前一层的表示 x 直接传下来。LayerNorm 对当前样本内部的特征做标准化。初始化增益决定刚开始时各矩阵的尺度。
+derive: 忽略保护项且 $a>0$，$\mathrm{LN}(ax+f)=\mathrm{LN}(x+f/a)$，因为均值同倍放大，标准差也同倍放大。单独 32 层解码器的 $a=(2\times32)^{1/4}=2\sqrt2$，$b=(8\times32)^{-1/4}=1/4$。前者控制相对贡献，后者用于特定矩阵初始化。
+diagram: 看结构~先分清单塔和双塔|调初始化~特定矩阵用较小增益|加权~旧表示乘固定系数|归一~两路相加后再标准化
+implementation: "from statistics import mean, pstdev\ndef ln(xs):\n    return [(x-mean(xs))/pstdev(xs) for x in xs]\na = 64**.25\npairs = [(1,3),(0,1),(-2,4)]\nleft = ln([a*x+f for x,f in pairs])\nright = ln([x+f/a for x,f in pairs])\nassert max(abs(x-y) for x,y in zip(left,right)) < 1e-12\nprint(left)\n"
+experiment: 直接比较向量归一化结果，关闭保护项以隔离代数关系。它不检验千层网络的收敛性。
+sources_extra:
+- title: LayerNorm · 缩放不变性的条件
+  url: https://arxiv.org/abs/1607.06450
+- title: Transformer 里归一化放在哪里
+  url: https://arxiv.org/abs/2002.04745
+focus: 先选架构，再代入层数

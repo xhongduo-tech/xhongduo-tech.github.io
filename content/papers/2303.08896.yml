@@ -1,0 +1,96 @@
+version: 3
+pages: 14
+title: 'SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models'
+authors: Manakul 等
+year: 2023
+chapters:
+- '13.1'
+sha256: 6eaf694cd39a7273d2ff020676cafec1c9eefeea616bbed43e77ff2cefc5b5fa
+order: 914
+name: SelfCheckGPT
+track: 评测与安全
+level: 拓展
+question: 查不到外部资料时，多问模型几次能发现哪些疑点？
+intro: 把一段人物介绍拆成句子。从同一问题再采几份回答，分别检查它们是否支持原句，给人工核查排个优先次序。
+quiz: 每次采样都写错同一个出生年份，自检会怎样？
+answer: 若其他样本都支持这句错话，分歧分会很低。低分只能说明内部说法一致，不能代替外部查证。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.55
+  - 28.1
+  - 31.6
+  - 48.35
+  ref: 摘要
+  kind: 问题
+  heading: 没有词元概率还能查什么
+  text: 对同一提示多次生成，再比较陈述。需要记录温度与样本数，过于确定的解码可能只得到重复文本。
+- id: 2
+  page: 1
+  box:
+  - 51.28
+  - 47.63
+  - 37.22
+  - 4.92
+  ref: 图 1
+  kind: 图解
+  heading: 一行是一条原句
+  text: 把原回答的句子放在行上，其他采样篇章放在列上。每格只问这份材料是否支持该句，避免整篇综合判断遮住局部错误。
+- id: 3
+  page: 5
+  box:
+  - 11.75
+  - 65.3
+  - 37.27
+  - 16.63
+  ref: §5.5
+  kind: 公式
+  heading: 无法解析的答复怎样入账
+  text: 这里给无法归为肯定或否定的输出中间值。它和把这些格子全部删去的均值不同，应同时报告可判覆盖率。
+- id: 4
+  page: 6
+  box:
+  - 16.06
+  - 29.57
+  - 28.35
+  - 1.37
+  ref: 图 3
+  kind: 方法
+  heading: 区分事实标注与自检分
+  text: 人工读原始材料判断句子准确程度。算法对采样回答的一致性打分，随后才拿人工标签衡量这种信号有没有用。
+- id: 5
+  page: 7
+  box:
+  - 11.71
+  - 61.59
+  - 76.54
+  - 3.74
+  ref: 表 2
+  kind: 实验
+  heading: 句子检测和篇章排序用不同量尺
+  text: 句子层看精确率与召回率的关系，篇章层看分数与人工判断的相关性。整篇排得准也可能漏掉一个关键细节。
+- id: 6
+  page: 13
+  box:
+  - 51.28
+  - 55.51
+  - 36.97
+  - 4.93
+  ref: 图 8
+  kind: 边界
+  heading: 采样预算要与收益一起读
+  text: 沿横轴增加样本数，比较不同方法的曲线。若重复调用带来的改善很小，可以把额外预算留给外部查证。
+related: '2411.04368'
+bridge: SimpleQA 提供参考事实和未尝试一类。与本篇并读，检查高度一致的错误和说法各异但事实相同的回答，会看到自检的两种局限。
+primer: 黑箱意味着只能看到输入输出，拿不到模型内部状态。自检衡量不同生成之间能否相互支持，事实核验还需要可靠证据。
+derive: 按提示判别版本，支持记 0，不支持记 1，不可判记 0.5。对 n 份样本取均值 $s_i=\sum_j d_{ij}/n$。五次中两次支持、两次不支持、一次不可判，得 0.5。若五次都无法判定也得 0.5，所以要保留各类数量。
+diagram: 分句~圈定原始主张|重采样~保留同一问题|核对~逐句检查支持关系|排队~先查分歧大的句子
+implementation: "from collections import Counter\nfor votes in ['YYNNU','UUUUU']:\n    score=sum({'Y':0,'N':1,'U':.5}[x] for x in votes)/len(votes)\n    assert score==.5\n    print(Counter(votes),score)\n"
+experiment: 让两组判断得到相同平均分，一组有明确冲突，一组全是无法判定。观察只存均值会丢失的信息。
+sources_extra:
+- title: SimpleQA 的外部真值
+  url: https://arxiv.org/abs/2411.04368
+- title: 用户立场引起的答案翻转
+  url: https://arxiv.org/abs/2310.13548
+focus: 无法解析的答复怎样入账

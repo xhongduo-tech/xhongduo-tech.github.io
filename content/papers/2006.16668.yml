@@ -1,0 +1,107 @@
+version: 1
+pages: 35
+title: 'GShard: Scaling Giant Models with Conditional Computation and Automatic Sharding'
+authors: Lepikhin 等
+year: 2020
+chapters:
+- '6.7'
+sha256: 4078d81e9ef6db2e3a982e56d3d8816766d8d49f350e02f7410501ca496ad54e
+order: 850
+name: GShard
+track: 系统工程
+level: 拓展
+question: 平均每位专家刚好够忙，为什么仍有词元没分到专家？
+intro: 把一批词元分组，给每组的每位专家留固定槽位。看谁排队、哪里空着，再判断一次跨设备交换要搬哪些向量。
+quiz: 四次分派被拒绝，是否恰有四个词元完全失去专家输出？
+answer: 不一定。一个词元可能两次都被拒，也可能仅失去次选。应逐词元统计零、一、两次成功，再报告各专家的空槽与拒绝数。残差仍能传递原表示。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.5
+  - 29.76
+  - 65.28
+  - 12.61
+  ref: 图 1
+  kind: 公式
+  heading: 四天为何又写二十二年
+  text: 2048 个 TPU v3 核运行四天约合 $2048×4/365=22.44$ 核年。前者是日历时长，后者合计所有设备投入。该数不能换成单核真实可训练时间。
+- id: 2
+  page: 5
+  box:
+  - 21.73
+  - 71.08
+  - 60.81
+  - 11.25
+  ref: 负载平衡
+  kind: 问题
+  heading: 热点损害哪两端
+  text: 被集中的专家需要大的接收缓冲区，冷门专家却长期少见训练样本。只看平均吞吐还会忽略各组权重得到的更新机会。
+- id: 3
+  page: 6
+  box:
+  - 21.73
+  - 13.19
+  - 61.06
+  - 40.27
+  ref: 容量与分组
+  kind: 方法
+  heading: 两个候选都满以后
+  text: 门控贡献退为零，这个词元仍沿残差向后传。分组让各组可以并行计数，却意味着另一组空闲的槽位不一定能借给当前组。
+- id: 4
+  page: 6
+  box:
+  - 17.44
+  - 71.2
+  - 65.33
+  - 13.96
+  ref: 分片标注
+  kind: 图解
+  heading: 把批量切片换成专家切片
+  text: 注意力可在各设备复制权重并切分输入批量。进入专家层后按专家放置参数，词元位置需要重排。层间的数据移动由布局变化引起。
+- id: 5
+  page: 7
+  box:
+  - 17.45
+  - 78.05
+  - 65.48
+  - 8.49
+  ref: 算法 2
+  kind: 概念
+  heading: 四个下标定位一条路径
+  text: 依次是组、组内词元、专家、槽位。固定前两项后最多两个非零元素。派发掩码只保留有没有连接，返回时的组合张量还保留权重。
+- id: 6
+  page: 16
+  box:
+  - 17.5
+  - 42.48
+  - 65.28
+  - 21.83
+  ref: 图 6
+  kind: 实验
+  heading: 先固定层数再比较
+  text: 36 层从 512 增到 2048 位专家，平均 BLEU 从 43.7 到 44.3。12 层对应从 40.0 到 41.3。专家数四倍没有对应四倍成绩。
+- id: 7
+  page: 22
+  box:
+  - 17.5
+  - 53.08
+  - 65.06
+  - 5.72
+  ref: 通信测量
+  kind: 边界
+  heading: 九倍是哪次比较
+  text: 分区数从 16 到 2048 增至 128 倍，文中观测 AllToAll 时间约增至九倍。这是该设备与布局下的通信测量，不能保证换网络仍有相同增幅。
+related: '2101.03961'
+bridge: 与 Switch Transformer 对读。后者简化为首选分派，减小每个词元的潜在通信次数，但容量和热点问题仍在。用平均负载估算时要重算每个词元能分派的次数。
+primer: 输入先按词元分布在设备上，专家参数却按专家编号分布。路由要把输入送到拥有对应权重的设备，计算后再按原位置汇总。
+derive: 设组内 S 个词元、E 位专家，每个至多分派两次。均匀分派的平均上限为 $2S/E$。教学例取 $S=4,E=4,C=2$，总容量 $EC=8$ 恰等于八次请求。若全挤到两位，只能接纳 $2C=4$ 次。总量满足不能保证每个局部队列满足。
+diagram: 四个词元~每个最多选两位|四位专家~每位留两个位置|都选前两位~后两位空出四格|观察结果~两词元只走残差
+implementation: "def dispatch(routes):\n    load, received = [0] * 4, [0] * 4\n    for choice in (0, 1):\n        for i, route in enumerate(routes):\n            e = route[choice]\n            if load[e] < 2:\n                load[e] += 1\n                received[i] += 1\n    print(\"负载与每词元成功次数\", load, received)\n    return received.count(0)\n\nassert dispatch([(0, 1), (1, 2), (2, 3), (3, 0)]) == 0\nassert dispatch([(0, 1)] * 4) == 2\n"
+experiment: 模拟四个词元、四位专家，首选先入队，再处理全部次选请求。两种输入总请求数相同，分别有零和两个词元完全落空。固定次选全发便于隔离容量作用，省略论文中的随机门控与真实网络交换。
+sources_extra:
+- title: Switch Transformer · 简化派发
+  url: https://arxiv.org/abs/2101.03961
+- title: Megatron-LM · 层内切分
+  url: https://arxiv.org/abs/1909.08053
+focus: 两个候选都满以后

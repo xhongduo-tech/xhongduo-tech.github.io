@@ -1,0 +1,96 @@
+version: 2
+pages: 5
+title: Self-Attention with Relative Position Representations
+authors: Shaw、Uszkoreit、Vaswani
+year: 2018
+chapters:
+- '5.3'
+sha256: 8086e2e5e139fd576631ce0ec4560c5ee66225bec260d631a3e8fe7f1f13d50b
+order: 826
+name: 相对位置表示
+track: 模型架构
+level: 拓展
+question: 同一个词出现在左边和右边，注意力能分辨吗？
+intro: 先给词之间的连线贴上方向和距离，再看这张标签分别怎样改变打分与取值。
+quiz: 两个很远的词共用距离标签，最终权重一定一样吗？
+answer: 内容键仍可以不同。相同的只是额外的位置项。若两者可见性也不同，掩码还会继续区分它们。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.8
+  - 29.27
+  - 31.25
+  - 35.56
+  ref: 摘要
+  kind: 问题
+  heading: 位置可以是关系
+  text: 一个位置还没与其他位置配对时，只知道绝对坐标。作注意力比较时已经有了两个位置，可以直接使用它们的差。
+- id: 2
+  page: 2
+  box:
+  - 51.47
+  - 75.02
+  - 36.97
+  - 3.21
+  ref: 兼容度
+  kind: 方法
+  heading: 两处注入要分开
+  text: 加到键上会改变谁得到更多权重。加到值上则改变取回的表示。做消融时需要分别关掉这两条路径。
+- id: 3
+  page: 3
+  box:
+  - 11.95
+  - 19.72
+  - 36.97
+  - 7.16
+  ref: 图 1
+  kind: 图解
+  heading: 从箭头起点重新数
+  text: 沿着源位置向左右移动。近处每个偏移有独立编号，超过边界后共用最外层编号。同样距离朝向不同会落到不同表项。
+- id: 4
+  page: 3
+  box:
+  - 17.76
+  - 51.76
+  - 25.33
+  - 5.44
+  ref: 截断函数
+  kind: 公式
+  heading: 负下标在程序里可能悄悄出错
+  text: 先把差值夹在负 k 到正 k，再加 k。若在 Python 中直接拿负数索引，可能读到表尾而且不会报错。
+- id: 5
+  page: 4
+  box:
+  - 51.47
+  - 65.23
+  - 36.97
+  - 16.27
+  ref: 表 2
+  kind: 实验
+  heading: 先比较零档和一档
+  text: 英德 BLEU 从 k 为零的 12.5 到 k 为一的 25.5。k 为 4 和 64 时均为 25.9。精确刻画很远的位置在这一设置里收益有限。
+- id: 6
+  page: 5
+  box:
+  - 11.95
+  - 13.59
+  - 36.97
+  - 11.96
+  ref: 表 3
+  kind: 实验
+  heading: 保留哪条支路
+  text: 键和值一起启用为 25.8，只留键也为 25.8，只留值为 25.3。相同的显示精度不足以证明值支路对所有任务都多余。
+related: '1901.02860'
+bridge: Transformer-XL 也用相对位置，但要处理跨段缓存。与 ALiBi 对照，后者直接按距离给标量惩罚，无需为每个距离查询可学习的向量。
+primer: 查询位置记 i，被读取的位置记 j。约定右侧为正，因此相对距离为 j 减 i。双向翻译编码器和因果解码器的可见范围不同。
+derive: 截断半径 k 时共有 $2k+1$ 档。取 $k=2,i=4$，位置 1 和 2 都落入负二，位置 5 落入正一。加到键后，打分新添 $q_i^Ta^K_{ij}/\sqrt d$，同一距离还会随查询内容而变化。
+diagram: 相减~有方向的位移|截断~限制可区分的距离|查表~取键和值的附加向量|聚合~先打分再加权
+implementation: "def bucket(i,j,k=2):\n    return max(-k,min(k,j-i))+k\na = [bucket(4,j) for j in range(9)]\nassert a == [bucket(104,j+100) for j in range(9)]\nassert len(set(a)) == 5\nprint(a)\n"
+experiment: 把负距离转成非负查表下标，再对整句整体平移。表索引应保持一致，反转方向时应落在另一边。
+sources_extra:
+- title: Transformer-XL · 跨段位置
+  url: https://arxiv.org/abs/1901.02860
+- title: ALiBi · 标量距离偏置
+  url: https://arxiv.org/abs/2108.12409
+focus: 负下标在程序里可能悄悄出错

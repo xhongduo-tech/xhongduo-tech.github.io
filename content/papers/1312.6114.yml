@@ -1,0 +1,97 @@
+version: 11
+pages: 14
+title: Auto-Encoding Variational Bayes
+authors: Kingma、Welling
+year: 2013
+chapters:
+- '1.3'
+- '3.10'
+sha256: bdcb63b79ed88f64f8ee2d43a721930d01dde5441a4dba20ecaa2342b34e017c
+order: 801
+name: 变分自编码器 VAE
+track: 基础方法
+level: 拓展
+question: 从分布里抽一个数，梯度怎样传回来？
+intro: 拿一张有些模糊的图片，编码器给出一片可能的隐变量区域，解码器尝试从区域中的点重画图片。
+quiz: 把编码器输出的对数方差直接取指数当标准差，会有什么错？
+answer: 得到的是方差。对数方差为 $\ln4$ 时，正确标准差是 2。误用 4 会让样本方差变成 16。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 33.76
+  - 53.29
+  - 16.78
+  ref: 摘要
+  kind: 问题
+  heading: 困难在归一化
+  text: 评价某一个隐变量取值的联合概率也许很容易。要得到后验，还需要把所有可能隐变量的贡献积分起来。神经网络解码器会让这个积分难以直接计算。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 23.19
+  - 65.01
+  - 5.71
+  ref: 图 1
+  kind: 图解
+  heading: 实线和虚线承担不同角色
+  text: 生成时先抽隐变量再产生观测。推断时从观测估计隐变量分布。两条路径共用同一个隐空间，训练时都要获得反馈。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 10.44
+  - 65.01
+  - 2.95
+  ref: 算法 1
+  kind: 方法
+  heading: 一个批次里有两层随机性
+  text: 先抽观测样本，再为每个观测抽隐变量噪声。扩大批量与增加同一张图片的抽样次数减少的是不同来源的方差。
+- id: 4
+  page: 4
+  box:
+  - 17.5
+  - 76.74
+  - 65.01
+  - 12.87
+  ref: §2.4
+  kind: 公式
+  heading: 把参数移到确定性运算里
+  text: 噪声分布不依赖编码器参数。对固定噪声，平移和缩放都可以直接求导。在可交换求导与期望的条件下，平均样本梯度可估计期望梯度。离散类别抽样不能照抄这个变换。
+- id: 5
+  page: 7
+  box:
+  - 17.5
+  - 30.1
+  - 65.01
+  - 11.24
+  ref: 图 2
+  kind: 实验
+  heading: 对照的是哪条训练曲线
+  text: 比较 AEVB 与 wake-sleep 时，先读清纵轴是下界，再在相同训练进度下比较。下界提高既可能来自生成器，也可能来自后验近似变紧。
+- id: 6
+  page: 10
+  box:
+  - 17.5
+  - 41.84
+  - 65.01
+  - 7.17
+  ref: 图 4
+  kind: 边界
+  heading: 平滑过渡说明到哪一步
+  text: 在二维隐空间移动点能得到连续变化的图像，说明这些位置的解码变化平滑。展示少数网格无法证明各维已经分别代表独立语义。
+related: '1502.05767'
+bridge: 返回自动微分的计算图，查噪声从哪个节点进入。若解码器太强，它有可能学会忽略 z。检查重建质量时也要检查 KL 和更换隐变量的效果。
+primer: 先验 p 描述看图前对隐变量 z 的看法。看到 x 后想知道后验，但它可能难算。用容易采样的分布 q 近似它。KL 散度量化两分布之间的差异。
+derive: 把 $\log p(x)$ 写成 $E_q[\log p(x,z)-\log q(z|x)]+D_{KL}(q(z|x)\Vert p(z|x))$，代入条件概率即可消去含 q 的项。后一项非负，前一项就是下界。再用 $p(x,z)=p(x|z)p(z)$ 拆出重建对数似然和负的先验 KL。对一维正态取 $z=\mu+e^{l/2}\epsilon$，其中 l 是对数方差。固定噪声有 $\partial z/\partial l=(z-\mu)/2$。
+diagram: 编码~估计均值与对数方差|取样~从标准正态取噪声|变换~平移并缩放|解码~评估重建与先验代价
+implementation: "from math import exp, log\nmu, eps, target = 1., .75, 2.\ndef z(l):\n    return mu+exp(l/2)*eps\ndef loss(l):\n    return (z(l)-target)**2\nl,h = log(4),1e-5\ngrad = (z(l)-target)*(z(l)-mu)\nassert abs((loss(l+h)-loss(l-h))/(2*h)-grad)<1e-8\nprint(grad)\n"
+experiment: 固定同一次噪声，用差分核验重建误差对对数方差的导数。若两边分别抽样，噪声差也会被除以很小的步长。
+sources_extra:
+- title: 计算图与自动微分
+  url: https://arxiv.org/abs/1502.05767
+- title: 观察后验坍塌与推断网络的训练速度
+  url: https://arxiv.org/abs/1901.05534
+focus: 把参数移到确定性运算里

@@ -6,7 +6,7 @@
   <header class="desk-title">
     <a href="{{ base }}/article/">‹ 论文精读</a>
     <h1>{{ guide.name }} <span>· {{ guide.question }}</span></h1>
-    <a href="{{ guide.source }}" target="_blank" rel="noopener">arXiv {{ guide.slug }}v{{ guide.version }} ↗</a>
+    <a href="{{ guide.source }}" target="_blank" rel="noopener">{% if guide.acl %}ACL {{ guide.slug }}{% else %}arXiv {{ guide.slug }}v{{ guide.version }}{% endif %} ↗</a>
   </header>
   <div class="panes">
     <section class="original" aria-label="论文原文">
@@ -18,12 +18,12 @@
           <option value="1">适宽</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option>
         </select>
         <button id="marks" title="关闭高亮后可选择原文文字" aria-pressed="true">高亮</button>
-        <a href="{{ guide.pdf }}" id="pdf-link" target="_blank" rel="noopener">原文 ↗</a>
+        <a href="{% if guide.acl %}{{ base }}/static/acl/{{ guide.slug }}.pdf{% else %}{{ guide.pdf }}{% endif %}" id="pdf-link" target="_blank" rel="noopener">原文 ↗</a>
         <button id="local" title="从本机打开同一版 PDF，文件不会上传">本地 PDF</button>
         <input type="file" accept="application/pdf" hidden id="file">
       </div>
       <div id="viewer" tabindex="0" aria-label="原文画布，可滚动查看">
-        <div id="paper-status" role="status">正在读取 arXiv 原文…</div>
+        <div id="paper-status" role="status">正在读取论文原文…</div>
         <div id="sheet"></div>
       </div>
     </section>
@@ -41,6 +41,7 @@
         <header class="foreword">
           <div>{{ guide.track }}　·　{{ guide.level }}　·　{{ guide.authors }}　{{ guide.year }}</div>
           <strong lang="en">{{ guide.title }}</strong>
+          {% if guide.acl %}<small><a href="{{ guide.source }}/">ACL Anthology 会议原文</a> © {{ guide.year }} ACL · <a href="https://creativecommons.org/licenses/{{ guide.license }}/">CC {{ guide.license|replace('/', ' ')|upper }}</a> · 原文件未修改</small>{% endif %}
           {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
           <p>{{ guide.intro }}</p>
           {% if guide.scope %}<p class="scope"><b>逐段精读</b>　{{ guide.scope }}</p>{% endif %}
@@ -100,6 +101,19 @@
           <b>合上论文，试着自己回答</b><p>{{ guide.quiz }}</p>
           <details><summary>核对推理过程</summary><p>{{ guide.answer }}</p></details>
           <hr>
+          {% if routes %}
+          <h2>沿着问题继续读</h2>
+          {% for step in routes %}
+          <nav class="paper-route" aria-label="{{ step.route.title }}">
+            <a href="{{ base }}/article/#{{ step.route.anchor }}">{{ step.route.title }}　{{ step.position }} / {{ step.route.sequence|length }}</a>
+            {% if step.next %}
+            <a class="companion" href="{{ base }}/article/{{ step.next[0].slug }}/">下一步　{{ step.next[0].name }} →</a>
+            <span>{{ step.next[1] }}</span>
+            {% else %}<span>路线回顾　{{ step.why }}</span>{% endif %}
+          </nav>
+          {% endfor %}
+          <hr>
+          {% endif %}
           <b>回到全书</b>
           {% for c in related %}<a href="{{ base }}/book/{{ c.slug }}/">{{ c.id }}　{{ c.title }}</a>{% endfor %}
           <hr>

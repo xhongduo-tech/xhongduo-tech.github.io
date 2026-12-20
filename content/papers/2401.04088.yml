@@ -1,0 +1,143 @@
+version: 1
+pages: 13
+title: Mixtral of Experts
+authors: Jiang 等
+year: 2024
+chapters:
+- '6.7'
+- '6.8'
+sha256: f8bbf0e9d979b7a8ce7be65119266545a229a85b57e077d8bd048e458bb642da
+order: 849
+name: Mixtral
+track: 模型架构
+level: 拓展
+question: 每次只找两位专家，为什么还要为八位准备显存？
+intro: 给相邻两个词元各发两张通行证。先看它们在这一层找谁，再算两次名单重叠有多稀奇。
+quiz: 测到相邻位置有六成共享专家，能直接断言模型读懂了话题吗？
+answer: 先保留每层实际专家频率，随机打乱同一批词元的分配次序再算重叠率。热门专家会抬高基线。即使真实相邻仍高于打乱组，还要排除空格、标点与局部句法等解释。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.31
+  - 46.69
+  - 53.61
+  - 19.47
+  ref: 摘要
+  kind: 概念
+  heading: 模型名里的八是什么意思
+  text: 八组前馈并不重复八套完整注意力和词表。原文分别报约 470 亿总参数与 130 亿激活参数。两者都不能用八乘七十亿直接还原。
+- id: 2
+  page: 2
+  box:
+  - 65.45
+  - 54.19
+  - 16.02
+  - 12.81
+  ref: 表 1
+  kind: 公式
+  heading: 从一层算回全网专家权重
+  text: 按门控前馈的三张矩阵估算，一组约 $3×4096×14336$ 个权重。32 层各八组约 451 亿，各激活两组约 113 亿，此外还有注意力等共享开销。
+- id: 3
+  page: 2
+  box:
+  - 17.45
+  - 74.96
+  - 65.25
+  - 7.1
+  ref: §2.1
+  kind: 方法
+  heading: 先选人再做归一化
+  text: 保留分数为 $\ln3$ 和 0 的两位，其余屏蔽。指数权重为 3 与 1，合并系数就是四分之三和四分之一。未选中的前馈可以跳过。
+- id: 4
+  page: 3
+  box:
+  - 17.45
+  - 42.83
+  - 65.06
+  - 4.32
+  ref: §2.1 末段
+  kind: 边界
+  heading: 与 GShard 的差别在哪
+  text: 这里每层前馈都换成专家层，GShard 隔层替换且第二选择更复杂。两者即使每次最多选两人，也不能照抄彼此的通信预算。
+- id: 5
+  page: 4
+  box:
+  - 17.44
+  - 70.9
+  - 65.27
+  - 9.83
+  ref: 成本说明
+  kind: 边界
+  heading: 为何单请求速度不能从激活量推出
+  text: 半精度常驻 470 亿权重约需 94 GB，尚未计缓存。不同词元访问不同专家会影响批处理效率，论文这段也把设备利用率排除在参数比较之外。
+- id: 6
+  page: 7
+  box:
+  - 17.5
+  - 26.04
+  - 65.06
+  - 5.69
+  ref: 路由分析
+  kind: 实验
+  heading: 数学域的分布略有不同
+  text: 作者在合成数学材料上看见轻微偏移，首尾层尤其明显。偏移还可能与符号种类和格式有关，不能直接给某位专家贴上数学推理的标签。
+- id: 7
+  page: 8
+  box:
+  - 19.57
+  - 9.43
+  - 60.86
+  - 13.41
+  ref: 表 5
+  kind: 图解
+  heading: 同一行有两个重复率
+  text: 看 GitHub 的第 15 层，首选相同为 28.1%，两份名单有交集为 66.9%。两个比例须分别与 12.5% 和约 46.4% 对照。
+- id: 8
+  page: 8
+  box:
+  - 17.45
+  - 24.25
+  - 65.08
+  - 7.72
+  ref: 表 5 表注
+  kind: 公式
+  heading: 为什么用六乘五
+  text: 排除上次选中的两人，新一对首位有六种避开选择，次位在剩余七人中还有五种。故不交叠概率 $(6/8)(5/7)=15/28$。
+related: '2101.03961'
+bridge: Switch Transformer 每次派给一名专家。Mixtral 把两位的输出加权组合，多了一条计算路径。判断连续词元是否重复选人时，随机对照也要从单选改成双选。
+primer: 专家是层内的一组前馈权重。路由器读取当前向量，给八个专家打分。一个词元在下一层还能换一份名单。
+derive: 若每个词元独立均匀选一对不同专家，第二对完全避开第一对的概率为 $\binom62/\binom82=15/28$。至少共享一位的概率为 $1-15/28=13/28\approx46.43\%$。若要求首选相同，概率才是 $1/8=12.5\%$。真实路由未必均匀或独立。
+diagram: 路由打分~八个分数取最高两个|重新分配~其余六项权重为零|合并结果~两个输出按权相加|下一位置~可能换一对专家
+implementation: 'from itertools import combinations, product
+
+  from math import log, exp, isclose
+
+
+  pairs = list(map(set, combinations(range(8), 2)))
+
+  hits = sum(bool(a & b) for a, b in product(pairs, repeat=2))
+
+  assert (hits, len(pairs)**2) == (364, 784)
+
+  print("相邻重叠率", hits / len(pairs)**2)
+
+
+  scores = [log(3), 0] + [-2] * 6
+
+  top = sorted(scores, reverse=True)[:2]
+
+  weights = [exp(x) / sum(map(exp, top)) for x in top]
+
+  assert isclose(weights[0], .75)
+
+  print("路由权重", weights)
+
+  '
+experiment: 枚举八选二共 28 种集合，再穷举两个位置的 784 种独立配对，得到 364 次有交集。另用两个最高打分演示归一化。代码不访问模型权重。
+sources_extra:
+- title: Switch Transformer · 单选路由
+  url: https://arxiv.org/abs/2101.03961
+- title: GShard · 每组容量
+  url: https://arxiv.org/abs/2006.16668
+focus: 同一行有两个重复率

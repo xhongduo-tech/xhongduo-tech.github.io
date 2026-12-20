@@ -1,0 +1,109 @@
+version: 5
+pages: 23
+title: 'Mooncake: A KVCache-centric Disaggregated Architecture for LLM Serving'
+authors: Qin 等
+year: 2024
+chapters:
+- '9.2'
+- '9.6'
+sha256: 6877ae1059097d9f67e98b6ee8012e99ffeee786d0d1ba4f902a953fcbef8441
+order: 879
+name: Mooncake 的前缀复用
+track: 系统工程
+level: 拓展
+question: 同样一段文字出现在两轮对话中，能直接复用已经算好的键和值吗？
+intro: 两个人都说“请继续”，此前一个在讨论食谱，一个在讨论编程。相同文字有不同上下文，过去的表示很可能不能通用。
+quiz: 同一批请求有 4 个相同的完整前缀块，第 5 块不同，第 6 块的文字又相同。最多连续复用多少块？
+answer: 按这里的完整块匹配逻辑，只能直接复用前 4 块。第 6 块虽然文字相同，依赖的历史已经不同。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 38.73
+  - 38.53
+  - 22.53
+  - 1.56
+  ref: 图 1
+  kind: 图解
+  heading: 找数据经过的设备
+  text: 把负责计算、暂存和调度的节点分别标出来。即便算力空闲，缓存搬运也会占用链路。
+- id: 2
+  page: 5
+  box:
+  - 17.5
+  - 39.62
+  - 65.01
+  - 2.93
+  ref: 图 3
+  kind: 方法
+  heading: 前缀也参与识别
+  text: 同一块文字接在不同前缀之后，键值可以不同。缓存目录要能区分这两种情况。
+- id: 3
+  page: 8
+  box:
+  - 17.44
+  - 15.44
+  - 65.07
+  - 4.32
+  ref: 缓存热度
+  kind: 边界
+  heading: 平均命中率藏住了热点
+  text: 文中记录超过一半的块未被再次使用，部分块却很热。复制热门块要同时考虑带宽和占用空间。
+- id: 4
+  page: 8
+  box:
+  - 27.28
+  - 21.25
+  - 45.39
+  - 8.61
+  ref: 表 1
+  kind: 实验
+  heading: 固定容量换策略
+  text: 一万个块时最近最少使用策略命中率为 0.46，另两种为 0.40。五万个块时两种策略已经达到 0.55。结论依赖回放轨迹。
+- id: 5
+  page: 9
+  box:
+  - 49.85
+  - 67.67
+  - 32.65
+  - 5.68
+  ref: 图 7
+  kind: 实验
+  heading: 整段存储与逐层重叠
+  text: 先看图注怎样定义逐层延迟。传输被计算遮住会减少关键路径时间，实际搬运的字节仍要计入负载。
+- id: 6
+  page: 17
+  box:
+  - 17.5
+  - 67.27
+  - 65.06
+  - 12.4
+  ref: 表 3
+  kind: 实验
+  heading: 过载时也要数被拒请求
+  text: 两倍速回放中，基线、提前拒绝和预测式提前拒绝分别拒绝 4183、3771、3589 次。还应检查不同长度请求能否公平获得服务。
+related: '2401.09670'
+bridge: DistServe 拆分计算阶段，Mooncake 进一步管理跨请求复用。高命中率不一定缩短首字等待，热门块集中访问还可能造成拥塞。
+primer: 键值缓存保存注意力层处理过的表示。可共享的前提包括相同模型与配置、相容的位置和完全匹配的前缀，还要满足服务的访问隔离要求。
+derive: 对标准稠密存储，T 个位置、L 层、每层 H 个键值头、头宽 d、每个数 b 字节，则 $M=2TLHdb$，系数 2 来自键和值。若 T 为 4096、L 为 32、H 为 8、d 为 128、b 为 2，共 512 MiB。理想带宽 B 下串行传输至少耗时 $M/B$。
+diagram: 识别~按前缀定位块|选择~比较加载和重算代价|搬运~请求各层的缓存|调度~检查解码端是否还有容量
+implementation: 'from itertools import takewhile
+
+  x,y=''abcdef'',''abcdxf''
+
+  hits=len(list(takewhile(lambda p:p[0]==p[1],zip(x,y))))
+
+  size=2*4096*32*8*128*2
+
+  assert hits==4 and size==512*2**20
+
+  print(hits,size/(16*2**30))
+
+  '
+experiment: 按块比较两条请求，遇到第一处分歧就停止。顺带估算缓存以每秒 16 GiB 传输所需的理想时间。
+sources_extra:
+- title: 预填充与解码分离
+  url: https://arxiv.org/abs/2401.09670
+- title: 分页缓存
+  url: https://arxiv.org/abs/2309.06180
+focus: 前缀也参与识别

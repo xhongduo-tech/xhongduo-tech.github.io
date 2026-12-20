@@ -1,0 +1,85 @@
+version: 3
+pages: 95
+title: 'Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models'
+authors: Srivastava 等
+year: 2022
+chapters:
+- '12.2'
+sha256: 1a7f7766060a3d152e18d9a2c2844466e877004c97f2c89220bb89bf35b0fa35
+order: 906
+name: BIG-Bench
+track: 评测与安全
+level: 拓展
+question: 一道选项题和一篇生成题，怎样放到同一张成绩单里？
+intro: 先为每项任务选定自己的尺子，再用两个参照点换算到共同刻度。最后把平均曲线拆回单项。
+quiz: 十题全对与九十题全错分别构成一个任务，两种平均各是多少？
+answer: 让两项任务各投一票是 50%，让每题各投一票是 10%。报告指标时应明确希望代表随机任务还是随机题目。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.42
+  - 18.6
+  - 65.45
+  - 24.21
+  ref: 摘要
+  kind: 问题
+  heading: 分清任务与样本
+  text: 论文这版收录 204 项任务。各任务来源和难度不同，不能将它们当成从同一场考试里随机抽出的题目。
+- id: 2
+  page: 5
+  box:
+  - 11.42
+  - 34.55
+  - 77.19
+  - 15.15
+  ref: 图 1
+  kind: 图解
+  heading: 同一张图里有两种变化
+  text: 固定示例数看规模，再固定规模比较给多少示例。两者同时增大时，收益无法只归给模型大小。
+- id: 3
+  page: 9
+  box:
+  - 11.56
+  - 22.37
+  - 76.87
+  - 3.08
+  ref: 表 1
+  kind: 边界
+  heading: Lite 的结果用在哪儿
+  text: 这里列出的是 24 项子集。复现实验要写明选用哪个集合，也要记录是否省略需要特殊运行环境的任务。
+- id: 4
+  page: 11
+  box:
+  - 23.55
+  - 46.38
+  - 52.7
+  - 3.29
+  ref: 归一化
+  kind: 公式
+  heading: 零分是参照点
+  text: 原始分低于低参照值会出现负数。若把负分全部截掉，再做平均，就会抬高表现较差模型的成绩。
+- id: 5
+  page: 12
+  box:
+  - 11.61
+  - 25.09
+  - 76.79
+  - 6.1
+  ref: 图 5
+  kind: 实验
+  heading: 答对与知道自己多有把握
+  text: 在多选任务上同时查表现、Brier 分数与校准误差。误差条来自重抽任务，不能解释成同一模型重复训练的波动。
+related: '2206.07682'
+bridge: 接读涌现研究。平均曲线平滑与某些任务突然跃升可以同时发生。先查看任务的计分方式，再检查规模点和不确定性。
+primer: 任务是有评分规则的一组题。一项任务可能有很多题，按任务平均与按题平均给它的权重不同。
+derive: 原始分数 x，低、高参照值为 l 和 h。先平移到起点，再除以跨度，得到 $100(x-l)/(h-l)$。四选一以 0.25 和 1 为参照，0.625 就换成 50。若原始分只有 0.1，则会得到负 20 分。
+diagram: 收集~多学科任务|测量~每项选定指标|换算~低高参照值|汇总~分别核对单项
+implementation: "def scaled(x,lo,hi=1):\n    return 100*(x-lo)/(hi-lo)\nassert scaled(.625,.25)==50\nprint(scaled(.625,.5),scaled(.625,.25))\n"
+experiment: 用相同原始准确率分别代入二选一和四选一的随机参照，观察换算后的差距。
+sources_extra:
+- title: 单项任务的涌现定义
+  url: https://arxiv.org/abs/2206.07682
+- title: 指标引起的跳变
+  url: https://arxiv.org/abs/2304.15004
+focus: 零分是参照点

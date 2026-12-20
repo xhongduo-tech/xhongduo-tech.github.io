@@ -1,0 +1,85 @@
+version: 4
+pages: 30
+title: Resolving Discrepancies in Compute-Optimal Scaling of Language Models
+authors: Porian 等
+year: 2024
+chapters:
+- '6.4'
+sha256: d47e3792ae67a30f4b53ada4d89d22c36185afafedeceaeefecee1c9d4520ac0
+order: 847
+name: 规模规律为何分歧
+track: 预训练
+level: 拓展
+question: 同样一笔算力，为何两篇论文建议训练不同大小的模型？
+intro: 复查一次拟合的全过程。先给计算量记账，再把热身长度与优化器调参放回实验里。
+quiz: 为什么固定热身步数可能惩罚较大的模型？
+answer: 固定算力与每步词元数时，大模型可更新的步数更少。相同热身步数占比更高，甚至可能几乎都在热身。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.3
+  - 30.96
+  - 53.63
+  - 15.52
+  ref: 摘要
+  kind: 问题
+  heading: 把分歧拆成可以重做的实验
+  text: 作者依次追查末层成本、热身时长与随规模变化的优化器设置。两条拟合线的差距不必全部归因于数据。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 42.41
+  - 65.06
+  - 7.28
+  ref: 图 1
+  kind: 公式
+  heading: 顺着面板看斜率移动
+  text: 横纵轴都用对数。比较相邻面板的指数点估计与置信区间，再看外推至同一大预算时模型大小相差多少。
+- id: 3
+  page: 5
+  box:
+  - 29.29
+  - 8.95
+  - 41.37
+  - 1.56
+  ref: 表 1
+  kind: 实验
+  heading: 每换一行查一个控制项
+  text: 读清本行从哪种复现设置出发。学习率衰减在这批实验中并非解释分歧的必要条件，仍可能影响绝对损失。
+- id: 4
+  page: 7
+  box:
+  - 17.5
+  - 27.03
+  - 65.01
+  - 5.68
+  ref: 图 3
+  kind: 图解
+  heading: 每种规模也需要公平调参
+  text: 查不同规模的最优批大小和学习率。如果只让一个规模落在合适的区间，拟合得到的最优模型大小也会偏移。
+- id: 5
+  page: 8
+  box:
+  - 47.5
+  - 22.37
+  - 34.86
+  - 5.68
+  ref: 图 5
+  kind: 边界
+  heading: 外推的不确定性会放大
+  text: 同时看预测指数的置信范围和预测误差。若只覆盖几个相近的预算点，远处的参数建议可能很不稳定。
+related: '2203.15556'
+bridge: 把 Kaplan 与 Hoffmann 的结果放回各自的预算定义。此文通过逐项复查解释差距，后续移到稀疏模型还要重算激活参数和通信成本。
+primer: 把算力预算当横轴，每个预算下验证损失最低的模型大小当纵轴。两轴都取对数，幂律关系就变成直线。
+derive: 若最优参数量 $N=kC^a$，两个预算相除会消去 k。于是 $a=\log(N_2/N_1)/\log(C_2/C_1)$。算力变 16 倍、模型变 4 倍时 a 为一半。再用稠密模型近似 $C≈6ND$，可见词元量 D 也变成 4 倍。
+diagram: 计费~包含输出层成本|赛跑~匹配热身与超参数|取点~各预算找最低损失|拟合~估计斜率与区间
+implementation: "from math import log\ndef slope(c1,c2):\n    return log(4)/log(c2/c1)\nassert slope(1,16)==.5\nprint(slope(1,16),slope(1.2,16))\n"
+experiment: 用两个预算点算指数，再把一个遗漏的输出层成本加回较小预算点。这是口径敏感性演示。
+sources_extra:
+- title: Kaplan 等的原始拟合
+  url: https://arxiv.org/abs/2001.08361
+- title: Chinchilla 的训练分配
+  url: https://arxiv.org/abs/2203.15556
+focus: 顺着面板看斜率移动

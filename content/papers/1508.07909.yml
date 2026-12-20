@@ -783,3 +783,4 @@ implementation: |
       encode("löwer", rules)
   except ValueError as exc:
       print(exc)
+experiment: 从带词频的小词表学出合并规则，再对同一个词顺序和逆序应用规则。若原始字符就不在字母表里，检查失败发生在哪一步。

@@ -1,0 +1,108 @@
+version: 3
+pages: 17
+title: 'Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention'
+authors: Katharopoulos 等
+year: 2020
+chapters:
+- '5.7'
+- '14.2'
+sha256: 2e655ef4a8d85428b576c8e0827d68f1c97950318ba03c9887c5b019a9a332fd
+order: 835
+name: 线性注意力
+track: 模型架构
+level: 拓展
+question: 能否用一份不断更新的账本代替整排历史键值？
+intro: 先在只有一个特征的例子上交换求和顺序，再把它推广到矩阵。分母也需要一份历史记录。
+quiz: 能否直接把普通 softmax 中的括号换个位置，就得到同样的线性开销？
+answer: 不能。指数作用在点积之后，不能直接套用有限维内积的结合律。论文实验使用另一种特征映射，改变了相似度。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.16
+  - 26.57
+  - 32.29
+  - 12.12
+  ref: 摘要
+  kind: 问题
+  heading: “像循环网络”是什么意思
+  text: 历史通过有限形状的状态传给下一步。只要知道上一步的状态与当前输入，就能更新。在训练时仍可用前缀和等方法并行组织。
+- id: 2
+  page: 3
+  box:
+  - 50.09
+  - 17.85
+  - 38.54
+  - 3.06
+  ref: 结合律
+  kind: 图解
+  heading: 先乘哪两张表改变了中间量
+  text: 先做查询乘键转置，会出现按长度平方增长的表。先做键转置乘值，则中间表只看特征宽和值宽。短序列时后者未必更小。
+- id: 3
+  page: 4
+  box:
+  - 8.85
+  - 11.29
+  - 38.86
+  - 14.85
+  ref: 式 7
+  kind: 方法
+  heading: 特征要避免分母抵消
+  text: ELU 加一给出正特征，使归一化分母不因正负权重相消而变零。低精度下极小值仍可能下溢，工程实现要检查分母范围。
+- id: 4
+  page: 4
+  box:
+  - 8.91
+  - 69.68
+  - 38.81
+  - 11.19
+  ref: 式 12
+  kind: 公式
+  heading: 历史状态为何有两份
+  text: 第一份保留加权内容，第二份用于归一。若相同键值连续出现两次，分子与分母都会翻倍，比值保持不变。漏掉分母会让输出随长度增大。
+- id: 5
+  page: 5
+  box:
+  - 50.03
+  - 8.57
+  - 35.75
+  - 3.44
+  ref: 算法 1
+  kind: 方法
+  heading: 先写再读还是先读再写
+  text: 当前词允许关注自己时，先累加本轮键和值。若任务规定只能看到严格过去，必须改顺序并单独处理空历史。用第一个词就能测出差异。
+- id: 6
+  page: 6
+  box:
+  - 8.91
+  - 51.93
+  - 38.54
+  - 6.12
+  ref: 图 2
+  kind: 实验
+  heading: 复制任务能证明到哪一步
+  text: 在这项任务中线性与 softmax 最终表现可接近。不能由任务分数相同推出逐位置输出等价。应另测长距离关联和重复键覆盖。
+- id: 7
+  page: 7
+  box:
+  - 8.86
+  - 18.71
+  - 38.59
+  - 7.59
+  ref: 表 1
+  kind: 边界
+  heading: 三百倍来自哪种生成
+  text: 表中比较 MNIST 图像的自回归生成吞吐。序列长度、批量和缓存实现都会影响数字，不能直接用它估算语言模型服务加速。
+related: '2406.06484'
+bridge: DeltaNet 改变怎样把新键值写入状态，试图减轻简单累加造成的冲突。回读原式先找出旧值究竟有没有被主动擦除。
+primer: 内积将两个特征向量变成一个分数，外积把两个向量变成一张表。选择可分解成特征内积的相似度，才能把与查询无关的部分提前累加。
+derive: 设 $a=\phi(q)$，$b_j=\phi(k_j)$。分子 $\sum_j(a^Tb_j)v_j^T=a^T(\sum_j b_jv_j^T)$。分母同理为 $a^T\sum_j b_j$。若特征宽 F、值宽 D，保留 $FD+F$ 个数即可算当前输出。状态大小独立于上下文长度，但随宽度增长。
+diagram: 映射~给查询和键提取特征|累加~记录键值外积之和|归一~记录键特征之和|查询~分别读出后相除
+implementation: "from math import isclose\nk = [(1,0),(0,2),(1,1)]\nv = [2,3,5]\ns,z = [0,0],[0,0]\nq = (2,1)\ndot = lambda a,b: sum(i*j for i,j in zip(a,b))\nfor t,(b,y) in enumerate(zip(k,v),1):\n    for j in range(2):\n        s[j] += b[j]*y\n        z[j] += b[j]\n    w = [dot(q,x) for x in k[:t]]\n    assert isclose(dot(q,s)/dot(q,z),dot(w,v)/sum(w))\n    print(dot(q,s)/dot(q,z))\n"
+experiment: 把已经映射过的非负特征作为输入，分别用历史逐项求和和两个累积量计算结果，逐时刻断言相同。
+sources_extra:
+- title: DeltaNet · 用预测误差改写状态
+  url: https://arxiv.org/abs/2406.06484
+- title: FlashAttention · 保留 softmax 的分块方案
+  url: https://arxiv.org/abs/2205.14135
+focus: 历史状态为何有两份

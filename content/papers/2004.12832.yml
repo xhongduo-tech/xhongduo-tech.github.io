@@ -1,0 +1,118 @@
+version: 2
+pages: 10
+title: 'ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT'
+authors: Khattab 与 Zaharia
+year: 2020
+chapters:
+- '10.3'
+- '10.4'
+sha256: 2e487d9b96e3c2e5e286d843e98a066adc0442faa3a6e8ddbd1771221bf9ae14
+order: 886
+name: ColBERT 的后期交互
+track: 检索与应用
+level: 拓展
+question: 搜“巴黎地铁票价”，怎样避免只谈巴黎风景的文档排在前面？
+intro: 让每个查询词都到文档里找自己的最佳搭档，再汇总匹配程度。这样就能分别检查“巴黎”“地铁”和“票价”各自有没有得到回应。
+quiz: 两个查询位置的最大值来自同一文档词，算法会强制第二个位置另选搭档吗？
+answer: 不会。各行独立取最大，同一列可以多次入选。若需要不重复匹配，必须修改目标。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 8.64
+  - 28.31
+  - 82.72
+  - 2.82
+  ref: 图 2
+  kind: 图解
+  heading: 在哪里首次相遇
+  text: 从输入向下找查询和文档第一次共同参与运算的位置。越晚相遇，文档侧越多计算可以预先完成。
+- id: 2
+  page: 3
+  box:
+  - 51.74
+  - 29.15
+  - 39.66
+  - 2.82
+  ref: 图 3
+  kind: 方法
+  heading: 每个查询位置都有出口
+  text: 沿一条查询分支追到最大值，再看这些局部得分在哪里相加。模型没有先把全篇压成一个点。
+- id: 3
+  page: 4
+  box:
+  - 53.29
+  - 72.19
+  - 38.07
+  - 3.49
+  ref: 式 1、2
+  kind: 概念
+  heading: 查询和文档并不完全对称
+  text: 注意查询端的扩充与文档端的过滤。计算索引容量时应统计过滤后实际保存的位置数。
+- id: 4
+  page: 4
+  box:
+  - 51.8
+  - 79.95
+  - 39.8
+  - 9.74
+  ref: §3.3
+  kind: 公式
+  heading: 在文档维取最大
+  text: 归一化后点积可以表示余弦相似度。填充位置必须屏蔽，尤其当真实分数都是负数时，补零会抢走最大值。
+- id: 5
+  page: 7
+  box:
+  - 8.59
+  - 24.87
+  - 83.02
+  - 2.82
+  ref: 表 1
+  kind: 实验
+  heading: 先问候选从哪里来
+  text: 这里重排 BM25 提供的前一千条，计时限于重排。候选中根本没有的证据，后面无法选回。
+- id: 6
+  page: 7
+  box:
+  - 8.59
+  - 42.28
+  - 82.77
+  - 2.82
+  ref: 表 2
+  kind: 边界
+  heading: 换成端到端检索
+  text: 此表允许从整个库找候选。对比表 1 时，召回集合和成本范围都已经改变。
+- id: 7
+  page: 9
+  box:
+  - 8.64
+  - 74.42
+  - 39.8
+  - 15.27
+  ref: §4.4
+  kind: 实验
+  heading: 替换最大值与移除扩充分开看
+  text: B 组换成平均相似度，C 组移除查询扩充。两项干预分别检验局部强匹配与额外查询位置的作用。
+related: '2004.04906'
+bridge: DPR 每篇存一个向量，ColBERT 用更多空间留住局部匹配。上线前要把索引体积、召回候选和逐词重排的耗时拆开测量。
+primer: 上下文化表示让同一个词在不同句子中有不同向量。后期交互先各自编码问题和文档，再比较多组向量，文档一侧可以提前算好。
+derive: 查询有 m 个向量，文档有 n 个。填表 $A_{ij}=q_i^\top d_j$，总分为 $\sum_i\max_j A_{ij}$。若两行分别为 (0.9,0.2) 和 (0.1,0.8)，分数为 1.7。先按列求和再取最大只得 1.0，那会强迫两个查询位置共用同一搭档。
+diagram: 离线~保存文档的词元向量|在线~编码各查询位置|匹配~逐行选最大相似度|排序~累加各行得分
+implementation: 'a=[[.9,.2],[.1,.8]]
+
+  score=lambda rows:sum(map(max,rows))
+
+  assert abs(score(a)-1.7)<1e-8
+
+  assert max(map(sum,zip(*a)))==1
+
+  print(score(a),score([[.9,.1],[.7,.2]]))
+
+  '
+experiment: 用两行矩阵验证最大与求和次序，再构造同一列赢两次的情形。
+sources_extra:
+- title: DPR 的单向量检索
+  url: https://arxiv.org/abs/2004.04906
+- title: MTEB 的任务划分
+  url: https://arxiv.org/abs/2210.07316
+focus: 在文档维取最大

@@ -1,0 +1,109 @@
+version: 2
+pages: 12
+title: 'DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models'
+authors: Jacobs 等
+year: 2023
+chapters:
+- '7.6'
+- '14.1'
+sha256: 9258c53f28569c9dd367eb8db9a3ca06178ad5b5d225e61b25148caaf4cd9f11
+order: 859
+name: Ulysses 的序列并行
+track: 系统工程
+level: 拓展
+question: 每张卡只拿到一段文字，怎样让每个注意力头看到全文？
+intro: 把一张表横着分给几个人，再请他们交换列。交换前，每人拥有一部分位置的全部头。交换后，每人拥有全部位置的一部分头。
+quiz: 8 个头能直接按文中这种均匀分头方式分到 16 个参与者吗？
+answer: 不能给每个参与者分到整数个非空头。可降低该维并行度，另外评估其他切分方式。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 17.42
+  - 40.62
+  - 65.39
+  - 22.23
+  ref: 摘要
+  kind: 问题
+  heading: 固定模型再延长序列
+  text: 参数量不变，注意力要处理的位置对仍会增加。先把这个瓶颈和权重存储分开。
+- id: 2
+  page: 4
+  box:
+  - 26.34
+  - 85.55
+  - 47.32
+  - 1.56
+  ref: 图 2
+  kind: 图解
+  heading: 盯住同一个头
+  text: 看一个头从好几张卡收齐各段位置，再看输出怎样回到原来的卡。两次通信的方向互逆。
+- id: 3
+  page: 5
+  box:
+  - 11.56
+  - 9.21
+  - 76.82
+  - 4.34
+  ref: §3
+  kind: 公式
+  heading: 第一轮按头分配
+  text: 本地查询、键、值的序列轴都要拼全。忽略其中一个张量会改变哪些位置可以相互作用。
+- id: 4
+  page: 5
+  box:
+  - 11.56
+  - 17.93
+  - 76.83
+  - 4.31
+  ref: §3
+  kind: 方法
+  heading: 第二轮恢复位置分区
+  text: 后续前馈层需要每个位置完整的隐藏表示。在单元测试里给每个位置和头写不同编号，检查逆交换。
+- id: 5
+  page: 7
+  box:
+  - 31.13
+  - 81.18
+  - 37.75
+  - 8.58
+  ref: 表 2
+  kind: 实验
+  heading: 固定长度，增加卡数
+  text: 长度 131072，64 卡到 128 卡，时间从约 32432 降到 17053 毫秒，约快 1.90 倍。卡数增加了一倍，效率仍有损失。
+- id: 6
+  page: 8
+  box:
+  - 30.28
+  - 50.87
+  - 39.45
+  - 8.58
+  ref: 表 3
+  kind: 边界
+  heading: 卡数和长度一起变
+  text: 表中 256 卡还把长度增至 262144。此时单步时间增长不与上一张表矛盾，工作量已经改变。
+related: '2104.04473'
+bridge: 与 Megatron 中切分部分激活的序列并行对读。这里改变了注意力前后的分工，因此全互换的实际带宽和可分头数都是约束。
+primer: 全互换通信让每个参与者把自己的不同片段分别发送给其他参与者。没有额外复制时，可以改变分工而保持每卡的元素数量。
+derive: 令序列长 S，头数 H，每头 d 维，并行度 P。忽略批次，单个张量形状从 $(S/P,H,d)$ 变为 $(S,H/P,d)$，两者元素数都是 $SHd/P$。均匀切分要求可整除。若 S 和 P 同时翻倍，每卡元素数不变，稠密注意力每卡工作量 $S^2Hd/P$ 仍会翻倍。
+diagram: 按位置切~局部计算投影|全互换~聚合同一批头|算注意力~每个头看全长|逆交换~按位置收回
+implementation: 'S,H,P=8,4,2
+
+  before=[[(s,h) for s in range(S) for h in range(H) if s//(S//P)==r] for r in range(P)]
+
+  after=[[(s,h) for src in before for s,h in src if h//(H//P)==r] for r in range(P)]
+
+  assert sorted(sum(before,[]))==sorted(sum(after,[]))
+
+  assert all(len(set(s for s,h in row))==S for row in after)
+
+  print(after[0])
+
+  '
+experiment: 在两张虚拟设备上转置分工，逐个核对前后拥有的位置和头的组合。
+sources_extra:
+- title: 流水线与张量并行
+  url: https://arxiv.org/abs/2104.04473
+- title: 激活切分与重算
+  url: https://arxiv.org/abs/2205.05198
+focus: 第一轮按头分配

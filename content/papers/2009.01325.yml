@@ -1,0 +1,108 @@
+version: 3
+pages: 45
+title: Learning to summarize from human feedback
+authors: Stiennon 等
+year: 2020
+chapters:
+- '8.9'
+sha256: 6bb15be37338385cae1d910bcb46bb2cc99e599918a0625c9c1d0a57f90e5224
+order: 877
+name: 从人类反馈学习摘要
+track: 对齐与推理
+level: 拓展
+question: 让读者在两篇摘要中选一篇，怎样把这个偏好变成训练信号？
+intro: 人工比较能指出哪份更好，却不能为模型每次尝试都找来读者。作者把过去的选择拟合成一个评分器，再拿新一批人评检查优化它是否真的有用。
+quiz: 候选摘要在新策略中的概率为 0.2，在参考策略中为 0.4。这条样本对数比的符号是什么？
+answer: 是负数。它的出现比参考策略下更少。即便此项为负，将所有可能输出按新策略概率加权后，整体散度仍非负。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.5
+  - 31.24
+  - 65.01
+  - 7.08
+  ref: 图 1
+  kind: 问题
+  heading: 读者更喜欢谁
+  text: 参照物是人写的参考摘要。胜率超过一半只涉及给定比较协议，不能推出每条细节都更忠实。
+- id: 2
+  page: 4
+  box:
+  - 17.99
+  - 38.43
+  - 63.52
+  - 1.56
+  ref: 图 2
+  kind: 图解
+  heading: 追踪谁在给谁打分
+  text: 把人工偏好与自动奖励分别标色。若只用训练奖励验收，就看不到偏离人工偏好的部分。
+- id: 3
+  page: 6
+  box:
+  - 17.45
+  - 23.37
+  - 65.08
+  - 17.27
+  ref: 策略奖励
+  kind: 公式
+  heading: 先看一篇再看分布
+  text: 对数概率比对应一篇完整摘要。实现时按生成词累加对数概率，注意两条策略使用相同的结束位置与掩码。
+- id: 4
+  page: 7
+  box:
+  - 56.32
+  - 55.48
+  - 26.18
+  - 2.94
+  ref: 图 3
+  kind: 实验
+  heading: 把总体偏好拆成多个维度
+  text: 逐轴查看不同策略表现。若提高可读性同时漏掉关键信息，单个胜率会掩盖权衡。
+- id: 5
+  page: 8
+  box:
+  - 17.5
+  - 26.96
+  - 31.69
+  - 9.83
+  ref: 图 5
+  kind: 边界
+  heading: 优化到哪里应停
+  text: 评分器继续看好时，人类偏好可能已下降。图注注明这里采用早期版本，拐点不应直接移植到其他实验。
+- id: 6
+  page: 31
+  box:
+  - 17.5
+  - 14.66
+  - 65.29
+  - 7.07
+  ref: 附录 G.1
+  kind: 实验
+  heading: 价值网络是否共享
+  text: 原设置中独立网络效果更好，代价是占用更多内存，还允许用奖励模型初始化。做严格消融需说明初始化是否也随之改变。
+related: '2203.02155'
+bridge: InstructGPT 将相似流程扩展到不同指令。奖励过度优化研究追问策略离参考分布越来越远时，评分器和独立评价会从哪里开始分离。
+primer: 监督模型从参考摘要学习，奖励模型从偏好对学习，策略模型负责生成。三者的训练目标和更新时机不同，不能把奖励分数直接当作读者满意度。
+derive: 给定原文 x，策略 p 生成摘要 y，参考策略为 q。奖励中扣除 $\beta\log(p(y|x)/q(y|x))$。按 p 对 y 求期望，得到 $\beta\sum_y p(y|x)\log(p(y|x)/q(y|x))=\beta D_{\mathrm{KL}}(p\|q)$。某一条的扣分可以为负，期望不能为负。
+diagram: 示范~训练摘要初稿|比较~收集两份候选的偏好|拟合~学习奖励函数|优化~限制策略漂移并独立人评
+implementation: 'from math import log
+
+  p,q=[.2,.8],[.4,.6]
+
+  ratios=[log(x/y) for x,y in zip(p,q)]
+
+  kl=sum(x*r for x,r in zip(p,ratios))
+
+  assert ratios[0]<0<kl
+
+  print(ratios,kl)
+
+  '
+experiment: 只允许两种摘要，核对单条对数比与加权平均的符号。
+sources_extra:
+- title: 从摘要偏好走向指令对齐
+  url: https://arxiv.org/abs/2203.02155
+- title: 奖励过度优化
+  url: https://arxiv.org/abs/2210.10760
+focus: 先看一篇再看分布

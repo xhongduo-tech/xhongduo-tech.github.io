@@ -359,3 +359,4 @@ sources_extra:
 - title: Mirzadeh 等 · 重新考虑 ReLU 的稀疏性
   url: https://arxiv.org/abs/2310.04564
 implementation: "# Python 3，检验两条支路共享输入时的梯度\nfrom math import exp, isclose\n\ndef gate(x):\n    a, b = -x, 6*x\n    s = 1/(1+exp(-a))\n    z = a*s*b\n    da = (s + a*s*(1-s))*b\n    db = a*s\n    return z, -da + 6*db\n\nfor x in (0., 1., -1.):\n    h = 1e-5\n    y, grad = gate(x)\n    diff = (gate(x+h)[0]-gate(x-h)[0])/(2*h)\n    assert isclose(diff, grad, abs_tol=1e-8)\n    print(x, round(y, 5), round(grad, 5))\n# x=0 时 b 也为零，与正文固定 b=6 的例子分开看。"
+experiment: 让同一个输入同时进入门控和值分支。对比解析梯度和微小扰动后的差商，再解释为何零点的结果与固定值分支时不同。

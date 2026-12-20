@@ -1,0 +1,96 @@
+version: 2
+pages: 38
+title: 'The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale'
+authors: Penedo 等
+year: 2024
+chapters:
+- '6.3'
+sha256: ae632bd6618d2566e708962670f27ab1fbc5ba9bc8de3acaceee8fbda85fbdd4
+order: 843
+name: FineWeb 与 FineWeb-Edu
+track: 预训练
+level: 拓展
+question: 同一篇好教材每个月都被抓取，应该保留几份？
+intro: 沿着网页到训练集的路径走一遍。比较提取器、去重范围和教育分，每次只移动一个开关。
+quiz: 两个快照各有同一篇教材和一篇不同新闻，两种去重留下的教材占比各是多少？
+answer: 快照内分别去重后占二分之一，全局只留一份后占三分之一。只计算文档数且等长时，这也等于词元份额。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.24
+  - 34.92
+  - 53.68
+  - 19.46
+  ref: 摘要
+  kind: 问题
+  heading: 两个名称的关系
+  text: 先有覆盖更广的网页集合，再按教育价值筛出子集。比较其效果时要问两边给模型读了多少词元。
+- id: 2
+  page: 4
+  box:
+  - 17.65
+  - 57.26
+  - 31.1
+  - 6.48
+  ref: 图 1
+  kind: 方法
+  heading: 先检查提取阶段
+  text: 从网页档案自己提取正文和直接使用预提取文本，可能得到不同导航栏、断句和正文。后面的过滤器会继承这些差异。
+- id: 3
+  page: 5
+  box:
+  - 17.58
+  - 43.57
+  - 31.36
+  - 6.47
+  ref: 图 3
+  kind: 公式
+  heading: 去重会改变抽样概率
+  text: 跨快照全局去重只带来有限改善。长期稳定的优质页面也会重复出现，删副本同时改变了这批页面的训练权重。
+- id: 4
+  page: 6
+  box:
+  - 51.3
+  - 32.05
+  - 31.3
+  - 3.96
+  ref: 图 5
+  kind: 实验
+  heading: 改成每个快照各自去重
+  text: 作者观察到平均分改善。要解释差异，还应记录不同年份和域名各自被删掉的比例，不能只看总删除率。
+- id: 5
+  page: 9
+  box:
+  - 51.3
+  - 36.17
+  - 31.3
+  - 7.74
+  ref: 图 11
+  kind: 图解
+  heading: 固定横轴再比较
+  text: 沿相同训练进度比较 MMLU，区分更早达到同一成绩与最终更高。单一知识考试不足以衡量网页写作能力。
+- id: 6
+  page: 27
+  box:
+  - 17.77
+  - 65.93
+  - 64.41
+  - 3.97
+  ref: 图 17
+  kind: 边界
+  heading: 为何没有把门槛拉满
+  text: 门槛 3 在这组试验的汇总准确率上最好。提高门槛也会压缩可用文本量，长训练下还要估算重复率。
+related: '2406.11794'
+bridge: 对读 DCLM 的质量分类器。教育题上的优势可能与筛选目标一致。保留一组非教育域测试，可以查出过滤的代价。
+primer: 网页快照是某个时期抓取的一批页面。MinHash 用一组短签名估计两篇文档的片段重合程度，帮助寻找近似副本。
+derive: 把文档看作短片段集合 A 和 B。随机排列所有片段，两个集合最先出现的元素相同，恰好要求并集的第一个元素落在交集。概率为 $J=|A∩B|/|A∪B|$。独立做 m 次后，签名相同的比例估计 J。相似只说明重合程度，判断留下哪篇还要定规则。
+diagram: 提取~网页转正文|去重~选择快照范围|打分~估计教育价值|验证~控制训练词元
+implementation: "from itertools import permutations\na,b=set('abc'),set('bcd')\ndef first(order,s):\n    return next(x for x in order if x in s)\nhits=sum(first(p,a)==first(p,b) for p in permutations('abcd'))\nassert hits==12\nprint(hits/24)\n"
+experiment: 枚举四个片段的所有排列，验证最小元素一致的频率。真实管线通过哈希近似排列，并单独设置候选召回规则。
+sources_extra:
+- title: DCLM 的过滤对照
+  url: https://arxiv.org/abs/2406.11794
+- title: 重复数据的边际收益
+  url: https://arxiv.org/abs/2305.16264
+focus: 去重会改变抽样概率

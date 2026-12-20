@@ -1,0 +1,97 @@
+version: 2
+pages: 17
+title: 'Longformer: The Long-Document Transformer'
+authors: Beltagy 等
+year: 2020
+chapters:
+- '5.7'
+- '14.1'
+sha256: 053756b54e2d3462d4690b3aed489c962f17df7c3531865e47374c4a651f526c
+order: 834
+name: Longformer
+track: 模型架构
+level: 拓展
+question: 只看附近的词，怎么让两端的信息碰面？
+intro: 在一张方格纸上画出每个词允许读取的位置。再选一个全局位置，看看跨文档的信息需要几层才能传过去。
+quiz: 普通位置 A 的信息能否通过全局词在同一层传给远处 B？
+answer: 不能。第一层由全局词收集 A，第二层 B 才能读到更新过的全局词。若本来就有直接连接则另当别论。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.74
+  - 29.33
+  - 31.6
+  - 38.4
+  ref: 摘要
+  kind: 问题
+  heading: 长文开销从何而来
+  text: 每个词都和全篇比较时，长度翻倍，潜在比较对数增加到四倍。这里先删掉部分连接，训练时就让模型适应这种限制。
+- id: 2
+  page: 3
+  box:
+  - 12.34
+  - 19.12
+  - 75.7
+  - 1.48
+  ref: 图 2
+  kind: 图解
+  heading: 沿一行和一列看全局点
+  text: 一整行点亮表示它能读取各处，一整列点亮表示各处都能读它。仅有一条横线无法把汇总结果传给普通位置。
+- id: 3
+  page: 3
+  box:
+  - 51.47
+  - 71.78
+  - 37.29
+  - 19.31
+  ref: 滑窗
+  kind: 公式
+  heading: “宽度”要先统一含义
+  text: 论文用 w 表示左右合计的窗口跨度。程序有时传单侧半径，有时传总宽度。用长度为五的输入打印允许的下标，检查是否包含自己。
+- id: 4
+  page: 4
+  box:
+  - 11.88
+  - 20.24
+  - 37.35
+  - 12.87
+  ref: 膨胀窗口
+  kind: 方法
+  heading: 跨得更远也会留下空隙
+  text: 间隔从一变二，读取同样数量的词能跨更远，却可能总跳过相邻位置。保留部分近邻头，可以让局部信息先混合。
+- id: 5
+  page: 4
+  box:
+  - 11.88
+  - 62.13
+  - 37.36
+  - 28.95
+  ref: 全局注意力
+  kind: 方法
+  heading: 为何问答时优先选问题词
+  text: 问题承载检索目标。让全文能访问问题表示，也让问题端聚合全文。若把每个词都当全局词，比较数量就回到平方级别。
+- id: 6
+  page: 6
+  box:
+  - 11.89
+  - 9.61
+  - 37.3
+  - 11.07
+  ref: 表 4
+  kind: 实验
+  heading: 同一组窗口大小，顺序不同
+  text: 由窄到宽的开发集每字符比特数为 1.21，由宽到窄为 1.24，固定窗口为 1.23。下半表改两个头的膨胀配置从 1.21 到 1.20，是另一个对照。
+related: '2205.14135'
+bridge: 与 FlashAttention 对照，前者改变哪些位置能相互看见，后者通过分块降低访存。做速度对照时要同时检查数学操作和硬件内核。
+primer: 对角线附近是局部连接。全局词既能查看整篇，也能被普通词看到。所有位置在同一层读取的是上一层的表示。
+derive: 把半径记为 r，长度 n，全局位置 g 个。普通行最多 $2r+1+g$ 个可见位置，全局行各 n 个，因此总数至多 $(n-g)(2r+1+g)+gn$。两端截断和重复连接会让实际数目更小。只有 r 与 g 不随 n 增长时才是线性。
+diagram: 局部~每词连接附近邻居|扩张~等间距跳读|全局~指定少数跨段节点|堆叠~下一层再传播
+implementation: "n,r = 9,1\ng = {4}\ndef sees(i):\n    if i in g:\n        return set(range(n))\n    return {j for j in range(n) if abs(i-j)<=r} | g\nassert 0 not in sees(8)\nassert 0 in set().union(*(sees(i) for i in sees(8)))\nprint(sum(len(sees(i)) for i in range(n)),n*n)\n"
+experiment: 显式构造小掩码，验证首尾不能一步互达但能通过全局词两步互达。大模型若仍生成整张稠密掩码，可能抵消节省的内存。
+sources_extra:
+- title: FlashAttention · 精确分块
+  url: https://arxiv.org/abs/2205.14135
+- title: 线性注意力 · 更换相似度函数
+  url: https://arxiv.org/abs/2006.16236
+focus: “宽度”要先统一含义

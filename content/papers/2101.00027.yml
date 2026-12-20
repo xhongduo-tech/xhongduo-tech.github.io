@@ -1,0 +1,106 @@
+version: 1
+pages: 39
+title: 'The Pile: An 800GB Dataset of Diverse Text for Language Modeling'
+authors: Gao 等
+year: 2021
+chapters:
+- '6.3'
+sha256: f75f972e587cd9dc1ebdc69d11bab0c966fe75a3b0a9b7314abfd7d53cef2f5f
+order: 842
+name: The Pile
+track: 预训练
+level: 拓展
+question: 语料库里占地儿最多的文档，模型一定读得最多吗？
+intro: 把表 1 当成一张课表。先看有哪些教材，再看各读几遍，最后找一张控制了教材总量的成绩单。
+quiz: 两个分词器的每词元困惑度能直接排高下吗？
+answer: 同一段文字可能被切成不同数量的词元。可以先累加各自的负对数概率，再统一换算成每个原始字节所需的比特数，前提是文本和预处理一致。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.75
+  - 26.9
+  - 31.58
+  - 32.72
+  ref: 摘要
+  kind: 问题
+  heading: 总量之外还有构成
+  text: 先圈出语料的语言和来源范围。这里研究多种英语文本的组合，无法直接推出不同语言之间的最佳分配。
+- id: 2
+  page: 2
+  box:
+  - 31.27
+  - 41.89
+  - 37.84
+  - 1.48
+  ref: 图 1
+  kind: 图解
+  heading: 面积表示哪一种大小
+  text: 图块按有效大小绘制。一个小域通过重复读取也可能占据大块面积，查原始存量要回表 1。
+- id: 3
+  page: 3
+  box:
+  - 11.89
+  - 49.39
+  - 76.6
+  - 7.16
+  ref: 表 1
+  kind: 公式
+  heading: 从原始列算出计划列
+  text: 沿一行把原始大小乘以轮数，再用总有效大小归一化。小数轮数表示抽取其中一部分，不能保证每篇都读到。
+- id: 4
+  page: 8
+  box:
+  - 11.89
+  - 45.67
+  - 76.84
+  - 4.32
+  ref: 表 2
+  kind: 方法
+  heading: 先把计量单位统一
+  text: 每字节比特数越小，说明给同样文本分配的概率越高。比较时要固定编码和空白处理，否则分母也变了。
+- id: 5
+  page: 9
+  box:
+  - 11.88
+  - 50.51
+  - 76.83
+  - 5.74
+  ref: 表 3
+  kind: 实验
+  heading: 怎样排除只是数据多
+  text: 各组针对评测集去重并缩到约 40 GB。还要读脚注中 LAMBADA 的最后一个词元，它与答出整个单词的要求不同。
+- id: 6
+  page: 10
+  box:
+  - 11.89
+  - 66.52
+  - 37.31
+  - 5.74
+  ref: 表 4
+  kind: 边界
+  heading: 总体改善可能包含退步
+  text: 逐行查训练来源改变后各测试域的变化。实际部署若以技术文档为主，应另按真实请求比例汇总。
+related: '2305.10429'
+bridge: DoReMi 进一步追问能否用训练信号决定配比。若基准集也主要来自某一域，平均分提升可能只是更贴近试卷。
+primer: 一个域是一组来源或性质相近的文本。有效大小把重复读取计入预算。压缩文件大小、原始字节数与训练词元数需要分开记录。
+derive: 按字节做计划，域 i 的大小为 $s_i$，读取 $r_i$ 轮。先算曝光量 $e_i=s_i r_i$，再除以所有域曝光量之和。例如网页 80 GiB 读一次，书籍 20 GiB 读两次，书籍份额由五分之一升到三分之一。换分词器后要按实际词元重算。
+diagram: 分域~把书籍和网页分开|配置~每个域设置轮数|换算~有效大小占比|评价~逐域验证
+implementation: 'from fractions import Fraction
+
+  exposure=[80,20*2]
+
+  shares=[Fraction(b,a+b) for a,b in [exposure,(80,80)]]
+
+  assert shares==[Fraction(1,3),Fraction(1,2)]
+
+  print(shares)
+
+  '
+experiment: 计算两类文档的曝光权重，再假设书籍每字节产生两倍词元，观察实际训练占比。
+sources_extra:
+- title: DoReMi 的域重加权
+  url: https://arxiv.org/abs/2305.10429
+- title: DCLM 的数据对照实验
+  url: https://arxiv.org/abs/2406.11794
+focus: 从原始列算出计划列

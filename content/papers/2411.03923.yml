@@ -1,0 +1,96 @@
+version: 1
+pages: 34
+title: 'Evaluation data contamination in LLMs: how do we measure it and (when) does it matter?'
+authors: Singh 等
+year: 2024
+chapters:
+- '12.4'
+sha256: d16f8fd933337c08263eb88a525d80086d329f1435cf08c3d605d3bf41b0b72b
+order: 912
+name: 评测数据污染与 ConTAM
+track: 评测与安全
+level: 拓展
+question: 两种重复检测方法各说三成和一成，哪种更值得信？
+intro: 先用不同阈值把题目排成队，再看剔除高重合题后成绩怎样变化。把查重和分数影响放进同一张图。
+quiz: 把每个重合分平方，且原来都在零到一之间，哪种图保持不变？
+answer: 平方在这个区间保持顺序，同样的剔除比例会选到相同题目。按固定分值阈值切分却可能移走不同数量的题。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.61
+  - 35.78
+  - 71.03
+  - 34.15
+  ref: 摘要
+  kind: 问题
+  heading: 什么叫受影响
+  text: 见过相同题干、见过标准答案和做题时利用了记忆，需要不同证据。文中从分数变化检查检测方法是否抓到了有影响的样本。
+- id: 2
+  page: 4
+  box:
+  - 11.7
+  - 19.07
+  - 76.54
+  - 7.18
+  ref: 表 1
+  kind: 方法
+  heading: 同样叫匹配，统计单位可能不同
+  text: 核对每种方法如何分词、要求多长片段、如何处理重复公共短语，以及最后怎样给整题赋分。
+- id: 3
+  page: 6
+  box:
+  - 11.7
+  - 39.56
+  - 76.78
+  - 12.86
+  ref: §4.1
+  kind: 公式
+  heading: 减去哪个平均数
+  text: 这里用全体减干净组。若直接拿命中组减干净组，就漏掉了命中样本占整个试卷的比例。
+- id: 4
+  page: 7
+  box:
+  - 11.75
+  - 42.12
+  - 76.78
+  - 14.31
+  ref: 图 1
+  kind: 图解
+  heading: 横轴换成剔除比例
+  text: 两个指标的重合分尺度不同，固定阈值难以公平比较。改用剔除比例后，可比较相同题量下两种排序移走的内容。
+- id: 5
+  page: 9
+  box:
+  - 11.7
+  - 33.74
+  - 76.75
+  - 7.18
+  ref: 表 2
+  kind: 实验
+  heading: 最大值是怎样找到的
+  text: 扫描多个阈值后取最大统计量，不能按预先只选一个阈值的显著性解释。可以另留一套题校验所选阈值。
+- id: 6
+  page: 11
+  box:
+  - 11.75
+  - 56.23
+  - 76.77
+  - 7.18
+  ref: 图 3
+  kind: 边界
+  heading: 污染比例和收益没有固定换算率
+  text: 不同模型与基准分别选择阈值。比较时还要看每单位标记比例带来的估计差异，不能由比例直接推断记忆强度。
+related: '2307.09288'
+bridge: 回到 Llama 2 附录 A.6，检查最短匹配长度和子集分界。再对照 LiveCodeBench 的发布日期切分。即使剔除高分题后均分下降，也要排除题目本来更简单的解释。
+primer: 重合分衡量一题与语料共享多少文字。EPG 是全卷成绩减去被判为干净的子集成绩。它是受筛选影响的统计量。
+derive: 标记组占比 r，组内平均为 a，未标记组平均为 b。全体平均是 $ra+(1-r)b$，所以 $EPG=r(a-b)$。若十分之一的题高出 20 个点，总体差只有 2 个点。如果未标记组为空，EPG 就没有定义。
+diagram: 查重~逐题计算重合分|排序~从高到低移走|重算~保留题目的成绩|比较~对齐剔除比例
+implementation: "def curve(power):\n    items=[(.8,1),(.2,0),(.9,1),(.5,0),(.1,1)]\n    ranks=sorted(items,key=lambda t:-(t[0]**power))\n    a=[y for _,y in ranks]\n    return [sum(a)/len(a)-sum(a[k:])/len(a[k:]) for k in range(1,len(a))]\nassert curve(1)==curve(2)\nprint(curve(1))\n"
+experiment: 给五道题固定分数和正误，比较原重合度与平方后的重合度。保留顺序，复算每次删除后的 EPG。
+sources_extra:
+- title: Llama 2 的污染分组
+  url: https://arxiv.org/abs/2307.09288
+- title: 按题目发布日期切分
+  url: https://arxiv.org/abs/2403.07974
+focus: 减去哪个平均数

@@ -1,0 +1,85 @@
+version: 3
+pages: 18
+title: 'The Curse of Recursion: Training on Generated Data Makes Models Forget'
+authors: Shumailov 等
+year: 2023
+chapters:
+- '14.5'
+sha256: db081e1b85409f99ebc6a017b0fe2851b2c2f689e051529d88a62d0853ee9507
+order: 928
+name: 递归训练与分布退化
+track: 预训练
+level: 拓展
+question: 每代都向上一代要教材，少见的内容还能传多久？
+intro: 先跟踪一个低频事件，再区分整批替换、混入历史输出和持续保留真实数据三种流程。
+quiz: 样本池逐代变大，就能保证每一代都见到稀有样本吗？
+answer: 还要看从池中抽多少条。即使池里有一份，固定大小的子样本也可能漏掉它。保留原始记录与每轮实际读到是两件事。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 17.4
+  - 37.99
+  - 65.41
+  - 18.08
+  ref: 摘要
+  kind: 问题
+  heading: 风险从哪里进入
+  text: 前一代的输出成为后一代学习的材料，采样偏差和模型近似误差得以传递。单次使用经过核实的合成标签不等于无限递归。
+- id: 2
+  page: 4
+  box:
+  - 11.61
+  - 30.24
+  - 76.77
+  - 7.07
+  ref: 图 2
+  kind: 图解
+  heading: 画出反馈环
+  text: 追踪真实样本有没有回流，上一代产生多少新样本，每一代实际从哪一堆材料里抽取训练集。
+- id: 3
+  page: 7
+  box:
+  - 11.56
+  - 31.9
+  - 77.11
+  - 5.69
+  ref: 图 4
+  kind: 公式
+  heading: 即使知道分布族也会漂移
+  text: 用有限样本拟合高斯均值和标准差，再从拟合结果采样。图注说明展示的是单次轨迹，应跨随机种子统计偏移。
+- id: 4
+  page: 7
+  box:
+  - 11.61
+  - 60.5
+  - 76.83
+  - 7.07
+  ref: 图 5
+  kind: 实验
+  heading: 把历史输出也放进池里
+  text: 实验仍会从池中抽固定数量样本。它与每次使用全部累积数据的训练方案不同，不能直接将两者的结论并列抵消。
+- id: 5
+  page: 12
+  box:
+  - 11.61
+  - 34.57
+  - 76.83
+  - 7.06
+  ref: 图 11
+  kind: 边界
+  heading: 尾部消失与异常长尾为何能并存
+  text: 真实分布中罕见模式可能消失，同时后代又生成初代认为很不自然的新序列。一个看原有模式的覆盖，一个看新样本在初代下的困惑度。
+related: '2305.16264'
+bridge: 后续研究《Is Model Collapse Inevitable?》专门比较替换与累积。读实验时要问哪些真实数据始终可见、每代训练量是否增长，以及筛选能否纠正错误。
+primer: 长尾事件指单个出现概率很小的一类事件。有限采样会漏掉它们，下一代又可能把样本里的零次当成真实概率为零。
+derive: 事件概率 p，独立抽 n 次后仍未出现的概率是 $(1-p)^n$。取 1% 和 100，结果约 36.6%。在完全按经验频率拟合且全量换代的玩具模型里，漏掉一次就无法靠自身采样找回。平滑或保留真实样本会改变结论。
+diagram: 起点~少见事件占百分之一|抽样~生成一百条|拟合~按频率重新估计|对照~保留原始样本
+implementation: "from random import Random\ndef simulate(real):\n    p,r=.01,Random(42)\n    for _ in range(50):\n        k=sum(r.random()<p for _ in range(100))\n        p=(k+real)/(100+100*real)\n    return p\nassert simulate(1)>0\nprint(simulate(0),simulate(1))\n"
+experiment: 固定抽样数，比较只用新生成批次与每代都并入一份真实计数的两种更新。这里只演示频率估计。
+sources_extra:
+- title: 累积数据能否减缓退化
+  url: https://arxiv.org/abs/2404.01413
+- title: 重复读取真实语料
+  url: https://arxiv.org/abs/2305.16264
+focus: 即使知道分布族也会漂移

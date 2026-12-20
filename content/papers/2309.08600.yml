@@ -1,0 +1,96 @@
+version: 3
+pages: 20
+title: Sparse Autoencoders Find Highly Interpretable Features in Language Models
+authors: Cunningham 等
+year: 2023
+chapters:
+- '13.4'
+sha256: 0475237e835c07738a74b2f372f0b7aa33ac047dce6affd49bb750dc4009e661
+order: 918
+name: 稀疏自编码器
+track: 模型架构
+level: 拓展
+question: 一个神经元在几类不相干的句子里都活跃，怎样把线索拆开？
+intro: 把某层激活想成几根方向向量的叠加。学习一套更大的方向词典，要求每个位置只动用其中少数几项。
+quiz: 为何限制字典方向的长度？
+answer: 若把一个方向放大十倍、系数缩小十倍，重构不变，系数惩罚却降到十分之一。固定方向尺度可消除这种取巧方式。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 28.37
+  - 53.29
+  - 26.46
+  ref: 摘要
+  kind: 问题
+  heading: 为什么不逐个神经元命名
+  text: 同一坐标可能混合多种模式。先把原坐标系和潜在特征方向分开，问题就从给坐标命名变成寻找组合。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 24.08
+  - 65.01
+  - 5.71
+  ref: 图 1
+  kind: 图解
+  heading: 模型和解释器分两次训练
+  text: 先从已有模型采样内部激活，再训练重构它们的自编码器。解释词典学到的方向需要在留出材料上检查。
+- id: 3
+  page: 3
+  box:
+  - 17.5
+  - 27.48
+  - 43.7
+  - 7.02
+  ref: 损失函数
+  kind: 公式
+  heading: 怎样平衡少用和还原
+  text: 平方误差惩罚丢掉的信息，系数绝对值之和鼓励少用特征。改变惩罚强度会同时影响两项。
+- id: 4
+  page: 3
+  box:
+  - 17.5
+  - 85.8
+  - 65.01
+  - 3.01
+  ref: 脚注 3
+  kind: 方法
+  heading: 检查字典的归一化
+  text: 先把向量长度固定，再比较激活系数。单看某个系数数值大，不能脱离其对应方向的尺度。
+- id: 5
+  page: 5
+  box:
+  - 17.5
+  - 80.95
+  - 65.01
+  - 11.24
+  ref: 图 3
+  kind: 实验
+  heading: 替换同样数量的分量
+  text: 比较稀疏词典、主成分等分解下，替换少数特征后与目标输出分布的距离。还要匹配重构质量，避免把压缩误差归给特征解释。
+- id: 6
+  page: 12
+  box:
+  - 17.5
+  - 88.4
+  - 65.01
+  - 2.94
+  ref: 图 6
+  kind: 边界
+  heading: 越稀疏未必越好
+  text: 横轴读平均激活项数，纵轴读未解释方差。若牺牲了大量重构质量，即便剩下的方向容易命名，也可能遗漏重要机制。
+related: '2505.05410'
+bridge: 对读推理解释的忠实性研究。某个方向经常伴随括号，只说明与文本结构相关。要判断它是否改变预测，还需干预和对照。
+primer: 编码器将原激活变成一组系数，解码器把系数乘相应方向后相加。稀疏指每次启用的项少，词典本身仍可很大。
+derive: 看单个正交方向，原分量为 x、非负系数为 c。最小化 $(x-c)^2+αc$。内点有 $2(c-x)+α=0$，再考虑零边界，得到 $c=\max(0,x-α/2)$。真实字典可以不正交，系数之间会相互影响。
+diagram: 采集~冻结模型记录激活|编码~得到少数非零系数|重构~加回各方向|干预~检验对预测的影响
+implementation: "x=[.1,.4,1]\nfor a in [.1,1]:\n    c=[max(0,v-a/2) for v in x]\n    assert all(0<=u<=v for u,v in zip(c,x))\n    print(sum(u>0 for u in c),sum((v-u)**2 for u,v in zip(c,x)))\n"
+experiment: 用三个非负分量对照两种惩罚。检查非零项数和重构误差怎样一起变化。
+sources_extra:
+- title: 解释与可观察干预
+  url: https://arxiv.org/abs/2505.05410
+- title: Pythia 的训练轨迹
+  url: https://arxiv.org/abs/2304.01373
+focus: 怎样平衡少用和还原

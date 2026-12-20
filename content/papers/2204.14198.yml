@@ -1,0 +1,129 @@
+version: 2
+pages: 54
+title: 'Flamingo: a Visual Language Model for Few-Shot Learning'
+authors: Alayrac 等
+year: 2022
+chapters:
+- '11.3'
+sha256: 27af622bf50987fd98a03451a27a670adfaeefd5218a3e990b37abc326ba63f0
+order: 894
+name: Flamingo
+track: 多模态
+level: 拓展
+question: 给冻结的语言模型插入看图层，怎样让它起初仍像原来的模型？
+intro: 先把一张分辨率可变的图压成固定长度，再让文字带着查询去读。插入的新支路一开始被门控制，第一次更新究竟能改变谁？
+quiz: 直接只读最近一张图，回答还能比较此前两张图吗？
+answer: 先前图像影响过的文字状态，仍可能通过因果自注意力传给后续位置。可以保持第二张图和问题不变，仅替换第一张图，再检查回答是否随之改变。存在传播路径不保证内容完整保留。
+notes:
+- id: 1
+  page: 5
+  box:
+  - 59.95
+  - 18.42
+  - 19.66
+  - 0.96
+  ref: 图 4 伪代码
+  kind: 公式
+  heading: 第一道门放在哪里
+  text: 文字提供查询，图像提供键和值，算完注意力后才乘门值。把门乘在打分前面会使零分数对应均匀权重，不能保证原表示不变。
+- id: 2
+  page: 5
+  box:
+  - 17.45
+  - 29.69
+  - 65.34
+  - 7.08
+  ref: 图 4 图注
+  kind: 图解
+  heading: 哪几层是新加的
+  text: 冻结已有语言块，新插跨注意力和稠密前馈。两条新分支各自带门。初始时通路近似原文字网络，并非把整个网络参数都置零。
+- id: 3
+  page: 5
+  box:
+  - 17.44
+  - 42.03
+  - 65.33
+  - 11.21
+  ref: §2.1
+  kind: 概念
+  heading: 一段视频怎样变成一串向量
+  text: 原文按每秒一帧采样，逐帧编码并加入时间嵌入。短于采样间隔的动作可能从输入里消失，后面的注意力层不能保证恢复没看到的动作。
+- id: 4
+  page: 5
+  box:
+  - 17.42
+  - 53.74
+  - 65.37
+  - 11.21
+  ref: §2.1
+  kind: 方法
+  heading: 六十四代表什么
+  text: 可变数量的图像或视频特征被固定数目的查询读取，产出 64 个视觉向量。它控制后续跨注意力长度，不限制前端特征图只有 64 格。
+- id: 5
+  page: 5
+  box:
+  - 17.5
+  - 73.95
+  - 65.29
+  - 13.97
+  ref: §2.2
+  kind: 公式
+  heading: 输出不变为何还能学
+  text: 双曲正切在零点取值为零、导数为一。因此门前的梯度可以不为零。若上游误差也为零，或与新支路正交，门仍可能暂时不动。
+- id: 6
+  page: 6
+  box:
+  - 17.45
+  - 18.95
+  - 65.08
+  - 15.33
+  ref: §2.3
+  kind: 边界
+  heading: 直接看见与间接依赖
+  text: 直接视觉访问只指向前一幅图，更早的图仍能经已有文本状态产生影响。要处理多图指代，还需检查图文交错顺序与每张图后有没有可承接信息的位置。
+- id: 7
+  page: 8
+  box:
+  - 29.37
+  - 24.48
+  - 51.91
+  - 1.08
+  ref: 表 3 基线
+  kind: 实验
+  heading: 读出消融参照
+  text: Flamingo-3B 行给出总评 70.7 与步时 1.74 秒。总评分汇集不同任务，不能解释为每道题七成正确。
+- id: 8
+  page: 8
+  box:
+  - 18.0
+  - 30.61
+  - 63.29
+  - 1.26
+  ref: 表 3 第三组
+  kind: 实验
+  heading: 去掉门后的同一列
+  text: 表中总评 66.5，低于基线 4.2 分。按原值作分母计算相对降幅约 5.94%。同一行 COCO 与 OKVQA 各有自己的指标。
+- id: 9
+  page: 9
+  box:
+  - 17.44
+  - 16.81
+  - 65.07
+  - 11.21
+  ref: 消融讨论
+  kind: 边界
+  heading: 训练稳定性是另一项证据
+  text: 作者还报告取消零初始化门后训练不稳定。对照同时改变了起始函数与训练期间的门控自由度，不能仅凭分差确定哪一个起主要作用。
+related: '2301.12597'
+bridge: BLIP-2 也以少量可训练查询读取图像，但把查询得到的表示投成语言模型前缀。Flamingo 在已有语言层之间增加跨注意力层，文字可在多处读取视觉特征。
+primer: 残差连接把新信息加回原表示。门是乘在新信息上的标量。它为零，输入就原样通过，但门本身仍可能收到非零梯度。
+derive: 设标量输出 $y=x+\tanh(a)v$，损失 $L=(y-t)^2/2$。则 $\partial_a L=(y-t)v(1-\tanh^2 a)$，$\partial_v L=(y-t)\tanh a$。取 $x=2,v=3,t=5,a=0$，两项依次为负九和零。门先打开后，支路才可通过此路径收到梯度。
+diagram: 文字表示~初值取二|视觉支路~送来三|零门~输出仍是二|门调到一半~输出变三点五
+implementation: "from math import tanh, atanh, isclose\n\ndef loss(a, v):\n    return (2 + tanh(a)*v - 5)**2 / 2\n\nfor a in (0, atanh(.5)):\n    v, h = 3, 1e-5\n    g = tanh(a)\n    error = 2 + g*v - 5\n    da, dv = error*v*(1-g*g), error*g\n    assert isclose(da, (loss(a+h,v)-loss(a-h,v))/(2*h), abs_tol=1e-7)\n    assert isclose(dv, (loss(a,v+h)-loss(a,v-h))/(2*h), abs_tol=1e-7)\n    print(\"门值、输出、两项梯度\", g, 2+g*v, da, dv)\n"
+experiment: 用一维残差验证零门起始梯度，再把门调到一半，用中心差分分别检查两项导数。这里将视觉支路的输出当作独立变量，未训练真实视觉网络。
+sources_extra:
+- title: BLIP-2 · 可训练查询与冻结骨干
+  url: https://arxiv.org/abs/2301.12597
+- title: CLIP · 图文对比学习
+  url: https://arxiv.org/abs/2103.00020
+focus: 输出不变为何还能学

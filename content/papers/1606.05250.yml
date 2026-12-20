@@ -1,0 +1,96 @@
+version: 3
+pages: 10
+title: 'SQuAD: 100,000+ Questions for Machine Comprehension of Text'
+authors: Rajpurkar 等
+year: 2016
+chapters:
+- '4.6'
+sha256: 5169f9424ad6078815b99f5aa83724f42fa6826cedfb8ae303a8091d15c8450c
+order: 824
+name: SQuAD
+track: 评测与安全
+level: 拓展
+question: 多圈了一个词，答案该得多少分？
+intro: 拿着课文直接找出答案，先检查边界是否完全吻合，再计算两份答案共享多少词。
+quiz: 两道题的 F1 分别为 0.8 和 0.2，能把两题所有词混在一起算吗？
+answer: 原文逐题平均，得到 0.5。先混合词数会使长答案权重更大，甚至让一个问题里的词补到另一题。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 15.18
+  - 35.1
+  - 30.23
+  - 27.22
+  ref: 摘要
+  kind: 问题
+  heading: 全文阅读还是开放域问答
+  text: 输入已经给出相关段落，答案来自段内连续文字。读分数时先问模型有没有被告知正确出处。
+- id: 2
+  page: 1
+  box:
+  - 51.03
+  - 61.57
+  - 37.36
+  - 1.44
+  ref: 图 1
+  kind: 图解
+  heading: 同一段能产生不同题
+  text: 沿例子圈出问题中的条件和原文中的回答。两者即使词面相近，也要检查关系方向和回答边界。
+- id: 3
+  page: 3
+  box:
+  - 51.03
+  - 37.83
+  - 37.36
+  - 1.44
+  ref: 图 2
+  kind: 方法
+  heading: 先看段落再出题的影响
+  text: 出题者面对原文构造问题，可能沿用文中措辞。用这类问题测试全库检索时，不能自动推断模型在真实用户查询上也同样有效。
+- id: 4
+  page: 7
+  box:
+  - 11.61
+  - 79.44
+  - 37.36
+  - 11.95
+  ref: 宏平均 F1
+  kind: 公式
+  heading: 一个问题有几份参考时
+  text: 每份参考分别计算 F1，取该题最高分。将所有参考拼接会无端扩大召回分母，惩罚只选择一种正确表达的模型。
+- id: 5
+  page: 8
+  box:
+  - 11.61
+  - 13.67
+  - 37.36
+  - 9.0
+  ref: 表 5
+  kind: 实验
+  heading: 同一系统两个指标
+  text: 逻辑回归测试集精确匹配为 40.4%，F1 为 51.0%。分差来自部分重合等情况，不能解读为多答对了 10.6% 的题。
+- id: 6
+  page: 8
+  box:
+  - 11.61
+  - 32.02
+  - 37.36
+  - 17.31
+  ref: 表 6
+  kind: 实验
+  heading: 一次移去两类特征
+  text: 开发集去掉词汇化特征降到 45.4，去掉依存路径降到 46.4，同时去掉降到 35.8。两者一起造成的下降大于各自降幅之和，表明单项消融不能简单相加。
+related: '2004.04906'
+bridge: DPR 把标好的段落拿走，多了一次找证据的考验。SQuAD 2.0 还加入看似可答却没有答案的问题，单靠选择最好的一段无法处理拒答。
+primer: 精确率看预测中有多少词正确，召回率看标准答案被找回多少。多次出现的同一个词按双方较小次数计入重合。
+derive: 预测有 m 个词，参考有 n 个，重合 c 个。代入 $P=c/m,R=c/n$，调和平均 $2PR/(P+R)=2c/(m+n)$。多圈一词时，若标准为两词且都命中，F1 为 0.8，精确匹配仍是零。
+diagram: 圈选~预测一段连续文字|对齐~按相同规则规范化|计数~按词袋交集算重合|汇总~每题取最佳参考后平均
+implementation: "from collections import Counter\ndef f1(pred, ref):\n    hits = sum((Counter(pred)&Counter(ref)).values())\n    return 2*hits/(len(pred)+len(ref))\nassert f1('x x x'.split(),['x']) == .5\nprint(f1('old stone bridge'.split(),'stone bridge'.split()))\n"
+experiment: 用已规范化的词列表测试重复词与额外修饰词。正式评估还要按对应版本执行大小写、冠词和标点等规范化。
+sources_extra:
+- title: SQuAD 2.0 · 加入无法回答的问题
+  url: https://arxiv.org/abs/1806.03822
+- title: DPR · 拿掉给定证据
+  url: https://arxiv.org/abs/2004.04906
+focus: 一个问题有几份参考时

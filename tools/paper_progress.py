@@ -6,7 +6,7 @@ from papers import source_index
 
 def report():
     site = Site()
-    guides = {g['slug']: g for g in site.guides}
+    guides = {g['source_id']: g for g in site.guides}
     sources = source_index(site.chapters, [])
     chapters = {ch.id: ch for ch in site.chapters}
     notes = sum(len(g["notes"]) for g in guides.values())
@@ -44,8 +44,9 @@ def report():
         lines.append(f"| {level} | {n} | {len(items)-n} |")
     lines.extend(["", "## 阅读顺序", "", "| 专题 | 层次 | 精读与原文 | 批注数 |", "|---|---|---|---:|"])
     for g in guides.values():
+        version = "ACL" if g["acl"] else f"v{g['version']}"
         lines.append(f"| {g['track']} | {g['level']} | [{g['name']}]({root}/article/{g['slug']}/) · "
-                     f"[v{g['version']}]({g['source']}) | {len(g['notes'])} |")
+                     f"[{version}]({g['source']}) | {len(g['notes'])} |")
     if not any(len(s['chapters']) >= 3 for s in pending):
         lines.extend(["", "## 跨章引用", "",
                       "资料区至少三章引用的索引条目均已有精读。"

@@ -1,0 +1,96 @@
+version: 3
+pages: 18
+title: Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve
+authors: Agrawal 等
+year: 2024
+chapters:
+- '9.4'
+sha256: 45f59f4474de29baf4d315c785b850625548b69a9bc7be2e036d6fc59f54b54a
+order: 880
+name: Sarathi-Serve 的分块调度
+track: 系统工程
+level: 拓展
+question: 正在生成的回答突然停住，是另一位用户刚交了一份长文档吗？
+intro: 把长输入一次处理完，设备可能很忙，读者却在等待下一段输出。把长输入切成小段，就有机会每轮都给正在解码的请求留位置。
+quiz: 若每轮都恰有 256 个解码请求占满预算，排队的输入能前进吗？
+answer: 按这个简化规则不能。还需要限制准入、调整预算或设计公平策略，不能只用解码流畅度衡量服务质量。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 51.75
+  - 46.73
+  - 39.58
+  - 9.11
+  ref: 图 1
+  kind: 问题
+  heading: 观察输出之间的空隙
+  text: 把一条请求的连续两次输出标在时间轴上。间隔越大，等待下一段文字的感受越明显。
+- id: 2
+  page: 6
+  box:
+  - 51.75
+  - 61.03
+  - 39.86
+  - 21.17
+  ref: 图 7
+  kind: 图解
+  heading: 定位插队的长任务
+  text: 在连续两次解码之间插入一次较长预填充，即使解码计算本身一样快，用户观察到的间隔也会变大。
+- id: 3
+  page: 8
+  box:
+  - 8.62
+  - 55.8
+  - 39.86
+  - 22.7
+  ref: 分块预填充
+  kind: 方法
+  heading: 切块仍要保留前缀
+  text: 当前块须能访问已计算的前文，并保持位置编号连续。独立处理各块会改变模型的结果。
+- id: 4
+  page: 8
+  box:
+  - 51.73
+  - 49.66
+  - 39.86
+  - 33.27
+  ref: 算法 3 说明
+  kind: 公式
+  heading: 按本轮余量切分
+  text: 先安排解码，再为预填充分配剩余预算。长度动态变化时，每轮都需更新余量。
+- id: 5
+  page: 13
+  box:
+  - 8.55
+  - 24.8
+  - 39.86
+  - 6.1
+  ref: 图 14
+  kind: 边界
+  heading: 把分块成本算回来
+  text: 对同样长的提示，分别读 512、1024 和 2048 的分块开销，比较时沿用作者的不分块基准。
+- id: 6
+  page: 13
+  box:
+  - 8.55
+  - 32.36
+  - 40.17
+  - 17.48
+  ref: 表 4
+  kind: 实验
+  heading: 两种延迟未必一起获益
+  text: 聊天负载上，仅混合与组合方案相比，P99 间隔从 0.68 降至 0.14 秒，但首字中位数从 0.53 升至 0.76 秒。图注的概括需要指定参照行。
+related: '2401.09670'
+bridge: 与分离部署比较时，既看用户的首字等待，也看生成中断。切块太小会增加发起开销，并反复读取前面块的键值。
+primer: TBT 表示连续两次输出的时间间隔。P99 关注这些间隔中接近最慢的一部分，和整段输出的平均速度回答不同问题。
+derive: 预算 B，正在解码的请求 D 个，每个本轮需要一个词元。给剩余长度 L 的单条输入最多分 $\min(L,\max(0,B-D))$。固定 $B=256,D=32$，处理 500 个输入词元要分为 224、224、52。每轮时长仍取决于上下文和设备。
+diagram: 定预算~估计一轮可处理多少词元|保解码~先装入正在生成的请求|填余量~从长输入切下一段|再评估~检查首字和长停顿
+implementation: "B,D,L=256,32,500\nchunks=[]\nwhile L:\n    take=min(L,max(0,B-D))\n    if not take: break\n    chunks.append(take)\n    L-=take\nassert chunks==[224,224,52] and sum(chunks)==500\nprint(chunks)\n"
+experiment: 模拟三轮分块，保留解码位置，检查没有遗漏或重复处理输入。
+sources_extra:
+- title: DistServe 的阶段分离
+  url: https://arxiv.org/abs/2401.09670
+- title: Mooncake 的缓存调度
+  url: https://arxiv.org/abs/2407.00079
+focus: 按本轮余量切分

@@ -1,0 +1,107 @@
+version: 1
+pages: 43
+title: Instruction-Following Evaluation for Large Language Models
+authors: Zhou 等
+year: 2023
+chapters:
+- '8.9'
+- '12.2'
+sha256: 5d7cedfd762af6d9ad13d8768de64fa65895b8ebc3f5e454454c5ffbd48124f2
+order: 876
+name: IFEval 的可验证指令
+track: 评测与安全
+level: 拓展
+question: 回答内容都正确，为什么仍然没有按要求完成任务？
+intro: 要求写两段话、包含某个词、结尾不能有句号。检查器可以逐条打勾，可用户要的是三项同时达成。这里有两个不同的分母。
+quiz: 宽松规则去掉首行后字数刚好满足要求，原始回答必然合格吗？
+answer: 不一定。若首行是正文的一部分，删除它就改变了被评价的文本。需要保存原始输出并抽查判断翻转的样本。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.5
+  - 21.7
+  - 65.01
+  - 4.33
+  ref: 图 1
+  kind: 图解
+  heading: 哪些要求能直接判定
+  text: 句子数可以定义程序规则，是否写得精彩需要不同的评价。先写检查器，才能确认任务本身是否明确。
+- id: 2
+  page: 3
+  box:
+  - 17.5
+  - 80.87
+  - 65.01
+  - 5.71
+  ref: 表 1
+  kind: 概念
+  heading: 把类别拆成参数
+  text: 同一种计数约束可以指定不同阈值。除了类别覆盖，还需核对测试样本中的具体阈值分布。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 82.35
+  - 65.01
+  - 7.72
+  ref: §2.2
+  kind: 方法
+  heading: 格式符造成误判
+  text: 内容相同，粗体标记也可能让字面结尾检查失败。将这类样本单独保存，观察规范化前后的区别。
+- id: 4
+  page: 5
+  box:
+  - 17.5
+  - 10.66
+  - 65.01
+  - 10.19
+  ref: 表 3
+  kind: 实验
+  heading: 沿同一行读四种口径
+  text: GPT-4 一行严格整题为 76.89%，严格逐条为 83.57%。宽松整题为 79.30%。后一个增幅来自验证规则变化。
+- id: 5
+  page: 5
+  box:
+  - 17.5
+  - 36.93
+  - 65.01
+  - 5.21
+  ref: 宽松规则
+  kind: 边界
+  heading: 修掉漏判也会引入误判
+  text: 删除第一行可能让字数突然合格。实际产品若要求原样可用，就应报告严格结果并检查差异样本。
+- id: 6
+  page: 5
+  box:
+  - 21.44
+  - 81.77
+  - 61.06
+  - 10.81
+  ref: 四项定义
+  kind: 公式
+  heading: 分别改变分母和检查规则
+  text: 固定严格或宽松，再比较逐条与整题。固定统计单位，再看格式处理造成多少差异。
+related: '2009.03300'
+bridge: MMLU 常用选项正误评知识，IFEval 把注意力放在可验证的输出约束。二者都不自动覆盖事实充分性和表达质量。
+primer: 严格检查直接处理原始输出。宽松检查允许对输出做指定转换，例如去掉某些格式符号，再判断能否满足要求。检查器只覆盖可程序化的要求。
+derive: 令 $x_{ij}$ 表示第 i 题第 j 条是否通过，整题得分为 $\prod_j x_{ij}$。若两题结果是 (1,1,0) 和 (1)，逐条为 3/4，整题为 1/2。要求多的题在逐条口径里权重更大，在整题口径里也更容易失去全部分数。
+diagram: 拆题~列出所有约束|验证~逐条在原文检查|聚合~统计整题和逐条通过率|复核~查看宽松规则改变了哪些判断
+implementation: 'checks=[[1,1,0],[1]]
+
+  item=sum(map(sum,checks))/sum(map(len,checks))
+
+  prompt=sum(map(all,checks))/len(checks)
+
+  assert (item,prompt)==(.75,.5)
+
+  print(item,prompt)
+
+  '
+experiment: 用两条输出的四项检查结果，计算按题和按约束的通过率。
+sources_extra:
+- title: 多任务知识测验
+  url: https://arxiv.org/abs/2009.03300
+- title: 多任务平均的分母
+  url: https://arxiv.org/abs/2308.14508
+focus: 分别改变分母和检查规则

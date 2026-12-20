@@ -1,0 +1,98 @@
+version: 1
+pages: 18
+title: 'ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators'
+authors: Clark 等
+year: 2020
+chapters:
+- '5.9'
+- '6.2'
+sha256: 6219a802dca3be0027fc88bb2ecd56806e6610ebfe4d083a4c18dd896f45b9ae
+order: 839
+name: ELECTRA
+track: 预训练
+level: 拓展
+question: 把补词改成找改动，为什么能让更多位置参与学习？
+intro: 先让小模型偷偷改写一部分词，再让判别器逐位置判断眼前的词是否与原文一致。
+quiz: 若遮盖 15% 的位置，生成器猜对其中三分之一，真正改变了多少？
+answer: 期望为 $0.15\times(1-1/3)=0.10$。若全部猜对，判别任务会缺少替换样本。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 34.53
+  - 53.29
+  - 27.85
+  ref: 摘要
+  kind: 问题
+  heading: 学习信号分布在哪里
+  text: 传统遮盖目标只在被选位置要求还原词。判别目标还要求未选位置判断自己是否保真。监督点更多，但每个点的任务较简单。
+- id: 2
+  page: 3
+  box:
+  - 17.5
+  - 24.44
+  - 65.01
+  - 8.48
+  ref: 图 2
+  kind: 图解
+  heading: 追踪被抽中的原词
+  text: 生成器按词表分布抽一个词，判别器接收真实文本与采样结果的混合。抽中的词可能与原词相同，最终标签取决于是否真的改动。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 15.4
+  - 65.01
+  - 11.62
+  ref: 组合损失
+  kind: 公式
+  heading: 两种损失如何共同训练
+  text: 生成器拟合遮盖词，判别器做二分类。离散采样处不把判别梯度直接传回生成器。若嵌入共享，仍可能通过共享参数相互影响。
+- id: 4
+  page: 5
+  box:
+  - 17.5
+  - 29.7
+  - 65.01
+  - 5.71
+  ref: 图 3
+  kind: 实验
+  heading: 生成器越强越好吗
+  text: 左图比较生成器相对宽度，较小的生成器也能表现更好。右图以计算量为横轴。固定步数会忽略多训练一个组件的成本。
+- id: 5
+  page: 9
+  box:
+  - 18.47
+  - 10.77
+  - 62.69
+  - 6.16
+  ref: 表 5
+  kind: 实验
+  heading: 只在部分位置做判别
+  text: 完整 ELECTRA 得 85.0，只在 15% 位置提供相应监督的对照为 82.4，所有词的 MLM 对照为 84.3。覆盖面解释了一部分优势，任务形式也值得独立检验。
+related: '1907.11692'
+bridge: 对照 RoBERTa 的训练配方。比较预训练效率要给生成器的前向与训练开销记账，并在相同浮点计算预算下看下游指标。
+primer: 生成器预测被遮盖的位置，判别器看到的是补好后的完整序列。训练结束后，可以单独使用判别器的表示。
+derive: 设判别器给“仍是原词”的概率为 p，标签 y 取零或一。二元损失 $-y\ln p-(1-y)\ln(1-p)$。若 $p=\sigma(s)$，由 $dp/ds=p(1-p)$ 得分数梯度 $p-y$。原词被碰巧采回时 y 为一，不能按掩码下标写成零。
+diagram: 遮盖~抽取若干位置|补词~按生成器分布采样|核对~逐项与原输入比较|学习~每个位置都提供真假信号
+implementation: 'x = ''我 爱 读 书''.split()
+
+  mask = {1,3}
+
+  y = ''我 爱 读 报''.split()
+
+  labels = [int(a==b) for a,b in zip(x,y)]
+
+  assert labels==[1,1,1,0]
+
+  print(labels,[int(i not in mask) for i in range(4)])
+
+  '
+experiment: 故意让第一处被遮盖的词猜对，比较按掩码标注和按实际词元标注的差异。
+sources_extra:
+- title: BERT · 掩码语言模型
+  url: https://arxiv.org/abs/1810.04805
+- title: RoBERTa · 相同预算的比较
+  url: https://arxiv.org/abs/1907.11692
+focus: 两种损失如何共同训练

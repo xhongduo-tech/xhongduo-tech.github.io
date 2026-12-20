@@ -1,0 +1,96 @@
+version: 1
+pages: 26
+title: 'RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control'
+authors: Brohan 等
+year: 2023
+chapters:
+- '11.8'
+sha256: 0a62dc36bbbfdea232ad45a0ab75c82e9cf535b55333ff22c02d5da1897ccac3
+order: 901
+name: RT-2 的动作词元
+track: 多模态
+level: 拓展
+question: 看过大量图文的模型，怎样把“拿起桌上的苹果”变成一个动作？
+intro: 识别苹果和控制夹爪属于不同环节。作者把位移、旋转与夹爪状态写成一串编号，让同一模型既能学习图文任务，也能从机器人示范学习动作。
+quiz: 把动作单位从米换成厘米，数值放大一百倍，格子编号一定改变吗？
+answer: 若上下界和数值按同一比例一起转换，所处比例不变，理想编号也不变。浮点边界需要单元测试。
+notes:
+- id: 1
+  page: 2
+  box:
+  - 10.26
+  - 30.91
+  - 79.44
+  - 8.73
+  ref: 图 1
+  kind: 图解
+  heading: 同一输出接口承担两种任务
+  text: 一类样本要求回答文字，另一类要求生成动作编号。把动作写进词表后，语义仍要靠实际示范建立。
+- id: 2
+  page: 5
+  box:
+  - 10.27
+  - 72.08
+  - 79.45
+  - 17.69
+  ref: 动作表示
+  kind: 公式
+  heading: 八个数中有一个例外
+  text: 六个平移和旋转量加一个夹爪量采用离散化，终止命令本来就是离散的。不要把它当作第八个连续坐标。
+- id: 3
+  page: 7
+  box:
+  - 10.33
+  - 74.77
+  - 75.57
+  - 1.51
+  ref: 图 3
+  kind: 概念
+  heading: 先说清哪一部分未见过
+  text: 陌生物体、背景与环境是不同的变化。看到了新物体上的成功，不代表学到了训练中从未出现过的动作方式。
+- id: 4
+  page: 8
+  box:
+  - 10.27
+  - 38.66
+  - 79.68
+  - 4.35
+  ref: 图 4
+  kind: 实验
+  heading: 分开看训练内外表现
+  text: 对同一模型沿已见与泛化场景读数。比较模型时再固定场景列，避免用简单任务替复杂任务。
+- id: 5
+  page: 10
+  box:
+  - 10.27
+  - 30.24
+  - 79.68
+  - 2.93
+  ref: 图 6
+  kind: 实验
+  heading: 左右两幅图回答不同问题
+  text: 左侧考查额外能力，右侧改变规模和训练方式。要判断图文混合训练的贡献，先固定规模。
+- id: 6
+  page: 10
+  box:
+  - 10.33
+  - 39.91
+  - 79.52
+  - 23.32
+  ref: 训练消融
+  kind: 边界
+  heading: 检查缺失的实验组合
+  text: 作者比较从头训练、机器人数据微调与联合微调，但没有完整跑遍所有组合。不能把未测的 55B 从头训练结果当作零分。
+related: '2406.09246'
+bridge: OpenVLA 延续了分箱思路，又改变了估计范围的方法。比较跨任务泛化时，应分别记录识别新物体、理解新指令和执行新运动的能力。
+primer: 动作离散化把连续区间划成多个小格，用格子编号代替原来的数值。一个编号的含义取决于对应的轴、单位和范围。
+derive: 假设单个量位于 $[a,b]$，均分 256 格，每格宽 $\Delta=(b-a)/256$。对区间内的 x，编号为 $\min(255,\lfloor(x-a)/\Delta\rfloor)$。若用格中心还原，误差至多半格。上端点必须单独处理，直接取整会得到 256。
+diagram: 观察~获得画面与指令|编码~按动作维度划分区间|预测~依次生成动作编号|解释~用相同的映射还原数值
+implementation: "from math import floor\nfor x in (-1,-.25,0,.88,1):\n    step=2/256\n    i=min(255,floor((x+1)/step))\n    y=-1+(i+.5)*step\n    assert 0<=i<256 and abs(y-x)<=step/2\n    print(x,i,y)\n"
+experiment: 在自设区间 [−1,1] 上测试端点和中间值。仅演示数值编码，不连接设备。
+sources_extra:
+- title: OpenVLA 的分位数区间
+  url: https://arxiv.org/abs/2406.09246
+- title: 扩散策略的多步动作
+  url: https://arxiv.org/abs/2303.04137
+focus: 八个数中有一个例外

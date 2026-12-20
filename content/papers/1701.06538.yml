@@ -1,0 +1,86 @@
+version: 1
+pages: 19
+title: 'Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer'
+authors: Shazeer 等
+year: 2017
+chapters:
+- '5.4'
+- '6.7'
+sha256: 2567713d198a376b65b92f0c60b9f58c8c5f66755530b92203533a17c4ec4b8e
+order: 832
+name: 稀疏门控混合专家
+track: 模型架构
+level: 拓展
+question: 每次只用两位专家，为什么机器还是可能忙不过来？
+intro: 把一个批次的词元看成一叠工单。每张只派给少数专家，但若大家都选同两位，其他设备仍会空闲。
+quiz: 同样收到四张工单，两位专家的重要性就一样吗？
+answer: 不一定。如果每次权重分别为 0.9 和 0.1，四次后权重和为 3.6 与 0.4。计算量可能相近，对输出的贡献却不相同。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 31.56
+  - 53.29
+  - 23.7
+  ref: 摘要
+  kind: 问题
+  heading: 把容量和每次运算分开
+  text: 增加专家会增加需要保存的参数。每个输入只经过少数专家，计算量可以增长得慢一些，但路由、显存和网络通信不会免费消失。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 33.17
+  - 65.01
+  - 4.33
+  ref: 图 1
+  kind: 图解
+  heading: 先确认所在网络
+  text: 原论文把专家层放进循环语言模型。现代大模型常替换 Transformer 的前馈部分。两者共享条件计算思路，不能把现代架构细节补写成原始设置。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 20.91
+  - 65.01
+  - 22.64
+  ref: 式 3 至 5
+  kind: 公式
+  heading: 为什么屏蔽项要用负无穷
+  text: 零分进入指数后仍贡献一份权重。负无穷取指数才变零。训练时加入噪声使其他专家仍有机会进入候选。
+- id: 4
+  page: 13
+  box:
+  - 17.5
+  - 55.25
+  - 65.01
+  - 6.72
+  ref: 式 11
+  kind: 方法
+  heading: 负载不均怎样写进损失
+  text: 将专家负载的标准差除以均值，再平方。这样所有负载一起翻倍不会改变相对不均衡程度。它约束的是分配形态，不控制总算量。
+- id: 5
+  page: 14
+  box:
+  - 17.5
+  - 10.48
+  - 65.01
+  - 4.53
+  ref: 表 6 讨论
+  kind: 实验
+  heading: 为什么仍要看最忙的设备
+  text: 作者发现至少保留一种均衡损失时质量相近，两项都去掉则较差。提高负载惩罚还会减轻最忙专家的压力。平均质量相似仍可能对应不同吞吐。
+related: '1706.03762'
+bridge: 对照 DeepSeekMoE 的细分与共享专家。比较时要固定每词实际激活的参数量，同时记录每台设备收到多少词和通信耗时。
+primer: 专家是可独立运行的子网络。门控网络先打分，再选少数专家并分配组合权重。分配次数和分得的权重总量是两种负载。
+derive: 三位专家分数为 $\ln4,\ln2,0$。只保留前二，第三位改成负无穷，再取 softmax 得 $(2/3,1/3,0)$。若前两位输出 3 和 9，合成 5。先做全量 softmax 再抹掉末项，若不重新归一就会少掉七分之一权重。
+diagram: 打分~每个输入产生一排分数|筛选~保留前 k 个|分发~按专家聚合输入|合成~按门控权重加和
+implementation: "from statistics import mean,pvariance\ndef cv2(v):\n    return pvariance(v)/mean(v)**2\ncount = [4,4]\nimportance = [3.6,.4]\nassert cv2(count)==0 and abs(cv2(importance)-.64)<1e-9\nprint(cv2(count),cv2(importance))\n"
+experiment: 保持分配次数相同，计算权重和的变异系数平方。这里直接观测四次派发，论文训练阶段另用可微的预期负载。
+sources_extra:
+- title: DeepSeekMoE · 共享专家与细分
+  url: https://arxiv.org/abs/2401.06066
+- title: GShard · 跨设备路由
+  url: https://arxiv.org/abs/2006.16668
+focus: 为什么屏蔽项要用负无穷

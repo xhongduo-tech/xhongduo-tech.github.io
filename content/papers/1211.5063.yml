@@ -1,0 +1,108 @@
+version: 2
+pages: 12
+title: On the difficulty of training Recurrent Neural Networks
+authors: Pascanu、Mikolov、Bengio
+year: 2012
+chapters:
+- '3.9'
+- '4.4'
+sha256: cc8692b8d9d4ef8c8a377e0a894832a92186007792fce4f7e313925ea20f6cd5
+order: 809
+name: 梯度裁剪
+track: 基础方法
+level: 拓展
+question: 一次特别大的更新会把此前训练毁掉吗？
+intro: 把梯度当作一支有方向的箭头。用长度上限拦住异常跳跃，再检查这招能不能帮助几乎为零的梯度。
+quiz: 若局部导数每步都是 0.5，走二十步后裁剪能恢复信号吗？
+answer: 二十项相乘为 $2^{-20}$，不到百万分之一。阈值为 2 时裁剪不会触发，因此还须改变传播路径或状态更新结构。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.16
+  - 32.27
+  - 32.03
+  - 22.69
+  ref: 摘要
+  kind: 问题
+  heading: 爆炸和消失为何并列出现
+  text: 同一个长序列里，某些方向被逐步放大，另一些逐步衰减。总体范数很大，并不代表每个过去时刻都能得到有用信号。
+- id: 2
+  page: 2
+  box:
+  - 8.91
+  - 26.92
+  - 38.54
+  - 6.97
+  ref: 图 2
+  kind: 图解
+  heading: 重复展开的方框共用权重
+  text: 每个时刻画一份便于读链式法则。相同参数在多个位置影响输出，求导要把各条路径贡献加起来。时间跨度越长，途中相乘的导数越多。
+- id: 3
+  page: 6
+  box:
+  - 50.09
+  - 40.26
+  - 38.54
+  - 6.09
+  ref: §3 · 动机
+  kind: 概念
+  heading: 为什么只限制异常步
+  text: 把所有步骤的学习率都调小也能减少一次跳跃，却会拖慢普通步骤。阈值策略在梯度温和时保留原来的步幅。
+- id: 4
+  page: 6
+  box:
+  - 50.09
+  - 47.08
+  - 38.54
+  - 9.47
+  ref: 算法 1
+  kind: 公式
+  heading: 比较的是整支箭头的长度
+  text: 只有范数越界才统一乘一个小于一的数。分布式分片下应先把各片的平方和相加再开方，逐片各裁一次通常会改变方向。
+- id: 5
+  page: 6
+  box:
+  - 50.09
+  - 67.3
+  - 38.54
+  - 15.14
+  ref: 阈值选择
+  kind: 方法
+  heading: 先记录裁剪前的梯度
+  text: 记录一段时间内的范数分布和触发比例。若几乎每步都被压到同一长度，优化行为已显著改变。若只看裁剪后的数，异常峰值会被隐藏。
+- id: 6
+  page: 8
+  box:
+  - 8.91
+  - 26.07
+  - 38.54
+  - 29.18
+  ref: 图 7
+  kind: 实验
+  heading: 别把两种改动算在一起
+  text: SGD-C 加裁剪，SGD-CR 再加正则项。作者在时序任务上报告的长达 200 步的全部成功针对组合方法。要估计裁剪贡献，应先比 SGD 和 SGD-C。
+- id: 7
+  page: 8
+  box:
+  - 50.09
+  - 73.34
+  - 38.54
+  - 13.63
+  ref: 音乐预测
+  kind: 边界
+  heading: 训练和测试同时变好说明什么
+  text: 作者据此倾向于把效果解释为更易优化。对其他数据能否改善泛化，需要在训练损失相近时再比较测试表现，单次实验无法排除其他机制。
+related: '1412.6980'
+bridge: 和 Adam 对读，裁剪先改输入梯度，动量和二阶矩随后又改变更新。梯度范数封顶不能直接推出 Adam 的参数位移也有同样上界。
+primer: 梯度给出损失增长的局部方向。普通梯度下降沿反方向走，步长等于学习率乘向量长度。多步反传还要连续乘许多局部导数。
+derive: 设梯度 $g=(3,4)$，阈值为 2。长度 $\sqrt{9+16}=5$，乘 $2/5$ 后得 $(1.2,1.6)$，长度为 2。非零时统一写为 $g'=g\min(1,\tau/\lVert g\rVert)$。若按分量截成 (2,2)，长度仍约 2.83，方向也变了。
+diagram: 展开~逐时刻连接状态|反传~连续乘局部导数|测量~合并全部分量求范数|限幅~超限时等比例缩小
+implementation: "from math import hypot, isclose\ndef clip(g, limit):\n    n = hypot(*g)\n    return tuple(x*limit/n for x in g) if n>limit else g\nfor g in [(0,0),(.3,.4),(3,4)]:\n    v = clip(g,2)\n    assert isclose(hypot(*v),min(2,hypot(*g)))\n    assert isclose(g[0]*v[1],g[1]*v[0])\n    print(v)\n"
+experiment: 保留零向量、阈值内小梯度和超阈值梯度三个测试，再检查缩放前后是否共线。混合精度训练中应先还原损失缩放，再按真实梯度范数比较阈值。
+sources_extra:
+- title: Adam · 从梯度到参数更新
+  url: https://arxiv.org/abs/1412.6980
+- title: 混合精度训练 · 恢复真实梯度尺度
+  url: https://arxiv.org/abs/1710.03740
+focus: 比较的是整支箭头的长度

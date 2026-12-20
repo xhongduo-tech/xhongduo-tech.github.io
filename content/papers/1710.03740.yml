@@ -1,0 +1,85 @@
+version: 3
+pages: 12
+title: Mixed Precision Training
+authors: Micikevicius 等
+year: 2017
+chapters:
+- '7.2'
+sha256: 3bbff2f757abdcfe4c5a4cee338f7b7d888110b9013ec4a934e334016f527c78
+order: 857
+name: 混合精度训练
+track: 系统工程
+level: 拓展
+question: 训练速度变快后，为什么有的权重不再更新？
+intro: 有两处可能丢数。一个微小梯度写入低精度格式时会变成零。即使梯度还在，更新量加到较大的权重上，也可能被舍入掉。
+quiz: 缩放倍数为 8，真实梯度范数为 0.5。若先按阈值 1 裁剪再除以 8，会发生什么？
+answer: 缩放后范数为 4，被截为 1，再还原只有 0.125。正确次序下 0.5 不需要被裁剪。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 34.63
+  - 53.29
+  - 22.31
+  ref: 摘要
+  kind: 问题
+  heading: 先分配精度
+  text: 乘法、累加、权重存储和更新可以采用不同精度。复现实验时应逐项记录。
+- id: 2
+  page: 3
+  box:
+  - 31.98
+  - 26.41
+  - 36.05
+  - 1.56
+  ref: 图 1
+  kind: 图解
+  heading: 沿更新箭头找主权重
+  text: 下一步前向用的是主权重转换后的副本。如果每轮都以低精度副本为唯一依据，历史上的微小更新可能丢失。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 64.0
+  - 65.01
+  - 5.71
+  ref: 图 3
+  kind: 实验
+  heading: 读直方图的小值区
+  text: 落在表示范围之外的梯度有多少，只说明数量。哪些小梯度影响任务，需要再看训练对照。
+- id: 4
+  page: 4
+  box:
+  - 17.5
+  - 76.46
+  - 65.01
+  - 11.24
+  ref: §3.2
+  kind: 公式
+  heading: 为什么在损失处做乘法
+  text: 一次放大通过链式法则作用于各层。等梯度已经存成零再乘就太迟了。
+- id: 5
+  page: 6
+  box:
+  - 17.5
+  - 57.69
+  - 65.01
+  - 15.15
+  ref: 表 2
+  kind: 实验
+  heading: 相同策略在两种检测器上的差别
+  text: 不缩放时 SSD 发散，Faster R-CNN 仍能训练。SSD 加入缩放后为 77.1%，基线 76.9%，单次小差值不能证明精度提升。
+related: '2205.05198'
+bridge: 原文针对 FP16。BF16 的指数位更多，有效数字更少。换格式时应分别检查溢出、下溢和更新舍入，不能照抄某个任务的倍数。
+primer: 浮点数用指数决定数量级，用有效数字区分相邻值。损失缩放主要保护梯度范围，高精度主权重则能累积小更新。
+derive: 设 S 为与参数无关的正常数。链式法则给出 $\nabla_\theta(SL)=S\nabla_\theta L$。例如 $2^{-26}$ 小于 IEEE 半精度最小正次正规数的一半，放大 8 倍后成为 $2^{-23}$。要先转回足够精确的格式再除以 8，且需设备保留次正规数。
+diagram: 前向~低精度计算|缩放~放大损失|反向~恢复梯度尺度再裁剪|更新~维护高精度主副本
+implementation: "import struct\ndef half(x):\n    return struct.unpack('>e',struct.pack('>e',x))[0]\ng=2**-26\nassert half(g)==0 and half(8*g)/8==g\nprint(half(g),half(g*8)/8)\n"
+experiment: 用 Python 标准库模拟半精度存储，检查直接写入与放大之后写入的差异。
+sources_extra:
+- title: 激活存储的字节预算
+  url: https://arxiv.org/abs/2205.05198
+- title: Adam 更新里的矩估计
+  url: https://arxiv.org/abs/1412.6980
+focus: 为什么在损失处做乘法

@@ -1,0 +1,94 @@
+version: 2
+pages: 22
+title: Measuring Mathematical Problem Solving With the MATH Dataset
+authors: Hendrycks 等
+year: 2021
+chapters:
+- '12.2'
+- '14.6'
+sha256: a6f448173e57d808a38679dd817bcc2e01324176cbf491d08c43cc0e7ca30bfe
+order: 908
+name: MATH
+track: 评测与安全
+level: 拓展
+question: 模型能接着别人的解答写出最后一步，就能自己解题吗？
+intro: 把独立作答和给出部分标准解答的实验并排读。两者之间的落差可以帮助决定下一步该检查哪里。
+quiz: 从 5% 提高到 6%，为什么论文可能写成提高 20%？
+answer: 绝对增加 1 个百分点，相对变化为 1 除以 5。低基线上的大幅相对提升仍可伴随很低的绝对成绩。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.31
+  - 36.83
+  - 53.34
+  - 20.85
+  ref: 摘要
+  kind: 问题
+  heading: 为什么要给解答过程
+  text: 题库包含 12500 道竞赛题。标准过程既可用于学习，也可在评测时截取一部分，测量接续已有推理的能力。
+- id: 2
+  page: 3
+  box:
+  - 49.85
+  - 62.22
+  - 32.92
+  - 11.21
+  ref: 图 2
+  kind: 图解
+  heading: 辨认中间步骤
+  text: 先圈必须自己引入的中间量。需要找到这个量的题，与已给定公式只需代入的题，错误可能发生在不同位置。
+- id: 3
+  page: 5
+  box:
+  - 17.45
+  - 20.53
+  - 65.06
+  - 7.08
+  ref: 表 2
+  kind: 公式
+  heading: 灰色数字用了哪个分母
+  text: 相对增幅以 0.1B 模型为基准。GPT-2 系列用了 AMPS 预训练，GPT-3 因接口限制没有沿用同一做法，跨系列差距不能都归给规模。
+- id: 4
+  page: 7
+  box:
+  - 17.44
+  - 44.58
+  - 65.06
+  - 5.7
+  ref: 图 3
+  kind: 方法
+  heading: 从第一处不成立的变形查错
+  text: 并排看题目、模型推理和标准答案。若模型走了另一条合法路线，应验算每一步，不能只对照措辞。
+- id: 5
+  page: 9
+  box:
+  - 44.67
+  - 34.48
+  - 38.1
+  - 9.83
+  ref: 图 5
+  kind: 实验
+  heading: 接近完整解答仍不保证正确
+  text: 图中 99% 表示给出最终答案之前的全部解答。剩下的操作可能只是抽取，也可能还需要运算，不能解读为每道题都只剩百分之一的工作。
+related: '2305.01210'
+bridge: 和 EvalPlus 合读。数学答案等价需注意表示方式，程序正确性要靠足够有区分力的测试。两者都可能因判卷器的限制得到误导性结果。
+primer: 竞赛数学题既有最终答案，也有中间推理。用最终答案计分容易汇总，却不能保证每一步都成立。
+derive: 以方程 $2(x+3)=14$ 为例，先同时除以 2，再减 3 得到 4。若给出第一步，读者只需做减法。记自主选对路线的概率为 r，走对后计算无误的概率为 c。只有这一条成功路径时，总正确率为 rc。给路线后的成绩未必等于 c，因为提示也可能改变计算表现。
+diagram: 读题~标明条件|规划~选定等式|求解~逐步变形|核对~验算并抽取答案
+implementation: 'from fractions import Fraction
+
+  a,b=''3/4'',''0.75''
+
+  assert a!=b and Fraction(a)==Fraction(b)
+
+  print(a==b,Fraction(a)==Fraction(b))
+
+  '
+experiment: 把同一个有理数写成两种形式，比较字符串和精确有理数判分。这里只处理合法分数与有限小数。
+sources_extra:
+- title: EvalPlus 的判卷可靠性
+  url: https://arxiv.org/abs/2305.01210
+- title: 不同任务的归一化
+  url: https://arxiv.org/abs/2206.04615
+focus: 灰色数字用了哪个分母

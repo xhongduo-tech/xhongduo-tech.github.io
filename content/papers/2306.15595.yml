@@ -1,0 +1,130 @@
+version: 2
+pages: 18
+title: Extending Context Window of Large Language Models via Positional Interpolation
+authors: Chen 等
+year: 2023
+chapters:
+- '5.3'
+- '14.1'
+sha256: 890702e3170e5b8e2fb55552bd86cd99b0aa4ddbb3670ae8c351faa575cfaf09
+order: 829
+name: 位置插值 PI
+track: 模型架构
+level: 拓展
+question: 把四千个位置放进两千格，会丢掉一半词吗？
+intro: 想象一把刻度尺，保留每一个词，把两格之间的距离改小。读完图 1，再用表 4 检查模型究竟能从多远找回数字。
+quiz: 窗口扩大四倍，增量解码时从缓存读到的词也会少四倍吗？
+answer: 不会。改变的是旋转使用的位置坐标，历史词仍逐个保存。全注意力每步仍要访问全部可见键和值，除非另行采用稀疏或压缩策略。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 28.35
+  - 53.29
+  - 20.93
+  ref: 摘要
+  kind: 问题
+  heading: 扩窗的两项成本
+  text: 从已训练的模型出发，一项代价是需要再训练多少步，另一项是每步要处理多少长序列。只说步数很少，无法直接推断总计算量。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 41.07
+  - 65.01
+  - 7.82
+  ref: 图 1
+  kind: 图解
+  heading: 跟住原来的第 2048 个位置
+  text: 图中扩到两倍时，原下标 2048 对应新刻度 1024。相邻词仍各有一个位置，原文和注意力矩阵的行数都保留。
+- id: 3
+  page: 3
+  box:
+  - 17.5
+  - 54.22
+  - 67.74
+  - 9.6
+  ref: 式 2
+  kind: 公式
+  heading: 为什么只剩下相对位置
+  text: 把两个旋转矩阵移到同一边，$R(m\theta)^TR(n\theta)=R((n-m)\theta)$。互换差值方向时正弦项也须一起变号。比较时先固定未旋转的查询与键。
+- id: 4
+  page: 4
+  box:
+  - 17.5
+  - 29.01
+  - 65.01
+  - 11.59
+  ref: 图 2
+  kind: 边界
+  heading: 红线的八千来自哪里
+  text: 这是对随机点做最小二乘拟合的函数示例，展示训练区间外可能发生的大幅振荡。八千描述该拟合例子的取值，不能解释成每个真实注意力头都会放大八千倍。
+- id: 5
+  page: 5
+  box:
+  - 17.5
+  - 12.54
+  - 65.01
+  - 5.7
+  ref: 定理 2.1
+  kind: 公式
+  heading: 误差在两个端点为何变成零
+  text: 界中含 $(s-s_1)(s_2-s)$。若两端距离 1，令 $u=s-s_1$，乘积为 $1/4-(u-1/2)^2$，中点最大。它控制局部函数偏差，不能直接推出问答准确率。
+- id: 6
+  page: 8
+  box:
+  - 17.5
+  - 72.88
+  - 65.01
+  - 10.54
+  ref: 表 3
+  kind: 实验
+  heading: 把换坐标和继续训练分开
+  text: PG19 的 7B、16384 窗口一行，未微调时困惑度 112.13，200 步后 7.05，1000 步后 6.83。早期适应贡献很大，单改配置未必能获得论文末列效果。
+- id: 7
+  page: 9
+  box:
+  - 17.5
+  - 9.99
+  - 65.01
+  - 3.44
+  ref: 有效窗口
+  kind: 方法
+  heading: 成功门槛比想象的低
+  text: 到某长度为止，每个更短的被测长度都需达到至少 20% 成功率。通过这个判据与每次都能取回口令差得很远。工程验收应另报各长度的完整成功率。
+- id: 8
+  page: 9
+  box:
+  - 18.11
+  - 25.16
+  - 63.79
+  - 16.87
+  ref: 表 4
+  kind: 实验
+  heading: 找一处随步数回退的格子
+  text: 7B、32768 的 PI 行从 400 步的 32768 降到 600 步的 18432，800 步又恢复。阈值型指标会放大门槛附近的波动，不能凭一次下降判断模型永久遗忘。
+- id: 9
+  page: 10
+  box:
+  - 17.5
+  - 25.84
+  - 65.01
+  - 4.04
+  ref: 表 5
+  kind: 边界
+  heading: 扩窗后要重做短题
+  text: 相同规模下比较原模型与扩展模型在各短任务上的变化。汇总均分接近时也要逐列看，防止某一类能力的损失被另一类提升抵消。
+related: '2309.00071'
+bridge: YaRN 追问高速旋转的维度是否也需要压缩。比较两种方案应匹配起点、微调 token 数和评估长度，还要看短距离顺序题有没有退步。
+primer: RoPE 按词的位置旋转成对的向量分量。每前进一个词，某对分量转过固定角度。两个向量的夹角受相对位移影响。
+derive: 若原长 L、目标长 $L'=sL$，位置 m 与 n 变为 $m/s,n/s$。同一频率 $\theta$ 的相位差由 $(m-n)\theta$ 变为 $(m-n)\theta/s$。以 2048 扩至 8192，距离 12 变 3，距离 1 变 0.25。把后者截成整数会合并相邻位置，破坏区分能力。
+diagram: 定标~目标长度除以原长度|压缩~位置除以倍率|旋转~以小数位置计算角度|验证~改变口令藏匿位置
+implementation: "from math import sin, cos, isclose\ndef rotate(i, scale=4, truncate=False):\n    x = i/scale\n    if truncate:\n        x = int(x)\n    return cos(x), sin(x)\na, b = rotate(13), rotate(1)\nassert isclose(sum(x*y for x,y in zip(a,b)), cos(3))\nfor bad in [False, True]:\n    n = len({rotate(i, truncate=bad) for i in range(4)})\n    assert n == (1 if bad else 4)\n    print(bad, n)\n"
+experiment: 在一个二维平面验证相对旋转恒等式。加入错误的取整实现，观察前四个位置怎样变成同一个向量。真实实现还要对每组频率重复此计算。
+sources_extra:
+- title: YaRN · 按频率分段处理
+  url: https://arxiv.org/abs/2309.00071
+- title: Lost in the Middle · 长输入的使用能力
+  url: https://arxiv.org/abs/2307.03172
+focus: 为什么只剩下相对位置

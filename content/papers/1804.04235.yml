@@ -1,0 +1,107 @@
+version: 1
+pages: 9
+title: 'Adafactor: Adaptive Learning Rates with Sublinear Memory Cost'
+authors: Shazeer、Stern
+year: 2018
+chapters:
+- '1.6'
+sha256: 893ccde9ab41deba45282caa1007847d2bd586811e1f0aaa421fc8b3d3f13085
+order: 802
+name: Adafactor
+track: 系统工程
+level: 拓展
+question: 优化器能少存一张和模型一样大的表吗？
+intro: 把每个权重过去梯度的平方平均值排成矩阵。先只留下行总数与列总数，看看还能还原多少细节。
+quiz: 所有非零项都在对角线上时，行和列能保留这个结构吗？
+answer: 不能。二阶单位阵两行两列和都是 1，近似后每格都是 0.5。相同的边缘统计可以对应不同的内部结构。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.16
+  - 24.55
+  - 32.31
+  - 39.3
+  ref: 摘要
+  kind: 问题
+  heading: 谁消耗了额外内存
+  text: 为每个参数保留平方梯度的历史平均，会再开一份大数组。若还保存一阶动量就再多一份。单看模型文件大小很容易低估训练峰值。
+- id: 2
+  page: 2
+  box:
+  - 8.85
+  - 23.76
+  - 27.84
+  - 1.57
+  ref: 算法 1
+  kind: 图解
+  heading: 沿着两条历史记录走
+  text: 一条链平均梯度，另一条平均梯度平方。两者最后组合成更新。只把第二条链分解，第一条链仍占完整矩阵空间。
+- id: 3
+  page: 3
+  box:
+  - 50.03
+  - 8.55
+  - 38.88
+  - 3.26
+  ref: 算法 2
+  kind: 公式
+  heading: 用两组边缘统计补格子
+  text: 重建相当于假设行和列的份额可以相乘。可按行计算后立即消费结果。若把重建矩阵长期留在设备上，部分节约会被抵消。
+- id: 4
+  page: 4
+  box:
+  - 50.0
+  - 9.49
+  - 38.62
+  - 13.18
+  ref: 表 1
+  kind: 实验
+  heading: 热身与衰减率要交叉看
+  text: 二阶衰减率 0.999 时，有无热身的 BLEU 为 25.6 和 0.1。换成 0.9 后为 18.4 和 15.6。说明取消热身的影响依赖二阶统计跟上变化的速度。
+- id: 5
+  page: 5
+  box:
+  - 8.83
+  - 33.01
+  - 38.62
+  - 1.56
+  ref: 图 1
+  kind: 边界
+  heading: 分母也会过时
+  text: 当真实梯度增长很快而二阶平均变化很慢，更新量可能突然变大。对归一化后的更新做均方根裁剪，与在计算状态之前裁剪原梯度会产生不同历史记录。
+- id: 6
+  page: 7
+  box:
+  - 50.0
+  - 58.75
+  - 38.63
+  - 1.43
+  ref: 表 3
+  kind: 实验
+  heading: 改变量纲再比较
+  text: 把参数初始化尺度改变后再测同一组设置，才能检查相对步长的稳健性。它按当前参数规模调节移动距离，参数接近零时还需要下限。
+- id: 7
+  page: 8
+  box:
+  - 8.85
+  - 8.57
+  - 29.13
+  - 1.57
+  ref: 算法 4
+  kind: 方法
+  heading: 检查不同张量的处理路径
+  text: 矩阵按两个方向维护二阶统计，向量则见算法 5。把几个独立权重先拼成一个大矩阵再分解，会让原来独立的块共享统计量。
+related: '1412.6980'
+bridge: 对照 Adam，区分取消一阶动量、压缩二阶矩和相对步长三种改动。仅比较两套默认配置，无法判断误差来自哪一项。
+primer: 二阶矩让长期梯度较大的参数缩小步子。对一个矩阵，逐元素记录的开销与参数数目同阶。这里压缩的是训练状态。
+derive: 设二阶矩的行和为 $r_i$，列和为 $c_j$，总和 $S>0$。取 $\hat V_{ij}=r_ic_j/S$，沿列求和得 $r_i\sum_j c_j/S=r_i$，同理保留列和。对于 4096 乘 4096 的权重，二阶状态从 16,777,216 个值变成 8192 个。总训练显存还包括梯度、激活和权重。
+diagram: 平方~梯度逐项平方|汇总~分别累计行与列|近似~外积再除总和|更新~按估计的尺度调整步长
+implementation: "def approx(v):\n    r = list(map(sum,v))\n    c = list(map(sum,zip(*v)))\n    s = sum(r)\n    return [[a*b/s if s else 0 for b in c] for a in r]\nfor x in [[[1,2],[2,4]],[[1,0],[0,1]]]:\n    y = approx(x)\n    assert list(map(sum,x)) == list(map(sum,y))\n    print(y)\n"
+experiment: 分别输入一个秩一矩阵和单位阵。检查行和保持，比较重建的逐项误差。全零矩阵要单独处理，实际算法还使用小常数保护。
+sources_extra:
+- title: Adam · 逐元素二阶状态
+  url: https://arxiv.org/abs/1412.6980
+- title: ZeRO · 把状态分散到不同设备
+  url: https://arxiv.org/abs/1910.02054
+focus: 用两组边缘统计补格子

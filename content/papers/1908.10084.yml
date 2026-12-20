@@ -1,0 +1,109 @@
+version: 1
+pages: 11
+title: 'Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks'
+authors: Reimers、Gurevych
+year: 2019
+chapters:
+- '4.3'
+- '10.4'
+sha256: 92366d22fc0521350d6cbe0ad72bcee754f90e88181d7b4a8e2adb1e7e594fec
+order: 820
+name: Sentence-BERT
+track: 检索与应用
+level: 拓展
+question: 一万句话里找最相近的一对，必须一起编码近五千万次吗？
+intro: 让每句话自己通过网络一次，把结果存成一排数，再做代价低得多的向量比较。
+quiz: 将一个句向量整体乘十，余弦和点积如何变化？
+answer: 非零向量乘正数，余弦不变，点积乘十。只有库中向量长度一致时，固定查询下的两种排名才必然相同。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 14.8
+  - 29.61
+  - 31.25
+  - 18.52
+  ref: 摘要
+  kind: 问题
+  heading: 昂贵的是反复运行网络
+  text: 成对输入时，同一句话和不同对象配对，内部表示可能不同。独立编码用缓存换效率，失去一部分逐词交互。
+- id: 2
+  page: 3
+  box:
+  - 11.95
+  - 29.5
+  - 36.97
+  - 5.74
+  ref: 图 1
+  kind: 图解
+  heading: 读清共享参数与分类层
+  text: 训练时两边分别生成表示，分类层再读取组合特征。分类器可以利用两个向量的顺序信息。
+- id: 3
+  page: 3
+  box:
+  - 51.47
+  - 29.5
+  - 36.97
+  - 4.32
+  ref: 图 2
+  kind: 公式
+  heading: 检索时保留什么
+  text: 计算句子相似度时直接比较两个向量。若预先归一化，余弦就等于点积。空输入或零向量应先处理，否则可能除零。
+- id: 4
+  page: 3
+  box:
+  - 51.47
+  - 39.52
+  - 36.97
+  - 16.98
+  ref: 分类目标
+  kind: 方法
+  heading: 三个向量怎样拼
+  text: 将 u、v 和逐元素绝对差拼接。每个 768 维，组合为 2304 维。绝对差本身对称，但前两个位置仍保留方向。
+- id: 5
+  page: 3
+  box:
+  - 51.47
+  - 62.94
+  - 36.97
+  - 21.81
+  ref: 三元组目标
+  kind: 公式
+  heading: 超过间隔就停止惩罚
+  text: 正距离 0.2、负距离 0.6、间隔 0.5，损失为 $\max(0,0.2-0.6+0.5)=0.1$。再把负例推远 0.1 就达到要求。
+- id: 6
+  page: 7
+  box:
+  - 51.47
+  - 56.01
+  - 36.97
+  - 26.89
+  ref: 表 6
+  kind: 实验
+  heading: 哪种池化要看训练任务
+  text: NLI 训练下均值和最大池化为 80.78 与 79.07，STS 回归设置则为 87.44 与 69.92。池化选择与监督目标相互作用，不能照搬一组差距。
+related: '2004.04906'
+bridge: DPR 允许问题和段落使用不同参数，SBERT 的两边则能共用编码器。若要做非对称蕴含判断，单独的余弦分无法表达方向。
+primer: 孪生结构的两个分支共享参数。池化把长度不同的词向量序列变成固定维数的句向量。
+derive: n 句话去掉自配和反向重复，共 $n(n-1)/2$ 对。代入一万得 49,995,000。改成单句编码只跑一万份输入，但穷举相似度仍须算同样多次。向量 (3,4) 与 (1,0) 的余弦为 $3/(5\cdot1)=0.6$。
+diagram: 分句~分别运行同一编码器|池化~每句得到一个向量|归一~除以各自长度|排序~用点积比较语义
+implementation: 'from math import hypot
+
+  docs = [(2,8),(1,0)]
+
+  dot = [x for x,y in docs]
+
+  cos = [x/hypot(x,y) for x,y in docs]
+
+  assert dot[0]>dot[1] and cos[0]<cos[1]
+
+  print(dot,cos)
+
+  '
+experiment: 构造内积排名与余弦排名相反的两个候选，判断部署时的索引距离是否匹配训练目标。
+sources_extra:
+- title: DPR · 非对称双塔
+  url: https://arxiv.org/abs/2004.04906
+- title: ColBERT · 词级延迟交互
+  url: https://arxiv.org/abs/2004.12832
+focus: 检索时保留什么

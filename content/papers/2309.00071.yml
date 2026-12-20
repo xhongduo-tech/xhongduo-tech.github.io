@@ -1,0 +1,130 @@
+version: 3
+pages: 20
+title: 'YaRN: Efficient Context Window Extension of Large Language Models'
+authors: Peng 等
+year: 2023
+chapters:
+- '5.3'
+- '14.1'
+sha256: e7c0268a796138460c6ba2f67a7cba5bd922c401aea94c1fcd09c4b76b883c85
+order: 830
+name: YaRN
+track: 模型架构
+level: 拓展
+question: 旋转快慢不同的分量，为什么要分开扩窗？
+intro: 从同一段训练文本出发，有的分量已经转了很多圈，有的连一圈都没转完。把所有频率一起压低，会牺牲部分短距离的辨别能力。
+quiz: 把式 15 的系数只乘在查询上，还能得到论文的温度吗？
+answer: 不能。查询、键各乘 a，点积才乘平方。如果实现只改一次分数，应直接乘平方，且不能再同时缩放查询和键。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.3
+  - 27.13
+  - 53.61
+  - 15.4
+  ref: 摘要
+  kind: 问题
+  heading: 把节省训练量的两项口径分开
+  text: 同样一步更新可以包含不同数量、不同长度的序列。比较扩窗成本时要同时记下总词元数、更新步数和硬件时间。
+- id: 2
+  page: 2
+  box:
+  - 23.62
+  - 44.16
+  - 52.76
+  - 1.56
+  ref: 图 1
+  kind: 图解
+  heading: 沿分支找改动
+  text: 先看改的是位置还是频率，再看是否有随频率变化的权重。最后检查注意力分数的温度，才可区分分频插值和完整的 YaRN。
+- id: 3
+  page: 5
+  box:
+  - 17.5
+  - 44.82
+  - 65.06
+  - 5.72
+  ref: §3.2
+  kind: 方法
+  heading: 高频为何保留
+  text: 转过很多圈的分量在原窗口内已见过丰富相位。全压缩会让相邻词转动的角度很小。只走过一小段圆弧的分量则更需要避免进入陌生范围。
+- id: 4
+  page: 5
+  box:
+  - 17.5
+  - 61.59
+  - 65.12
+  - 7.92
+  ref: 式 12、13
+  kind: 公式
+  heading: 用一个权重连接两端
+  text: 式 12 保持位置下标不变，式 13 直接改每步的旋转角。先把过渡权重截在零与一之间，否则极低频处会算出负权重。
+- id: 5
+  page: 5
+  box:
+  - 17.45
+  - 71.32
+  - 65.34
+  - 2.97
+  ref: 参数选择
+  kind: 边界
+  heading: 1 和 32 是实验选择
+  text: 这组分界来自作者在 Llama 系列上的经验。若模型只有部分维度做旋转，先查旋转维数和基频，再算各维度圈数。不能把 32 误读成第 32 个维度。
+- id: 6
+  page: 6
+  box:
+  - 17.5
+  - 28.63
+  - 65.12
+  - 10.94
+  ref: 式 15
+  kind: 公式
+  heading: 点积为何要算两次缩放
+  text: 令 $a=1+0.1\ln s$，论文拟合的是 $\sqrt{1/t}=a$。两侧同乘 a，分数乘 $a^2$。扩展八倍时约为 1.46，较大的分数差会使归一化后的分布更集中。
+- id: 7
+  page: 6
+  box:
+  - 17.44
+  - 84.12
+  - 65.09
+  - 8.49
+  ref: §3.4 · 缓存
+  kind: 方法
+  heading: 动态改频率时旧键怎么办
+  text: 若缓存里已经是旧频率旋转过的键，新查询换用另一组角度，两者无法按同一套相对位置公式抵消。可缓存旋转前的键并重算，或在同一次请求内固定尺度。
+- id: 8
+  page: 8
+  box:
+  - 17.45
+  - 22.41
+  - 65.09
+  - 4.03
+  ref: 表 1
+  kind: 边界
+  heading: 长文本困惑度如何统计
+  text: 先看滑窗步长和文档数。这里基于十份长文档、步长 256。相邻窗口共享很多内容，不能把每个窗口当作独立文档计算不确定性。
+- id: 9
+  page: 16
+  box:
+  - 17.45
+  - 53.51
+  - 65.06
+  - 10.22
+  ref: 附录表 5
+  kind: 实验
+  heading: 单独看温度项的贡献
+  text: 固定 400 步和 16 倍扩窗，将分段插值与 YaRN 比较。32768 长度困惑度从 2.81 到 2.77，2048 长度却从 4.14 到 4.19。收益随长度变动，不能只摘末列。
+related: '2306.15595'
+bridge: 对照 PI 的统一缩放，再读长上下文评测 RULER。平均困惑度低、能复制口令和能合并远处的几条事实，分别需要不同证据。
+primer: 一圈是 $2\pi$ 弧度。每词转动 $\theta$ 弧度时，一圈跨越 $2\pi/\theta$ 个词。用训练窗口除以这个波长，便得到训练时经历的圈数。
+derive: 设扩展倍数 8、分界圈数 1 和 32。训练期转过 16.5 圈时，线性权重 $\gamma=(16.5-1)/(32-1)=1/2$。新频率 $\theta'=(1-\gamma)\theta/8+\gamma\theta=9\theta/16$。两端分别回到 $\theta/8$ 与 $\theta$。这是对频率插值，直接平均波长会得到不同数值。
+diagram: 计圈~窗口长度除以波长|分段~低频压缩而高频保留|过渡~中间频率连续混合|调温~同时缩放查询与键
+implementation: "from math import isclose, log\ndef ratio(turns, scale):\n    g = min(1, max(0, (turns-1)/31))\n    return (1-g)/scale+g\nfor n in (1,16.5,32):\n    assert ratio(n,1) == 1\n    print(n, ratio(n,8))\nassert ratio(16.5,8) == 9/16\na = 1 + .1*log(8)\nq,k = 3,5\nassert isclose((a*q)*(a*k), a*a*(q*k))\nprint(a*a)\n"
+experiment: 用三个频段和两种温度实现做对照。验证不扩窗时频率保持原值，再验证两侧各乘一次与点积乘平方相同。
+sources_extra:
+- title: Position Interpolation · 统一压缩
+  url: https://arxiv.org/abs/2306.15595
+- title: RULER · 长上下文的实际使用范围
+  url: https://arxiv.org/abs/2404.06654
+focus: 用一个权重连接两端

@@ -1,0 +1,97 @@
+version: 2
+pages: 13
+title: Representation Learning with Contrastive Predictive Coding
+authors: van den Oord 等
+year: 2018
+chapters:
+- '3.11'
+- '10.4'
+sha256: 5ef5e1ab47d2273f418f01f66fb8eb1431ba9b185b7cba45e9955f0fee36427d
+order: 814
+name: CPC 与 InfoNCE
+track: 基础方法
+level: 拓展
+question: 不逐个预测未来的采样点，也能学到语音规律吗？
+intro: 听完一段语音，从几段候选中挑出真正的下一段。候选怎么选，决定模型必须学会分辨什么。
+quiz: 四个候选同分，交叉熵是多少？
+answer: 正确概率为四分之一，损失为 $\ln4$。若只增加候选数量，均匀猜测的损失也会上升，不同规模批次的损失不能直接对比。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 33.74
+  - 53.56
+  - 18.09
+  ref: 摘要
+  kind: 问题
+  heading: 为什么只预测最有用的差异
+  text: 声音的细微波形难以完整预测。区分实际后续与随机片段，可能迫使模型保留语音内容等更持久的特征，也可能让模型利用说话人身份走捷径。
+- id: 2
+  page: 2
+  box:
+  - 17.44
+  - 29.75
+  - 65.35
+  - 4.31
+  ref: 图 1
+  kind: 图解
+  heading: 严格区分现在与将来
+  text: 上下文只概括已见片段，目标编码来自未来。若汇总时偷看未来，候选任务变简单，却无法证明表示能预测。
+- id: 3
+  page: 3
+  box:
+  - 38.81
+  - 46.4
+  - 43.7
+  - 1.66
+  ref: 式 3
+  kind: 方法
+  heading: 多远的将来决定用哪张表
+  text: 不同预测距离有各自的线性映射。取候选向量与预测向量的点积形成分数。实际可直接把未指数化的分数交给交叉熵实现。
+- id: 4
+  page: 3
+  box:
+  - 17.44
+  - 80.56
+  - 65.06
+  - 10.02
+  ref: 式 4
+  kind: 公式
+  heading: 分母也要放进正例
+  text: 正例相似度指数为 4，另外三项各为 1，正确概率为 4/7。只把三项负例放进分母会算出超过一的值。
+- id: 5
+  page: 4
+  box:
+  - 35.09
+  - 22.02
+  - 47.41
+  - 6.17
+  ref: 式 5
+  kind: 公式
+  heading: 背景里常见的片段要打折
+  text: 某段声音即使无条件出现也很频繁，看到上下文后概率再高一点未必有用。密度比衡量上下文相对背景提供了多少辨识力。
+- id: 6
+  page: 5
+  box:
+  - 51.69
+  - 36.63
+  - 26.5
+  - 21.92
+  ref: 表 2
+  kind: 实验
+  heading: 预测越远一定越好吗
+  text: 预测步数由 2 到 12 时音素分类准确率从 28.5 到 64.6，16 步时为 63.8。下半表改负例来源，应另看，不能同时给两处改动记功。
+related: '2004.04906'
+bridge: DPR 用同样的候选分类形式，但 BM25 难负例依赖问题。此时不宜直接套用独立边缘采样下的互信息解释。
+primer: 编码器把一小段输入变成向量。上下文模型汇总过去。打分函数给每个候选一个正数，归一化后就是候选获选的概率。
+derive: 一个正例从 $p(x|c)$ 抽取，其余独立来自 $p(x)$。若第 i 项为真，整组似然是 $p(x_i|c)\prod_{j\ne i}p(x_j)$。各位置先验相同，约去公共因子 $\prod_jp(x_j)$ 后，只剩 $p(x_i|c)/p(x_i)$。因此要学的是相对背景有多意外。
+diagram: 编码~压缩局部片段|汇总~保留已有上下文|匹配~把真实未来混入候选|分类~增加正确项份额
+implementation: "from math import log, isclose\nfor n in (2,4,8,32):\n    p = 4/(4+n-1)\n    loss = -log(p)\n    assert isclose(loss,log(n+3)-log(4))\n    print(n,loss,log(n)-loss)\n"
+experiment: 固定正例打分为 4，加入多个打分为 1 的负例。比较原损失与取候选数对数后减损失的差值。单批样本的这个差值不能当作真实互信息。
+sources_extra:
+- title: DPR · 批内共享负例
+  url: https://arxiv.org/abs/2004.04906
+- title: CLIP · 跨模态对比
+  url: https://arxiv.org/abs/2103.00020
+focus: 背景里常见的片段要打折

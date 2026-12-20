@@ -1,0 +1,96 @@
+version: 1
+pages: 9
+title: Distributed Representations of Words and Phrases and their Compositionality
+authors: Mikolov 等
+year: 2013
+chapters:
+- '4.3'
+sha256: b21848e7b9b6ba1191f8283892a72b5529205bfdeca462403bd69ab6c6f8c6d1
+order: 818
+name: 负采样与高频词下采样
+track: 基础方法
+level: 拓展
+question: 给训练加一些假邻居，与少看几次高频词有什么区别？
+intro: 一个操作决定看见哪些真实词对，另一个操作决定每个真实词对配哪些干扰项。
+quiz: 两个词频率比为 16 比 1，取四分之三次幂后比例是多少？
+answer: 变成 8 比 1。高频词仍更容易被抽到，但差距缩小，最后还需除以所有词权重之和。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 23.36
+  - 43.83
+  - 53.31
+  - 17.54
+  ref: 摘要
+  kind: 问题
+  heading: 跳过的是哪一种词
+  text: 下采样会改变实际进入窗口的语料，负采样会添加对照配对。两者影响位置不同，调参时不要一起改变。
+- id: 2
+  page: 2
+  box:
+  - 17.5
+  - 29.42
+  - 64.99
+  - 3.2
+  ref: 图 1
+  kind: 图解
+  heading: 由中心词向外画箭头
+  text: 固定中间词，分别把附近出现的词当目标。若窗口覆盖左右各两个词，内部位置最多形成四个有方向的正例。
+- id: 3
+  page: 4
+  box:
+  - 17.5
+  - 51.18
+  - 65.06
+  - 11.66
+  ref: 负采样目标
+  kind: 公式
+  heading: 一次只处理少量输出
+  text: 每个观察到的目标配 k 个噪声项，分别计算二元损失。对一个负例降低评分不要求等量增加另一个具体候选的概率。
+- id: 4
+  page: 4
+  box:
+  - 17.5
+  - 63.0
+  - 65.04
+  - 6.31
+  ref: 噪声分布
+  kind: 实验
+  heading: 为什么不均匀抽取
+  text: 论文在所测试任务中比较原始词频、均匀分布与四分之三次幂，后者占优。最适合这批语料的指数不必是其他语言的最优值。
+- id: 5
+  page: 4
+  box:
+  - 17.5
+  - 84.31
+  - 65.02
+  - 8.35
+  ref: 式 5
+  kind: 方法
+  heading: 读清丢弃与保留的方向
+  text: 在高频区，保留概率约为 $\sqrt{t/f}$。频率为阈值的百倍时约保留十分之一。低于阈值时应保证概率落在合法区间。
+- id: 6
+  page: 5
+  box:
+  - 17.5
+  - 23.39
+  - 65.05
+  - 6.13
+  ref: 表 1
+  kind: 边界
+  heading: 把训练速度和类比成绩都记下来
+  text: 先固定向量维度，比较相同采样设置下是否下采样，再固定下采样比较负例数。类比题准确率不能直接解释为语言模型困惑度。
+related: '1301.3781'
+bridge: 回到原版 word2vec，对照分层 softmax。负采样关注真实配对和噪声的区分，若要输出全词表归一化的语言模型概率还需要另外处理。
+primer: 中心词向量与上下文向量点积为 s。逻辑函数把 s 映射到零与一之间，表示这个配对被判为真实样本的倾向。
+derive: 正例损失 $-\ln\sigma(s)$ 对 s 求导为 $\sigma(s)-1$。负例损失 $-\ln\sigma(-s)$ 的导数为 $\sigma(s)$。同样从 0 分开始，两种梯度分别为负半和正半，下降一步会朝相反方向移动。
+diagram: 过语料~随机跳过部分高频词|取窗口~构造真实词对|抽噪声~生成干扰上下文|更新~把两类分数推向相反方向
+implementation: "from math import log, exp\ndef loss(s,y):\n    return log(1+exp(s))-s*y\nh = 1e-5\nfor y in (0,1):\n    g = (loss(h,y)-loss(-h,y))/(2*h)\n    assert abs(g-(.5-y))<1e-8\n    print(y,g)\nprint(16**.75)\n"
+experiment: 用差分检查正负例的导数，再计算负采样分布的比例。这里把同一个点积分开当作两种标签输入。
+sources_extra:
+- title: 初版 word2vec · 训练计算量
+  url: https://arxiv.org/abs/1301.3781
+- title: 相同语料与窗口下的词表示对照
+  url: https://aclanthology.org/Q15-1016/
+focus: 一次只处理少量输出

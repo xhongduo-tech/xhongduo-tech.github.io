@@ -1,0 +1,96 @@
+version: 3
+pages: 11
+title: 'Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift'
+authors: Ioffe、Szegedy
+year: 2015
+chapters:
+- '3.7'
+sha256: bdc69e0b568f41d8d3181cc9077a461f58fcdd1c70c9f49efe60a05ee6109655
+order: 807
+name: 批归一化 BN
+track: 基础方法
+level: 拓展
+question: 一张图片的输出为什么会被同批的别张图片影响？
+intro: 先用两对数追踪同一个输入的变化，再分清训练与上线时统计量的来源。最后检查“加速十四倍”究竟在比较什么。
+quiz: 若批里两个数相同，为什么不能把保护项去掉？
+answer: 差值和方差都为零，直接相除出现零除以零。有正保护项时标准化值为零，输出仅剩偏置。此处描述数学操作，有些框架另有限制单值批次的规则。
+notes:
+- id: 1
+  page: 1
+  box:
+  - 11.61
+  - 24.27
+  - 37.77
+  - 33.68
+  ref: 摘要
+  kind: 问题
+  heading: 把现象和原因分开
+  text: 作者观察到允许更高学习率、训练步数减少。内部输入分布改变是提出这一设计的动机。仅凭最终准确率，无法确认中间的因果机制。
+- id: 2
+  page: 3
+  box:
+  - 61.22
+  - 69.57
+  - 27.2
+  - 7.21
+  ref: 算法 1
+  kind: 图解
+  heading: 找出均值用到了哪些样本
+  text: 同一维的数共用一对统计量，分母用本批大小。一个异常大的数会同时挪动均值和尺度。换到卷积层还要考虑同一通道的空间位置。
+- id: 3
+  page: 3
+  box:
+  - 50.67
+  - 76.98
+  - 37.7
+  - 10.2
+  ref: 算法 1 · 后半
+  kind: 公式
+  heading: 为什么归一后还要乘加
+  text: 学习缩放和平移让下一层自行选择合适的尺度与中心。若保护项不可忽略，归一结果的方差是 $v/(v+\epsilon)$，并非严格等于一。
+- id: 4
+  page: 4
+  box:
+  - 50.67
+  - 17.21
+  - 37.75
+  - 20.1
+  ref: §3.1
+  kind: 方法
+  heading: 线上单条请求怎么办
+  text: 推理时使用固定的总体统计量估计。若忘记切换模式，即使同一张图片不变，同行请求也会影响输出。要一起保存均值、方差与模型权重。
+- id: 5
+  page: 6
+  box:
+  - 11.61
+  - 13.4
+  - 37.8
+  - 12.52
+  ref: 图 1
+  kind: 实验
+  heading: 训练曲线与分布变化分开看
+  text: 左图追踪准确率，另一侧追踪激活统计。两者随训练一起改变，不足以证明某一项变化是另一项变化的唯一原因。可加扰动对照检验。
+- id: 6
+  page: 7
+  box:
+  - 53.48
+  - 8.87
+  - 34.12
+  - 18.34
+  ref: 图 3
+  kind: 实验
+  heading: 达到同一目标才可相除
+  text: 以 72.2% 为终点，原网络约 3100 万步，BN 基线约 1330 万步，BN-x5 约 210 万步。后者与原网络相差约 14.8 倍，包含训练配置调整，也没计入每步耗时。
+related: '1607.06450'
+bridge: 原论文强调内部协变量偏移，Santurkar 等以扰动实验质疑这个解释是否充分，提出优化平滑性的解释。换到 LayerNorm 再追问，共享统计量的轴变化后有哪些现象会消失？
+primer: 先选一个特征，沿样本方向取平均。每个数减均值叫中心化，差的平方再平均得到本批方差。微小正数用来保护除法。
+derive: 设输入为 2 和 6，均值 4，方差 $(4+4)/2=4$。忽略极小保护项，标准化为负一和一。取 $\gamma=3,\beta=1$，输出为负二和四。部署后固定均值 $\mu$ 与方差 v，令 $a=\gamma/\sqrt{v+\epsilon}$，则 $y=ax+(\beta-a\mu)$，可以合并进上游线性层。
+diagram: 收集~取同一特征的整批值|居中~逐项减均值|定标~除以带保护项的标准差|恢复~乘可学系数再平移
+implementation: "from math import sqrt, isclose\ndef stats(xs):\n    m = sum(xs)/len(xs)\n    return m, sum((x-m)**2 for x in xs)/len(xs)\ndef bn(x,m,v):\n    return 3*(x-m)/sqrt(v+1e-5)+1\nm,v = stats([2,6])\na = 3/sqrt(v+1e-5)\nfor pair in ([2,6],[2,0]):\n    x = pair[0]\n    assert isclose(bn(x,m,v), a*x+(1-a*m))\n    print(bn(x,*stats(pair)), bn(x,m,v))\n"
+experiment: 给同一个数 2 换一个同伴，先用当前批统计量，再用固定统计量。最后用等价的仿射式核对推理输出。
+sources_extra:
+- title: Santurkar 等 · 优化变平滑能解释多少加速
+  url: https://arxiv.org/abs/1805.11604
+- title: LayerNorm · 按样本内部归一化
+  url: https://arxiv.org/abs/1607.06450
+focus: 为什么归一后还要乘加

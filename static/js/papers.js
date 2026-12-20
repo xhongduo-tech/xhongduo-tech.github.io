@@ -3,19 +3,40 @@
   const base = document.body.dataset.base;
   const url = new URL(location.href);
   if (url.searchParams.get('depth') === 'full') $('depth').value = '逐段';
-  if (url.searchParams.get('queue') === 'priority') {
-    $('priority').value = '优先';
-    $('guide-status').value = 'no';
-  }
+  if (url.searchParams.get('level') === 'priority') $('level').value = 'priority';
+  if (url.searchParams.get('queue') === 'priority') $('priority').value = '优先';
+  if (url.searchParams.get('status') === 'no') $('guide-status').value = 'no';
   function syncFilter() {
     if ($('depth').value === '逐段') url.searchParams.set('depth','full');
     else url.searchParams.delete('depth');
-    if ($('priority').value === '优先' && $('guide-status').value === 'no')
-      url.searchParams.set('queue','priority');
+    if ($('level').value === 'priority') url.searchParams.set('level','priority');
+    else url.searchParams.delete('level');
+    if ($('priority').value === '优先') url.searchParams.set('queue','priority');
     else url.searchParams.delete('queue');
+    if ($('guide-status').value === 'no') url.searchParams.set('status','no');
+    else url.searchParams.delete('status');
     url.hash = location.hash;
     history.replaceState(null,'',url);
   }
+  const routes = [...$('paths').querySelectorAll('details')].map(node => ({
+    node, text: [node.textContent, ...Array.from(node.querySelectorAll('li'), li => li.dataset.key)].join(' ').toLowerCase()
+  }));
+  function filterRoutes() {
+    const query = $('route-q').value.trim().toLowerCase();
+    for (const {node,text} of routes) node.hidden = !text.includes(query);
+    $('route-empty').hidden = routes.some(({node}) => !node.hidden);
+  }
+  $('route-q').oninput = filterRoutes;
+  function openRoute() {
+    const selected = routes.find(({node}) => '#'+node.id === location.hash);
+    if (!selected) return;
+    $('route-q').value = '';
+    filterRoutes();
+    $('paths').open = selected.node.open = true;
+    requestAnimationFrame(() => selected.node.scrollIntoView({block:'start'}));
+  }
+  window.addEventListener('hashchange', openRoute);
+  openRoute();
   const guides = Array.from(document.querySelectorAll('.guide-list li'));
   for (const item of guides) {
     try {
@@ -30,8 +51,12 @@
   }
   function filter() {
     const query = $('guide-q').value.trim().toLowerCase();
+    const level = $('level').value;
     guides.forEach(item => {
-      item.hidden = ['track','level','depth'].some(k => $(k).value && $(k).value !== item.dataset[k])
+      const matchesLevel = level === 'priority'
+        ? item.dataset.level === '拓展' && item.dataset.priority === '优先'
+        : !level || item.dataset.level === level;
+      item.hidden = !matchesLevel || ['track','depth'].some(k => $(k).value && $(k).value !== item.dataset[k])
         || !(item.textContent + ' ' + item.dataset.search).toLowerCase().includes(query);
     });
     const visible = guides.filter(g => !g.hidden);
@@ -40,7 +65,7 @@
     $('guide-empty').hidden = visible.length > 0;
   }
   for (const k of ['track','level','depth','guide-q']) $(k).oninput = filter;
-  $('depth').addEventListener('change',syncFilter);
+  for (const id of ['depth','level']) $(id).addEventListener('change',syncFilter);
   filter();
   const results = $('source-list');
   let all = [], offset = 0;
@@ -74,7 +99,7 @@
       label.textContent = [item.priority, item.topic, item.labels[0], item.first_author].filter(Boolean).join(' · ');
       row.append(label);
       if (item.edition && item.edition!==item.url) row.append(link(item.edition,'会议版'));
-      if (item.guide) row.append(link(base+'/article/'+item.id+'/', item.depth+'精读'));
+      if (item.guide) row.append(link(base+'/article/'+(item.slug || item.id)+'/', item.depth+'精读'));
       for (const key of item.chapters) row.append(link(base+'/book/'+key.replace('.','-')+'/', '§ '+key));
       results.append(row);
     });
