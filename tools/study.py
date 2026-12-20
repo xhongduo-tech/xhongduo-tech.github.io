@@ -72,7 +72,7 @@ def plane(items):
                      f'<path d="M{ox} {oy} L{a} {b}" stroke="currentColor" stroke-width="2.4"/>'
                      f'<path transform="translate({a} {b}) rotate({angle})" d="M1 0 L-10 -5 V5 Z"/>'
                      f'<text x="{a + (-10 if x < 0 else 10)}" text-anchor="{"end" if x < 0 else "start"}" '
-                     f'y="{b + (18 if y < 0 else 1)}">{escape(name)}</text></g>')
+                     f'y="{b + (18 if y <= 0 else 1)}">{escape(name)}</text></g>')
     return ''.join(parts) + '</svg>'
 
 
