@@ -1,5 +1,7 @@
 """从全书引用和独立精读稿生成分卷覆盖情况。"""
 
+from urllib.parse import quote
+
 from build import ROOT, Site
 from papers import source_index
 
@@ -37,11 +39,25 @@ def report():
             lines.append(f"| [{g['name']}]({root}/article/{g['slug']}/) | {len(g['notes'])} | {g['scope']} |")
     lines.extend(["", "## 来源阅读优先级", "",
                   "优先指主线方法、基础文献和关键验证，进阶指重要变体或对照，专题供具体任务查阅。按书内学习依赖划分，不代表论文引用排名。",
-                  "", "| 阅读次序 | 已有精读 | 仅原文 |", "|---|---:|---:|"])
+                  "", "| 阅读次序 | 逐段精读 | 选段精读 | 仅原文 |", "|---|---:|---:|---:|"])
     for level in ('优先', '进阶', '专题'):
         items = [s for s in site.paper_sources if s['priority']==level]
+        full = sum(s.get('depth') == '逐段' for s in items)
+        selected = sum(s.get('depth') == '选段' for s in items)
+        lines.append(f"| {level} | {full} | {selected} | {len(items)-full-selected} |")
+    studies = [s for s in site.paper_sources if s.get('study')]
+    groups = {s['study']['group'] for s in studies}
+    primers = {s['study']['primer'] for s in studies}
+    lines.extend(["", "## 按问题对读", "",
+                  f"[{len(studies)} 条来源]({root}/article/?study=all#sources)分为 {len(groups)} 组，共用 {len(primers)} 篇前置精读。"
+                  "先读每组的前置篇，再带着同一问题查原文。分组和导读问题不计入批注数。",
+                  f"[只看已配精读的对读来源]({root}/article/?study=all&status=yes#sources)",
+                  "", "| 对读任务 | 组数 | 来源 | 已配精读 |", "|---|---:|---:|---:|"])
+    for kind in dict.fromkeys(s['study']['kind'] for s in studies):
+        items = [s for s in studies if s['study']['kind'] == kind]
+        count = len({s['study']['group'] for s in items})
         n = sum(bool(s.get('guide')) for s in items)
-        lines.append(f"| {level} | {n} | {len(items)-n} |")
+        lines.append(f"| [{kind}]({root}/article/?study={quote(kind)}#sources) | {count} | {len(items)} | {n} |")
     lines.extend(["", "## 阅读顺序", "", "| 专题 | 层次 | 精读与原文 | 批注数 |", "|---|---|---|---:|"])
     for g in guides.values():
         version = "ACL" if g["acl"] else f"v{g['version']}"

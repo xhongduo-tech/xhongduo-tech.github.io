@@ -5,6 +5,12 @@ const viewer = $('viewer'), sheet = $('sheet'), status = $('paper-status');
 const doc = $('main').dataset.doc, count = Number($('main').dataset.pages);
 const url = $('pdf-link').href, key = 'xhd.paper.' + doc;
 const pageOf = i => Number(notes[i].dataset.page);
+const byPage = new Map();
+notes.forEach((_, i) => {
+  const p = pageOf(i);
+  if (!byPage.has(p)) byPage.set(p, []);
+  byPage.get(p).push(i);
+});
 // The persistent ID survives insertions. Only the visible ordinals change.
 const pinOf = i => Number(notes[i].dataset.id);
 const indexOf = id => notes.findIndex(n => n.dataset.id === String(id));
@@ -75,29 +81,40 @@ function markPage() {
   sheet.querySelectorAll('button').forEach(b => b.remove());
   if ($('marks').getAttribute('aria-pressed') === 'false') return;
   const badges = [], marks = [];
-  notes.forEach((n,i) => {
-    if (pageOf(i) !== page) return;
+  const width = sheet.clientWidth, height = sheet.clientHeight;
+  const indices = byPage.get(page) || [];
+  // Give the selected note first choice of space in the margin.
+  for (const i of indices.includes(current) ? [current, ...indices.filter(i => i !== current)] : indices) {
+    const n = notes[i];
     const b = document.createElement('button');
     const [x,y,w,h] = boxOf(i);
     b.className = 'highlight';
     b.style.cssText = 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
     b.dataset.num = i+1;
-    // A paragraph can have both a whole-equation note and a line-by-line gloss.
-    // Keep their targets accessible even when the source rectangles coincide.
-    const left = Math.max(0,x * sheet.clientWidth/100-22);
-    const ideal = y * sheet.clientHeight/100;
-    const candidates = [ideal,...badges.flatMap(([,offset]) => [offset+24,offset-24])];
-    const top = candidates.filter(t => t>=0 && t<=sheet.clientHeight-22 &&
-        !badges.some(([a,b]) => Math.abs(a-left)<23 && Math.abs(b-t)<23))
-      .sort((a,b) => Math.abs(a-ideal)-Math.abs(b-ideal))[0] ?? ideal;
-    badges.push([left,top]);
-    b.style.setProperty('--badge-offset', (top-y*sheet.clientHeight/100)+'px');
-    b.style.setProperty('--badge-x', (left-x*sheet.clientWidth/100)+'px');
+    const badgeWidth = Math.max(22, 7 * b.dataset.num.length + 5);
+    const badgeHeight = Math.min(22, Math.max(14, Math.floor(h * height/100) - 2));
+    const left = Math.max(0, x * width/100 - badgeWidth);
+    const start = y * height/100;
+    const ideal = Math.min(start, height - badgeHeight);
+    const limit = Math.max(ideal, start + h * height/100 - badgeHeight);
+    // A number floating next to the wrong row is worse than a plain outline.
+    // Keep every outline clickable, even when only the active label fits.
+    const top = [ideal, ...badges.map(r => r.bottom + 2)].sort((a,b) => a-b)
+      .find(t => t>=ideal && t<=limit && !badges.some(r =>
+        r.left < left+badgeWidth+1 && r.right+1 > left &&
+        r.top < t+badgeHeight+1 && r.bottom+1 > t));
+    if (top !== undefined) {
+      badges.push({left, top, right:left+badgeWidth, bottom:top+badgeHeight});
+      b.style.setProperty('--badge-offset', (top-start)+'px');
+      b.style.setProperty('--badge-x', (left-x*width/100)+'px');
+      b.style.setProperty('--badge-width', badgeWidth+'px');
+      b.style.setProperty('--badge-height', badgeHeight+'px');
+    } else b.classList.add('outline-only');
     b.setAttribute('aria-label',n.querySelector('h2').textContent);
     b.setAttribute('aria-current',String(i===current));
     b.onclick = () => choose(i);
     marks.push({button:b,area:w*h});
-  });
+  }
   // Smaller selections sit above enclosing regions, all numbered tabs above the selections.
   for (const mark of marks.sort((a,b) => b.area-a.area)) sheet.appendChild(mark.button);
 }
@@ -151,8 +168,9 @@ function turn(p) {
 }
 function choose(i, scroll=true) {
   if (!notes[i]) return;
+  if (current !== i) notes[current].setAttribute('aria-current','false');
   current = i;
-  notes.forEach((n,k) => n.setAttribute('aria-current',String(i===k)));
+  notes[i].setAttribute('aria-current','true');
   $('note-num').value = i;
   $('note-back').disabled = !i;
   $('note-next').disabled = i===notes.length-1;
@@ -192,8 +210,8 @@ $('note-next').onclick = () => choose(current+1);
 $('note-num').onchange = e => choose(Number(e.target.value));
 function browse(p) {
   const target = Math.max(1, Math.min(count, Math.round(Number(p)) || page));
-  const first = notes.findIndex((_, i) => pageOf(i) === target);
-  if (first < 0) turn(target);
+  const first = byPage.get(target)?.[0];
+  if (first === undefined) turn(target);
   else choose(first);
 }
 $('page-back').onclick = () => browse(page-1);

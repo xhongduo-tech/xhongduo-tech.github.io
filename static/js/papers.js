@@ -4,6 +4,8 @@
   const url = new URL(location.href);
   const group = url.searchParams.get('group');
   $('study-group').hidden = !group;
+  $('source-intro').hidden = Boolean(group);
+  $('study').hidden = Boolean(group);
   $('study').value = url.searchParams.get('study') || '';
   if (url.searchParams.get('depth') === 'full') $('depth').value = '逐段';
   if (url.searchParams.get('level') === 'priority') $('level').value = 'priority';
@@ -68,7 +70,9 @@
     });
     const visible = guides.filter(g => !g.hidden);
     const core = visible.filter(g => g.dataset.level==='核心').length;
-    $('guide-count').textContent = '核心 '+core+' 篇　·　拓展 '+(visible.length-core)+' 篇';
+    const summary = level === 'priority' ? '优先拓展' : level;
+    $('guide-count').textContent = summary ? summary+' '+visible.length+' 篇'
+      : '核心 '+core+' 篇　·　拓展 '+(visible.length-core)+' 篇';
     $('guide-empty').hidden = visible.length > 0;
   }
   for (const k of ['track','level','depth','guide-q']) $(k).oninput = filter;
@@ -82,6 +86,17 @@
     a.href = url;
     a.textContent = title;
     return a;
+  }
+  function taskPrompt({kind, question, primer, name, size, group: key}) {
+    const task = document.createElement('p');
+    task.className = 'study-task';
+    const label = document.createElement('strong');
+    label.textContent = kind;
+    task.append(label, '　'+question, document.createElement('br'),
+      link(base+'/article/'+primer+'/', '先读「'+name+'」'));
+    if (size > 1 && !group) task.append('　',
+      link('?group='+encodeURIComponent(key)+'#sources', '对读本组 '+size+' 篇 →'));
+    return task;
   }
   function show(start) {
     offset = start;
@@ -111,18 +126,7 @@
       if (item.edition && item.edition!==item.url) row.append(link(item.edition,'会议版'));
       if (item.guide) row.append(link(base+'/article/'+(item.slug || item.id)+'/', item.depth+'精读'));
       for (const key of item.chapters) row.append(link(base+'/book/'+key.replace('.','-')+'/', '§ '+key));
-      if (item.study && (!group || item === found[start])) {
-        const task = document.createElement('p');
-        task.className = 'study-task';
-        const {kind, question, primer, name, size} = item.study;
-        const label = document.createElement('strong');
-        label.textContent = kind;
-        task.append(label, '　'+question, document.createElement('br'),
-          link(base+'/article/'+primer+'/', '先读「'+name+'」'));
-        if (size > 1 && !group) task.append('　',
-          link('?group='+encodeURIComponent(item.study.group)+'#sources', '对读本组 '+size+' 篇 →'));
-        row.append(task);
-      }
+      if (item.study && !group) row.append(taskPrompt(item.study));
       results.append(row);
     });
     $('source-count').textContent = found.length ? (start+1)+'–'+Math.min(start+size,found.length)+' / '+found.length : '没有匹配的来源';
@@ -131,6 +135,11 @@
   }
   fetch(base+'/papers.json').then(r => r.json()).then(items => {
     all = items;
+    if (group) {
+      const task = all.find(item => item.study?.group === group)?.study;
+      $('study').value = '';
+      $('study-group').prepend(task ? taskPrompt(task) : '找不到该组来源。');
+    }
     const rank = ['优先','进阶','专题'];
     all.sort((a,b) => rank.indexOf(a.priority)-rank.indexOf(b.priority));
     for (const topic of [...new Set(items.map(i=>i.topic))].sort((a,b)=>a.localeCompare(b,'zh'))) {
