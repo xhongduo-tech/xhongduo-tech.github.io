@@ -9,8 +9,8 @@ python -m pip install -e ".[test]"
 book-count orders.txt -k 2
 python -m pytest -q
 python -m mypy src tests
-ruff check src tests measure.py
-ruff format --check src tests measure.py
+ruff check src tests measure.py measure_cards.py
+ruff format --check src tests measure.py measure_cards.py
 python -m build --wheel
 python3.12 -m venv .verify
 .verify/bin/python -m pip install --no-index dist/book_count_lab-0.1.0-py3-none-any.whl
@@ -18,6 +18,8 @@ python3.12 -m venv .verify
 ```
 
 2026 年 12 月 19 日在两个新建环境验证。可编辑安装与独立 wheel 安装都输出 `[["再版", 3], ["初版", 2]]`，13 项测试通过。实测采用 CPython 3.12.16、pytest 9.2.0、mypy 2.5.0、Ruff 0.17.8 和 build 1.6.1。打包不包含样例文件，安装后仍需提供输入路径。没有发布到包索引。
+
+2026 年 12 月 20 日新增两项配置检查。BOOK_K 设成 two 时，省略名额会报错，显式传入 -k 2 则可成功。15 项测试、类型检查、代码与格式检查全部通过。重新构建 wheel 并在独立环境核对了输出。
 
 另一个程序 `measure.py` 只用标准库。它对每组数据先检查两个完整结果相等，再计时五次，最后单独测一次内存。`measurements.json` 是本机 ARM64 macOS 的原始记录。输入已驻留在内存，测量不含分词和读盘。`tracemalloc` 统计这段时间内被跟踪的分配峰值。不同机器的耗时会变化。
 

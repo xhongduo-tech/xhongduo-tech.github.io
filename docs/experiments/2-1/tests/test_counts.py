@@ -77,3 +77,24 @@ def test_empty_file(orders: Path, capsys: pytest.CaptureFixture[str]) -> None:
     orders.write_text("", encoding="utf-8")
     assert main([str(orders), "-k", "2"]) == 0
     assert json.loads(capsys.readouterr().out) == []
+
+
+def test_invalid_default(
+    orders: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("BOOK_K", "two")
+    with pytest.raises(SystemExit) as exc:
+        main([str(orders)])
+    captured = capsys.readouterr()
+    assert exc.value.code == 2
+    assert captured.err and not captured.out
+
+
+def test_explicit_overrides_invalid_default(
+    orders: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("BOOK_K", "two")
+    assert main([str(orders), "-k", "2"]) == 0
+    captured = capsys.readouterr()
+    assert not captured.err
+    assert json.loads(captured.out) == [["再版", 3], ["初版", 2]]

@@ -1,4 +1,5 @@
 """比较同一对字段、同样数量的对象，用两种创建顺序检查重复性。"""
+
 import gc
 import json
 import platform
@@ -36,14 +37,19 @@ def main():
     for cls in (Plain, Slotted, Slotted, Plain):
         cls("再版", 3)
         runs.append({"kind": cls.__name__, "bytes": kept_bytes(cls, n)})
-    print(json.dumps({
-        "python": platform.python_version(),
-        "implementation": platform.python_implementation(),
-        "system": platform.system(),
-        "machine": platform.machine(),
-        "count": n,
-        "runs": runs,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "python": platform.python_version(),
+                "implementation": platform.python_implementation(),
+                "system": platform.system(),
+                "machine": platform.machine(),
+                "count": n,
+                "runs": runs,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":
