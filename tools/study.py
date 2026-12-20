@@ -67,12 +67,15 @@ def plane(items):
     for i, (name, x, y) in sorted(enumerate(vectors), key=lambda pair: -math.hypot(*pair[1][1:])):
         a, b = ox + x*scale, oy - y*scale
         angle = math.degrees(math.atan2(-y, x))
+        # 较短向量的上方紧挨另一支箭头时，将标签放在端点下方。
+        below = y <= 0 or any(0 < (other_y-y)*scale < 22 and abs(other_x-x)*scale < 80
+                              for _, other_x, other_y in vectors)
         parts.append(f'<g class="study-vector v{i}"><path d="M{ox} {b} H{a} V{oy}" fill="none" '
                      f'stroke="currentColor" stroke-dasharray="3 4" opacity=".45"/>'
                      f'<path d="M{ox} {oy} L{a} {b}" stroke="currentColor" stroke-width="2.4"/>'
                      f'<path transform="translate({a} {b}) rotate({angle})" d="M1 0 L-10 -5 V5 Z"/>'
                      f'<text x="{a + (-10 if x < 0 else 10)}" text-anchor="{"end" if x < 0 else "start"}" '
-                     f'y="{b + (18 if y <= 0 else 1)}">{escape(name)}</text></g>')
+                     f'y="{b + (18 if below else 1)}">{escape(name)}</text></g>')
     return ''.join(parts) + '</svg>'
 
 
