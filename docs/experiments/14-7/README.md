@@ -33,3 +33,12 @@ python3.12 tools/value_book_14_7.py --out "$D/value.json"
 ```
 
 [大模型](100m.json)、[小模型](small.json)和[回归](value.json)均按顶层 test 的卡序记录预测。取每次运行最后一条 records 的 test.predictions 就能逐题复算。
+
+### 保持二十八个输出，交叉比较训练损失与读出
+
+[脚本](../../../tools/expect_book_14_7.py)用余数为 3 的二十题另行观察。三组共同初值及相同题流，每组各训练一次交叉熵与按概率均值计算的归一化平方误差。其余条件同上面的六层小模型。每个模型训练八百步后才计算两种成绩。[逐卡预测](expect.json)的 mode 取最大概率对应的下标，mean 先按下标加权再取整。abs_error 存 absolute error 的总和，求平均时再除以卡数。新旧两批观察卡没有交集，但均来自同一百张卡，也未更换规则。
+
+```sh
+python3.12 tools/expect_book_14_7.py "$D/expect.json"
+cmp "$D/expect.json" docs/experiments/14-7/expect.json
+```
