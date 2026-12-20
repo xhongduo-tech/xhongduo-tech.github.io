@@ -132,3 +132,11 @@
   width: .6em; height: .6em; border: 0; background: currentColor; border-radius: 100%;
 }
 .study-line.dots { stroke: var(--paper); stroke-width: 1.5; }
+.study-counts { gap: .8em; flex-wrap: wrap; }
+.study-counts > div { flex: 1 1 5em; min-width: 0; text-align: center; max-width: 10em; }
+.study-counts svg { display: block; color: var(--acc); width: 100%; margin: .45em auto; }
+.study-counts span { font-variant-numeric: tabular-nums; }
+@container (max-width: 25rem) {
+  .study-counts { gap: .35em; }
+  .study-counts > div { flex-basis: 4.3em; font-size: .91em; }
+}

@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 LEVELS = ("基础", "应用", "进阶")
-KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart"}
+KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts"}
 POINT = re.compile(r'<h2 id="(n\d\d)">')
 END = re.compile(r'<h2 |<div class="footnote"|<details class="ans"')
 
@@ -92,7 +92,7 @@ def regions(items):
 
 
 def plot(items):
-    """首项给出横纵轴名称。后续每项是一列坐标，* 表示填充到零，! 表示离散点。"""
+    """首项为轴名称。后续每项是一列坐标，* 填充到零，! 标点，^ 画离散分布。"""
     (xlabel, ylabel), *series = items
     data = []
     for _, values in series:
@@ -117,7 +117,7 @@ def plot(items):
 
     baseline = scale_y(0)
     desc = f'横轴 {xlabel}，纵轴 {ylabel}。' + '。'.join(
-        f'{name.lstrip("!*")} 从 {points[0]} 到 {points[-1]}' for (name, _), points in zip(series, data))
+        f'{name.lstrip("!*^")} 从 {points[0]} 到 {points[-1]}' for (name, _), points in zip(series, data))
     svg = [f'<svg viewBox="0 0 420 204" role="img" aria-label="{escape(desc)}">']
     ticks = {low, high, 0}
     for (name, _), coords in zip(series, data):
@@ -147,8 +147,15 @@ def plot(items):
     for i, ((name, _), points) in enumerate(zip(series, data)):
         coords = ' '.join(f'{scale_x(x)},{scale_y(y)}' for x, y in points)
         style = 'study-line dots' if name.startswith('!') else f'study-line l{i}'
-        keys.append(f'<span class="{style}">{escape(name.lstrip("!*"))}</span>')
+        keys.append(f'<span class="{style}">{escape(name.lstrip("!*^"))}</span>')
         svg.append(f'<g class="{style}">')
+        if name.startswith('^'):
+            for x, y in points:
+                sx, sy = scale_x(x), scale_y(y)
+                svg.append(f'<path d="M{sx} {baseline}V{sy}" stroke="currentColor" stroke-width="3"/>'
+                           f'<circle cx="{sx}" cy="{sy}" r="4" fill="currentColor"><title>{x:g}, {y:g}</title></circle>')
+            svg.append('</g>')
+            continue
         if name.startswith('*'):
             svg.append(f'<polygon points="{scale_x(points[0][0])},{baseline} {coords} '
                        f'{scale_x(points[-1][0])},{baseline}" fill="currentColor" opacity=".17"/>')
@@ -163,6 +170,24 @@ def plot(items):
         svg.append('</g>')
     return (f'<div>纵轴 {escape(ylabel)}　横轴 {escape(xlabel)}</div>' +
             ''.join(svg) + '</svg><div class="study-key">' + ''.join(keys) + '</div>')
+
+
+def counts(items):
+    """每个小格代表一个样本，不足一行留空。只统计涂色格作为分子。"""
+    units = []
+    height = 12 * max(math.ceil(int(raw.split('/')[-1])/10) for _, raw in items)
+    for name, raw in items:
+        k, n = map(int, raw.split('/'))
+        if not 0 <= k <= n <= 100 or not n:
+            raise ValueError(f"计数图需要 0 到 100 内的有效计数 {raw}")
+        dots = []
+        for i in range(n):
+            x, y = (i % 10) * 12 + 1, (i // 10) * 12 + 1
+            color = "currentColor" if i < k else "none"
+            dots.append(f'<rect x="{x}" y="{y}" width="9" height="9" fill="{color}" stroke="currentColor"/>')
+        units.append(f'<div><b>{escape(name)}</b><svg aria-hidden="true" viewBox="0 0 120 {height}">'
+                     + ''.join(dots) + f'</svg><span>{k} / {n}</span></div>')
+    return ''.join(units)
 
 
 def diagram(study):
@@ -181,6 +206,8 @@ def diagram(study):
                     f'aria-label="{val}" style="--cols:{cols}">{cells}</div></div>')
         return f'<div class="study-node"><b>{key}</b><span>{val}</span></div>'
 
+    if kind == 'counts':
+        return counts(study.items)
     if kind == 'chart':
         return plot(study.items)
     if kind == 'regions':
