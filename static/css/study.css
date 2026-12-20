@@ -140,3 +140,6 @@
   .study-counts { gap: .35em; }
   .study-counts > div { flex-basis: 4.3em; font-size: .91em; }
 }
+.study-ranges { display: block; text-align: center; font-variant-numeric: tabular-nums; }
+.study-ranges svg { display: block; width: 100%; max-width: 27em; margin: .1em auto; color: var(--acc); }
+.study-ranges svg:nth-of-type(even) { color: var(--ink); }

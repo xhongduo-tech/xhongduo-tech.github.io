@@ -6,9 +6,9 @@ from html import escape
 from pathlib import Path
 
 LEVELS = ("基础", "应用", "进阶")
-KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts"}
+KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts", "ranges"}
 POINT = re.compile(r'<h2 id="(n\d\d)">')
-END = re.compile(r'<h2 |<div class="footnote"|<p><strong>练习</strong>|<details class="ans"')
+END = re.compile(r'<h2 |<div class="footnote"|<p><strong>(?:练习|章末练习|章末任务)</strong>|<details class="ans"')
 
 
 @dataclass(frozen=True)
@@ -190,6 +190,31 @@ def counts(items):
     return ''.join(units)
 
 
+def ranges(items):
+    """用相同的线性刻度对齐时间线、数值区间和误差范围。右端空心表示不含。"""
+    spans = []
+    for name, raw in items:
+        lo, hi = map(float, raw.split(','))
+        if not (math.isfinite(lo) and math.isfinite(hi) and lo < hi):
+            raise ValueError(f"需要递增的区间端点 {raw}")
+        spans.append((name, lo, hi))
+    a, b = min(lo for _, lo, _ in spans), max(hi for _, _, hi in spans)
+    def column(x):
+        return round(12 + 376*(x-a)/(b-a), 3)
+    guides = sorted({column(x) for _, lo, hi in spans for x in (lo, hi)})
+    rows = []
+    for name, lo, hi in spans:
+        l, r = column(lo), column(hi)
+        rows.append(f'<div><b>{escape(name)}</b>　[{lo:g}, {hi:g})</div>'
+                    '<svg aria-hidden="true" viewBox="0 0 400 25">'
+                    + ''.join(f'<path d="M{x} 1V24" stroke="currentColor" opacity=".35"/>' for x in guides)
+                    + f'<path d="M{l} 13H{r}" stroke="currentColor" stroke-width="4"/>'
+                    f'<circle cx="{l}" cy="13" r="6" fill="currentColor"/>'
+                    f'<circle cx="{r}" cy="13" r="5" fill="var(--wash)" stroke="currentColor" stroke-width="2"/>'
+                    '</svg>')
+    return ''.join(rows)
+
+
 def diagram(study):
     kind = study.kind
     def box(pair):
@@ -206,6 +231,8 @@ def diagram(study):
                     f'aria-label="{val}" style="--cols:{cols}">{cells}</div></div>')
         return f'<div class="study-node"><b>{key}</b><span>{val}</span></div>'
 
+    if kind == 'ranges':
+        return ranges(study.items)
     if kind == 'counts':
         return counts(study.items)
     if kind == 'chart':
