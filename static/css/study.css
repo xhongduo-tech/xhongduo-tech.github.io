@@ -112,3 +112,23 @@
   .study-answer { color: var(--ink); }
   .study-grid { font-size: 10pt; }
 }
+.study-chart {
+  display: block; text-align: center; font-size: .86em;
+}
+.study-chart svg {
+  display: block; width: 100%; max-width: 28em; margin: auto; fill: currentColor; font: 16px var(--sans);
+}
+.study-line { color: var(--acc); }
+.study-line.l1 { color: var(--ink); stroke-dasharray: 7 4; }
+.study-line.l2 { color: var(--ink-dim); stroke-dasharray: 2 3; }
+.study-line.l3 { color: var(--ink); stroke-dasharray: 8 4 2 4; }
+.study-key { display: flex; gap: .35em 1.2em; justify-content: center; flex-wrap: wrap; }
+.study-key span::before {
+  content: ""; display: inline-block; width: 1.4em; border-top: 2px solid; margin-right: .4em; vertical-align: middle;
+}
+.study-key .l1::before { border-top-style: dashed; }
+.study-key .l2::before { border-top-style: dotted; }
+.study-key .dots::before {
+  width: .6em; height: .6em; border: 0; background: currentColor; border-radius: 100%;
+}
+.study-line.dots { stroke: var(--paper); stroke-width: 1.5; }

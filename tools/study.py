@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 LEVELS = ("基础", "应用", "进阶")
-KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions"}
+KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart"}
 POINT = re.compile(r'<h2 id="(n\d\d)">')
 END = re.compile(r'<h2 |<div class="footnote"|<details class="ans"')
 
@@ -91,6 +91,80 @@ def regions(items):
         f'<b>{escape(title)}</b></div>' for title, shape in items)
 
 
+def plot(items):
+    """首项给出横纵轴名称。后续每项是一列坐标，* 表示填充到零，! 表示离散点。"""
+    (xlabel, ylabel), *series = items
+    data = []
+    for _, values in series:
+        points = []
+        for point in values.split('/'):
+            x, y = map(float, point.split(','))
+            if not (math.isfinite(x) and math.isfinite(y)):
+                raise ValueError(f"折线图坐标无效 {point}")
+            points.append((x, y))
+        data.append(points)
+    xs, ys = zip(*(p for s in data for p in s))
+    left, right = min(xs), max(xs)
+    low, high = min(0, *ys), max(0, *ys)
+    if left == right or low == high:
+        raise ValueError(f"折线图需要正的坐标跨度 {series}")
+
+    def scale_x(x):
+        return round(56 + 310 * (x-left)/(right-left), 2)
+
+    def scale_y(y):
+        return round(24 + 140 * (high-y)/(high-low), 2)
+
+    baseline = scale_y(0)
+    desc = f'横轴 {xlabel}，纵轴 {ylabel}。' + '。'.join(
+        f'{name.lstrip("!*")} 从 {points[0]} 到 {points[-1]}' for (name, _), points in zip(series, data))
+    svg = [f'<svg viewBox="0 0 420 204" role="img" aria-label="{escape(desc)}">']
+    ticks = {low, high, 0}
+    for (name, _), coords in zip(series, data):
+        if name.startswith("!"):
+            for _, y in coords:
+                if all(abs(scale_y(y)-scale_y(t)) > 17 for t in ticks):
+                    ticks.add(y)
+    for y in sorted(ticks):
+        sy = scale_y(y)
+        if y and abs(sy-baseline) < 16:
+            continue
+        svg.append(f'<text x="49" y="{sy+5}" text-anchor="end">{y:g}</text>'
+                   f'<path d="M56 {sy}H366" stroke="currentColor" opacity="{.6 if not y else .2}"/>')
+    xlabels = {left, right}
+    for (name, _), coords in zip(series, data):
+        if name.startswith("!"):
+            for x, _ in coords:
+                if all(abs(scale_x(x)-scale_x(t)) > 53 for t in xlabels):
+                    xlabels.add(x)
+    if len(xlabels) == 2:
+        xlabels.add((left+right)/2)
+    for x in sorted(xlabels):
+        sx = scale_x(x)
+        svg.append(f'<text x="{sx}" y="188" text-anchor="middle">{x:g}</text>'
+                   f'<path d="M{sx} 24V164" stroke="currentColor" opacity=".25"/>')
+    keys = []
+    for i, ((name, _), points) in enumerate(zip(series, data)):
+        coords = ' '.join(f'{scale_x(x)},{scale_y(y)}' for x, y in points)
+        style = 'study-line dots' if name.startswith('!') else f'study-line l{i}'
+        keys.append(f'<span class="{style}">{escape(name.lstrip("!*"))}</span>')
+        svg.append(f'<g class="{style}">')
+        if name.startswith('*'):
+            svg.append(f'<polygon points="{scale_x(points[0][0])},{baseline} {coords} '
+                       f'{scale_x(points[-1][0])},{baseline}" fill="currentColor" opacity=".17"/>')
+        if name.startswith('!') or len(points) <= 10:
+            r = 5 if name.startswith('!') else 2.2
+            svg.extend(f'<circle cx="{scale_x(x)}" cy="{scale_y(y)}" r="{r}" fill="currentColor"/>'
+                       for x, y in points)
+        if not name.startswith('!'):
+            if len(points) < 2:
+                raise ValueError(f"折线需要至少两个点 {name}")
+            svg.append(f'<polyline points="{coords}" stroke-width="2.3" stroke="currentColor" fill="none"/>')
+        svg.append('</g>')
+    return (f'<div>纵轴 {escape(ylabel)}　横轴 {escape(xlabel)}</div>' +
+            ''.join(svg) + '</svg><div class="study-key">' + ''.join(keys) + '</div>')
+
+
 def diagram(study):
     kind = study.kind
     def box(pair):
@@ -107,6 +181,8 @@ def diagram(study):
                     f'aria-label="{val}" style="--cols:{cols}">{cells}</div></div>')
         return f'<div class="study-node"><b>{key}</b><span>{val}</span></div>'
 
+    if kind == 'chart':
+        return plot(study.items)
     if kind == 'regions':
         return regions(study.items)
     if kind == 'plane':
