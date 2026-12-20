@@ -4,7 +4,7 @@
   <text x="220" y="24" text-anchor="middle" style="font-size:18px">第二主成分</text>
   <text x="468" y="192" text-anchor="end" style="font-size:18px">第一主成分</text>
   <g text-anchor="middle">
-    <text x="120" y="185" style="font-size:17px">−2</text><text x="320" y="185" style="font-size:17px">2</text><text x="207" y="185" style="font-size:17px">0</text>
+    <text x="120" y="154" style="font-size:17px">−2</text><text x="320" y="154" style="font-size:17px">2</text><text x="207" y="185" style="font-size:17px">0</text>
     <text x="205" y="70" style="font-size:17px">2</text><text x="238" y="270" style="font-size:17px">−2</text>
   </g>
   <path d="M296 198.49L371.91 135.50" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="4 5"/>
