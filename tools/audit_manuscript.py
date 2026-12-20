@@ -7,6 +7,9 @@ from curriculum import load_parts
 from verify_notes import BLOCK
 
 
+ARTIFACT = re.compile(r"(?:NaN|undefined|null)?\d+-\d+/\d+\.md\b")
+
+
 def audit():
     parts = load_parts(ROOT / "content/curriculum")
     chapters = [c for part in parts for c in part.chapters]
@@ -41,6 +44,13 @@ def audit():
             if not meta.get("ran") or not output or output["lang"] != "output" or body[block.end():output.start()].strip():
                 errors.append(f"{sec.label} 示例缺少环境或紧随的输出")
         article = BLOCK.sub("", body)
+        study = p.with_suffix(".study")
+        texts = [("正文", article), ("导读", str(meta))]
+        if study.is_file():
+            texts.append(("图解与练习", study.read_text(encoding="utf-8")))
+        for field, text in texts:
+            if fragment := ARTIFACT.search(text):
+                errors.append(f"{sec.label} {field}含书稿文件名残留 {fragment.group()!r}")
         definitions = re.findall(r"^\[\^([\w-]+)\]:[ \t]*(.*)$", article, re.M)
         refs = re.findall(r"\[\^([\w-]+)\](?!:)", article)
         if not definitions or len(definitions) != len(dict(definitions)) or set(refs) != set(dict(definitions)):

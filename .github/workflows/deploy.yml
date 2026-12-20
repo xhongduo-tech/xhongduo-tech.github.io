@@ -25,7 +25,10 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Validate curriculum
-        run: python tools/build.py --check
+        run: |
+          python tools/audit_manuscript.py
+          python tools/audit_studies.py
+          python tools/build.py --check
       - name: Build site
         run: python tools/build.py
       - name: Render book PDF (best effort)
