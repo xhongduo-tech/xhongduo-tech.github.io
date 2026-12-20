@@ -1,0 +1,114 @@
+/* 知识点图解。图中的文字始终可选取，读屏顺序与图中的方向相同。 */
+.point-study {
+  --wash: color-mix(in srgb,var(--acc) 6%,var(--paper));
+  --wire: color-mix(in srgb,var(--acc) 70%,var(--ink-line));
+  container-type: inline-size;
+  margin: 1.5em 0 2.2em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 6rem;
+  text-align: left;
+  letter-spacing: normal;
+}
+.notes .study-figure { margin: 0; break-inside: avoid; }
+.study-plot {
+  display: flex; align-items: stretch; justify-content: center; gap: 1.6em;
+  font: .89em/1.55 var(--reading-ui, var(--sans));
+  padding: 1.15em .9em; background: var(--wash); border-radius: .5em;
+}
+.study-node {
+  flex: 1 1 0%; min-width: 0; position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .3em; text-align: center; padding: .58em .4em;
+  background: var(--paper); border: 1px solid var(--ink-line); border-radius: .3em;
+}
+.study-node b, .study-bar b { color: var(--acc); font-weight: 650; }
+.study-compare { gap: .65em; }
+.study-compare .study-node { border: none; border-top: .17em solid var(--wire); }
+.study-compare .study-node:nth-child(even) { border-top-color: var(--ink-dim); }
+.study-flow .study-node + .study-node::before {
+  content: "→"; color: var(--acc); position: absolute; top: 50%; right: 100%;
+  width: 1.6em; text-align: center; transform: translateY(-50%); font-family: var(--sans);
+}
+.study-fork, .study-merge { align-items: center; gap: 2em; }
+.study-branches { display: grid; gap: .45em; flex: 1.4 1 0; min-width: 0; }
+.study-branches .study-node::before, .study-branches .study-node::after,
+:is(.study-fork,.study-merge) > .study-node::before {
+  position: absolute; content: ""; pointer-events: none; width: 1em; top: 50%; border-top: 1px solid var(--wire);
+}
+.study-fork .study-branches .study-node::before, .study-merge > .study-node::before { right: 100%; }
+.study-merge .study-branches .study-node::before, .study-fork > .study-node::before { left: 100%; }
+.study-branches .study-node::after { border-top: 0; top: calc(-.25em - 1px); bottom: calc(-.25em - 1px); }
+.study-branches .study-node:first-child::after { top: 50%; }
+.study-branches .study-node:last-child::after { bottom: 50%; }
+.study-fork .study-branches .study-node::after { right: 100%; border-left: 1px solid var(--wire); }
+.study-merge .study-branches .study-node::after { left: 100%; border-right: 1px solid var(--wire); }
+.study-bars { display: grid; gap: .65em; grid-template-columns: minmax(auto, 36%) 1fr auto; }
+.study-bar { display: contents; }
+.study-bar > div { background: var(--ink-line); height: .65em; align-self: center; }
+.study-bar i { display: block; background: var(--acc); height: 100%; }
+.study-bar b { font-variant-numeric: tabular-nums; text-align: right; }
+.study-plane svg { width: 100%; max-width: 25em; margin: auto; fill: currentColor; font: 16px var(--sans); }
+.study-vector { color: var(--acc); fill: currentColor; }
+.study-vector.v1, .study-vector.v3 { color: var(--ink); }
+.study-vector.v2 { color: var(--ink-dim); }
+.study-matrix { gap: .7em; flex-wrap: wrap; }
+.study-matrix .study-node { flex: 1 1 max-content; padding: .5em; }
+.study-grid {
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(1em,auto)); gap: .13em .55em;
+  border-inline: 1px solid var(--ink-dim); padding: .2em .55em;
+  background: linear-gradient(currentColor,currentColor) top left / 5px 1px no-repeat,
+              linear-gradient(currentColor,currentColor) top right / 5px 1px no-repeat,
+              linear-gradient(currentColor,currentColor) bottom left / 5px 1px no-repeat,
+              linear-gradient(currentColor,currentColor) bottom right / 5px 1px no-repeat;
+  font: .98em/1.4 var(--mono);
+}
+.study-grid span { align-self: center; }
+.study-figure figcaption {
+  font: .85em/1.75 var(--reading-ui, var(--sans)); color: var(--ink-dim);
+  margin: .68em 0 .8em;
+}
+.study-figure figcaption b { color: var(--acc); margin-right: .8em; white-space: nowrap; }
+.study-questions { border-bottom: 1px solid var(--ink-line); font-size: .94em; }
+.notes .study-task { border-top: 1px solid var(--ink-line); margin: 0; break-inside: avoid; }
+.study-task summary {
+  display: flex; align-items: baseline; gap: .9em; list-style: none; cursor: pointer;
+  line-height: 1.66; padding: .65em .1em;
+}
+.study-task summary::-webkit-details-marker { display: none; }
+.study-task summary b { flex: none; font: 600 .82em/1.65 var(--reading-ui,var(--sans)); color: var(--acc); }
+.study-task summary::after { content: "＋"; color: var(--ink-dim); margin-left: auto; }
+.study-task[open] summary::after { content: "−"; }
+.study-task summary:hover span { text-decoration: underline; text-underline-offset: .22em; }
+.study-answer { padding: 0 1.25em .85em 2.66em; line-height: 1.8; color: var(--ink-dim); }
+@container (max-width: 34rem) {
+  .study-flow { flex-direction: column; }
+  .study-flow .study-node + .study-node::before { content: "↓"; top: auto; bottom: 100%; right: 50%; transform: translateX(50%); }
+  .study-compare { flex-wrap: wrap; }
+  .study-compare .study-node { flex-basis: 42%; }
+  .study-flow .study-node { flex-direction: row; gap: 1em; }
+  .study-flow .study-node b { flex: 1; text-align: right; }
+  .study-flow .study-node span { flex: 1.6; text-align: left; }
+  .study-plot { padding: .8em .55em; }
+  .study-answer { padding-right: .2em; }
+}
+@media (max-width: 480px) {
+  .study-bars { grid-template-columns: minmax(auto, 36%) 1fr auto; }
+}
+@media print {
+  .point-study { margin: 1em 0; container-type: normal; }
+  .study-plot, .study-figure figcaption { font-family: var(--sans); font-size: 9.5pt; }
+  .study-plot { padding: .75em; }
+  .study-questions { font-size: 10pt; }
+  .study-task summary { padding-block: .42em; }
+  .study-answer { padding-bottom: .55em; }
+  .study-task summary::after { display: none; }
+  .study-figure { break-after: avoid; }
+}
+.study-regions > div { flex: 1; text-align: center; }
+.study-regions svg { display: block; max-width: 9em; width: 100%; margin: 0 auto .3em; }
+.study-plane text { paint-order: stroke; stroke: var(--wash); stroke-width: 3px; }
+@media print {
+  .study-answer { color: var(--ink); }
+  .study-grid { font-size: 10pt; }
+}

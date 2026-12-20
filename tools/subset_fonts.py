@@ -31,7 +31,7 @@ def print_characters():
             chars.update(bytes((high, low)).decode("gb2312", errors="ignore"))
     for directory in ("content", "templates", "static/css", "static/js"):
         for file in (ROOT / directory).rglob("*"):
-            if file.suffix in {".md", ".svg", ".html", ".css", ".js"}:
+            if file.suffix in {".study", ".md", ".svg", ".html", ".css", ".js"}:
                 chars.update(file.read_text(encoding="utf-8"))
     return "".join(sorted(c for c in chars if ord(c) > 127))
 

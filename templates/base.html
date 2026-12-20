@@ -28,7 +28,8 @@
 <link rel="stylesheet" href="{{ base }}/static/css/syntax.css">
 <link rel="stylesheet" href="{{ base }}/static/css/site.css">
 {% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reader.css">{% endif %}
-{% if page_kind in ("book", "chapter", "pdf") %}<link rel="stylesheet" href="{{ base }}/static/css/annotations.css">{% endif %}
+{% if page_kind in ("book", "chapter", "pdf") %}<link rel="stylesheet" href="{{ base }}/static/css/annotations.css">
+<link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
 {% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>

@@ -24,6 +24,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pygments.formatters import HtmlFormatter
 
 sys.path.insert(0, str(Path(__file__).parent))
+from study import annotate as add_studies
 from papers import ARXIV, EDITIONS, load_guides, source_index
 from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
@@ -370,6 +371,9 @@ class Site:
         if [t["id"] for t in marks] != [f"n{i:02d}" for i in range(1, len(sec.points) + 1)]:
             raise ValueError(f"{sec.label} 正文知识点锚点必须按顺序与大纲的 {len(sec.points)} 个知识点对应")
 
+        study = path.with_suffix(".study")
+        if study.exists():
+            html_body = add_studies(study, html_body, sec.label)
         main = MainText()
         main.feed(html_body)
         minutes = reading_minutes(" ".join(main.chunks))
