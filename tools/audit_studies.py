@@ -34,7 +34,8 @@ def audit(complete=False):
                     label = f"{sec.label}#{key}"
                     render(study, sec.label)
                     counts[study.kind] += 1
-                    for item in (study.caption, study.tasks, (study.kind, study.items)):
+                    for item in (study.caption, (study.kind, study.items),
+                                 *(question for question, _ in study.tasks)):
                         if item in sources:
                             errors.append(f"{label} 和 {sources[item]} 图文或练习重复")
                         sources[item] = label
