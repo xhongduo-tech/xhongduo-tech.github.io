@@ -143,3 +143,11 @@
 .study-ranges { display: block; text-align: center; font-variant-numeric: tabular-nums; }
 .study-ranges svg { display: block; width: 100%; max-width: 27em; margin: .1em auto; color: var(--acc); }
 .study-ranges svg:nth-of-type(even) { color: var(--ink); }
+.study-bits { display: block; text-align: center; }
+.study-bits > div {
+  display: flex; max-width: 23em; margin: .15em auto .5em; font-variant-numeric: tabular-nums;
+}
+.study-bits span { flex: 1; border: 1px solid; }
+.study-bits span + span { border-left: 0; }
+.study-bits .field-1 { color: var(--acc); border-block-width: 3px; line-height: calc(1.5em - 4px); }
+.study-bits .field-0 { color: var(--paper); background: var(--ink); border-color: var(--ink); }

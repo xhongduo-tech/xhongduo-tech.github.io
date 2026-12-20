@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 
 LEVELS = ("基础", "应用", "进阶")
-KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts", "ranges"}
+KINDS = {"flow", "compare", "fork", "merge", "bars", "matrix", "plane", "regions", "chart", "counts", "ranges", "bits"}
 POINT = re.compile(r'<h2 id="(n\d\d)">')
 END = re.compile(r'<h2 |<div class="footnote"|<p><strong>(?:练习|章末练习|章末任务)</strong>|<details class="ans"')
 
@@ -231,6 +231,15 @@ def diagram(study):
                     f'aria-label="{val}" style="--cols:{cols}">{cells}</div></div>')
         return f'<div class="study-node"><b>{key}</b><span>{val}</span></div>'
 
+    if kind == 'bits':
+        rows = []
+        for name, raw in study.items:
+            if not re.fullmatch(r'[01](?:/[01]+){2}', raw) or len(raw) > 18:
+                raise ValueError(f"浮点图按符号、指数和小数分三段，至多 16 位 {raw}")
+            bits = ''.join(f'<span class="field-{i}">{d}</span>'
+                           for i, digits in enumerate(raw.split('/')) for d in digits)
+            rows.append(f'<b>{escape(name)}</b><div>{bits}</div>')
+        return ''.join(rows)
     if kind == 'ranges':
         return ranges(study.items)
     if kind == 'counts':
