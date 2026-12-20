@@ -17,3 +17,25 @@ python3.12 tools/make_figs_14_4.py
 [原始记录](results.json)中 `causal` 是使用缓存的自回归，`left` 是双向网络每次只填最左空位，`1`、`2`、`3`、`6` 表示双向网络每轮按最大词元概率从高到低确认的空格数。每格贪心选一个符号，已确认位置不回退。一次只填一格也需重算整张表。`exact` 是整张账单答对数，`total_correct` 只看第五格，`valid` 只查数字和分隔符位置。`by_slot` 是各格答对数，`exact_mask` 按同一题序存 0/1。`pairs` 为每轮填两格时第一题的三步记录。
 
 计时前各方法先完整生成一次，之后交替正序和反序，共十三轮，每轮每个方法连续跑五个百题批次，记录平均每批毫秒。`median_ms` 对每个种子的十三个读数取中位数。正文再取三个种子中位数的中位数。时间含 Python 调度与模型计算，不含训练、准备数据、外部请求或评分。[检查与制图](../../../tools/make_figs_14_4.py)读取仓库里的原始结果。复跑时单独比较计时以外的字段，硬件、软件和同时运行的负载都会影响结果。
+
+## 第二次运行
+
+[复测记录](repeat.json)用相同脚本从头训练，复测时机器上还有其他任务。下列代码逐个核对全部非计时字段，包括题目顺序、各格得分和每题命中标记，再打印两次测量的中位数。可在仓库根目录执行。
+
+```python
+import json
+from statistics import median
+from pathlib import Path
+
+def read_run(name):
+    record = json.loads((Path("docs/experiments/14-4") / name).read_text())
+    rows = [r["metrics"] for r in record["runs"]]
+    for key in ("causal", "left", "1", "2", "3", "6"):
+        for row in rows:
+            times = row[key].pop("ms")
+            assert median(times) == row[key]["median_ms"]
+        print(name, key, median(row[key].pop("median_ms") for row in rows))
+    return record
+
+assert read_run("results.json") == read_run("repeat.json")
+```
