@@ -33,6 +33,11 @@ def report():
     for g in guides.values():
         lines.append(f"| {g['track']} | {g['level']} | [{g['name']}]({root}/article/{g['slug']}/) · "
                      f"[v{g['version']}]({g['source']}) | {len(g['notes'])} |")
+    if not any(len(s['chapters']) >= 3 for s in pending):
+        lines.extend(["", "## 跨章引用", "",
+                      "资料区至少三章引用的索引条目均已有精读。"
+                      f"其余条目可在[来源索引]({root}/article/#sources)中筛选查看。", ""])
+        return '\n'.join(lines)
     lines.extend(["", "## 仍待核查的跨章引用", "",
                   "按引用章数列出至少三章使用、尚未关联精读的条目。书内简称可能与正式题名不同。"
                   f"其他条目见[来源索引]({root}/article/#sources)。", "",

@@ -39,7 +39,7 @@
 #sheet canvas { display:block; width:100%; height:auto }
 #paper-status { max-width:27rem; margin:10% auto; padding:2rem; color:var(--dim) }
 .highlight { position:absolute; border:1px dashed #275ac5aa; background:#82a1ff10; padding:0; border-radius:3px }
-.highlight::before { content:attr(data-num); position:absolute; right:100%; top:-1px; color:white; font:600 12px/22px var(--sans); width:22px; border-radius:6px 0 0 6px; background:#3761b3 }
+.highlight::before { content:attr(data-num); position:absolute; left:calc(var(--badge-x) - 1px); top:calc(var(--badge-offset) - 1px); color:white; font:600 12px/22px var(--sans); width:22px; border-radius:6px 0 0 6px; background:#3761b3 }
 .highlight:is(:hover,[aria-current=true]) { background:#ffca342f; border:1.5px solid #cc8216 }
 .highlight:is(:hover,[aria-current=true])::before { background:#9b5303 }
 .desk .annotation-scroll { padding:0 clamp(.65rem,1.8vw,2rem) 2rem; font-size:1rem; line-height:1.9; overflow-wrap:anywhere }
@@ -92,4 +92,52 @@ body[data-page=paper]>.footer { display:none }
   transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(calc(1 / var(--min-font-size)));
 }
 .original-text ::selection { color:transparent; background:#2a69ff4a }
-.highlight { z-index:1 }
+.highlight::before { z-index:2 }
+
+/* Keep the worked example beside the same source paragraph as its note. */
+.desk .primer { border-top:1px solid var(--line); padding-top:.9rem }
+.desk .primer h2,.desk .worked h3,.desk .afterword h2 {
+  margin:0; padding:0; border:none; font:600 .92rem/1.6 var(--sans); color:var(--acc) }
+.desk :is(.primer h2,.worked h3,.afterword h2)::before { content:none }
+.desk .primer p { color:var(--fg) }
+.jump { display:flex; flex-wrap:wrap; gap:.4rem; margin:.8rem 0 }
+.desk button[data-jump] { cursor:pointer; padding:.34rem .65rem; font:.83rem/1.55 var(--sans); color:var(--acc) }
+.desk button[data-jump]:hover { background:var(--acc-bg); border-color:var(--acc) }
+.desk .worked { margin-top:1.2rem; padding-top:.75rem; border-top:1px solid var(--line-2) }
+.desk .trace { display:flex; flex-wrap:wrap; padding:0; list-style:none; margin:.7rem 0 1rem; gap:.45rem; counter-reset:step }
+.desk .trace li { background:var(--bg); border:1px solid var(--line-2); padding:.65rem .7rem;
+  margin:0; flex:1 1 7rem; min-width:0; border-radius:.55rem; font:.88rem/1.6 var(--sans); counter-increment:step }
+.desk .trace li::before { content:counter(step,decimal-leading-zero); color:var(--dim); font:.74rem var(--mono); display:block; margin:0 .4rem .45rem 0 }
+.desk .trace li:not(:last-child)::before { content:counter(step,decimal-leading-zero) " →" }
+.desk .trace b { color:var(--acc); text-wrap:balance }
+.desk .trace span { display:block; margin-top:.32rem }
+.desk .afterword .companion { color:var(--acc); font:600 .94rem/1.6 var(--sans) }
+.afterword button[data-jump] { margin-top:1rem }
+@media(max-width:520px) {
+  .desk .trace { flex-direction:column }
+  .desk .trace li { flex:auto; padding:.45rem .65rem }
+  .desk .trace li::before { display:inline }
+  .desk .trace li:not(:last-child)::before { content:counter(step,decimal-leading-zero) " ↓" }
+  .desk .trace span { display:inline; margin-left:.5rem }
+}
+.desk .paper-lab { cursor:auto; background:var(--bg); padding:.85rem; border-radius:.6rem; border:1px solid var(--line-2); font:.89rem/1.8 var(--sans) }
+.desk .paper-lab>div:first-child { display:flex; align-items:center; justify-content:space-between }
+.desk .paper-lab button { font-size:.79rem; padding:.14em .6em }
+.paper-lab label { display:block; margin:.6rem 0 }
+.paper-lab label b { margin-left:.65em; color:var(--acc) }
+.desk .paper-lab input { display:block; accent-color:var(--acc); width:100%; padding:0; margin:.55rem 0; cursor:pointer }
+.paper-lab div>div { display:grid; grid-template-columns:6.4em minmax(2em,1fr) 5em; gap:.45em; align-items:center; margin-top:.35em }
+.paper-lab div span+span { background:var(--bg-3); border-radius:3px; overflow:hidden }
+.paper-lab i { display:block; height:.62rem; background:var(--acc) }
+.paper-lab div b { text-align:right; font:500 .85rem var(--mono) }
+.paper-lab output { display:block; margin-top:.66rem }
+.reading-paths { margin:1.25rem 0; padding:.7rem 1rem; border:1px solid var(--line-2); border-radius:.55rem }
+.reading-paths summary { cursor:pointer; font-weight:600; color:var(--acc) }
+.reading-paths details { border-top:1px solid var(--line); padding:.6rem 0 }
+.reading-paths details summary { color:var(--fg) }
+.reading-paths ol { list-style:none; padding:0 0 0 .5rem; margin:.8rem 0; font-size:.94rem }
+.reading-paths li { border-left:1px solid var(--line-2); padding:0 0 .9rem 1.15rem; position:relative }
+.reading-paths li::before { content:""; width:.48rem; height:.48rem; border-radius:50%; position:absolute; left:-.27rem; top:.55rem; background:var(--acc) }
+.reading-paths li:last-child { padding-bottom:0 }
+.reading-paths small { font-family:var(--mono); color:var(--dim); margin-right:.4rem }
+.reading-paths li span { display:block; margin-top:.2rem }

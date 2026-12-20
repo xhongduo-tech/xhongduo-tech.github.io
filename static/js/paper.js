@@ -5,6 +5,9 @@ const viewer = $('viewer'), sheet = $('sheet'), status = $('paper-status');
 const doc = $('main').dataset.doc, count = Number($('main').dataset.pages);
 const url = $('pdf-link').href, key = 'xhd.paper.' + doc;
 const pageOf = i => Number(notes[i].dataset.page);
+// The persistent ID survives insertions. Only the visible ordinals change.
+const pinOf = i => Number(notes[i].dataset.id);
+const indexOf = id => notes.findIndex(n => n.dataset.id === String(id));
 const boxOf = i => notes[i].dataset.box.split(',').map(Number);
 let pdf, TextLayer, task, revision = 0, loadId = 0, current = 0, page = 1;
 let memo = {};
@@ -29,6 +32,7 @@ function focusArea() {
 function markPage() {
   sheet.querySelectorAll('button').forEach(b => b.remove());
   if ($('marks').getAttribute('aria-pressed') === 'false') return;
+  const badges = [], marks = [];
   notes.forEach((n,i) => {
     if (pageOf(i) !== page) return;
     const b = document.createElement('button');
@@ -36,11 +40,24 @@ function markPage() {
     b.className = 'highlight';
     b.style.cssText = 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
     b.dataset.num = i+1;
+    // A paragraph can have both a whole-equation note and a line-by-line gloss.
+    // Keep their targets accessible even when the source rectangles coincide.
+    const left = Math.max(0,x * sheet.clientWidth/100-22);
+    const ideal = y * sheet.clientHeight/100;
+    const candidates = [ideal,...badges.flatMap(([,offset]) => [offset+24,offset-24])];
+    const top = candidates.filter(t => t>=0 && t<=sheet.clientHeight-22 &&
+        !badges.some(([a,b]) => Math.abs(a-left)<23 && Math.abs(b-t)<23))
+      .sort((a,b) => Math.abs(a-ideal)-Math.abs(b-ideal))[0] ?? ideal;
+    badges.push([left,top]);
+    b.style.setProperty('--badge-offset', (top-y*sheet.clientHeight/100)+'px');
+    b.style.setProperty('--badge-x', (left-x*sheet.clientWidth/100)+'px');
     b.setAttribute('aria-label',n.querySelector('h2').textContent);
     b.setAttribute('aria-current',String(i===current));
     b.onclick = () => choose(i);
-    sheet.appendChild(b);
+    marks.push({button:b,area:w*h});
   });
+  // Smaller selections sit above enclosing regions, all numbered tabs above the selections.
+  for (const mark of marks.sort((a,b) => b.area-a.area)) sheet.appendChild(mark.button);
 }
 async function render() {
   if (!pdf) return;
@@ -99,19 +116,47 @@ function choose(i, scroll=true) {
   $('note-next').disabled = i===notes.length-1;
   if (scroll) pane.scrollTop += notes[i].getBoundingClientRect().top-pane.getBoundingClientRect().top-10;
   turn(pageOf(i));
-  save('.cursor',i);
-  if (scroll) history.replaceState(null,'','#note-'+(i+1));
+  save('.cursor',pinOf(i)-1);
+  if (scroll) history.replaceState(null,'','#note-'+pinOf(i));
 }
 notes.forEach((n,i) => n.onclick = e => {
+  if (e.target.closest('.paper-lab')) return;
   if (!getSelection()?.isCollapsed && !e.target.closest('button')) return;
+  if (current === i && pageOf(i) === page && !e.target.closest('button')) return;
   choose(i);
+});
+document.querySelectorAll('[data-jump]').forEach(button => button.onclick = () => {
+  const id = button.dataset.jump;
+  if (id === 'intro' || id === 'compare') {
+    const to = pane.querySelector(id === 'intro' ? '.foreword' : '.afterword');
+    if (id === 'intro') {
+      choose(0,false);
+      history.replaceState(null,'',location.pathname+location.search);
+    }
+    to.tabIndex = -1;
+    to.focus({preventScroll:true});
+    pane.scrollTop = to.offsetTop;
+    return;
+  }
+  const i = Number(id);
+  choose(i);
+  notes[i].querySelector('.pin').focus({preventScroll:true});
+  if (button.hasAttribute('data-example') && notes[i].querySelector('.worked')) {
+    pane.scrollTop = notes[i].querySelector('.worked').offsetTop - 10;
+  }
 });
 $('note-back').onclick = () => choose(current-1);
 $('note-next').onclick = () => choose(current+1);
 $('note-num').onchange = e => choose(Number(e.target.value));
-$('page-back').onclick = () => turn(page-1);
-$('page-next').onclick = () => turn(page+1);
-$('page-num').onchange = e => turn(e.target.value);
+function browse(p) {
+  const target = Math.max(1, Math.min(count, Math.round(Number(p)) || page));
+  const first = notes.findIndex((_, i) => pageOf(i) === target);
+  if (first < 0) turn(target);
+  else choose(first);
+}
+$('page-back').onclick = () => browse(page-1);
+$('page-next').onclick = () => browse(page+1);
+$('page-num').onchange = e => browse(e.target.value);
 $('page-num').onkeydown = e => { if (e.key==='Enter') e.target.blur(); };
 $('zoom').onchange = render;
 $('marks').onclick = e => {
@@ -121,27 +166,34 @@ $('marks').onclick = e => {
 };
 new ResizeObserver(render).observe(viewer);
 let start = 0;
-try { start = Number(localStorage.getItem(key+'.cursor')); } catch {}
-if (location.hash.startsWith('#note-')) start = Number(location.hash.slice(6))-1;
+try {
+  const cursor = localStorage.getItem(key+'.cursor');
+  if (cursor !== null) start = indexOf(Number(cursor)+1);
+} catch {}
+if (location.hash.startsWith('#note-')) start = indexOf(location.hash.slice(6));
 if (!notes[start]) start = 0;
 choose(start,!!start);
 window.addEventListener('hashchange', () => {
   if (!location.hash.startsWith('#note-')) return;
-  choose(Number(location.hash.slice(6))-1);
+  choose(indexOf(location.hash.slice(6)));
 });
 $('memo-open').onclick = () => {
   $('memo-title').textContent = '批注 '+(current+1)+' · '+notes[current].querySelector('h2').textContent;
-  $('memo-body').value = memo[current]?.text || '';
+  $('memo-body').value = memo[pinOf(current)-1]?.text || '';
   $('saved').textContent = '笔记按批注保存，仅保留在当前浏览器。';
   $('memo').showModal();
 };
 $('memo-body').oninput = e => {
-  memo[current] = {page:pageOf(current),note:current+1,heading:notes[current].querySelector('h2').textContent,text:e.target.value};
+  memo[pinOf(current)-1] = {page:pageOf(current),note:current+1,id:pinOf(current),heading:notes[current].querySelector('h2').textContent,text:e.target.value};
   $('saved').textContent = save('.notes',memo) ? '已保存到当前浏览器。' : '无法保存，请导出笔记。';
 };
 $('export').onclick = () => {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify({doc,url,notes:Object.values(memo)},null,2)],{type:'application/json'}));
+  const entries = Object.entries(memo).map(([k,v]) => {
+    const id = Number(k)+1, i = indexOf(id);
+    return i < 0 ? v : {...v,id,note:i+1,page:pageOf(i),heading:notes[i].querySelector('h2').textContent};
+  });
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({doc,url,notes:entries},null,2)],{type:'application/json'}));
   a.download = doc+'.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href),1000);

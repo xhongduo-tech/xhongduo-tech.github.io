@@ -42,16 +42,43 @@
           <strong lang="en">{{ guide.title }}</strong>
           {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
           <p>{{ guide.intro }}</p>
+          {% if guide.primer %}
+          <section class="primer"><h2>读前准备</h2><p>{{ guide.primer }}</p></section>
+          <nav class="jump" aria-label="阅读捷径">
+            <button data-jump="0">从第一段读起</button>
+            <button data-jump="{{ guide.focus_index }}" data-example>图解与推导</button>
+            <button data-jump="compare">对读与自测</button>
+          </nav>
+          {% endif %}
         </header>
         {% for n in guide.notes %}
-        <span hidden id="note-{{ loop.index }}"></span>
-        <article class="annotation" data-page="{{ n.page }}" data-box="{{ n.box|join(',') }}">
+        <span hidden id="note-{{ n.id or loop.index }}"></span>
+        <article class="annotation" data-id="{{ n.id or loop.index }}" data-page="{{ n.page }}" data-box="{{ n.box|join(',') }}">
           <button class="pin" aria-label="定位第 {{ n.page }} 页 · {{ n.heading }}"><b>{{ '%02d'|format(loop.index) }}</b> {{ n.kind }}　·　P.{{ n.page }}　{{ n.ref }}</button>
           <h2>{{ n.heading }}</h2>
           <p>{{ n.text }}</p>
+          {% if guide.focus == n.heading %}
+          <section class="worked">
+            <h3>图解 · {{ n.ref }}</h3>
+            <ol class="trace">
+              {% for label,detail in guide.steps %}
+              <li><b>{{ label }}</b><span>{{ detail }}</span></li>
+              {% endfor %}
+            </ol>
+            <h3>跟着算一遍</h3>
+            <p>{{ guide.derive }}</p>
+            <div class="paper-lab" hidden></div>
+          </section>
+          {% endif %}
         </article>
         {% endfor %}
         <section class="afterword">
+          {% if companion %}
+          <h2>技术脉络</h2>
+          <p>{{ guide.bridge }}</p>
+          <a class="companion" href="{{ base }}/article/{{ companion.slug }}/">对读　{{ companion.name }} · {{ companion.year }} →</a>
+          <hr>
+          {% endif %}
           <b>合上论文，试着自己回答</b><p>{{ guide.quiz }}</p>
           <details><summary>核对推理过程</summary><p>{{ guide.answer }}</p></details>
           <hr>
@@ -62,6 +89,7 @@
           {% if following %}<a href="{{ base }}/article/{{ following.slug }}/">下一篇　{{ following.name }} →</a>{% endif %}
           {% if previous %}<a href="{{ base }}/article/{{ previous.slug }}/">上一篇　{{ previous.name }}</a>{% endif %}
           <a href="{{ base }}/article/">全部论文</a>
+          <button data-jump="intro">回到读前准备 ↑</button>
         </section>
       </div>
     </section>
@@ -77,4 +105,5 @@
   <noscript>请启用 JavaScript 查看页内高亮，也可以打开原文，按批注页码对读。</noscript>
 </main>
 {% endblock %}
-{% block scripts %}<script type="module" src="{{ base }}/static/js/paper.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ base }}/static/js/paper.js"></script>
+<script type="module" src="{{ base }}/static/js/paper-labs.js"></script>{% endblock %}

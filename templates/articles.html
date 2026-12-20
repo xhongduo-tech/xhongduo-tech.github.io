@@ -6,7 +6,7 @@
 <header class="sect-head library">
   <div class="eyebrow">Paper reading</div>
   <h1>论文精读</h1>
-  <p class="lead">第一次读论文，可以从核心篇顺着读。点选中文批注，在原文找到对应的公式、图表和实验条件。读完一篇，合上论文做一道题。</p>
+  <p class="lead">选一个想弄懂的问题，先读前置知识。点选中文批注，对照左侧原文的关键段落，跟着图解推一遍公式。最后合上论文，试着解一道题。</p>
   <nav class="study-path" aria-label="从一个问题开始">
     {% for label,slug in [('词是怎样变成向量的','1301.3781'), ('注意力怎样计算','1706.03762'), ('人类怎样教模型回答','2203.02155'), ('如何查证回答','2005.11401')] %}
     <a href="{{ base }}/article/{{ slug }}/">{{ label }} →</a>
@@ -14,6 +14,20 @@
   </nav>
   <div class="paper-totals"><b>{{ guides|length }}</b> 篇精读　<b>{{ guides|map(attribute='notes')|map('length')|sum }}</b> 处批注　<a href="#sources">{{ source_count }} 条来源索引 ↓</a></div>
 </header>
+<details class="reading-paths" id="paths">
+  <summary>按技术演进读　·　{{ paths|length }} 条路线</summary>
+  <p class="small muted">按问题的先后安排阅读。每一步带着一个问题打开原文，读完回到这里继续。</p>
+  {% for route in paths %}
+  <details name="path">
+    <summary>{{ route.title }}</summary>
+    <ol>
+    {% for paper, why in route.sequence %}
+      <li><a href="{{ base }}/article/{{ paper.slug }}/"><small>{{ paper.year }}</small> {{ paper.name }}</a><span>{{ why }}</span></li>
+    {% endfor %}
+    </ol>
+  </details>
+  {% endfor %}
+</details>
 <section aria-label="精读顺序">
   <div class="guide-search">
     <input type="search" placeholder="搜索篇名、作者、问题或编号" aria-label="搜索精读" id="guide-q">
@@ -23,7 +37,7 @@
   <p class="small muted" id="guide-count" role="status"></p>
   <ol class="guide-list">
     {% for g in guides %}
-    <li data-id="{{ g.slug }}v{{ g.version }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
+    <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
       <a href="{{ base }}/article/{{ g.slug }}/">
         <span class="guide-id">{{ '%02d'|format(loop.index) }}</span>
         <div><small>{{ g.track }}　·　{{ g.level }}　/　{{ g.year }}　{{ g.authors }}</small>

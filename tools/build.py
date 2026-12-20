@@ -243,6 +243,9 @@ class Site:
         )
         self.guides = load_guides(self.chapters)
         self.guides_by_id = {g["slug"]: g for g in self.guides}
+        self.paths = yaml.safe_load((ROOT / "content/reading-paths.yml").read_text(encoding="utf-8"))
+        for path in self.paths:
+            path['sequence'] = [(self.guides_by_id[key], why) for key, why in path['steps'].items()]
         self.paper_sources = source_index(self.chapters, self.guides)
         self.guides_by_chapter = {ch.id: [] for ch in self.chapters}
         indexed = {item['id']: item for item in self.paper_sources}
@@ -460,10 +463,11 @@ class Site:
         # 读论文
         self.write("papers.json", json.dumps(self.paper_sources, ensure_ascii=False, separators=(",", ":")))
         self.page("article/index.html", "articles.html", title="论文精读", items=self.articles,
-                  guides=self.guides, source_count=len(self.paper_sources), path="/article/")
+                  guides=self.guides, source_count=len(self.paper_sources), paths=self.paths, path="/article/")
         for i, g in enumerate(self.guides):
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True,
+                      companion=self.guides_by_id.get(g.get('related')),
                       previous=self.guides[i-1] if i else None,
                       following=self.guides[i+1] if i+1 < len(self.guides) else None,
                       next_core=next((a for a in self.guides[i+1:] if a['level']=='核心'), None),

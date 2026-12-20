@@ -28,12 +28,24 @@ def load_guides(chapters):
         require(re.fullmatch(r'\d{4}\.\d{4,5}', key), '需要 arXiv 编号')
         for k in 'year order pages version'.split():
             require(type(g.get(k)) is int and g[k] > 0, k)
-        for k in 'title name authors question intro quiz answer'.split():
+        for k in 'title name authors question intro quiz answer primer diagram derive focus bridge related'.split():
             require(isinstance(g.get(k),str) and g[k].strip(), k)
+            require(g[k].count('$') % 2 == 0, f'{k} 公式定界符不成对')
+        require('$' in g['derive'], '缺少推导')
+        steps = [part.split('~') for part in g['diagram'].split('|')]
+        require(3 <= len(steps) <= 5 and all(len(step) == 2 and all(x.strip() for x in step)
+                                              for step in steps), '图解需要三至五个带说明的步骤')
+        g['steps'] = steps
         require(re.fullmatch(r'[0-9a-f]{64}', g['sha256']), '原文校验值有误')
         require(g.get('level') in ('核心','拓展') and g.get('track') in TRACKS, '分类有误')
         require(g['chapters'] and set(g['chapters']) <= ids, '章节有误')
         require(len(g.get('notes',[])) >= 5, '批注缺少完整阅读路径')
+        headings = [n['heading'] for n in g['notes']]
+        require(headings.count(g['focus']) == 1, '推导必须绑定唯一批注')
+        g['focus_index'] = headings.index(g['focus'])
+        pins = [n.get('id') for n in g['notes']]
+        require(all(type(pin) is int and pin > 0 for pin in pins) and len(set(pins)) == len(pins),
+                '每条批注都需要固定且唯一的正整数 id')
         last = 0
         for n in g['notes']:
             require(n.get('kind') in ('问题', '概念', '方法', '公式', '图解', '实验', '边界'), '批注类型有误')
@@ -46,6 +58,10 @@ def load_guides(chapters):
         g.update(slug=key, pdf=f"https://arxiv.org/pdf/{key}v{g['version']}",
                  source=f"https://arxiv.org/abs/{key}v{g['version']}")
         guides.append(g)
+    slugs = {guide['slug'] for guide in guides}
+    for guide in guides:
+        if guide['related'] == guide['slug'] or guide['related'] not in slugs:
+            raise ValueError(f"{guide['slug']} 对读链接无效 {guide['related']}")
     return sorted(guides, key=lambda g:(g['order'],g['slug']))
 
 

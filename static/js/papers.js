@@ -6,7 +6,8 @@
     try {
       const key = 'xhd.paper.'+item.dataset.id+'.cursor';
       const label = item.querySelector('[data-count]');
-      const cursor = Number(localStorage.getItem(key));
+      const saved = localStorage.getItem(key);
+      const cursor = saved === null ? -1 : item.dataset.pins.split(',').indexOf(String(Number(saved)+1));
       if (cursor > 0 && cursor < Number(label.dataset.count)) {
         label.textContent = '上次读到 '+(cursor+1)+' / '+label.dataset.count+'　→';
       }
