@@ -58,7 +58,7 @@ def plane(items):
         vectors.append((label, x, y))
     left, right = min(0, *(x for _, x, _ in vectors)), max(0, *(x for _, x, _ in vectors))
     low, high = min(0, *(y for _, _, y in vectors)), max(0, *(y for _, _, y in vectors))
-    scale = min(302 / (right-left or 1), 144 / (high-low or 1))
+    scale = min(254 / (right-left or 1), 144 / (high-low or 1))
     ox, oy = 208 - (left+right)*scale/2, 102 + (high+low)*scale/2
     desc = '，'.join(f'{name} ({xy})' for name, xy in items)
     parts = [f'<svg viewBox="0 0 416 204" role="img" aria-label="{escape(desc)}">',
