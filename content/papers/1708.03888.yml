@@ -1,0 +1,127 @@
+title: Large Batch Training of Convolutional Networks
+version: 3
+sha256: 8012e213ce51d5a1540bdb194353cc568eccec63bec875e5469c84f99a1377d7
+pages: 8
+chapters:
+- '1.6'
+year: 2017
+order: 1220
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 26.27
+  - 35.22
+  - 22.28
+  - 18.28
+  ref: 表1a
+  kind: 实验
+  heading: 先读失稳前的两行
+  text: AlexNet 批量 4096 时，基础学习率从 0.06 升至 0.07，准确率从 51.6% 掉到 0.1%。简单放大步长存在风险。
+- id: 2
+  page: 4
+  box:
+  - 17.41
+  - 13.38
+  - 65.33
+  - 11.21
+  ref: 层间差异
+  kind: 问题
+  heading: 统一步长谁先受不了
+  text: 固定梯度时，权重长度除以梯度长度可作为参照步长。比例小的层更容易一步就走过自身长度。
+- id: 3
+  page: 4
+  box:
+  - 18.51
+  - 28.73
+  - 65.12
+  - 6.4
+  ref: 表2
+  kind: 实验
+  heading: 第一次迭代就有差距
+  text: 第一卷积层权重的比值约为 5.76，第四层权重列报 148。列中范数已舍入，复算时保留误差范围。
+- id: 4
+  page: 4
+  box:
+  - 18.51
+  - 35.26
+  - 64.2
+  - 6.4
+  ref: 表2续
+  kind: 边界
+  heading: 一处不能复原的比值
+  text: 第五卷积层权重一栏列出 0.16 和 0.0002，相除约为 800，与末行 69 差异很大。仅凭表格不能判定哪一项有误。
+- id: 5
+  page: 4
+  box:
+  - 38.81
+  - 62.8
+  - 43.66
+  - 3.35
+  ref: 式6
+  kind: 公式
+  heading: 衰减为什么也进入分母
+  text: 衰减也在推动参数移动。把它的长度加入分母，可用三角不等式限制新增的那一步。
+- id: 6
+  page: 4
+  box:
+  - 20.79
+  - 77.01
+  - 41.53
+  - 5.57
+  ref: 算法1
+  kind: 方法
+  heading: 实现前核对系数
+  text: 式 6 明写信任系数，算法框中局部比值未显式写出该乘子。复现时记录它是否已并入全局步长，避免遗漏或重复相乘。
+- id: 7
+  page: 5
+  box:
+  - 29.72
+  - 53.83
+  - 40.56
+  - 1.48
+  ref: 图2
+  kind: 图解
+  heading: 比值会随训练变化
+  text: 对同一层沿横轴读，再固定时刻比较各层。若只用第一步的统计固定局部学习率，就会漏掉这种变化。
+- id: 8
+  page: 6
+  box:
+  - 31.29
+  - 76.79
+  - 37.42
+  - 7.49
+  ref: 表4
+  kind: 实验
+  heading: 大批量没有单调改善
+  text: ResNet-50 的 16K 配置与小批量基线同为 73.0%，32K 为 72.3%。预热和全局学习率也随配置变化。
+- id: 9
+  page: 7
+  box:
+  - 40.03
+  - 61.95
+  - 19.94
+  - 8.65
+  ref: 表5
+  kind: 实验
+  heading: 用更多轮次换回精度
+  text: AlexNet-BN 在 32K 下从 100 轮的 57.8% 到 200 轮的 59.9%。样本曝光量同时翻倍，需要重新评估节时效果。
+sources_extra:
+- title: 重调传统优化器后大批量优势能否保留
+  url: https://arxiv.org/abs/2102.06356
+name: LARS
+authors: Yang You 等
+track: 基础方法
+question: 大批量训练为什么需要逐层计算步长？
+intro: 若一层权重总长度只有十分之一，另一层长达十，同样长的更新对它们意义不同。LARS 从每层能承受多大相对变化出发。
+primer: 每层参数摊平后用平方和的平方根作为长度。把更新长度除以原参数长度，就得到不依赖计量单位的相对变化。
+diagram: 逐层统计~权重与梯度长度|比较~可承受多大相对变化|乘全局步长~随训练衰减|写入动量~积累方向
+derive: 令权重衰减系数 $\beta\ge0$，局部系数 $s=\eta\|w\|/(\|g\|+\beta\|w\|)$。因 $\|g+\beta w\|\le\|g\|+\beta\|w\|$，本轮新增的动量长度至多为 $\gamma s(\|g\|+\beta\|w\|)=\gamma\eta\|w\|$。这是新增量的界，叠加旧动量后未必成立。
+quiz: 梯度长度翻倍，忽略衰减和历史，保持方向不变，位移会翻倍吗？
+answer: 不会。局部系数减半，与梯度翻倍相抵。零梯度或零权重需要单独规定处理方式。
+experiment: 先核查表 2 显示的范数比，再把两层梯度放大不同倍数，观察相对步幅是否相同。
+bridge: Nado 等重新调整传统优化器后也能取得有竞争力的大批量结果。评估逐层缩放时应给基线同等机会调整调度和正则。
+related: '1706.02677'
+implementation: "from math import isclose\nprint(.098/.017, .16/.0002)\ndef relative(w, g):\n    local = .001*w/g\n    return .5*local*g/w\nfor w, g in [(.1, 1), (10, .2)]:\n    assert isclose(relative(w,g), relative(w, 3*g))\n    print(relative(w,g))\n"
+focus: 衰减为什么也进入分母

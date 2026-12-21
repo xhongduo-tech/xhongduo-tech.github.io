@@ -1,0 +1,118 @@
+title: Loss Surfaces, Mode Connectivity, and Fast Ensembling of DNNs
+version: 4
+sha256: 18d284392f19410ff6f65c449de1421e9b0d49f71fab1ff09c2657fc39b26f77
+pages: 17
+chapters:
+- '1.6'
+year: 2018
+order: 1216
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.54
+  - 19.7
+  - 65.13
+  - 9.77
+  ref: 图1
+  kind: 图解
+  heading: 只看中间那条线会漏什么
+  text: 先沿两个端点之间的直线看损失峰，再看同一端点间的折线。直线上有障碍只排除了一条路线。
+- id: 2
+  page: 4
+  box:
+  - 17.48
+  - 35.76
+  - 65.19
+  - 7.02
+  ref: 式1与2
+  kind: 边界
+  heading: 均匀指哪一种
+  text: 若参数走得忽快忽慢，均匀取进度会在慢速区域留下更多样本。按弧长平均还要考虑速度权重。
+- id: 3
+  page: 4
+  box:
+  - 17.49
+  - 43.11
+  - 64.98
+  - 4.63
+  ref: 随机估计
+  kind: 方法
+  heading: 每一步只试一个位置
+  text: 取一个进度并构造中间网络，用一批数据求梯度，再通过曲线传给控制点。不要把两个端点也加入优化器。
+- id: 4
+  page: 4
+  box:
+  - 32.08
+  - 69.9
+  - 35.84
+  - 2.93
+  ref: 二次曲线
+  kind: 公式
+  heading: 三项权重加起来恰为一
+  text: 在一半进度处，起点和终点各占四分之一，控制点占一半。这能直接检验插值程序有没有漏掉中间的二。
+- id: 5
+  page: 5
+  box:
+  - 17.54
+  - 19.24
+  - 65.2
+  - 7.02
+  ref: 图2
+  kind: 实验
+  heading: 训练和测试分图读
+  text: 左侧是含正则项的训练目标，中间是分类测试错误率。输出置信度改变可能影响损失而不改变分类结果。
+- id: 6
+  page: 5
+  box:
+  - 17.49
+  - 60.23
+  - 64.98
+  - 11.11
+  ref: 对照实验
+  kind: 概念
+  heading: 连接的多样性
+  text: 同一端点可以有不同折线。要判断哪些中间模型值得集成，还要比较它们在哪些输入上犯错。
+- id: 7
+  page: 7
+  box:
+  - 33.1
+  - 76.44
+  - 47.82
+  - 5.17
+  ref: 表1
+  kind: 实验
+  heading: 增加预算后排序会变
+  text: ResNet-164 在 CIFAR-10 上，单份预算下 FGE 错误率 4.54%，独立训练 4.72%。三份预算时分别为 3.98% 和 3.77%。
+- id: 8
+  page: 16
+  box:
+  - 19.17
+  - 20.8
+  - 34.55
+  - 8.38
+  ref: 算法1
+  kind: 方法
+  heading: 何时存下一个模型
+  text: 以偶数周期运行学习率调度，在迭代号除以周期余一半时取快照。部署时还要计入多份模型的前向成本。
+sources_extra:
+- title: Git Re-Basin 对隐藏单元置换的处理
+  url: https://arxiv.org/abs/2209.04836
+- title: SWA 在同一轨迹上做权重平均
+  url: https://arxiv.org/abs/1803.05407
+name: 模式连通性
+authors: Timur Garipov 等
+track: 基础方法
+question: 两个好模型之间一定隔着高损失区吗？
+intro: 把两个模型的权重各取一半，可能得到很差的模型。先把起点和终点钉住，允许中途绕一次弯，再看沿途最坏的损失。
+primer: 参数空间中的一点代表一套完整权重。线性插值要求每个参数沿直线从起点走到终点。贝塞尔曲线允许额外指定一个控制点来改变走向。
+diagram: 固定端点~独立训练两次|设置控制点~允许绕行|抽取进度~只更新控制点|密集验路~查最大与平均损失
+derive: 令 $\phi(t)=(1-t)^2a+2t(1-t)c+t^2b$。端点代入零和一，控制点 c 的系数都为零。链式法则给出 $\nabla_c L(\phi)=2t(1-t)\nabla_\phi L$。中点处系数最大也仅为二分之一，所以曲线一般不经过 c。均匀抽 t 可估计按参数平均的目标。
+quiz: 两段折线各占一半时间，前段长度是后段三倍。按时间和按路程抽样时，前段各占多少？
+answer: 按时间占一半，按路程占四分之三。路径相同也可能得到不同的平均损失。
+experiment: 把半径平方减一，再平方作为损失，从左端走到右端。对直线和一条向上弯的曲线用同一网格找峰值，检查绕行代价。
+bridge: Git Re-Basin 追问两个网络是否只是对隐藏单元编了不同的号。先配对重排再直连，与保持端点坐标固定并寻找弯路，是两项可分开的实验。
+related: '1712.09913'
+implementation: "def barrier(height):\n    losses = []\n    for i in range(101):\n        t = i/100\n        x, y = 2*t-1, 2*t*(1-t)*height\n        losses.append((x*x+y*y-1)**2)\n    return max(losses)\nprint(barrier(0), barrier(2))\nassert barrier(2) < barrier(0) == 1\n"
+focus: 三项权重加起来恰为一

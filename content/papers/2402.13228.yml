@@ -1,0 +1,151 @@
+title: 'Smaug: Fixing Failure Modes of Preference Optimisation with DPO-Positive'
+version: 2
+sha256: 06879da435dd312676c94f66f0997735b18fb9d611b795c3d8734822f1091bb3
+pages: 30
+chapters:
+- '8.4'
+year: 2024
+order: 1569
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 11.59
+  - 19.87
+  - 76.82
+  - 13.6
+  ref: §3·单点差异
+  kind: 问题
+  heading: 一个数字如何波及后文
+  text: 两条答案只有一处词元不同。该位置之后即使文本重新一致，模型条件中也保留着不同历史，因此后续同一个词可以有不同概率。
+- id: 2
+  page: 5
+  box:
+  - 11.65
+  - 48.51
+  - 76.69
+  - 8.49
+  ref: §3·前缀
+  kind: 公式
+  heading: 为什么开头几步没有贡献
+  text: 分歧之前的条件和目标词都一样，两条对数概率中的相同项严格抵消。不能把这个结论延长到分歧后的共同后缀。
+- id: 3
+  page: 5
+  box:
+  - 11.65
+  - 62.06
+  - 76.91
+  - 10.76
+  ref: 式2·方向
+  kind: 边界
+  heading: 局部推导的前提是什么
+  text: 分析假设模型已较好拟合优选轨迹，并比较特定词元分数。完整网络共享参数，一次更新还会影响其他位置，局部符号无法单独证明整段必降。
+- id: 4
+  page: 6
+  box:
+  - 11.5
+  - 9.0
+  - 77.1
+  - 10.6
+  ref: 式3
+  kind: 公式
+  heading: 惩罚放在哪里
+  text: 先在相对分差内减掉胜者下滑量，再通过负对数逻辑函数。这样同时改变损失斜率与饱和程度，直接在外面加同样大小的惩罚会得到不同梯度。
+- id: 5
+  page: 6
+  box:
+  - 11.5
+  - 37.6
+  - 77.1
+  - 28.3
+  ref: §4·词元梯度
+  kind: 公式
+  heading: 多出的正向信号
+  text: 对正确词元，额外项含 $\lambda(1-p)$。若已经非常自信，新增力量也会变小。原文说足够大的系数能改变局部方向，实际还要检验数值稳定性。
+- id: 6
+  page: 7
+  box:
+  - 11.6
+  - 8.8
+  - 77.0
+  - 30.1
+  ref: 图2·任务差异
+  kind: 图解
+  heading: 两幅训练曲线不能单独隔离编辑距离
+  text: 左侧 MetaMath 训练后用 GSM8K 测试，右侧 ARC 同时改变了题型和负例构造。曲线支持进一步调查，尚不能把差异全归因于编辑距离。
+- id: 7
+  page: 7
+  box:
+  - 11.6
+  - 47.32
+  - 77.06
+  - 23.85
+  ref: §5.1·数据
+  kind: 方法
+  heading: 数字扰动和错误选项差多少
+  text: MetaMath 随机改坏一个中间结果，归一化编辑距离约 6.5%。ARC 用三个错误选项分别配对，约 90%。前者连后续步骤也可能出现逻辑不一致。
+- id: 8
+  page: 8
+  box:
+  - 11.6
+  - 8.7
+  - 77.0
+  - 21.5
+  ref: 图3·消融
+  kind: 实验
+  heading: 把普通DPO的系数调大能否补救
+  text: 在这组 MetaMath 实验中，更大的 $\beta$ 延缓下降，仍未避免退化。DPOP 测试的 $\lambda$ 为 5、50、500，三个离散点无法保证任意系数都稳定。
+- id: 9
+  page: 8
+  box:
+  - 11.6
+  - 62.63
+  - 76.87
+  - 22.15
+  ref: §5·逐词复核
+  kind: 实验
+  heading: 分歧后平均分数还剩多少
+  text: 对超过 900 个样本，参考、DPOP、DPO 在胜者分歧之后的平均对数概率分别约 −0.37、−0.26、−1.82。应比较同一位置范围，避免混入共享前缀。
+- id: 10
+  page: 10
+  box:
+  - 11.61
+  - 11.95
+  - 77.05
+  - 24.15
+  ref: §6.1·同起点
+  kind: 实验
+  heading: 用哪一行判断算法效应
+  text: 从同一 Llama-2-Chat 7B 起步，MT-Bench 首轮均分 7.032 对 7.292。十次评测考察生成和打分波动，并未说明独立训练十个模型。
+- id: 11
+  page: 10
+  box:
+  - 11.61
+  - 40.92
+  - 77.03
+  - 11.86
+  ref: §6.2·模型来源
+  kind: 边界
+  heading: 大模型的分数不能全算给新损失
+  text: 34B 与 72B 使用不同的底座和训练历史。72B 起点本身已有监督训练，比较榜单时需要同时列出这些背景。
+sources_extra:
+- title: DPO 的成对概率差
+  url: https://arxiv.org/abs/2305.18290
+- title: RPO 的模仿正则
+  url: https://arxiv.org/abs/2405.16436
+name: DPO-Positive 为什么只错一个数字的负例反而危险
+authors: Pal、Karkhanis、Dooley 等
+track: 对齐与推理
+question: 把一道正确解答的中间数值改错就能得到偏好对，为什么用它训练可能让模型连后面的正确步骤也不会写了？
+intro: 先追踪两条解答的共同前缀，再观察分歧之后的词元概率。用式 3 验证惩罚何时启动，最后把 7B 受控结果和 Smaug 大模型的综合成绩分开。
+primer: 参考模型提供训练前的概率基线。胜者和败者都能比基线变得更少见，只要败者下降更快，普通 DPO 仍可能取得更小的损失。
+diagram: 造题~替换中间计算结果|比较~计算相对参考的胜负对数比|检查~胜者是否低于参考|纠偏~仅在低于参考时加罚
+derive: 令 $a=\log(\pi_w/\pi_{{\rm ref},w})$，$b=\log(\pi_l/\pi_{{\rm ref},l})$。式 3 的分差为 $m=\beta[a-b-\lambda\max(0,-a)]$。当 $a<0$，有 $m=\beta[(1+\lambda)a-b]$，损失 $\log(1+e^{-m})$ 对 a 的导数为 $-\beta(1+\lambda)\sigma(-m)$。当 $a>0$ 时，倍率恢复为一。阈值上要留意自动求导采用的次梯度。
+quiz: 若 $a=-0.2,b=-1,\lambda=5$，加罚前后的分差各是多少？
+answer: 除去正系数 $\beta$，原分差为 0.8，加罚后为 −0.2。模型把胜者也压低了，单靠原有相对优势已经不够。
+experiment: 用有限差分复核阈值两侧导数，再验证胜者不降时目标与 DPO 一致。
+bridge: RPO 在偏好目标外持续加入模仿，DPOP 在分差内部有条件地加罚。两者都会受偏好标签质量影响，特别需要检查所谓胜者是否真的无误。
+related: '2305.18290'
+implementation: "from math import exp, log1p, isclose\ndef loss(a,b=-1,lam=5):\n    m = 0.3*(a-b-lam*max(0,-a))\n    return log1p(exp(-m))\neps = 1e-6\nfor a,k in [(-0.2,6),(0.2,1)]:\n    g = (loss(a+eps)-loss(a-eps))/(2*eps)\n    assert isclose(g,-0.3*k/(1+exp(0.3*(k*a+1))),abs_tol=1e-8)\n    print(a,g)\nassert loss(0.2)==loss(0.2,lam=0)\n"
+focus: 惩罚放在哪里

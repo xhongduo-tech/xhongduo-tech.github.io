@@ -1,0 +1,129 @@
+title: 'Leave No Context Behind: Efficient Infinite Context Transformers with Infini-attention'
+version: 2
+sha256: cb1f8b015192764c859bb25050511307c2d9983e2bedb2fa9ebd8dedbc8f3153
+pages: 14
+chapters:
+- '14.1'
+year: 2024
+order: 2031
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 17.0
+  - 10.0
+  - 66.0
+  - 30.03
+  ref: 图2
+  kind: 图解
+  heading: 历史经过什么路径传来
+  text: Transformer-XL 画出最近段的缓存，这里每段还接收此前反复更新的状态。图中旧段都有路径抵达当前段，路径存在不等于旧内容能无损还原。
+- id: 2
+  page: 4
+  box:
+  - 17.49
+  - 53.77
+  - 65.24
+  - 9.78
+  ref: §3.1.2
+  kind: 方法
+  heading: 重用现成的投影
+  text: 段内计算已经有查询、键和值，记忆模块复用它们。估算成本时仍需算上读写矩阵和归一化，不能因投影共享就省掉这部分。
+- id: 3
+  page: 4
+  box:
+  - 17.54
+  - 75.93
+  - 65.09
+  - 6.87
+  ref: 式7
+  kind: 公式
+  heading: 一张表为什么还需一个向量
+  text: 若只累计分子，同一段重复两遍会令输出翻倍。在线性版本中分母跟着翻倍，可使同一查询的平均读出保持不变。
+- id: 4
+  page: 5
+  box:
+  - 17.49
+  - 27.2
+  - 64.98
+  - 12.02
+  ref: 式8
+  kind: 方法
+  heading: 一段处理完成再更新
+  text: 当前查询先读取上一段状态，再将本段的键值外积求和后写入。若先整段更新，前面的词就可能从记忆中看见未来。
+- id: 5
+  page: 5
+  box:
+  - 17.47
+  - 39.87
+  - 65.2
+  - 15.05
+  ref: 式9
+  kind: 边界
+  heading: 只写预测错的部分
+  text: 用键查询旧状态，拿真实值减去预测值，只写这份差。注意作者关于重复绑定不变的说法指向关联矩阵，归一化量依然继续累计。
+- id: 6
+  page: 5
+  box:
+  - 17.49
+  - 55.55
+  - 65.04
+  - 9.76
+  ref: 式10
+  kind: 概念
+  heading: 这里的门不随问题改变
+  text: 每头学一个实数，再经 sigmoid 变成零与一之间的权重。历史读出的具体内容随查询变化，乘在它前面的系数在同一头内固定。
+- id: 7
+  page: 7
+  box:
+  - 20.96
+  - 10.75
+  - 58.07
+  - 6.23
+  ref: 表2
+  kind: 实验
+  heading: 残差更新有稳定优势吗
+  text: 加入 Delta 后 PG19 困惑度由 9.65 变为 9.67，Arxiv-math 由 2.24 变为 2.23。两项变动小且方向相反，不能断定普遍改善。
+- id: 8
+  page: 7
+  box:
+  - 17.49
+  - 77.63
+  - 64.98
+  - 14.57
+  ref: 表3
+  kind: 实验
+  heading: 百万词元先看训练条件
+  text: 线性版在百万长度处，零样本按开头、中间、结尾分别为 8、6、98，微调四百步后为 96、94、100。指标按词元计分，整串全部答对更严格。
+- id: 9
+  page: 8
+  box:
+  - 17.49
+  - 10.75
+  - 64.98
+  - 13.34
+  ref: 表4
+  kind: 边界
+  heading: 摘要提供另一类证据
+  text: BookSum 综合分从线性版 18.0 提升到残差版 18.5。ROUGE 衡量文字重叠，核实跨章因果与人物身份还需要事实检查。
+sources_extra:
+- title: Memorizing Transformers 的逐条缓存
+  url: https://arxiv.org/abs/2203.08913
+- title: RETRO 的语料检索
+  url: https://arxiv.org/abs/2112.04426
+name: Infini-attention 如何把历史压进矩阵
+authors: Munkhdalai 等
+track: 模型架构
+question: 一篇文章可以一直往下读，是否意味着开头写过的每个数字都能找回？
+intro: 先算全班的平均身高。只保留总和与人数，就可以有人进来时继续更新，但无法再查出第三个人的身高。本文把总和与计数扩展为矩阵和向量，让不同问题能读到不同的加权平均。
+primer: 先把长文切成固定长度的段。段内仍做逐词注意力，段间只传递记忆矩阵 M 和归一化向量 z。外积把键的每个分量与值的每个分量两两相乘，产生一张表。
+diagram: 读当前段~段内保留词对联系|查上一段留下的表~带上归一化计数|按头融合~结合本地细节与旧信息|更新表与计数~交给下一段
+derive: 将向量写成列，令 $\phi(x)=\mathrm{ELU}(x)+1$。在线性写入下，$M=\sum_i\phi(k_i)v_i^\top$，$z=\sum_i\phi(k_i)$。式 7 左乘 $\phi(q)^\top$ 后，分子为 $\sum_i a_iv_i^\top$，分母为 $\sum_i a_i$，其中 $a_i=\phi(q)^\top\phi(k_i)$。历史非空时权重为正，读出是加权平均。每头只存 $d_k(d_v+1)$ 个数。若两条键相同，交换它们的值不会改变这两份统计，因而无法只凭这两份统计找出谁先出现。
+quiz: 若旧记忆刚好预测对了新值，按式 9 写入后，下次读出一定完全相同吗？
+answer: 不一定。残差为零只保证 M 不变，正文仍按式 8 增加 z。取正特征为一，原来 M 为六、z 为一，再写入六后读出变成三。这个反例按文中公式计算。
+experiment: 一次检查相同键交换顺序后的线性读出，一次检查残差为零时分母改变的后果。空历史单独返回零，避免第一次读出现除零。
+bridge: 对照 Memorizing Transformers 的逐条检索和 RETRO 的语料块检索。若要检验固定状态的容量，除了拉长无关背景，还应逐渐增加同一键的冲突值，测试能否区分最初值与最近值。只找一个显眼数字难以回答这个问题。
+related: '2112.04426'
+implementation: "def read(state):\n    m,z=state\n    return m/z if z else 0\ndef update(state,value,delta=False):\n    m,z=state\n    return m+value-(read(state) if delta else 0),z+1\na=update((0,0),6)\nassert update(a,2)==update(update((0,0),2),6)\nassert read(update(a,6))==6\nb=update(a,6,True)\nassert b==(6,2) and read(b)==3\nprint(a,b,read(b))\n"
+focus: 一张表为什么还需一个向量

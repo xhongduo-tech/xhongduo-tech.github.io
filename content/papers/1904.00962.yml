@@ -1,0 +1,116 @@
+title: 'Large Batch Optimization for Deep Learning: Training BERT in 76 minutes'
+version: 5
+sha256: f795038034407053ae887881bf5292e4b7ab0e977e7dca974ff6b13874cecce7
+pages: 37
+chapters:
+- '1.6'
+year: 2019
+order: 1221
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 49.83
+  - 11.99
+  - 13.33
+  - 1.49
+  ref: 算法2
+  kind: 方法
+  heading: 两种自适应在哪汇合
+  text: 先跨时间对每个坐标维护统计，再跨同层坐标求一次长度。把所有层拼起来只算一个比值会改变算法。
+- id: 2
+  page: 5
+  box:
+  - 52.98
+  - 24.08
+  - 15.99
+  - 4.51
+  ref: 偏差校正
+  kind: 公式
+  heading: 冷启动时分母偏小
+  text: 从零开始的指数平均最初权重和小于一。分别除以各自权重和，再做逐元素相除。
+- id: 3
+  page: 5
+  box:
+  - 52.98
+  - 28.82
+  - 26.31
+  - 1.9
+  ref: 分层更新
+  kind: 公式
+  heading: 先合并再取范数
+  text: 分母是带衰减的整个候选向量的长度。若分别取长度再相加，就无法体现两项方向相反时的抵消。
+- id: 4
+  page: 7
+  box:
+  - 26.15
+  - 22.89
+  - 47.29
+  - 16.09
+  ref: 表1
+  kind: 实验
+  heading: 还原标题数字
+  text: 最后一行用 1024 个表列 TPU 单位，批量分两阶段为 64K 和 32K，共 8599 步，耗时 76.19 分钟。验证指标是下游 SQuAD 的 F1。
+- id: 5
+  page: 7
+  box:
+  - 17.54
+  - 41.98
+  - 64.93
+  - 10.87
+  ref: 二次预热
+  kind: 方法
+  heading: 第二阶段重新起跑
+  text: 当任务配置和批量切换，作者将学习率重新从零拉起再衰减。复现时要按阶段记调度断点。
+- id: 6
+  page: 7
+  box:
+  - 24.92
+  - 74.26
+  - 51.15
+  - 3.27
+  ref: 表2
+  kind: 实验
+  heading: 逐层缩放相同就够吗
+  text: 16K 下 LARS 与 LAMB 的 F1 分别为 89.589 与 91.345，32K 下前者发散。这里比较的是两套具体配方。
+- id: 7
+  page: 8
+  box:
+  - 18.51
+  - 78.27
+  - 63.08
+  - 5.07
+  ref: 表5
+  kind: 边界
+  heading: 任务换了指标也换了
+  text: 这里是图像分类准确率。预热轮数与批量联动，不能从相邻列差值单独识别预热的作用。
+- id: 8
+  page: 16
+  box:
+  - 17.54
+  - 54.07
+  - 64.93
+  - 4.17
+  ref: 图3
+  kind: 图解
+  heading: 换一种范数
+  text: 作者在 ResNet-50 的比较中未观察到明显准确率差异。这只能约束该设置下范数选择的影响。
+sources_extra:
+- title: 大批量优化器的基线复验
+  url: https://arxiv.org/abs/2102.06356
+name: LAMB
+authors: Yang You 等
+track: 基础方法
+question: 训练BERT的76分钟是怎样算出来的？
+intro: 训练时间可以靠增加机器缩短，也能靠减少更新次数缩短。先拆开批量、步数和设备，再看算法怎样让大批量下的每步更新保持稳定。
+primer: Adam 先按坐标的历史梯度调整方向。LAMB 再把同一层看成整体，按该层权重和候选更新的长度来调步幅。
+diagram: 逐坐标~计算两个动量|合入衰减~得到候选向量|逐层~计算信任比|验证~核算时间与下游分数
+derive: 设校正后的两项为 $\hat m,\hat v$，候选 $u=\hat m/(\sqrt{\hat v}+\epsilon)+\lambda w$。当 $\phi(z)=z$ 且两向量非零时，$\Delta w=-\eta\|w\|u/\|u\|$，故 $\|\Delta w\|/\|w\|=\eta$。方向仍取决于二阶矩与衰减。若对 $\phi$ 截断，上式的等号一般不再成立。
+quiz: 把更新向量全部乘十，和只把衰减系数乘十，有何区别？
+answer: 整体缩放会被分母抵消。只改衰减会改变它与梯度的夹角和合成方向，不能靠逐层归一化还原。
+experiment: 用三维权重与候选向量验证方向归一，再按表 1 计算两种配置的设备小时。只按表内单位计，不换算芯片类型。
+bridge: 后续大批量复验表明，传统 Adam 也能通过充分调参达到相近或更高水平。比较优化器时应固定搜索预算并报告失败的试验。
+related: '1708.03888'
+implementation: "from math import hypot, isclose\nw = (3, 4, 0)\nfor u in [(1, 2, 3), (10, 20, 30)]:\n    step = [-.01*hypot(*w)*x/hypot(*u) for x in u]\n    assert isclose(hypot(*step), .05)\n    print(step)\nprint(16*81.4, 1024*76.19/60)\n"
+focus: 先合并再取范数

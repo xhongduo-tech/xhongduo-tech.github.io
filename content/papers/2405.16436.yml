@@ -1,0 +1,156 @@
+title: 'Provably Mitigating Overoptimization in RLHF: Your SFT Loss is Implicitly an Adversarial Regularizer'
+version: 3
+sha256: 8261bea8744e994f6dfed9169d510cb9529d3506bf34b9bd3d0df88feaf2b94a
+pages: 31
+chapters:
+- '8.4'
+year: 2024
+order: 1568
+level: 拓展
+notes:
+- id: 1
+  page: 7
+  box:
+  - 11.65
+  - 27.21
+  - 76.7
+  - 13.72
+  ref: §3·两种策略
+  kind: 概念
+  heading: 参考策略和基线策略分别管什么
+  text: 参考策略限定偏移成本，基线提供比较收益的起点。实现时可用偏好对中的胜者代表基线，两个角色不必相同。
+- id: 2
+  page: 8
+  box:
+  - 11.6
+  - 32.3
+  - 76.8
+  - 11.0
+  ref: 引理4.1
+  kind: 公式
+  heading: 用奖励给参考概率重新加权
+  text: 指数把高奖励动作放大，再用 Z 归一化。若原参考对某动作概率恰为零，任何有限奖励都无法让它出现。
+- id: 3
+  page: 8
+  box:
+  - 11.6
+  - 52.7
+  - 76.8
+  - 14.8
+  ref: 式4.3至4.4
+  kind: 公式
+  heading: 归一化常数去了哪里
+  text: 奖励写成相对策略的对数概率加同题常数。偏好差中常数相消，在基线减法中又与最优价值里的常数抵消，剩下示范的对数概率。
+- id: 4
+  page: 9
+  box:
+  - 11.6
+  - 15.6
+  - 76.8
+  - 15.2
+  ref: 式4.5
+  kind: 方法
+  heading: 怎样落到训练代码
+  text: 计算 DPO 时已经有胜者的当前策略对数概率，复用它构造额外损失。若改为按词平均，要同步检查权重与回答长度的关系。
+- id: 5
+  page: 9
+  box:
+  - 11.65
+  - 42.02
+  - 76.69
+  - 27.32
+  ref: §4·梯度
+  kind: 边界
+  heading: 额外项是否只是改变学习率
+  text: 偏好梯度同时作用于两条回答，监督项单独沿基线回答的梯度移动。两条方向一般不共线，简单放大整体步长无法模拟这种改变。
+- id: 6
+  page: 11
+  box:
+  - 11.65
+  - 24.53
+  - 76.69
+  - 17.0
+  ref: 假设5.5
+  kind: 边界
+  heading: 哪一步不能任意交换
+  text: 先挑策略再看最差奖励，与先挑奖励再求最佳策略，需要满足极小极大交换的条件。定理不能保证有限神经网络经几步随机更新就找到全局解。
+- id: 7
+  page: 13
+  box:
+  - 11.65
+  - 46.92
+  - 76.7
+  - 9.03
+  ref: §6·对照
+  kind: 实验
+  heading: 复现时注意两个系数
+  text: 实验取 $\eta=0.005$，其余学习率、批量及 $\beta$ 与 DPO 对齐。文中选择超参数用到了训练数据集的测试划分，复测应另留独立评估集。
+- id: 8
+  page: 14
+  box:
+  - 11.6
+  - 7.0
+  - 76.8
+  - 12.8
+  ref: 表1·同分布
+  kind: 实验
+  heading: 按行读胜率
+  text: beta 系列 RPO 对 DPO 为 56.0%，gemma 系列为 54.0%。裁判是 GPT-4，每系列评估 150 例，应区分点估计和显著性证据。
+- id: 9
+  page: 14
+  box:
+  - 11.6
+  - 20.0
+  - 26.1
+  - 21.3
+  ref: 图4·胜者概率
+  kind: 图解
+  heading: 训练中哪条线掉得更快
+  text: gemma 的 DPO 曲线后段继续下探，RPO 保留更高的胜者对数概率。这是训练中的诊断量，生成质量还要靠外部测试。
+- id: 10
+  page: 14
+  box:
+  - 11.65
+  - 46.26
+  - 76.7
+  - 10.74
+  ref: 表2·跨基准
+  kind: 实验
+  heading: 同样是提高，幅度差多少
+  text: AlpacaEval 2.0 控长胜率在 beta 上从 21.15 到 23.28，在 gemma 上仅从 15.36 到 15.51。把第二组微小差距推广为稳定优势需要更多重复。
+sources_extra:
+- title: DPO 的相对奖励
+  url: https://arxiv.org/abs/2305.18290
+- title: DPOP 对胜者下降的条件惩罚
+  url: https://arxiv.org/abs/2402.13228
+name: RPO 为什么偏好训练还要模仿好回答
+authors: Liu、Lu、Zhang 等
+track: 对齐与推理
+question: 好答案越来越不可能出现，模型却越来越能区分好坏，这两件事怎样同时发生？
+intro: 先构造胜者和败者概率都下降的反例，再从保守的奖励优化推导额外监督项，最后检查两个独立模型上的收益幅度。
+primer: 只考两者谁更高时，压低败者比抬高胜者更容易。RPO 在成对偏好之外，还要求模型给基线策略所选回答足够的概率。
+diagram: 设防~考虑与偏好数据相容的低收益情况|求解~对给定奖励求最优策略|换元~以策略概率比表示奖励|训练~偏好损失加示范损失
+derive: 固定提示，令参考分布为 q，$Z=\sum_a q(a)e^{r(a)/\beta}$，$p^*(a)=q(a)e^{r(a)/\beta}/Z$。代入得到 $\mathbb E_p r-\beta D_{\rm KL}(p\Vert q)=\beta\log Z-\beta D_{\rm KL}(p\Vert p^*)$，故最大值为 $\beta\log Z$。再减基线答案的奖励 $r(a_0)$，得到 $-\beta\log p^*(a_0)+\beta\log q(a_0)$。去掉固定项再乘 $\eta$，就出现系数为 $\eta\beta$ 的模仿损失。
+quiz: 若胜负概率从 0.4、0.2 变成 0.3、0.1，参考比固定，DPO 项和模仿项如何变化？
+answer: 胜负比从 2 增至 3，DPO 损失降低。对胜者的负对数似然却增加 $\log(4/3)$，两项产生相反的更新压力。
+experiment: 枚举两个动作，验证最优分布、基线减法和胜者概率下降的反例。
+bridge: 与 DPOP 对读时区分持续模仿和阈值触发惩罚。偏好标签若把两份错误回答中稍好的一个标成正例，持续模仿也可能固化错误。
+related: '2305.18290'
+implementation: 'from math import exp, log, isclose
+
+  q, r, beta = [0.4,0.6], [1,0], 0.7
+
+  z = sum(a*exp(b/beta) for a,b in zip(q,r))
+
+  p = [a*exp(b/beta)/z for a,b in zip(q,r)]
+
+  assert isclose(sum(p),1)
+
+  assert isclose(beta*log(z)-r[0],beta*log(q[0]/p[0]))
+
+  assert 0.3/0.1 > 0.4/0.2 and -log(0.3)>-log(0.4)
+
+  print(p,log(4/3))
+
+  '
+focus: 归一化常数去了哪里

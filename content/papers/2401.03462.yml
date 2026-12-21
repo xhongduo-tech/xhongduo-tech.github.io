@@ -1,0 +1,118 @@
+title: Long Context Compression with Activation Beacon
+version: 3
+sha256: 22b123483f23ff87f94bacd75e548e16125b108f8dbc6e46954ccffe967a8098
+pages: 17
+chapters:
+- '14.1'
+year: 2024
+order: 2034
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 17.0
+  - 10.0
+  - 66.0
+  - 21.22
+  ref: 图1
+  kind: 图解
+  heading: 从左往右数标记
+  text: 图中倍率为二，每两个普通位置后写入一个 Beacon。沿时间轴走到下一个大块时，跨块保留的是这些特殊位置的激活。
+- id: 2
+  page: 4
+  box:
+  - 17.0
+  - 10.0
+  - 66.0
+  - 25.09
+  ref: 图2
+  kind: 方法
+  heading: 看第二次前向的额外输入
+  text: 上一块留下各层键值，当前块在自注意力中接入。重用其余网络模块，压缩和预测可以共享大部分计算。
+- id: 3
+  page: 4
+  box:
+  - 17.54
+  - 60.27
+  - 65.13
+  - 4.42
+  ref: 分块定义
+  kind: 公式
+  heading: 混合倍率如何记账
+  text: 先用块长除以该块倍率，再把保留行数相加。直接平均倍率会低估低压缩率块的占用。这个计算只覆盖已经完成的块。
+- id: 4
+  page: 5
+  box:
+  - 17.54
+  - 79.52
+  - 64.93
+  - 5.6
+  ref: 可见范围
+  kind: 概念
+  heading: 每个摘要拥有不同的起点条件
+  text: 早期 Beacon 看不到后续普通词，后面的 Beacon 能看到更长前缀。它们并没有被限制为只能看紧邻的一小组。
+- id: 5
+  page: 5
+  box:
+  - 17.54
+  - 85.71
+  - 65.2
+  - 5.61
+  ref: 解码
+  kind: 方法
+  heading: 预测下一个词用哪一行
+  text: 文中直接使用最后一个原始输入词元的隐藏状态。若实现把末尾的特殊位置误作普通正文末位，输出就偏离训练条件。
+- id: 6
+  page: 6
+  box:
+  - 17.54
+  - 76.16
+  - 65.2
+  - 5.63
+  ref: 训练策略
+  kind: 方法
+  heading: 随机倍率教会什么
+  text: 训练对每块从二、四、八、十六、三十二倍中抽样，推理时可以固定同一档。支持多档并不保证各档质量相同。
+- id: 7
+  page: 9
+  box:
+  - 17.48
+  - 41.14
+  - 65.27
+  - 15.25
+  ref: 多轮问答
+  kind: 实验
+  heading: 三轮数字要和复用条件一起读
+  text: 对 LongLLMLingua 和 SnapKV 的三轮加速分别为 9.3 和 3.6 倍。本文能在问题变化时沿用已有压缩结果，若每轮都更换材料，优势需重测。
+- id: 8
+  page: 10
+  box:
+  - 49.84
+  - 20.61
+  - 32.59
+  - 11.69
+  ref: 表4
+  kind: 实验
+  heading: 把标记移到末尾会怎样
+  text: Qwen-2-7B、32K 上下文、四倍压缩的单文档问答中，默认 40.5，去掉细粒度设计降到 35.2，去掉按块随机倍率为 37.7。两项分别消融，不能把降幅相加。
+sources_extra:
+- title: AutoCompressors 的摘要累积
+  url: https://arxiv.org/abs/2305.14788
+- title: LLMLingua 的文本级压缩
+  url: https://arxiv.org/abs/2310.05736
+name: Activation Beacon 的分散式摘要位置
+authors: Zhang 等
+track: 检索与应用
+question: 同是四个摘要位置，为什么把它们分散插进文章，比全放在末尾更有用？
+intro: 读完两句做一次小记，和读完八句再连写四条笔记，能看到的材料不同。因果模型只能向前看，插入位置自然限定了每条小记能够直接读取的前缀。
+primer: Beacon 是特殊词元。每层算完后，旧块只留下这些位置的键和值，后续块可以直接读取它们。压缩率四表示每四个原词元配一个 Beacon。
+diagram: 每块八词~先按两词一组切开|组后写入~共插入四个特殊位置|各层保留键值~丢弃旧块普通位置|下一块接续~旧摘要与新正文一起参与注意力
+derive: 等长块有 $w$ 个原位置，第 i 块压缩率 $\alpha_i$ 整除 w，因此保留 $w/\alpha_i$ 行。n 块压缩后的总行数 $M=w\sum_i1/\alpha_i$，有效压缩倍数 $nw/M=n/\sum_i1/\alpha_i$，是调和平均。若两块各八词，倍数分别为二与八，共留五行，实际为 3.2 倍。当前未压缩的尾部另有 r 行时，整体倍数变成 $(nw+r)/(M+r)$，还要计入新生成的内容。
+quiz: 两个八词块都按四倍压缩，与一块二倍、另一块八倍相比，哪种更省缓存？
+answer: 固定四倍留下四行，混合倍率留下五行。低压缩率的那一块占去四行，已用掉前一方案的全部预算。
+experiment: 生成两种插入位置序列，验证每个摘要可见的原词数。再逐块计数，核对含未压缩尾部时的有效倍率。
+bridge: AutoCompressors 把摘要送回模型作为软提示，本文保留各层缓存。与 LLMLingua 一起比较时，既要算每行向量的实际字节，也要测生成首个答案与多轮复用的总时间。问题后置的场景还应检查压缩时无法预知的罕见细节。
+related: '2310.05736'
+implementation: "w=8\nspread=list(range(2,w+1,2))\nend=[w]*4\nassert spread==[2,4,6,8] and len(spread)==len(end)\ndef count(rates):\n    assert all(w%r==0 for r in rates)\n    return sum(w//r for r in rates)\nM=count([2,8])\nassert M==5 and count([4,4])==4\nassert 16/M==3.2 and (16+3)/(M+3)<3.2\nprint(spread,end,16/M)\n"
+focus: 混合倍率如何记账

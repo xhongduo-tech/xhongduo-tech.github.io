@@ -1,0 +1,140 @@
+title: 'Provably Robust DPO: Aligning Language Models with Noisy Feedback'
+version: 2
+sha256: 4c0560377bed0152df1d99445aedc97def909dee459b77aaf1c3ca1702a04062
+pages: 16
+chapters:
+- '8.4'
+year: 2024
+order: 1566
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 9.93
+  - 10.2
+  - 37.92
+  - 4.01
+  ref: 式10
+  kind: 公式
+  heading: 观测偏好怎样被拉向一半
+  text: 若原本偏好概率为 p，观测概率为 $e+(1-2e)p$。当 e 为 0.4，原本九成支持只剩 0.58，可靠信号被压缩。
+- id: 2
+  page: 4
+  box:
+  - 8.9
+  - 20.82
+  - 38.61
+  - 8.25
+  ref: 式11
+  kind: 方法
+  heading: 保守平滑为何不同
+  text: 正反方向的损失都取正权重，鼓励模型给反向也留一些概率。下一式为恢复未污染期望，会用到负系数。
+- id: 3
+  page: 4
+  box:
+  - 8.9
+  - 78.76
+  - 38.53
+  - 11.19
+  ref: 式12
+  kind: 公式
+  heading: 减掉反向损失的原因
+  text: 同时考虑两种潜在真标签，反解观察到每个顺序时应该付出的代价。分母是混合矩阵的行列式，恰好在随机猜测点变成零。
+- id: 4
+  page: 4
+  box:
+  - 50.0
+  - 8.5
+  - 39.0
+  - 5.0
+  ref: 引理3.1
+  kind: 边界
+  heading: 无偏保证到哪里
+  text: 固定输入、答案和真实顺序，只对额外的翻转随机性取平均。有限样本训练得到的参数与干净数据最优参数仍可能不同。
+- id: 5
+  page: 4
+  box:
+  - 50.07
+  - 30.68
+  - 38.78
+  - 13.71
+  ref: §3.1·方差
+  kind: 实验
+  heading: 为什么先在小数据上检查分布
+  text: 当 e 接近一半，正反两个估计量差距放大。应观察批次梯度波动，检查少数极大分差是否支配更新。
+- id: 6
+  page: 5
+  box:
+  - 9.0
+  - 14.2
+  - 38.5
+  - 4.3
+  ref: 引理3.2
+  kind: 公式
+  heading: 被标反的样本也会加力
+  text: 梯度权重相对 DPO 增加 $e/(1-2e)$。单条错例仍会朝错误方向更新，抵消来自整个噪声分布的期望。
+- id: 7
+  page: 5
+  box:
+  - 50.1
+  - 51.4
+  - 38.8
+  - 28.4
+  ref: 定理4.2
+  kind: 边界
+  heading: 样本量代价怎么看
+  text: 在线性对数策略特例下，固定其他量，主要误差项随 $1/[(1-2e)\sqrt n]$ 变化。四成噪声下要压回相同量级，粗略需 25 倍样本。
+- id: 8
+  page: 8
+  box:
+  - 8.76
+  - 18.45
+  - 38.92
+  - 24.14
+  ref: §6·影评
+  kind: 方法
+  heading: 人造噪声如何制造
+  text: 取影评前二十个词元作为提示，生成四份续写，用情感模型筛出有明显分差的对，再额外翻转标签。这里的干净标准来自分类器。
+- id: 9
+  page: 8
+  box:
+  - 8.86
+  - 44.84
+  - 38.54
+  - 9.35
+  ref: 表1·受控对照
+  kind: 实验
+  heading: 已知四成噪声时的结果
+  text: 训练一千步后 rDPO 平均奖励 0.99，普通 DPO 为 0.88，干净数据 DPO 为 0.99。分类器奖励接近上限时还应检查文本流畅性。
+- id: 10
+  page: 8
+  box:
+  - 50.0
+  - 31.2
+  - 38.7
+  - 10.3
+  ref: 表3·真实对话
+  kind: 实验
+  heading: 改进率不能当原始胜率
+  text: 用 0.1 作噪声参数时，GPT-2 large 上 rDPO 和 DPO 的相对初始监督模型改进值为 34.32 与 22.20。这里的参数经验证选择，真实翻转比例未知。
+sources_extra:
+- title: DPO 的成对似然
+  url: https://arxiv.org/abs/2305.18290
+- title: KTO 的梯度饱和
+  url: https://arxiv.org/abs/2402.01306
+name: rDPO 当偏好标签偶尔写反
+authors: Ray Chowdhury、Kini、Natarajan
+track: 对齐与推理
+question: 如果每对胜负标签都有四成概率被颠倒，怎样让平均训练信号仍指向干净数据的目标？
+intro: 把标签颠倒写成两条线性方程，自己解出修正损失。再看为什么噪声越接近一半，无偏估计反而越不稳定。
+primer: DPO 用相对参考模型的分差判断哪条回答更好。这里把人本来就可能意见不同，与记录时另有一定概率把胜负写反分开建模。
+diagram: 观察~读带噪顺序|反转~计算正反两种损失|求逆~扣除交叉污染|检验~检查噪声率和方差
+derive: 设两种真实顺序的损失为 $A,B$，观察到两种顺序时分别使用 $u,v$，翻转率为 e。无偏要求 $(1-e)u+ev=A$ 与 $eu+(1-e)v=B$。用第一式乘 $1-e$ 减第二式乘 e，得 $u=((1-e)A-eB)/(1-2e)$。交换 A、B 可得 v。二者相差 $(A-B)/(1-2e)$，因此条件方差为 $e(1-e)(A-B)^2/(1-2e)^2$。
+quiz: 若真实损失为 1 和 3，翻转率为 0.4，观察到第一种顺序时应返回什么？
+answer: 修正值为 −3，另一种为 7。真实顺序为第一种时，平均为 $0.6(-3)+0.4(7)=1$。无偏估计允许单次结果为负。
+experiment: 穷举两种观察结果，验证期望与方差，并测试错估翻转率带来的偏差。
+bridge: KTO 用有界效用降低极端样本的影响，rDPO 借助特定翻转模型恢复平均损失。若某类问题系统性标错，统一翻转率不再满足这里的推导前提。
+related: '2305.18290'
+implementation: "from math import isclose\ndef estimate(e, assumed):\n    u = (1-4*assumed)/(1-2*assumed)\n    v = (3-4*assumed)/(1-2*assumed)\n    return (1-e)*u+e*v, e*(1-e)*(u-v)**2\nfor e in (0.1,0.3,0.4):\n    mean,var = estimate(e,e)\n    assert isclose(mean,1)\n    assert isclose(var,4*e*(1-e)/(1-2*e)**2)\n    print(e,mean,var)\nassert not isclose(estimate(0.4,0.1)[0],1)\n"
+focus: 减掉反向损失的原因

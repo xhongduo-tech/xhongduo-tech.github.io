@@ -1,0 +1,140 @@
+title: 'InfiniGen: Efficient Generative Inference of Large Language Models with Dynamic KV Cache Management'
+version: 1
+sha256: 267d689a1ded953f076eb93976c0ebeac1ad02029f1f7c9dd1c947aa05d7cb5f
+pages: 18
+chapters:
+- '14.1'
+year: 2024
+order: 2028
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 51.0
+  - 9.0
+  - 41.0
+  - 19.44
+  ref: 图5
+  kind: 图解
+  heading: 九成权重要多少行
+  text: 直方图的横轴是累计到九成权重需要的键数。即使目标相同，第零层和第十八层的分布也不同，固定行数可能一处浪费、另一处不足。
+- id: 2
+  page: 6
+  box:
+  - 51.0
+  - 9.0
+  - 41.0
+  - 24.66
+  ref: 图6
+  kind: 方法
+  heading: 预取依赖提前量
+  text: 若必须拿到当前层输入才能选行，传输会挡住本层注意力。提前一层猜测给传输留时间，同时也引入预测错误。
+- id: 3
+  page: 7
+  box:
+  - 51.78
+  - 9.08
+  - 39.53
+  - 12.66
+  ref: 表1
+  kind: 实验
+  heading: 为何可以借上一层的输入
+  text: 多个模型的相邻块输入平均余弦相似度在 0.89 至 0.97 之间。样本取自一段 PG-19 文本，平均方向相近仍不保证投影后近邻名次一致。
+- id: 4
+  page: 7
+  box:
+  - 56.91
+  - 75.88
+  - 34.47
+  - 9.66
+  ref: 式2
+  kind: 公式
+  heading: 两边必须一起转
+  text: 查询和键右乘同一个正交矩阵，转置后中间两项抵消。若只转查询，注意力分数一般会改变。
+- id: 5
+  page: 8
+  box:
+  - 8.67
+  - 23.57
+  - 39.5
+  - 9.03
+  ref: 奇异值分解
+  kind: 方法
+  heading: 怎样挑坐标方向
+  text: 以查询矩阵的右奇异向量为新轴，按这些方向整理信息。工程中要保留相同列号对应的键，否则预估内积会把不同特征相乘。
+- id: 6
+  page: 8
+  box:
+  - 51.77
+  - 77.76
+  - 39.72
+  - 13.56
+  ref: 分数阈值
+  kind: 概念
+  heading: 允许的落差越大取回越多
+  text: 预估分大于最大分减去 α 时入选。softmax 中两个位置共用分母，分差可以换算为比值，但这里比的是预估分。
+- id: 7
+  page: 9
+  box:
+  - 51.77
+  - 9.28
+  - 39.78
+  - 6.02
+  ref: 缓存池
+  kind: 方法
+  heading: 两种丢失的代价
+  text: 本步没取回的行，下步仍可从池中选择。空间不足时真正淘汰则影响以后所有步骤。文中选计数策略还考虑了并行更新的开销。
+- id: 8
+  page: 12
+  box:
+  - 51.75
+  - 60.61
+  - 39.82
+  - 30.71
+  ref: 图17a
+  kind: 实验
+  heading: 增加传输换回准确率
+  text: OPT-6.7B、批量八的实验用 WinoGrande 观察质量，放宽阈值会多取数据。复现时还应固定输入 1,920 词和输出 128 词。
+- id: 9
+  page: 13
+  box:
+  - 8.65
+  - 24.58
+  - 39.78
+  - 18.07
+  ref: 图17b
+  kind: 实验
+  heading: 保留几列和取回几行
+  text: 固定 α 为四，增加预估所用列数对这组延迟影响很小，部分权重和键缓存却占更多显存。不能据此推出列数可以免费增加。
+- id: 10
+  page: 13
+  box:
+  - 51.83
+  - 76.27
+  - 39.74
+  - 15.06
+  ref: 图20·外推
+  kind: 边界
+  heading: 百万长度的证据止于何处
+  text: 长度增加时，依赖极少数键的查询占比升高。这给动态预算提供动机，完整服务能否加速还取决于主机容量和传输竞争。
+sources_extra:
+- title: RetrievalAttention 的处理器分工
+  url: https://arxiv.org/abs/2409.10516
+- title: FlashAttention-2 的片上分块
+  url: https://arxiv.org/abs/2307.08691
+name: InfiniGen 如何预取下一层的缓存
+authors: Lee 等
+track: 系统工程
+question: 历史键值放在主机内存时，能否趁显卡还在算上一层，先把下一层需要的行搬过来？
+intro: 想象仓库里有一万份档案。逐份搬到桌上再挑很慢，永久丢掉冷门档案又怕下次要用。InfiniGen 先用小索引猜一份名单，再取出入选的完整档案。读式 2 时注意，换坐标和删坐标发生在两个步骤。
+primer: 缓存每一行对应一个历史词元。键用来和查询做内积，值用于最终加权。列代表特征维度，少看几列能省预估计算，少搬几行才会直接减少主机到显卡的传输。
+diagram: 上一层还在计算~先借用它的输入|用少量列预估~给历史词元打分|按分差选行~异步搬运完整键值|当前层真正执行~在候选里重新计算
+derive: 把查询和键排成行，正交矩阵满足 $AA^\top=I$，因此 $(QA)(KA)^\top=QAA^\top K^\top=QK^\top$。若 $Q=U\Sigma V^\top$，取 $A=V$ 就得到 $QA=U\Sigma$，可让主要能量落在较少的列上。若只取列集 S，单个内积丢掉的部分是 $\sum_{j\notin S}\tilde q_j\tilde k_j$，绝对值不超过这两段剩余向量的范数乘积。这个界只管删列，借用上一层输入引入的误差还要另算。
+quiz: 比最高分低五分的键，softmax 权重是最高者的几倍？一千个这样的键能否忽略？
+answer: 单个为 $e^{-5}$，约 0.00674 倍。一千个加起来是最高者的 6.74 倍。逐项小无法保证总和小，尤其要检查长而分散的注意力。
+experiment: 选二维正交变换，验证完整内积守恒，展示删去一列后的差异，再构造许多低分键来计算被丢掉的总权重。
+bridge: 对照 RetrievalAttention 的向量检索，两者都须付候选选择的成本。前者依赖层间相似，后者依赖索引召回。应在同一硬件上同步报告候选覆盖的真实概率质量、传输字节和解码延迟分位数，避免只比较选择条数。
+related: '2307.08691'
+implementation: "from math import sqrt,exp,isclose\ndef rotate(v):\n    x,y=v\n    return [(x+y)/sqrt(2),(x-y)/sqrt(2)]\ndot=lambda a,b:sum(x*y for x,y in zip(a,b))\nq,k=[3,1],[2,1]\na,b=rotate(q),rotate(k)\nassert isclose(dot(a,b),dot(q,k))\nassert not isclose(a[0]*b[0],dot(q,k))\ntail=1000*exp(-5)\nassert tail/(1+tail)>.87\nprint(dot(q,k),a[0]*b[0],tail/(1+tail))\n"
+focus: 两边必须一起转

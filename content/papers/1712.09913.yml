@@ -1,0 +1,129 @@
+title: Visualizing the Loss Landscape of Neural Nets
+version: 3
+sha256: f1d5a34270925e3915d558594a06626ee62a645a8c8f90d1afb70954157261c6
+pages: 18
+chapters:
+- '1.6'
+year: 2017
+order: 1215
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 17.54
+  - 89.16
+  - 64.95
+  - 2.86
+  ref: 图1
+  kind: 图解
+  heading: 跳连的影响
+  text: 左右比较前先看标题和尺度。两图是各自训练终点附近的切面，不能沿左图某条路径直接走到右图。
+- id: 2
+  page: 3
+  box:
+  - 17.54
+  - 60.8
+  - 64.93
+  - 4.43
+  ref: 等高线
+  kind: 方法
+  heading: 平面怎样取
+  text: 在中心加两个方向的线性组合。等高线接近表示沿该切面变化快，仍可能有更陡的方向垂直于纸面。
+- id: 3
+  page: 3
+  box:
+  - 17.54
+  - 88.49
+  - 64.93
+  - 2.8
+  ref: 脚注2
+  kind: 边界
+  heading: 哪些量没有移动
+  text: 作者绘制二维图时固定批归一化参数。复验还要说明使用训练还是评估模式，防止每个网格点改变运行统计。
+- id: 4
+  page: 4
+  box:
+  - 17.48
+  - 32.72
+  - 65.01
+  - 14.51
+  ref: 滤波器归一化
+  kind: 公式
+  heading: 一组权重共用一把尺
+  text: 随机方向先除以自己的长度，再乘该滤波器长度。整层统一缩放无法校正同层内部的大小差别。
+- id: 5
+  page: 7
+  box:
+  - 17.95
+  - 31.83
+  - 63.6
+  - 1.48
+  ref: 图5
+  kind: 实验
+  heading: 深度和跳连分开查
+  text: 先固定深度横向比较有无跳连，再固定是否跳连观察加深的影响。直接拿最浅和最深两端比较会混入两个变量。
+- id: 6
+  page: 9
+  box:
+  - 17.54
+  - 54.35
+  - 64.93
+  - 2.86
+  ref: 图7
+  kind: 图解
+  heading: 用曲率补查切面
+  text: 负的最小特征值提示存在向下弯的方向。若最大特征值很小，读比值还要防止小分母放大变化。
+- id: 7
+  page: 10
+  box:
+  - 17.54
+  - 23.65
+  - 64.93
+  - 2.86
+  ref: 图8
+  kind: 边界
+  heading: 随机平面也会让轨迹消失
+  text: 高维空间里的实际更新可能几乎垂直于随机平面。投影很短无法推出模型没有移动。
+- id: 8
+  page: 10
+  box:
+  - 17.54
+  - 88.2
+  - 64.93
+  - 2.85
+  ref: 图9
+  kind: 方法
+  heading: 按真实轨迹选轴
+  text: 用训练快照的主成分保留较多位移变化，同时记录解释的方差比例。这样的坐标轴依赖本轮训练。
+- id: 9
+  page: 18
+  box:
+  - 26.72
+  - 57.48
+  - 45.28
+  - 9.0
+  ref: 表2
+  kind: 实验
+  heading: 学习率也会改结果
+  text: 无跳连的 56 层模型初始学习率从 0.1 调到 0.01，测试误差从 13.31 降至 10.83。比较架构时要让双方都有调参机会。
+sources_extra:
+- title: ASAM 对尺度敏感性的处理
+  url: https://arxiv.org/abs/2102.11600
+- title: 相同函数可以有不同尖锐程度
+  url: https://arxiv.org/abs/1703.04933
+name: 损失曲面可视化
+authors: Hao Li 等
+track: 基础方法
+question: 为什么同一个模型能画出不同宽度的谷底？
+intro: 固定训练好的网络，顺着两个方向拨动权重，在每个位置重算损失。画出的图取决于选了哪两个方向、每格走多远。
+primer: 一个卷积滤波器包含一组一起工作的权重。把这些权重排成向量，用长度度量规模。对长度差一百倍的两组权重加同样大小的扰动，影响可能差得很远。
+diagram: 冻结中心~保存已训练权重|抽两组方向~每个滤波器单独缩放|扫描网格~重新算损失|更换方向~检查图形是否稳定
+derive: 对非零方向 $d_j$，令 $\tilde d_j=d_j\|w_j\|/\|d_j\|$。单轴位移的相对长度为 $\|\alpha\tilde d_j\|/\|w_j\|=|\alpha|$，要求权重非零。两方向时画的是 $L(w+\alpha\tilde d+\beta\tilde e)$，相对长度还包含夹角的交叉项。
+quiz: 某组权重全为零，按这条规则还能探查该组变化吗？
+answer: 不能。缩放后方向也变为零。需要另设尺度并在复现报告里说明。
+experiment: 用两组相差百倍的权重，对比同一绝对扰动和相对扰动。注意这个实验只验证横轴单位，不能证明平坦必然带来泛化。
+bridge: ASAM 把尺度问题带回训练，改变寻找坏扰动的邻域。读它时分清画图时校准方向与训练时改变目标。
+related: '1406.2572'
+implementation: "from math import hypot, isclose\nfor scale in (1, 100):\n    w = (3*scale, 4*scale)\n    d = (1, -1)\n    ratio = hypot(*w)/hypot(*d)\n    step = [.1*ratio*x for x in d]\n    print(.1*hypot(*d)/hypot(*w), hypot(*step)/hypot(*w))\n    assert isclose(hypot(*step)/hypot(*w), .1)\n"
+focus: 一组权重共用一把尺

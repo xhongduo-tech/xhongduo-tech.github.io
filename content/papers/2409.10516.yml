@@ -1,0 +1,140 @@
+title: 'RetrievalAttention: Accelerating Long-Context LLM Inference via Vector Retrieval'
+version: 3
+sha256: faf16fea0cb1cc56d804401fa58ace85024ba012d9f933c3491d34029ed21894
+pages: 19
+chapters:
+- '14.1'
+year: 2024
+order: 2029
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 17.0
+  - 10.0
+  - 66.0
+  - 21.56
+  ref: 图4
+  kind: 图解
+  heading: 沿两条线路读图
+  text: 左图看数据放在哪台设备，右图看索引如何建立。检索对象是模型已有的键值缓存，和向模型补充外部文档的检索任务有不同的正确性标准。
+- id: 2
+  page: 5
+  box:
+  - 17.48
+  - 82.02
+  - 65.25
+  - 5.64
+  ref: §3
+  kind: 边界
+  heading: 加速从哪一刻开始
+  text: 论文假定长提示已经预填充。只回答一个短问题时，建索引和首次搬运可能比全部解码还久，计时要给出首词和后续词两种口径。
+- id: 3
+  page: 6
+  box:
+  - 17.49
+  - 48.45
+  - 65.25
+  - 12.54
+  ref: §3.2
+  kind: 方法
+  heading: 为什么用真实查询建索引
+  text: 同一段文本经不同投影产生查询与键，常见的查询方向可能远离键密集区。预填充时记录查询实际选中的近邻，提供更贴近解码的搜索线索。
+- id: 4
+  page: 6
+  box:
+  - 17.48
+  - 61.67
+  - 65.19
+  - 11.15
+  ref: §3.2
+  kind: 方法
+  heading: 让查询退场
+  text: 先让同一查询关联多个键，再把这种共同被选的关系投影到键之间。索引不必长期存下所有查询，但新查询分布改变时也要检查召回率。
+- id: 5
+  page: 6
+  box:
+  - 17.46
+  - 88.31
+  - 65.06
+  - 4.25
+  ref: §3·静态部分
+  kind: 概念
+  heading: 哪些行可以提前放好
+  text: 文中把起始词和最近窗口留在显卡。主机只负责其余位置，窗口滑动时应维护去重规则，尤其注意很短的提示里开头与结尾会重叠。
+- id: 6
+  page: 8
+  box:
+  - 17.5
+  - 75.75
+  - 65.1
+  - 4.24
+  ref: 表2·扫描量
+  kind: 实验
+  heading: 扫描比例与选中比例分开记
+  text: 文中同等任务精度附近，穷举和倒排索引各扫描 100% 与 30% 的键，本文约为 1% 至 3%。扫描过的候选还会再筛选。
+- id: 7
+  page: 9
+  box:
+  - 17.48
+  - 68.34
+  - 65.25
+  - 9.77
+  ref: 表5·耗时
+  kind: 实验
+  heading: 瓶颈转移后再看优化空间
+  text: 在 128K 这组分解中，检索占总时间 34%。若其他时间不变且可简单相加，即使把检索时间降为零，上限也约为 $1/0.66=1.52$ 倍。
+- id: 8
+  page: 17
+  box:
+  - 17.48
+  - 50.47
+  - 65.09
+  - 25.08
+  ref: 式3–4
+  kind: 公式
+  heading: 合并需要随结果回传两个数
+  text: 每个分区除输出向量外再提供局部最大分和移位后的指数和，即可把两边放回同一尺度。空分区权重直接置零，避免求空集最大值。
+- id: 9
+  page: 18
+  box:
+  - 17.49
+  - 28.22
+  - 65.26
+  - 9.78
+  ref: 附录·预填充
+  kind: 方法
+  heading: 流水执行仍有准备成本
+  text: GPU 计算全注意力，主机接收缓存并建索引。测量时应确认两边是否真正重叠，还要看逐头调度节省的峰值显存。
+- id: 10
+  page: 19
+  box:
+  - 17.49
+  - 45.45
+  - 64.98
+  - 16.27
+  ref: 表10
+  kind: 实验
+  heading: 层间重分预算改变哪些题
+  text: 换用 PyramidKV 分配后，键值检索由 14.5 变为 16.0，英文问答由 8.7 变为 8.5，均分由 49.9 变为 50.1。只看均分会漏掉方向相反的变化。
+sources_extra:
+- title: FlashAttention-2 的分块归一化
+  url: https://arxiv.org/abs/2307.08691
+- title: InfiniGen 的跨层预取
+  url: https://arxiv.org/abs/2406.19707
+name: RetrievalAttention 的两份注意力怎样合并
+authors: Liu 等
+track: 系统工程
+question: 主机挑出的旧词和显卡保留的近词各算了一次注意力，能把两个结果直接平均吗？
+intro: 两个班分别统计平均身高，合并时得知道各班有多少人。注意力也要带着分母合并，只是这里每个词的分量取决于查询。先读图 4 看谁负责找词，最后读附录的式 4 看如何重新称重。
+primer: 预填充是整段提示第一次通过模型。解码时每个新查询向量找相近的键，再用对应的值求加权平均。近邻索引让查询绕过大量不相关的键，但可能漏掉重要位置。
+diagram: 预填充~从真实查询建立近邻关系|显卡~计算开头和最近窗口|主机~检索其余相关历史|重新加权~按各自的指数和合并
+derive: 对任一非空分区 B，记最高分 $m_B$，局部分母 $s_B=\sum_{i\in B}e^{z_i-m_B}$，局部输出 $o_B=\sum_{i\in B}e^{z_i-m_B}v_i/s_B$。取全局最大值 $m=\max_B m_B$，将各区分子分母同乘 $e^{m_B-m}$，得到 $w_B=s_Be^{m_B-m}$，合并结果为 $\sum_B w_Bo_B/\sum_Bw_B$。两区不重叠时每个候选只计一次。这个等式在候选集合内精确成立，无法找回漏检的位置。
+quiz: 主机只有一个值十，显卡有两个值零，三个分数都相同。合并结果是多少？
+answer: 每个位置占三分之一，输出为三分之十。直接平均分区结果会得到五，给只有一个位置的分区分了过多权重。
+experiment: 把三个分数一起加到一千，验证减去最大值仍能得到正确结果。再让主机分数领先一分，比较同一公式和一次性计算的差异。
+bridge: FlashAttention-2 在分块时维护归一化所需的统计量，本文还多出候选集合的近似。与 InfiniGen 对读，可把精确检索结果固定后只换合并实现，再放开检索，分别测浮点误差和漏检损失。
+related: '2307.08691'
+implementation: "from math import exp,isclose\ndef stats(rows):\n    m=max(x for x,v in rows)\n    s=sum(exp(x-m) for x,v in rows)\n    return m,s,sum(v*exp(x-m) for x,v in rows)/s\nfor d in (0,1):\n    a,b=[(1000+d,10)],[(1000,0)]*2\n    parts=[stats(a),stats(b)]\n    M=max(p[0] for p in parts)\n    w=[s*exp(m-M) for m,s,o in parts]\n    mixed=sum(t*p[2] for t,p in zip(w,parts))/sum(w)\n    assert isclose(mixed,stats(a+b)[2])\n    if not d:\n        assert isclose(mixed,10/3)\n    print(mixed)\n"
+focus: 合并需要随结果回传两个数

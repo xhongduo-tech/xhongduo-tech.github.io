@@ -1,0 +1,116 @@
+title: Sharpness-Aware Minimization for Efficiently Improving Generalization
+version: 3
+sha256: 73ace22a61c52152fc84a94239cb3ea5f9fa9e753aa8ef5995f277365e25b764
+pages: 20
+chapters:
+- '1.6'
+year: 2020
+order: 1218
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.54
+  - 26.29
+  - 64.93
+  - 4.25
+  ref: 图1
+  kind: 图解
+  heading: 怎样读两个谷底
+  text: 比较相同水平位移下损失增加多少。左侧每个点还对应特定模型与数据增强，不能当成同一个实验的随机重复。
+- id: 2
+  page: 3
+  box:
+  - 19.3
+  - 85.69
+  - 61.39
+  - 2.12
+  ref: 内层最大化
+  kind: 公式
+  heading: 为什么沿正梯度走
+  text: 只保留一阶项，原点损失对扰动选择没有影响。找让内积最大的方向，正好与通常的下降方向相反。
+- id: 3
+  page: 4
+  box:
+  - 17.54
+  - 28.92
+  - 64.93
+  - 8.43
+  ref: 二阶项
+  kind: 方法
+  heading: 省下哪次求导
+  text: 临时方向本身也依赖权重。如果继续对构造方向用到的梯度求导，就会出现二阶信息。这里用停止梯度的近似。
+- id: 4
+  page: 4
+  box:
+  - 17.54
+  - 62.15
+  - 36.6
+  - 11.6
+  ref: 算法1
+  kind: 方法
+  heading: 两次读取一次写回
+  text: 在同一批数据上做两次计算，清掉第一次的梯度，恢复权重再交给优化器。动量和学习率调度也只推进一次。
+- id: 5
+  page: 6
+  box:
+  - 25.72
+  - 53.92
+  - 46.87
+  - 3.91
+  ref: 表2
+  kind: 实验
+  heading: 先固定训练轮数
+  text: ResNet-101 训练 100 轮，前一名错误率由 21.2% 降到 20.2%。这相差一个百分点，尚未控制两次反传带来的时间差。
+- id: 6
+  page: 18
+  box:
+  - 17.54
+  - 79.04
+  - 64.93
+  - 2.89
+  ref: 图6
+  kind: 实验
+  heading: 随机扰动能替代吗
+  text: 在该组 WideResNet 实验中，朝损失上升方向施加扰动优于随机对照，二范数约束表现较好。更换任务仍要重新选半径。
+- id: 7
+  page: 19
+  box:
+  - 17.54
+  - 46.3
+  - 28.83
+  - 2.86
+  ref: 图4
+  kind: 图解
+  heading: 二阶项值得算吗
+  text: 同时读训练和测试误差。即便更精细地对近似目标求导，也要看额外求导有没有换来测试收益。
+- id: 8
+  page: 19
+  box:
+  - 17.54
+  - 55.4
+  - 64.93
+  - 11.16
+  ref: 内层迭代
+  kind: 边界
+  heading: 一步只是近似
+  text: 在大部分训练阶段，单步与多步结果接近。复现实验应在后期也量一次损失增量，防止只看到早期重合。
+sources_extra:
+- title: ASAM 重新定义权重附近的区域
+  url: https://arxiv.org/abs/2102.11600
+name: SAM
+authors: Pierre Foret 等
+track: 基础方法
+question: 为什么更新前要先往损失变大的方向挪一步？
+intro: 两个模型当前损失一样，轻轻拨动权重，一个立刻出错，另一个几乎不变。SAM 把附近较差位置上的表现也放进了训练目标。
+primer: 把当前权重当作圆心，画一个半径固定的球。先问球里哪处损失可能最高，再问如何移动圆心，让那里的损失下降。
+diagram: 第一次反传~取本批梯度|临时上坡~按半径缩放|第二次反传~读取扰动处梯度|恢复原点~只正式更新一次
+derive: 记 $g=\nabla L(w)$，在半径 $\rho$ 内用 $L(w)+g^\top e$ 近似损失。由柯西不等式 $g^\top e\le\|g\|_2\rho$，非零梯度时 $e=\rho g/\|g\|_2$ 取等。把 e 暂视为常量，更新为 $w-\eta\nabla L(w+e)$。若梯度为零，一阶近似无法挑选最差方向。
+quiz: 梯度为三和四，半径为十分之一，临时扰动是多少？
+answer: 长度为五，归一后乘十分之一，得到 0.06 和 0.08。两项平方和为 0.01。
+experiment: 用两个方向曲率不同的二次函数验证第二次梯度。把恢复原点的操作故意略去一次，比较最后参数相差多少。
+bridge: 固定半径依赖坐标尺度。ASAM 按参数调节允许的扰动范围，检验改进时还应让普通训练有同样的计算预算。
+related: '1703.04933'
+implementation: "from math import hypot\nw = [3., 1.]\ndef grad(w):\n    return [w[0], 4*w[1]]\ng = grad(w)\ne = [.1*x/hypot(*g) for x in g]\nprobe = [x+y for x, y in zip(w, e)]\ng2 = grad(probe)\ndef update(start):\n    return [x-.1*y for x, y in zip(start, g2)]\nprint(e, update(w), update(probe))\nassert abs(hypot(*[x-y for x,y in zip(update(w),update(probe))])-.1)<1e-9\n"
+focus: 为什么沿正梯度走

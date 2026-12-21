@@ -1,0 +1,127 @@
+title: 'Neural Tangent Kernel: Convergence and Generalization in Neural Networks'
+version: 4
+sha256: e052eb972f646747ac4554a294eb62874077e59a5f585f459e2dbd5cb2a0975d
+pages: 19
+chapters:
+- '1.6'
+year: 2018
+order: 1219
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 17.48
+  - 29.46
+  - 65.27
+  - 3.74
+  ref: 备注1
+  kind: 边界
+  heading: 宽度前面的系数不能漏
+  text: 前向函数相同，若把缩放常数吸收到可训练参数里，求导时用到的坐标尺度就变了。核也依赖这种选择。
+- id: 2
+  page: 5
+  box:
+  - 36.02
+  - 21.1
+  - 27.97
+  - 1.88
+  ref: 核的定义
+  kind: 公式
+  heading: 训练样本通过参数发生联系
+  text: 按参数逐项乘两个输出的导数再求和，得到一对样本的核值。核矩阵半正定，因为任意二次型都能写成平方长度。
+- id: 3
+  page: 5
+  box:
+  - 17.54
+  - 24.45
+  - 65.13
+  - 6.39
+  ref: 有限宽度
+  kind: 概念
+  heading: 哪一步需要额外假设
+  text: 链式法则对有限网络也成立。将时变核换成同一张表才需要极限论证，否则不能直接套用常系数指数解。
+- id: 4
+  page: 5
+  box:
+  - 17.48
+  - 61.86
+  - 64.98
+  - 7.34
+  ref: 定理1
+  kind: 方法
+  heading: 初始化时会靠近什么
+  text: 按论文的宽度极限，核在初始化时依概率趋向确定对象。输出仍可以是随机的，别把函数值和导数内积混淆。
+- id: 5
+  page: 6
+  box:
+  - 17.48
+  - 25.32
+  - 64.98
+  - 3.18
+  ref: 定理2
+  kind: 边界
+  heading: 训练过程中会不会变
+  text: 这里对激活函数光滑性和训练方向的积分都设了条件。标准 ReLU 在零处不可微，照用这条定理需要额外论证。
+- id: 6
+  page: 6
+  box:
+  - 17.54
+  - 38.79
+  - 64.93
+  - 5.93
+  ref: 备注4
+  kind: 概念
+  heading: 每个单元只变一点
+  text: 许多微小变化加在一起仍能改变最终输出。核稳定和网络停止学习可以通过输出残差区分。
+- id: 7
+  page: 7
+  box:
+  - 17.54
+  - 9.01
+  - 64.93
+  - 3.68
+  ref: 最小二乘
+  kind: 公式
+  heading: 谁先被拟合
+  text: 大特征值方向衰减更快。若核有零特征值，该方向的误差在固定核模型里不会被消去。
+- id: 8
+  page: 8
+  box:
+  - 17.75
+  - 28.26
+  - 31.93
+  - 2.85
+  ref: 图1
+  kind: 实验
+  heading: 宽度与训练时间分开比较
+  text: 固定时刻换宽度，看随机波动。固定宽度换时刻，看训练引起的漂移。两个变化回答不同问题。
+- id: 9
+  page: 8
+  box:
+  - 50.32
+  - 28.22
+  - 32.2
+  - 4.26
+  ref: 图2
+  kind: 图解
+  heading: 为什么有多条预测曲线
+  text: 多次初始化的函数仍有分布。分位线展示其离散程度，不能直接解读成新观测的置信区间。
+sources_extra:
+- title: 无限宽极限与特征学习的参数化条件
+  url: https://arxiv.org/abs/2011.14522
+name: 神经切线核
+authors: Arthur Jacot 等
+track: 基础方法
+question: 训练一条样本，为什么另一条预测也变了？
+intro: 把两个输入分别送进同一个模型，问哪些参数稍微一动就能改变各自输出。如果两份答案很相似，训练其中一个通常会带动另一个。
+primer: 将每个样本的标量输出对所有参数求导，逐行排成雅可比矩阵。两行的内积衡量两组敏感方向有多一致。
+diagram: 输出对参数求导~每条样本一行|两行内积~得到核矩阵|乘残差~推断输出变化|分解方向~比较学习快慢
+derive: 设 $L=\|f-y\|^2/2$，暂不按样本数平均。梯度流满足 $\dot\theta=-J^\top(f-y)$，故 $\dot f=J\dot\theta=-JJ^\top(f-y)$。若 $K=JJ^\top$ 恒定，残差在特征值 $\lambda$ 对应方向上满足 $\dot r=-\lambda r$，解为 $r(t)=r(0)e^{-\lambda t}$。取平均损失时需把速率除以样本数。
+quiz: 两个输出的参数梯度正交，更新第一条对第二条有何影响？
+answer: 一阶变化为零。非线性模型走有限一步后，梯度方向可以改变，不能推断永远没有影响。
+experiment: 令核对角为一、非对角为 0.9，比较两条样本同向误差和反向误差衰减。再把非对角改为零，检查速度差消失。
+bridge: 后续研究展示了允许特征学习的另一类无限宽参数化。讨论宽网络会不会改变特征时，需一并说明初值、层宽和学习率的缩放。
+related: '1712.09913'
+implementation: "from math import exp\ndef remaining(c, t):\n    return exp(-(1+c)*t), exp(-(1-c)*t)\nfor c in (0, .9):\n    print(c, remaining(c, 2))\nassert remaining(0, 2)[0] == remaining(0, 2)[1]\nassert remaining(.9, 2)[0] < remaining(.9, 2)[1]\n"
+focus: 训练样本通过参数发生联系

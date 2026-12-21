@@ -1,0 +1,151 @@
+title: 'The Importance of Online Data: Understanding Preference Fine-tuning via Coverage'
+version: 2
+sha256: 8b9f9e3f83c07ab9b32ad6cd34f4499a22bc3ca77dbfaa308e576202505cd7ba
+pages: 24
+chapters:
+- '8.4'
+year: 2024
+order: 1570
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 11.6
+  - 9.0
+  - 76.9
+  - 23.3
+  ref: 假设4.1·全局覆盖
+  kind: 概念
+  heading: 为什么极少见的回答是问题
+  text: 若参考概率为万分之一，当前策略把同一回答提升到十分之一，概率比就达到一千。要求所有可能策略的最大比值都受控，是很强的条件。
+- id: 2
+  page: 5
+  box:
+  - 11.6
+  - 39.44
+  - 76.84
+  - 18.7
+  ref: 假设4.2·局部覆盖
+  kind: 概念
+  heading: 缩小需要保障的范围
+  text: 只考察与参考策略的平均反向 KL 不超过阈值的那些策略。局部范围缩小后最大概率比可能仍很大，二者不能直接互换。
+- id: 3
+  page: 8
+  box:
+  - 11.6
+  - 9.0
+  - 76.9
+  - 16.6
+  ref: 算法1
+  kind: 方法
+  heading: 无新评分如何得到更新
+  text: 离线批提供回答好坏顺序，在线批只估计对参考策略的偏移。第 5 行停止梯度的对象是对数比权重。若框架默认最小化，要把整项最大化目标取负。
+- id: 4
+  page: 8
+  box:
+  - 11.6
+  - 38.4
+  - 76.9
+  - 6.7
+  ref: 引理4.1
+  kind: 公式
+  heading: 为什么会落在局部范围
+  text: 奖励绝对值受限时，最大可能奖励改进有限。最优策略若付出更大的 KL 代价，直接保持参考策略就更优，所以有 $2R'/\beta$ 的上界。
+- id: 5
+  page: 8
+  box:
+  - 11.6
+  - 47.4
+  - 77.0
+  - 13.0
+  ref: 定理4.2
+  kind: 边界
+  heading: 这里保证的是哪种算法
+  text: 结论针对满足局部覆盖与奖励误差条件的 RLHF 策略。后面的混合方案借用这一动机，有限批次估计和近似优化仍会带来误差。
+- id: 6
+  page: 9
+  box:
+  - 11.6
+  - 10.13
+  - 77.03
+  - 12.27
+  ref: 表1·摘要
+  kind: 实验
+  heading: 同看胜率和反向KL
+  text: 在 2.8B 上，HyPO 对比 DPO 的胜率指标从 44.39% 升至 50.50%，KL 从 68.95 降至 48.98。表中三次训练的标准差提醒读者别只看均值。
+- id: 7
+  page: 9
+  box:
+  - 11.6
+  - 25.33
+  - 76.74
+  - 11.6
+  ref: 表2·聊天
+  kind: 实验
+  heading: 改善能否超过出发点
+  text: MT-Bench 平均分从 DPO 的 7.75 回到 HyPO 的 8.09，初始指令模型为 8.10。超过对照方法与超过初始模型应分开表述。
+- id: 8
+  page: 9
+  box:
+  - 11.6
+  - 55.26
+  - 77.03
+  - 32.37
+  ref: 式6至7
+  kind: 公式
+  heading: 硬限制怎样换成软惩罚
+  text: 用拉格朗日系数乘以超出的 KL，固定阈值项与参数无关。实作中直接把系数当超参数，需要同时检查实际 KL、生成开销及偏好成绩。
+- id: 9
+  page: 11
+  box:
+  - 11.6
+  - 9.2
+  - 76.9
+  - 21.4
+  ref: 图1·多轮训练
+  kind: 图解
+  heading: 阴影表示什么
+  text: 五轮训练中混合方案的偏移较小。曲线是三次重复的中位数，阴影为最小至最大范围，没有给出置信区间。
+- id: 10
+  page: 11
+  box:
+  - 11.6
+  - 55.57
+  - 76.74
+  - 11.31
+  ref: 例6.1·奖励
+  kind: 边界
+  heading: 先把三个内积算出来
+  text: 依原文特征与奖励向量 $[10,1]$，三个动作得分为 10、5.5、1。离线覆盖前两项，实际已包含最高分动作，与例子开头想讨论的情况有冲突。
+- id: 11
+  page: 11
+  box:
+  - 11.63
+  - 75.17
+  - 76.72
+  - 7.88
+  ref: 例6.1·复算
+  kind: 公式
+  heading: 哪个动作会上升
+  text: 均匀参考下按印刷值指数归一化，第一项上升，第三项下降。若把向量改成 $[1,10]$，分数倒序，第三项才会上升。这是供检验的改写，非原文数据。
+sources_extra:
+- title: DPO 的离线目标
+  url: https://arxiv.org/abs/2305.18290
+- title: DPOP 对胜者概率下降的解释
+  url: https://arxiv.org/abs/2402.13228
+name: HyPO 偏好训练为什么还要看看模型自己写的回答
+authors: Song、Swamy、Singh 等
+track: 对齐与推理
+question: 离线数据只比较甲和乙，模型却把概率分给从没见过的丙。在线生成没有新标签，怎样帮助发现这种偏移？
+intro: 用三份回答演示数据覆盖，再从反向 KL 的梯度推到 HyPO 的采样步骤。最后逐项复算论文例 6.1 中一个会颠倒结论的数字问题。
+primer: 离线表示复用已有偏好对，在线表示从训练中的当前模型重新采样。参考模型给某回答极小概率，当前模型却常常写出来，就可能发生较大的分布偏移。
+diagram: 离线批~计算偏好目标|在线批~当前模型生成无标签回答|比较~计算当前与参考的对数概率比|合并~限制反向KL并更新
+derive: 记当前策略为 p，参考为 q。$D=\sum_y p(y)\log[p(y)/q(y)]$。逐项求导得 $\nabla D=\sum_y\nabla p(y)[\log(p(y)/q(y))+1]$。由于 $\sum_y\nabla p(y)=0$，可写成 $\mathbb E_{y\sim p}[\nabla\log p(y)\log(p(y)/q(y))]$。采样实现把最后的比值项停止求导，保留前一项的梯度，提示分布也要与拟估计的期望一致。
+quiz: 若所有动作奖励都加常数 c，会改变按奖励指数加权的策略吗？原文例 6.1 能靠改变 c 使第三项排名第一吗？
+answer: 每项都乘以相同的 $e^{c/\beta}$，归一化时抵消。印刷的奖励顺序下第一项最大，改变 c 无法逆转。交换奖励向量两维可构造文中想展示的例子。
+experiment: 用精确枚举代替随机采样，差分核对 KL 梯度，分别复算原例和改写后的例子。
+bridge: DPOP 在离线胜者下降时加罚，HyPO 观察当前策略实际生成的内容。若概率流向更好的未见答案，机械地阻止胜者下降也可能妨碍外推。
+related: '2305.18290'
+implementation: "from math import exp, log, isclose\ndef probs(r,c=0):\n    w = [exp(t+c) for t in r]\n    return [a/sum(w) for a in w]\na = probs([10,5.5,1])\nb = probs([1,5.5,10])\nassert a[0]>1/3>a[2] and b[2]>1/3>b[1]>b[0]\nassert isclose(a[0],probs([10,5.5,1],-3)[0])\ndef kl(x):\n    return sum(t*log(3*t) for t in probs([x,0,0]))\np = probs([1,0,0])\ng = sum(t*((i==0)-p[0])*log(3*t) for i,t in enumerate(p))\neps = 1e-5\nassert isclose(g,(kl(1+eps)-kl(1-eps))/(2*eps))\nprint(a,b,g)\n"
+focus: 无新评分如何得到更新
