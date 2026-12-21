@@ -1,0 +1,129 @@
+title: When and why vision-language models behave like bags-of-words, and what to do about it?
+version: 3
+sha256: 5a71b1f5371617b20bca02b273cdcee26ed98443e7e8c7f33cf328dd9a4981a2
+pages: 20
+chapters:
+- '11.2'
+year: 2022
+order: 1776
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 17.54
+  - 41.39
+  - 65.17
+  - 7.65
+  ref: 图1
+  kind: 图解
+  heading: 三种最小变化
+  text: 交换形容词测归属，对调关系两端测方向，改变句中排列测顺序敏感。三种错误在普通名词召回里都可能隐身。
+- id: 2
+  page: 4
+  box:
+  - 30.18
+  - 71.99
+  - 39.6
+  - 1.35
+  ref: 表1
+  kind: 方法
+  heading: 如何读扰动条件
+  text: 先区分交换特定成分与彻底打乱。扰动强度改变语法流畅度，不能把每一次分数下降都解释为识别了图中的关系。
+- id: 3
+  page: 6
+  box:
+  - 17.54
+  - 41.32
+  - 64.93
+  - 3.88
+  ref: 图2
+  kind: 实验
+  heading: 去掉语序还能做检索
+  text: 如果图库中只有一张图含有某些罕见名词，即使句子打乱，仍容易选中它。这解释了为什么检索成绩和组合能力可以分离。
+- id: 4
+  page: 7
+  box:
+  - 17.82
+  - 28.28
+  - 64.93
+  - 7.02
+  ref: §4·文本
+  kind: 方法
+  heading: 难例也可能是假负例
+  text: 交换名词或动词后要检查描述是否仍为真。例如两人都拿着相同的杯子，交换持有者后未必改变事实。
+- id: 5
+  page: 7
+  box:
+  - 17.82
+  - 35.87
+  - 64.64
+  - 7.02
+  ref: §4·图像
+  kind: 方法
+  heading: 从三个最近邻中抽样
+  text: 加入外观相似的图片及其说明，让对象名单很接近。近邻库来自旧模型，它自己不敏感的变化也会影响负例分布。
+- id: 6
+  page: 7
+  box:
+  - 17.54
+  - 57.01
+  - 65.21
+  - 6.25
+  ref: §4·损失
+  kind: 公式
+  heading: 为什么有些列不求交叉熵
+  text: 合成的错句只用于图到文方向竞争。没有对应的正样本图片时，强行给它指定列标签会制造错误监督。
+- id: 7
+  page: 7
+  box:
+  - 17.48
+  - 79.25
+  - 65.19
+  - 9.79
+  ref: 正文与表6
+  kind: 边界
+  heading: 注意关系任务基线
+  text: 正文把关系分数写作从 63 到 81。附录表 6 的 63 对应普通微调，原始 CLIP 是 59。引用时应写清是哪一组。
+- id: 8
+  page: 20
+  box:
+  - 30.64
+  - 16.97
+  - 38.72
+  - 9.66
+  ref: 表6·组合
+  kind: 实验
+  heading: 普通微调并不保证受益
+  text: COCO-PRC 原始为 46%，普通微调变成 36%，加入难负例后为 86%。与两种基线比较，增幅分别为 40 和 50 点。
+- id: 9
+  page: 20
+  box:
+  - 30.64
+  - 27.18
+  - 36.86
+  - 11.78
+  ref: 表6·迁移
+  kind: 边界
+  heading: 保留代价一栏
+  text: ImageNet 从原始 75% 到 NegCLIP 的 72%，COCO 文本检索首位召回则从 50% 到 56%。局部能力改善不保证所有任务提高。
+sources_extra:
+- title: NegBench 的否定反例
+  url: https://arxiv.org/abs/2501.09425
+- title: CountBench 的数量反例
+  url: https://arxiv.org/abs/2302.12066
+name: ARO的组合理解测试
+authors: Mert Yuksekgonul 等
+track: 多模态
+question: 模型认得红球和蓝盒，能否分清盒子是红还是蓝？
+intro: 给同一张图配上红球在蓝盒旁和蓝球在红盒旁。两句词汇完全相同，区别只在属性归属。能从大量无关图片中找出一张有球的图，仍可能在这道二选一上失败。
+primer: 词袋表示记录出现过哪些词和频次，忽略它们的顺序。组合理解要求把属性绑定到正确物体，也要区分关系的方向。难负例刻意保留尽量多的共同词汇。
+diagram: 原图~红球蓝盒|交换属性~蓝球红盒|加入近邻图~减少名词捷径|单独评估~关系属性与顺序
+derive: 若句向量是词向量之和 $t=\sum_i e(w_i)$，任意排列 $\pi$ 均有 $\sum_i e(w_{\pi(i)})=t$。因此同图点积分数完全相等。在 N 对样本旁各加一个改写，矩阵成 $N\times2N$。图到文每行多 N 个竞争者，文到图仍只有 N 个原始列能指定正确图片。
+quiz: 把所有句子的词随机重排后检索分数仍高，能否证明编码器内部完全没学语序？
+answer: 不能。只能说明在那套候选与指标上可以较少依赖语序。模型内部可能保留顺序信息，最终排名未用到它。
+experiment: 构建两个相同词袋的说明。先与无关图比较，再加入属性相反的近邻图。检查简单加和在哪一步开始无法区分。
+bridge: NegBench 接着检验否定，CountBench 则只改数字。若反例改写显得不自然，模型只看文本就可能选对。应加纯文本对照并让两种说明都能对应真实图片。
+related: '2303.15343'
+implementation: "from collections import Counter\na = \"红 球 蓝 盒\".split()\nb = \"蓝 球 红 盒\".split()\ndef overlap(x,y):\n    return sum((Counter(x)&Counter(y)).values())\nassert overlap(a,a)>overlap(a,[\"云\",\"天空\"])\nassert overlap(a,a)==overlap(a,b)==4\npairs = lambda x: set(zip(x[::2],x[1::2]))\nassert not (pairs(a)&pairs(b))\nprint(\"词袋共同项与配对共同项\",overlap(a,b),len(pairs(a)&pairs(b)))\n"
+focus: 为什么有些列不求交叉熵

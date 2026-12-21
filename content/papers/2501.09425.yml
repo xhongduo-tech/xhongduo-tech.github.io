@@ -1,0 +1,149 @@
+title: Vision-Language Models Do Not Understand Negation
+version: 2
+sha256: 67105bb62485f729e9ddab920259ce2b658214b5be28484c5d3bcede6a76a4e3
+pages: 19
+chapters:
+- '11.2'
+year: 2025
+order: 1775
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 51.73
+  - 49.78
+  - 38.82
+  - 5.52
+  ref: 图1
+  kind: 图解
+  heading: 正确图片必须同时满足两项
+  text: 先圈出要求出现的对象，再划出必须缺席的对象。有任一项违反就构成近似反例。
+- id: 2
+  page: 3
+  box:
+  - 9.45
+  - 25.68
+  - 81.1
+  - 4.13
+  ref: 图2
+  kind: 方法
+  heading: 缺少标注不代表缺少实物
+  text: 构造否定描述要检查图中确实没有该物体。字幕未提到角落里的小物件，不能作为缺席的充分证据。
+- id: 3
+  page: 3
+  box:
+  - 9.45
+  - 36.12
+  - 38.82
+  - 7.52
+  ref: 检索与选择
+  kind: 概念
+  heading: 两个分母不同
+  text: 图库前五名召回依赖候选规模和相似干扰图。四选一固定候选数，不能把百分数相减来估是哪一侧编码器出错。
+- id: 4
+  page: 3
+  box:
+  - 51.73
+  - 37.46
+  - 38.82
+  - 18.08
+  ref: MCQ构造
+  kind: 公式
+  heading: 让错误说明也很像真的
+  text: 三个错误选项既可谎称存在，也可否认实际在场的对象。测试集应检查只看句式能否猜出答案。
+- id: 5
+  page: 4
+  box:
+  - 9.45
+  - 79.33
+  - 38.82
+  - 10.85
+  ref: HardNeg-Syn
+  kind: 边界
+  heading: 合成对照的价值和限制
+  text: 只改一个物体能让正反图更接近。生成时若连阴影或背景一起改动，模型仍可能绕过否定关系做选择。
+- id: 6
+  page: 6
+  box:
+  - 9.45
+  - 68.01
+  - 81.1
+  - 4.13
+  ref: 图6
+  kind: 图解
+  heading: 降维图能说明什么
+  text: 肯定和否定句投影重叠提示表示可能接近，但二维主成分之外仍有信息。还需检查原空间的配对分差。
+- id: 7
+  page: 8
+  box:
+  - 13.68
+  - 15.91
+  - 34.59
+  - 1.68
+  ref: 式2
+  kind: 公式
+  heading: 左右两种监督
+  text: 权重 $\alpha$ 越大，普通对比目标比重越高，选择题目标比重越低。两种损失数值尺度不同，等权不保证梯度一样大。
+- id: 8
+  page: 8
+  box:
+  - 9.45
+  - 67.5
+  - 38.82
+  - 15.4
+  ref: 权重消融
+  kind: 实验
+  heading: 两项最高值出现在两端
+  text: COCO 普通召回在权重一时为 58.5，选择准确率仅 47.3。权重零时召回为 33.9，选择准确率达到 59.4。
+- id: 9
+  page: 8
+  box:
+  - 53.64
+  - 15.21
+  - 35.7
+  - 4.81
+  ref: 表1a
+  kind: 实验
+  heading: 名字相近，训练目标不同
+  text: 原 NegCLIP 的 COCO 选择准确率为 28.6，使用完整否定数据后为 56.2。否定检索也从 64.4 到 67.0，两项提升幅度明显不同。
+sources_extra:
+- title: NegCLIP 的训练反例与组合测试
+  url: https://arxiv.org/abs/2210.01936
+- title: MultiInpaintCOCO 的多语言细节辨别
+  url: https://arxiv.org/abs/2611.03309
+name: NegBench的否定测试
+authors: Kumail Alhamoud 等
+track: 多模态
+question: 搜索有杯子却没有碟子的照片，模型会不会反而偏爱碟子？
+intro: 两张图都有杯子，其中一张多了碟子。只按名词匹配，额外出现的碟子反而加分。否定检索要求读懂碟子被排除，还要保留对杯子的正向要求。
+primer: 检索任务从图库中找符合条件的项目，选择任务则固定一张图，在四句说明中辨认唯一正确句。前者看前几名能否命中，后者测试极相似语句间的辨别。
+diagram: 提取事实~杯子在场|核查负例~没有碟子|组合查询~要求有杯无碟|评估~换图检索与换句选择
+derive: 把物体是否存在编码为 $c,s\in\{0,1\}$。正确匹配指示量是 $c(1-s)$。若用名词累加 $c+s$，有杯有碟会得二分，超过目标的一分。对四个候选说明，正确下标为 j 时交叉熵为 $\log\sum_i e^{z_i}-z_j$，四句同分的损失是 $\log4$，均匀猜中率 25%。
+quiz: 模型能排除所有带碟子的图，却把空桌放在首位，错在哪里？
+answer: 只检查了排除条件。空桌的杯子指示量为零，不满足合取条件。需同时放入空桌、有杯有碟以及有杯无碟的对照。
+experiment: 枚举四种有无组合，对比只加名词、只检查否定与同时满足两个条件的结果。再用文中的权重扫描找出两项指标各自偏好的配置。
+bridge: ARO 的 NegCLIP 通过交换成分强化组合能力。NegBench 显示识别成分归属并不保证理解缺席。多语言评估还要核对否定词与量词的作用范围在翻译后是否保持。
+related: '2303.15343'
+implementation: 'from itertools import product
+
+  cases = list(product((0,1),repeat=2))
+
+  assert max(cases,key=sum)==(1,1)
+
+  assert len([x for x in cases if not x[1]])==2
+
+  assert [(c,s) for c,s in cases if c*(1-s)]==[(1,0)]
+
+  alpha = [0,.5,.9,.99,1]
+
+  r = [33.9,37.3,47.6,54.2,58.5]
+
+  q = [59.4,53.7,54.6,54.4,47.3]
+
+  assert alpha[r.index(max(r))]==1 and alpha[q.index(max(q))]==0
+
+  print("名词累加误选",max(cases,key=sum))
+
+  '
+focus: 让错误说明也很像真的

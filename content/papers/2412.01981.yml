@@ -1,0 +1,145 @@
+title: Free Process Rewards without Process Labels
+version: 1
+sha256: ac6f258abd4ec70f5132fba5edcf868ea3cb78f0d8697ac4afa8d6d01492616b
+pages: 16
+chapters:
+- '8.7'
+year: 2024
+order: 1592
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 17.48
+  - 20.84
+  - 65.19
+  - 13.31
+  ref: §3·参数化
+  kind: 问题
+  heading: 哪种终局判分可以直接拆开
+  text: 仅在最后一个隐藏状态上接标量头，通常无法直接读出逐步变化。作者把奖励写成两套因果语言模型的对数概率比，利用序列概率的乘法结构。
+- id: 2
+  page: 4
+  box:
+  - 17.54
+  - 34.58
+  - 64.93
+  - 11.32
+  ref: 命题3.1
+  kind: 公式
+  heading: 为什么对未来求和只剩前缀
+  text: 续写从参考策略条件分布中取样，指数化后的概率比恰好消去对应的参考因子。若用其他分布做朴素平均，不能直接使用相同恒等式。
+- id: 3
+  page: 4
+  box:
+  - 17.4
+  - 46.8
+  - 65.3
+  - 9.5
+  ref: 式3·下标
+  kind: 边界
+  heading: 单步奖励不应重复加上过去
+  text: 按命题定义，前 t 项的和是 $Q_t$。原式 3 左侧写 $Q_t-Q_{t-1}$，右侧仍从 1 加到 t。若读作单词元增量，右侧应只保留第 t 项，多词步骤则累加本步范围。
+- id: 4
+  page: 4
+  box:
+  - 17.4
+  - 69.0
+  - 65.3
+  - 12.3
+  ref: 命题3.2
+  kind: 公式
+  heading: 软平均和最高值在哪里
+  text: 由指数函数凸性，指数平均的对数变换至少等于平均奖励。又因每个值不超过最大值，变换后仍不超过该最大值。极限讨论要固定被聚合的奖励。
+- id: 5
+  page: 5
+  box:
+  - 17.48
+  - 47.08
+  - 64.98
+  - 9.78
+  ref: §4.1·评测
+  kind: 方法
+  heading: 多步怎样合成整段评分
+  text: 先给每一步评分，再取最低步分作为完整候选的分数。必须记录步骤划分与结束标记，改变切分方式就可能改变最小值。
+- id: 6
+  page: 5
+  box:
+  - 17.46
+  - 58.32
+  - 65.29
+  - 21.6
+  ref: §4.1·数据
+  kind: 方法
+  heading: 哪些目标需要成对标签
+  text: DPO 和 NCA 构造正误答案对，KTO 和普通交叉熵可直接使用不平衡的单条样本。比较分数时要同时看监督形式和实际保留样本数。
+- id: 7
+  page: 6
+  box:
+  - 17.85
+  - 30.65
+  - 64.23
+  - 9.17
+  ref: 表1·排序
+  kind: 实验
+  heading: 在相同生成器下复核
+  text: 隐式 DPO 在九种生成器与候选预算组合上的平均值是 50.4，交叉熵为 48.4，作者复现的 Math-Shepherd 为 47.8。逐列看，DPO 并非处处最高。
+- id: 8
+  page: 10
+  box:
+  - 64.07
+  - 19.58
+  - 18.67
+  - 14.05
+  ref: 表3·解题
+  kind: 实验
+  heading: 会选答案不代表会写答案
+  text: 直接拿奖励模型解 MATH500，DPO 版为 25.8，原模型为 45.2。KTO 版反而为 46.6。用判卷准确率挑生成器可能选错方向。
+- id: 9
+  page: 10
+  box:
+  - 37.1
+  - 60.6
+  - 45.5
+  - 21.7
+  ref: 表4·成本
+  kind: 图解
+  heading: 额外参考模型要多付多少
+  text: 以候选生成时间记为 100，Llama-3.1-70B 生成时常规总成本为 111.1，隐式方法为 122.2。评分部分约翻倍，整条流程只增加约一成。
+sources_extra:
+- title: Math-Shepherd 的续写标注
+  url: https://arxiv.org/abs/2312.08935
+- title: ProcessBench 的错误定位任务
+  url: https://arxiv.org/abs/2412.06559
+name: 隐式过程奖励 只知道结局，怎样为中间步骤算分
+authors: Yuan、Li、Chen 等
+track: 对齐与推理
+question: 如果训练只用整段答案判分，能从生成模型里读出每一步对最后结果的贡献吗？
+intro: 用一个两分支概率树推导前缀价值，再区分累积值和单步增量。最后比较候选排序、独立解题和推理成本三种指标。
+primer: 对同一段文字分别问当前模型和参考模型有多大概率写出来。两者的对数概率差可以逐词累加，随时读出相对偏好怎样变化。
+diagram: 判终局~只标注整份解答|学概率比~训练相对参考的评分函数|切前缀~累加逐词对数比|取差分~得到单步增量
+derive: 设完整回答由前缀 u 和续写 v 组成，参考分布 q、当前分布 p 有相同支持，$r(u,v)=\beta\log[p(u,v)/q(u,v)]$。则 $\sum_vq(v\mid u)e^{r(u,v)/\beta}=\sum_v p(u,v)/q(u)=p(u)/q(u)$。取对数乘 $\beta$，得到前缀值 $Q(u)=\beta\log[p(u)/q(u)]$。这是对指数奖励取期望后再作对数变换，一般不等于奖励的算术平均。
+quiz: 前两步的当前对参考概率比分别为 2 和 0.5，第二步结束时的累计值和第二步增量各是多少？
+answer: 累计值为 $\beta\log(2\times0.5)=0$，第二步增量为 $-\beta\log2$。前一步的正贡献被抵消。
+experiment: 枚举前缀下的两种续写，检验指数平均恒等式和单步差分。
+bridge: Math-Shepherd 通过续写估计成功率，隐式方法通过概率比分解终局奖励。两者用于选出正确终局的表现，都要和 ProcessBench 所考查的首个错误定位分开报告。
+related: '2412.06559'
+implementation: 'from math import exp,log,isclose
+
+  p,q,beta = [0.3,0.3],[0.1,0.2],0.5
+
+  r = [beta*log(a/b) for a,b in zip(p,q)]
+
+  value = beta*log(sum(b*exp(t/beta) for b,t in zip(q,r))/sum(q))
+
+  assert isclose(value,beta*log(2))
+
+  second = beta*log(0.5)
+
+  assert isclose(value+second,0,abs_tol=1e-12)
+
+  print(value,second,122.2/111.1)
+
+  '
+focus: 为什么对未来求和只剩前缀

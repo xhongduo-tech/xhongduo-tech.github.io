@@ -1,0 +1,116 @@
+title: Exact solutions to the nonlinear dynamics of learning in deep linear neural networks
+version: 3
+sha256: f187bedbefaafad246c040d0384f1ca3da222c1f21e8ca9e264cadf5d64f8a12
+pages: 22
+chapters:
+- '3.4'
+year: 2013
+order: 1238
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 55.48
+  - 80.41
+  - 29.63
+  - 2.86
+  ref: 图1
+  kind: 图解
+  heading: 画出两个矩阵
+  text: 输入经过隐藏层再到输出，合成映射是两个矩阵相乘。即使合成结果相同，分解方式仍然有许多种。
+- id: 2
+  page: 3
+  box:
+  - 14.89
+  - 42.89
+  - 70.22
+  - 7.01
+  ref: 输入统计
+  kind: 方法
+  heading: 如何把问题分成方向
+  text: 对输入做白化可消除不同坐标的方差差异，再沿输入输出相关矩阵的奇异方向观察。未经处理的数据未必满足分析简化。
+- id: 3
+  page: 4
+  box:
+  - 14.89
+  - 27.2
+  - 70.22
+  - 12.55
+  ref: 模式耦合
+  kind: 边界
+  heading: 为什么只算一个模式
+  text: 同一模式的两侧权重可以互相促进，不同模式还可能竞争。要得到简单标量方程，必须限制初始方向与相互作用。
+- id: 4
+  page: 4
+  box:
+  - 61.36
+  - 76.12
+  - 23.75
+  - 7.01
+  ref: 图2
+  kind: 图解
+  heading: 先找静止点再追箭头
+  text: 原点处速度为零。离开原点后沿不同起点可能走向不同因子组合，最终乘积却相同。
+- id: 5
+  page: 5
+  box:
+  - 35.37
+  - 67.79
+  - 49.74
+  - 3.19
+  ref: 式8
+  kind: 公式
+  heading: 看清交叉的乘数
+  text: 对 a 求导时前面留下 b。若另一个因子很小，误差再大也难推动这一层，解释初始平台。
+- id: 6
+  page: 5
+  box:
+  - 14.89
+  - 77.94
+  - 70.22
+  - 4.47
+  ref: 守恒量
+  kind: 公式
+  heading: 直接求导就能检验
+  text: 两个平方的时间导数同为两倍乘积乘剩余误差。连续时间内它们的差不变，有限步长通常会引入二阶误差。
+- id: 7
+  page: 6
+  box:
+  - 43.08
+  - 29.05
+  - 42.03
+  - 3.31
+  ref: 式11
+  kind: 方法
+  heading: 何时到达一半目标
+  text: 代入终点为目标一半，时间只剩初始比值的对数除以两倍目标强度。起点更小时平台更长。
+- id: 8
+  page: 10
+  box:
+  - 14.89
+  - 42.36
+  - 70.22
+  - 11.36
+  ref: 图6
+  kind: 实验
+  heading: 固定深度换初始化
+  text: 先在相同深度对照正交与独立随机初值，再看增加深度后的变化。单层方差符合要求仍可能让乘积的奇异值很分散。
+sources_extra:
+- title: 神经切线核与预测轨迹
+  url: https://arxiv.org/abs/1806.07572
+name: 深层线性网络
+authors: Andrew M. Saxe 等
+track: 基础方法
+question: 每层都是直线，训练怎么还会突然加速？
+intro: 把输入先乘 a 再乘 b，预测仍然只是一条直线。训练却要分别调两个旋钮，每个旋钮能起多大作用都受另一个影响。
+primer: 把某个输入方向需要学到的比例叫作 s，模型当前学到的比例为 ab。下面只看一个已经与其他方向分开的模式，时间按连续梯度流计算。
+diagram: 确定目标~希望乘积接近s|两层耦合~更新各含另一层系数|平衡起步~跟踪乘积u|读速度~中段快两端慢
+derive: 令损失为 $(s-ab)^2/2$，时间尺度取一。梯度流给出 $\dot a=b(s-ab),\dot b=a(s-ab)$。相减得到 $d(a^2-b^2)/dt=0$。取 $a=b>0,u=ab$，则 $\dot u=2u(s-u)$。分离变量得 $\log[u/(s-u)]=2st+C$，故 $u(t)=s/[1+(s/u_0-1)e^{-2st}]$，这里 $0<u_0<s$。
+quiz: 在正目标下，初始 a 和 b 都为零，等得足够久能学会吗？
+answer: 不会。两条导数同时为零。极小正值会让起步很慢，严格为零则在这个确定性系统里永远不动。
+experiment: 用小步长同时更新两个因子，与解析解逐点对照。若第二个因子使用已更新的第一个因子，平衡性就可能被破坏。
+bridge: 与固定核近似对读时要分清对输入线性和对参数线性。乘积参数化会改变雅可比矩阵，简单网络也可能产生非恒定的学习速度。
+related: '1710.10345'
+implementation: "from math import exp\na = b = .1\ndt = .0001\nfor i in range(40001):\n    if i%10000==0:\n        exact = 1/(1+99*exp(-2*i*dt))\n        print(i*dt,a*b,exact)\n        assert abs(a*b-exact)<.001\n    d = dt*(1-a*b)\n    a,b = a+d*b,b+d*a\n"
+focus: 看清交叉的乘数

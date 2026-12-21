@@ -1,0 +1,118 @@
+title: 'Attention to Mamba: A Recipe for Cross-Architecture Distillation'
+version: 2
+sha256: b54ea1361714c04fcc1c36cbc8a0e8e19bc8ad31b041fbe3b2d410ac46f9d4d5
+pages: 22
+chapters:
+- '14.2'
+year: 2026
+order: 2056
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 11.0
+  - 8.0
+  - 78.0
+  - 30.13
+  ref: 图1
+  kind: 图解
+  heading: 改造发生在序列混合器
+  text: 教师层其余部分先保留，注意力通过一个可递推的中间表示迁入新层。颜色标记有助于区分直接复制、第一阶段学习和第二阶段开放的部件。
+- id: 2
+  page: 6
+  box:
+  - 11.41
+  - 25.73
+  - 77.49
+  - 14.83
+  ref: 式6
+  kind: 方法
+  heading: 用输出方向训练特征
+  text: 特征映射由可学习矩阵、偏置和非线性构成。文中以余弦相似度匹配层输出，两个向量同向时即使长度不同也可能得高分。
+- id: 3
+  page: 6
+  box:
+  - 11.41
+  - 54.19
+  - 77.35
+  - 19.34
+  ref: 式7
+  kind: 方法
+  heading: 初始时先不遗忘
+  text: 键特征控制写入，查询特征控制读出，值仍携带内容。把状态转移设成恒等，可以从线性注意力的累积形式出发。
+- id: 4
+  page: 7
+  box:
+  - 11.47
+  - 7.9
+  - 77.06
+  - 8.57
+  ref: 式10
+  kind: 公式
+  heading: 多一列省下一次遍历
+  text: 末列专门统计当前查询对应的总权重。它和内容共享同一递推，得到分子与分母无需另跑一个混合器。作者只报告归一化有小幅帮助。
+- id: 5
+  page: 7
+  box:
+  - 11.28
+  - 18.21
+  - 77.29
+  - 9.07
+  ref: 第二阶段
+  kind: 方法
+  heading: 训练目标与开放参数均改变
+  text: 除嵌入层外联合微调，并开放卷积与门分支。此时用真实词元做交叉熵训练，不能把整段训练量都算成逐层教师模仿。
+- id: 6
+  page: 9
+  box:
+  - 12.94
+  - 7.96
+  - 75.29
+  - 9.72
+  ref: 表2
+  kind: 实验
+  heading: 加门时模型也变大
+  text: 从 Hedgehog 到加状态空间参数，困惑度由 14.89 降至 14.75，继续加卷积仍为 14.75。加门后为 14.47，同时参数从 1,020M 增至 1,087M。
+- id: 7
+  page: 9
+  box:
+  - 11.29
+  - 72.0
+  - 77.49
+  - 17.92
+  ref: 表3
+  kind: 实验
+  heading: 两阶段怎样分百亿词元预算
+  text: 一比九分配时困惑度 14.01，平分为 14.47，全给第二阶段为 15.74。把少量预算用于初始化有帮助，但不能据此固定所有模型的比例。
+- id: 8
+  page: 11
+  box:
+  - 11.41
+  - 23.49
+  - 77.39
+  - 15.11
+  ref: 局限
+  kind: 边界
+  heading: 应先补哪一组复验
+  text: 主要验证集中在 Pythia。迁移到其他教师时，分组查询、投影维度和训练语料都可能变化。应先测逐层输出误差，再比较整网恢复程度。
+sources_extra:
+- title: LoLCATs 的低秩调整
+  url: https://arxiv.org/abs/2410.10254
+- title: The Mamba in the Llama 的投影复用
+  url: https://arxiv.org/abs/2408.15237
+name: HedgeMamba 的两阶段迁移
+authors: Moudgil 等
+track: 模型架构
+question: 怎样给状态空间层一个可靠的初始行为，让它刚换上去就能接近旧注意力层？
+intro: 先把注意力改写成可以累加的分子与分母。再让递推模块从简单累加开始工作，最后才开放更复杂的门和卷积。本文最值得亲手验证的细节，是在值向量末尾多放一个常数一。
+primer: 教师是已有的 Pythia 模型。Hedgehog 学习特征映射，让查询与键的内积产生有用的权重。Mamba 允许状态随输入变化，初始时可以把转移设成恒等。
+diagram: 记录原层输出~给定相同输入|学习特征~近似原来的加权行为|初始化递推~额外一列记录总权重|联合微调~恢复门和卷积
+derive: 设键特征 $b_i$，查询特征 a，给每个值追加一得到 $u_i=[v_i;1]$。恒等转移下 $S_t=S_{t-1}+b_tu_t^\top$。左乘 $a^\top$ 后，前几列是 $\sum_i(a^\top b_i)v_i^\top$，末列是 $\sum_i a^\top b_i$。只要末列非零，用它除前几列就得到归一化线性注意力。相同的键值集合重复一遍会把所有列翻倍，最终比值不变。这个等价关系依赖恒等转移，不能直接套到学过遗忘的递推上。
+quiz: 若两个值为三和九，相似度分别为二和一，末列及最终结果各是多少？
+answer: 末列为三，内容列为十五，归一化后得到五。若把两个权重同时扩大十倍，末列变成三十，结果仍为五。
+experiment: 在标量值后追加常数一，检查重复输入时分母翻倍和归一化不变，再切换遗忘系数观察早期记录的权重变化。
+bridge: LoLCATs 第二阶段使用低秩调整，本篇开放更大范围的微调。与 The Mamba in the Llama 对比，还要看是否先拟合特征映射。控制教师、学生参数与训练词元后，再比较吞吐与语言建模质量。
+related: '2405.21060'
+implementation: "def run(rows,decay):\n    num=den=0\n    for w,v in rows:\n        num=decay*num+w*v\n        den=decay*den+w\n    return num/den,den\npairs=[(2,3),(1,9)]\nassert run(pairs,1)==(5,3)\nassert run(pairs*2,1)==(5,6)\nassert run(pairs,.5)==(6,2)\nprint(run(pairs,1),run(pairs,.5))\n"
+focus: 多一列省下一次遍历

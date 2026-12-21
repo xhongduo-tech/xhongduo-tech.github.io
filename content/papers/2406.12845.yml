@@ -1,0 +1,147 @@
+title: Interpretable Preferences via Multi-Objective Reward Modeling and Mixture-of-Experts
+version: 1
+sha256: 4f1d64d24ffa1ba06a44142b71a0d072b3a257ee0ced4907bad91353ddbbbc43
+pages: 14
+chapters:
+- '8.7'
+year: 2024
+order: 1587
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 11.5
+  - 8.8
+  - 77.1
+  - 29.6
+  ref: 图1·双支路
+  kind: 图解
+  heading: 同一道题的多份回答共用什么
+  text: 提示末尾的隐藏状态进入门控网络，回答末尾状态进入回归层。因此同题权重可以一致，不同答案的各项得分仍然不同。
+- id: 2
+  page: 4
+  box:
+  - 11.65
+  - 22.67
+  - 76.68
+  - 25.55
+  ref: §3.1·评分
+  kind: 问题
+  heading: 二值偏好丢掉什么
+  text: 一分对五分和二分对三分转成胜负后都只剩一个方向。保留原始属性分有助于找出差距来自哪一项，但五档量表间距是否相等仍是建模假设。
+- id: 3
+  page: 4
+  box:
+  - 11.5
+  - 49.1
+  - 77.1
+  - 20.5
+  ref: 式1·回归
+  kind: 公式
+  heading: 怎样一次预测很多项
+  text: 将最后一个有效词元的 d 维表示乘以线性映射得到 k 项预测，再最小化平方误差。批处理时要避免取到填充位置，缺失属性也不能默认为零分。
+- id: 4
+  page: 5
+  box:
+  - 11.65
+  - 9.26
+  - 76.69
+  - 16.14
+  ref: §3.2·门控
+  kind: 方法
+  heading: 权重为何能只看题目
+  text: 因果解码器处理提示末词时尚未看到回答，能在同一次前向中取出提示特征。全连接网络后用 softmax，使各项系数非负且总和为一。
+- id: 5
+  page: 5
+  box:
+  - 11.65
+  - 26.37
+  - 76.69
+  - 19.07
+  ref: 式2至3
+  kind: 公式
+  heading: 低相关和无偏相差多远
+  text: 从各项分数减去冗长度的倍数，在指定参考集上追求相关为零。不同任务内仍可能有相反偏好，合并后刚巧抵消。
+- id: 6
+  page: 5
+  box:
+  - 11.65
+  - 46.38
+  - 76.68
+  - 18.78
+  ref: 式4至5
+  kind: 公式
+  heading: 从属性分到偏好训练
+  text: 总分是权重与修正后属性向量的内积。胜者概率为 $\sigma(\beta(R_w-R_l))$，第二阶段冻结主干和回归层，拟合门控与尺度。
+- id: 7
+  page: 5
+  box:
+  - 11.65
+  - 70.74
+  - 76.69
+  - 20.56
+  ref: §4·实际配置
+  kind: 方法
+  heading: 图中五项只是示意
+  text: 第一阶段以 Llama-3 8B 奖励模型初始化，在八套数据上训练十九项属性。第二阶段用十组成对偏好数据训练三层隐藏层的门控网络，用 UltraFeedback 估计秩相关。
+- id: 8
+  page: 6
+  box:
+  - 11.65
+  - 9.08
+  - 76.67
+  - 19.29
+  ref: 表1·对照
+  kind: 实验
+  heading: 同底座比较哪一项变化最大
+  text: 相对 Llama-3 8B 的 Bradley-Terry 模型，Chat Hard 从 65.1 到 76.8，普通 Chat 从 99.4 降至 96.9。训练数据与目标都改变，不能把增益全归给门控。
+- id: 9
+  page: 6
+  box:
+  - 11.65
+  - 35.77
+  - 76.67
+  - 13.79
+  ref: §4·工程
+  kind: 方法
+  heading: 冻结特征后如何省成本
+  text: 预先保存隐藏表示，回归阶段在 CPU 上做线性拟合，门控阶段用单张 A6000。主干特征提取和离线存储仍需列入成本。
+sources_extra:
+- title: HelpSteer 属性量表
+  url: https://arxiv.org/abs/2311.09528
+- title: RewardBench 2 的跨域测试
+  url: https://arxiv.org/abs/2506.01937
+name: ArmoRM 一份奖励里有多少分来自冗长
+authors: Wang、Xiong、Xie 等
+track: 对齐与推理
+question: 长回答经常同时被评为有帮助和详细。怎样让奖励模型分别估计这些属性，再根据问题决定看重什么？
+intro: 跟着图 1 的两条支路追踪输入。先理解属性回归，再推导去除冗长相关性的一个特例，最后复算 RewardBench 的加权总分。
+primer: 回归头给每个质量维度一个数，门控网络负责为它们分配权重。这里的专家是各个评分维度，输出共同组成一个标量奖励。
+diagram: 读回答~回归多项属性|读问题~估计任务权重|纠偏~扣除冗长相关部分|汇总~按权重点积得到总分
+derive: 以 Pearson 相关为例，属性 r 与冗长度 v 调整为 $r'=r-\lambda v$。由 $\mathrm{Cov}(r',v)=\mathrm{Cov}(r,v)-\lambda\mathrm{Var}(v)=0$ 得 $\lambda=\mathrm{Cov}(r,v)/\mathrm{Var}(v)$，要求 v 有方差。实际实现用 Spearman 秩相关，减去不同倍率可能改变排名，所以这个闭式解仅用于理解目标。
+quiz: 门控系数都非负，为什么图 1 还能给冗长度一个负贡献？
+answer: 展开加权和得到 $\sum_i g_i r_i-(\sum_i g_i\lambda_i)v$。第二项来自属性校正，即使每个门控系数都非负，冗长的净贡献仍可能为负。
+experiment: 用三条样本消去线性相关，再按表 1 的五类权重复算总分。
+bridge: 与 HelpSteer 的人工属性评分对读，再拿 RewardBench 2 检验未见场景。参考集上的零相关只描述该分布，不能推出所有问题都摆脱长度偏好。
+related: '2403.13787'
+implementation: 'from math import isclose
+
+  from statistics import covariance,variance
+
+  v,r = [1,2,3],[2,5,4]
+
+  lam = covariance(r,v)/variance(v)
+
+  adj = [a-lam*b for a,b in zip(r,v)]
+
+  assert isclose(covariance(adj,v),0,abs_tol=1e-10)
+
+  score = (96.9+76.8+92.2+97.3+0.5*74.3)/4.5
+
+  assert round(score,1)==89.0
+
+  print(lam,adj,score)
+
+  '
+focus: 低相关和无偏相差多远

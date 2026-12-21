@@ -1,0 +1,118 @@
+title: How Do Recurrent and Attention Layers Divide Labor in Hybrid Language Models?
+version: 2
+sha256: a57bc906e914b137320de2aa79e426aed7e9d2fa2ea37f18c940d5accebbb7cd
+pages: 20
+chapters:
+- '14.2'
+year: 2026
+order: 2051
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 9.0
+  - 9.0
+  - 80.0
+  - 28.89
+  ref: 图1
+  kind: 图解
+  heading: 从源位置读到提问位置
+  text: 直接查循环状态时多条配对共享一份记忆。两步检索先把标签带到答案位置，再由提问位置通过全局注意力匹配，保留了独立的候选词位。
+- id: 2
+  page: 3
+  box:
+  - 50.13
+  - 36.06
+  - 38.73
+  - 16.62
+  ref: 图2a·层间干预
+  kind: 方法
+  heading: 替换一层真正新增的量
+  text: 作者比较层前后表示的差值，在源位置和提问位置分别替换。测试中较强的传递效应集中于上游 GDN，匹配效应集中于全局注意力。
+- id: 3
+  page: 3
+  box:
+  - 50.05
+  - 65.02
+  - 38.82
+  - 25.64
+  ref: 近处短语
+  kind: 概念
+  heading: 两次移动怎样传两步
+  text: 第一层把前词带到当前位置，第二层再读取刚整合过的前一位置。只看单层卷积宽度会低估多层能组合的短语长度。
+- id: 4
+  page: 4
+  box:
+  - 8.9
+  - 55.75
+  - 38.99
+  - 13.56
+  ref: 远处标题
+  kind: 问题
+  heading: 当附近短语完全重复
+  text: 两个标题下的数字具有相同局部描述。只记“营收达到”依然无法区分候选，这对样本专门检验长距离身份信息。
+- id: 5
+  page: 4
+  box:
+  - 8.95
+  - 72.08
+  - 38.73
+  - 9.04
+  ref: 局部范围上界
+  kind: 公式
+  heading: 一半上限依赖可见性限制
+  text: 证明依靠两题在读出器眼里无法区分。它限制的是文中规定的无状态局部构造，更一般的混合网络需另查可见路径。
+- id: 6
+  page: 4
+  box:
+  - 8.95
+  - 83.18
+  - 38.78
+  - 7.59
+  ref: 图4a
+  kind: 实验
+  heading: 移除状态延续会怎样
+  text: 在成对样本上，标题移出局部范围后，保留状态的 GDN 仍表现较好，把延续系数置零则退回五成附近。干预直接针对远处信号的传递。
+- id: 7
+  page: 5
+  box:
+  - 50.04
+  - 37.18
+  - 38.78
+  - 12.17
+  ref: 表1
+  kind: 实验
+  heading: 更多门不一定改善预测
+  text: 同语料多种子实验里，基础 GDN 的总体困惑度为 87.9，表列门比例 192 倍的 GDN-2 为 88.2。另一个分离局部移位的配置为 82.0。
+- id: 8
+  page: 8
+  box:
+  - 8.87
+  - 35.43
+  - 79.71
+  - 14.7
+  ref: 表2
+  kind: 边界
+  heading: 一致率的参照物是什么
+  text: 4B 组状态从 48.0 MiB 到 12.4 MiB，Ruiz INT8 与 FP32 首选词一致率为 98.78%。在固定输入上比较下一词，不能推断自由生成整篇文章也有同样一致率。
+sources_extra:
+- title: 线性注意力的写入与读出干预
+  url: https://arxiv.org/abs/2609.33093
+- title: Gated DeltaNet 的状态传递
+  url: https://arxiv.org/abs/2412.06464
+name: 混合模型怎样给答案配上线索
+authors: Cheng 等
+track: 模型架构
+question: 两份报表都写着“营收达到”，模型要靠什么分出哪个数字属于哪家公司？
+intro: 若只把前一个词贴到数字旁，两处得到的标签都叫“达到”。模型可以在浅层逐步拼进附近短语，再用循环状态带来较远的公司名。全局注意力随后按标签找出数字。本文把这些动作分开检验。
+primer: 键是供查询匹配的标签，值是找到标签后要取出的内容。论文把在答案位置组装线索叫 CARRY，把提问时定位对应位置叫 MATCH。两者发生的词位与层次都可能不同。
+diagram: 标题提供身份~公司甲或公司乙|附近词逐层接力~构造数字的局部标签|远处线索补全~通过循环状态区分公司|全局检索~按查询选中对应数字
+derive: 窗口宽 W 含当前位置。定义 $R_l$ 为 l 层后最远可回看的步数，$R_0=0$。每层最多向前移动 $W-1$，故 $R_l\le R_{l-1}+W-1$，归纳得 $R_L\le L(W-1)$。若两题仅在界外标题不同，且下游只能看相同的候选表示与查询，输出也相同。两题正确答案互斥且等权时，固定预测最多对一道，准确率上限为一半。若读出器另能直接访问标题，这个证明就不适用。
+quiz: 三层宽四的局部模块能否把十步之外的标题直接带到候选数字上？
+answer: 最多跨九步，第十步在界外。把其中一层换成可延续状态的循环层，距离上界的前提就被打破，但仍需实验确认它保存了标题。
+experiment: 计算局部窗口逐层可以访问的词位，再构造一对仅标题不同的输入，检查候选可见区完全相同而答案不同。
+bridge: 与 How Linear Attention Remembers 对读。发问前换循环状态影响小，和源词位置早期循环层很重要可以同时成立。若线索已进入键值缓存，后来的状态替换就无法抹掉它。应沿同一事实分别测试写键前后。
+related: '2412.06464'
+implementation: "w=4\nvisible={10}\nfor depth in range(1,4):\n    visible={j for i in visible for j in range(max(0,i-w+1),i+1)}\n    assert min(visible)==10-depth*(w-1)\ntwins=[[name]+list(range(1,11)) for name in [\"甲\",\"乙\"]]\nviews=[tuple(row[i] for i in sorted(visible)) for row in twins]\nassert views[0]==views[1] and twins[0][0]!=twins[1][0]\nanswers=[90,25]\nassert max(sum(x==y for y in answers)/2 for x in answers)==.5\nprint(views)\n"
+focus: 一半上限依赖可见性限制

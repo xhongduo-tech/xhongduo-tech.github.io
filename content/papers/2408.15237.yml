@@ -1,0 +1,118 @@
+title: 'The Mamba in the Llama: Distilling and Accelerating Hybrid Models'
+version: 4
+sha256: b2545d083b28cb93aa2619d14b6469067812ae2f1449b4b08e41112d930683be
+pages: 19
+chapters:
+- '14.2'
+year: 2024
+order: 2055
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 11.6
+  - 27.42
+  - 77.03
+  - 13.54
+  ref: 算法1
+  kind: 方法
+  heading: 哪些已有能力可能复用
+  text: 原投影提供输入表示，新递推层学习怎样更新。分组查询的键值被多个头共享，移植时还要对齐头的数量与维度。
+- id: 2
+  page: 4
+  box:
+  - 11.0
+  - 50.0
+  - 78.0
+  - 35.1
+  ref: 图1
+  kind: 图解
+  heading: 先分清颜色
+  text: 橙色部分沿用教师的投影，绿色部分是新增参数。按功能看，查询参与读出，键决定写入，值携带内容。初始化相近不保证输出完全相同。
+- id: 3
+  page: 5
+  box:
+  - 11.65
+  - 37.42
+  - 76.69
+  - 6.64
+  ref: 式2
+  kind: 公式
+  heading: 两类蒸馏损失合在一起
+  text: 完整回复给出可模仿的词序列，逐词 KL 还传递教师对其他候选的偏好。两者的概率比较都要在相同前缀上做。
+- id: 4
+  page: 6
+  box:
+  - 11.0
+  - 9.0
+  - 78.0
+  - 35.5
+  ref: 图2
+  kind: 图解
+  heading: 验证通过之前别提交状态
+  text: 草稿从左侧生成，右侧批量验证。若末词被拒，验证期间推进到错误位置的状态不能作为下一轮起点。
+- id: 5
+  page: 7
+  box:
+  - 11.6
+  - 15.15
+  - 37.16
+  - 15.05
+  ref: 算法2
+  kind: 方法
+  heading: 缓存一份可信状态
+  text: 验证器按实际接收进度延迟更新，减少保留多份中间状态的开销。混合架构还得让注意力缓存和递推状态对应同一段有效前缀。
+- id: 6
+  page: 7
+  box:
+  - 11.6
+  - 65.5
+  - 76.74
+  - 12.53
+  ref: 表1
+  kind: 实验
+  heading: 草稿长度不等于输出长度
+  text: 纯 Mamba 7B 验证器在 H100 上，四词草稿平均生成 3.6 词，表中约两倍加速。生成数含验证器额外给出的词，不能用 3.6 除四直接算接受率。
+- id: 7
+  page: 12
+  box:
+  - 11.65
+  - 83.63
+  - 76.89
+  - 7.51
+  ref: 表7·设置
+  kind: 边界
+  heading: 消融的预算有限
+  text: 这些对照只在 UltraChat 上做五千步伪标签训练。短预算下初始化尤其重要，结果不能直接推到完整预训练或不同教师上。
+- id: 8
+  page: 13
+  box:
+  - 18.33
+  - 10.77
+  - 30.39
+  - 6.13
+  ref: 表7·左
+  kind: 实验
+  heading: 先固定前馈是否冻结
+  text: 保留一半注意力且冻结前馈时，使用注意力初始化的困惑度为 2.09，取消初始化为 7.4。保留初始化却放开前馈为 9.1，两项选择要分开比较。
+sources_extra:
+- title: LoLCATs 的逐层输出监督
+  url: https://arxiv.org/abs/2410.10254
+- title: HedgeMamba 的初始化
+  url: https://arxiv.org/abs/2604.14191
+name: 把 Llama 的注意力改造成 Mamba
+authors: Wang 等
+track: 模型架构
+question: 旧模型会查前文，新模型靠递推记忆。如何把旧模型学到的查询方式交给新模型？
+intro: 一组查询、键、值原来参与逐词比较。作者把它们交给循环模块，分别帮助读、写和提供内容。换好结构后还得解决一个部署问题，若一次猜出几步而最后一步猜错，循环状态应该停在哪里？
+primer: 蒸馏让学生参考教师的答案或概率分布学习。推测解码则由草稿模型先提出若干词，验证模型决定接收多少。这两种教师与学生的协作发生在不同阶段。
+diagram: 复用原投影~迁移查询键值|保留部分注意力~其余改为循环层|蒸馏与偏好训练~调整生成行为|验证草稿~只推进已确认的历史
+derive: 式 2 结合两种监督。给定同一前缀，教师分布 p、学生分布 q、伪标签 y，单步目标可写作 $L=-\alpha\log q_y+\beta\sum_i p_i\log(p_i/q_i)$。移去不依赖学生的常量，剩 $-\sum_i(\alpha\mathbf1[i=y]+\beta p_i)\log q_i$。当两权非负且和为正时，等价于拟合两种标签的加权平均。对学生得分的梯度是 $(\alpha+\beta)q_i-\alpha\mathbf1[i=y]-\beta p_i$，次选答案也能提供学习信号。
+quiz: 三个草稿词中前两个通过，第三个被替换。能否直接沿用读过原来三个草稿词的循环状态？
+answer: 不能。第三个词已把错误信息写进状态。应从可信边界推进已接收的词，再按解码时序处理替代词。实现可延迟推进，关键是不能带入被拒词的影响。
+experiment: 核对软硬标签混合后的最优分布，再用一个十进制累加器演示第三个词被拒后状态为何必须重建。
+bridge: 对照 LoLCATs 和 HedgeMamba。前者先拟合旧注意力输出，后者进一步用线性注意力初始化状态空间层。若要比较哪种迁移更好，先统一保留的注意力比例、训练词元和前馈冻结策略，再测生成质量与解码速度。
+related: '2405.21060'
+implementation: "p=[.6,.4]\nq=[(1+p[0])/2,p[1]/2]\nassert q==[.8,.2]\nassert max(abs(2*y-x-int(i==0)) for i,(x,y) in enumerate(zip(p,q)))<1e-10\ndef advance(state,tokens):\n    for x in tokens:\n        state=10*state+x\n    return state\ngood=advance(advance(0,[1,2]),[9])\nassert good==129 and advance(0,[1,2,3])!=good\nprint(q,good)\n"
+focus: 两类蒸馏损失合在一起

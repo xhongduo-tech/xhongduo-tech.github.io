@@ -1,0 +1,129 @@
+title: 'Depth Anything: Unleashing the Power of Large-Scale Unlabeled Data'
+version: 2
+sha256: 0722925c00359fb560135cb3ed3d3fef53c43c90ccea43526a52ec12338331aa
+pages: 18
+chapters:
+- '11.1'
+year: 2024
+order: 1768
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 8.03
+  - 39.06
+  - 39.16
+  - 10.54
+  ref: §3.1
+  kind: 概念
+  heading: 先看距离倒数
+  text: 一米和两米的倒数差 0.5，十米和十一米只差约 0.009。即使实际都相差一米，在逆深度上也有不同分辨率。
+- id: 2
+  page: 3
+  box:
+  - 35.4
+  - 72.77
+  - 11.61
+  - 1.67
+  ref: 式3
+  kind: 公式
+  heading: 尺度用平均绝对偏差
+  text: 中心取中位数，尺度却是各点到这个中心的绝对偏差的平均值。若误写成偏差的中位数，大面积同色深度平面可能使尺度消失。
+- id: 3
+  page: 3
+  box:
+  - 50.31
+  - 37.16
+  - 38.87
+  - 2.74
+  ref: 表1
+  kind: 实验
+  heading: 两类材料相差多少
+  text: 约 150 万有标图和 6200 万无标图，数量约差 41 倍。样本总数比例并不直接决定每步的损失权重。
+- id: 4
+  page: 4
+  box:
+  - 8.03
+  - 25.29
+  - 81.34
+  - 4.12
+  ref: 图2
+  kind: 图解
+  heading: 两个教师角色分开看
+  text: 深度教师给伪深度图，冻结的视觉编码器给特征约束。前者监督远近关系，后者帮助保留场景语义。
+- id: 5
+  page: 4
+  box:
+  - 8.0
+  - 80.35
+  - 38.9
+  - 4.54
+  ref: §3.2·拼接
+  kind: 方法
+  heading: 只在对应区域里比较
+  text: 一张拼图的两边来自不同场景。分别用掩码和互补掩码指定有效区，可避免把两个场景独立的深度基准当成同一标尺。
+- id: 6
+  page: 4
+  box:
+  - 50.36
+  - 38.72
+  - 39.03
+  - 6.02
+  ref: §3.2·扰动
+  kind: 方法
+  heading: 干净输入留给谁
+  text: 教师产生伪标签时看未扰动图，学生接收强颜色变换，并以一半概率使用 CutMix。教师若也看到相同破坏，训练任务就变了。
+- id: 7
+  page: 5
+  box:
+  - 8.03
+  - 61.43
+  - 39.16
+  - 16.6
+  ref: 特征约束
+  kind: 边界
+  heading: 语义足够近便放手
+  text: 同一物体不同部位可能语义接近却深度不同。余弦相似度超过门槛后停用该位置的对齐项，为几何差异留出空间。
+- id: 8
+  page: 8
+  box:
+  - 8.03
+  - 28.93
+  - 38.87
+  - 14.67
+  ref: 表9
+  kind: 实验
+  heading: 无标数据并不自动改善
+  text: 在 NYU 上只加伪标签，平均绝对相对误差从 0.053 到 0.054。加入强扰动后降至 0.048，再加特征约束到 0.043，越小越好。
+- id: 9
+  page: 9
+  box:
+  - 50.3
+  - 16.14
+  - 39.06
+  - 11.89
+  ref: 表12
+  kind: 实验
+  heading: 阈值有折中
+  text: 小模型下门槛 1、0.85、0.70 的六集平均误差为 0.188、0.175、0.178。正文把后两档并举，精确值应以表内分列读数为准。
+sources_extra:
+- title: DINOv2 的图块表示
+  url: https://arxiv.org/abs/2304.07193
+- title: Depth Anything V2 的教师训练与细节评估
+  url: https://arxiv.org/abs/2406.09414
+name: DepthAnything的伪深度
+authors: Lihe Yang 等
+track: 多模态
+question: 没有距离标注的六千多万张照片，怎样教模型判断远近？
+intro: 老师看到清晰原图，学生看到变了颜色甚至拼入另一张照片的版本。学生要从被扰动的图中恢复老师对远近的判断。先弄清这种监督为什么没有直接给出米数。
+primer: 深度 t 是距离，逆深度 d 取倒数，越近数越大。相对深度训练要容许不同数据源使用不同基准。损失中把每份逆深度图单独平移、缩放后再比较。
+diagram: 少量带标图~训练深度教师|干净原图~产生伪标签|强扰动图片~学生预测远近|语义约束~接近后停止拉近
+derive: 记 $m=\mathrm{median}(d)$，$s=\sum_i|d_i-m|/N$，归一值为 $(d_i-m)/s$。当 $d'=ad+b$ 且 $a>0$ 时，$m'=am+b$，$s'=as$，代入后归一值相同。因此对齐损失不能单独识别绝对尺度和平移。若所有值相同，分母为零，工程上要处理无有效变化的区域。
+quiz: 两幅图的逆深度各自有不同尺度，能把它们拼在一起只归一化一次吗？
+answer: 一般不能。单组平移和缩放无法同时消去两个独立变换。按来源掩码分别对齐后再汇总损失，才能保留各区域内部的相对关系。
+experiment: 为左右两块分别设置不同的正比例与平移，验证单独归一结果一致，整体归一却出现误差。表 9 再区分只加无标签数据与加入扰动的结果。
+bridge: DINOv2 提供语义先验，首代 Depth Anything 让它适应几何。第二代回到教师标签质量，改用合成真值训练教师。若同时改变教师容量与标签来源，最终轮廓变清晰不能只归功于其中一项。
+related: '2010.11929'
+implementation: "from statistics import median\nfrom math import isclose\ndef norm(d):\n    m = median(d)\n    s = sum(abs(x-m) for x in d)/len(d)\n    assert s>0\n    return [(x-m)/s for x in d]\na,b = [1,2,4],[2,3,6]\nu,v = [3*x+4 for x in a],[2*x+10 for x in b]\nassert all(isclose(x,y) for x,y in zip(norm(a)+norm(b),norm(u)+norm(v)))\ngap = sum(abs(x-y) for x,y in zip(norm(a+b),norm(u+v)))/6\nassert gap>.01\nprint(\"误用统一标尺的误差\",gap)\n"
+focus: 尺度用平均绝对偏差

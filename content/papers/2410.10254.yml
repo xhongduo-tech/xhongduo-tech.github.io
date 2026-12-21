@@ -1,0 +1,118 @@
+title: 'LoLCATs: On Low-Rank Linearizing of Large Language Models'
+version: 3
+sha256: b834de4f9b74814f3eaa6bf297348f09f49df971530488087e090154471a45af
+pages: 58
+chapters:
+- '14.2'
+year: 2024
+order: 2054
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 11.0
+  - 9.0
+  - 78.0
+  - 22.95
+  ref: 图1
+  kind: 图解
+  heading: 先模仿再替换
+  text: 中间阶段把同一批输入分别交给教师头和候选头。右侧才把新层串起来，处理前层误差传到下一层后产生的偏差。
+- id: 2
+  page: 4
+  box:
+  - 24.95
+  - 25.91
+  - 63.39
+  - 2.81
+  ref: 式3
+  kind: 公式
+  heading: 归一化向量别丢
+  text: 只保存外积和可以恢复加权和，但还缺总权重。z 和 S 要按同一前缀更新，尤其要在新请求开始时一起清零。
+- id: 3
+  page: 5
+  box:
+  - 13.73
+  - 8.98
+  - 74.61
+  - 11.12
+  ref: 式5
+  kind: 方法
+  heading: 局部训练究竟匹配什么
+  text: 比较各注意力头输出的均方误差。输出向量保留值向量的加权结果，对不同位置之间的权重重排可能不敏感。
+- id: 4
+  page: 5
+  box:
+  - 11.65
+  - 28.23
+  - 76.71
+  - 12.04
+  ref: 第二阶段
+  kind: 方法
+  heading: 端到端为何还能省参数
+  text: 梯度经过整条预测路径，更新却可以集中在低秩适配等指定参数上。是否穿过全网与是否更新全部权重需要分别记录。
+- id: 5
+  page: 6
+  box:
+  - 11.65
+  - 41.32
+  - 76.7
+  - 13.84
+  ref: 表2
+  kind: 实验
+  heading: 比较先对齐训练预算
+  text: Llama 3 8B 的 Hedgehog 配置，有迁移和无迁移的末轮困惑度分别为 3.90、9.02。两组调整阶段长度不同，用来抵消前面迁移花费的步数。
+- id: 6
+  page: 8
+  box:
+  - 11.0
+  - 9.0
+  - 78.0
+  - 17.8
+  ref: 图6
+  kind: 图解
+  heading: 哪些头更难替换
+  text: 低熵表示概率集中在少数位置。作者还观察到较后层误差较大。两种相关性可能重叠，宜在同层内再按熵分组比较。
+- id: 7
+  page: 11
+  box:
+  - 11.65
+  - 9.64
+  - 76.7
+  - 16.8
+  ref: 表5
+  kind: 实验
+  heading: 两个开关要交叉看
+  text: Hedgehog 已开滑窗时，迁移让五样本 MMLU 从 45.80 到 52.77。未开滑窗时这两项都为 23.80。只报一组增量会漏掉相互作用。
+- id: 8
+  page: 11
+  box:
+  - 12.52
+  - 27.48
+  - 74.96
+  - 16.63
+  ref: 大模型比较
+  kind: 边界
+  heading: 接近原模型仍有任务差距
+  text: 405B 行的 MMLU 从无迁移的 33.86 恢复到 72.20，教师为 82.98。部分常识题的恢复不能代表所有知识测评。
+sources_extra:
+- title: BASED 的二阶特征
+  url: https://arxiv.org/abs/2402.18668
+- title: HedgeMamba 的跨架构迁移
+  url: https://arxiv.org/abs/2604.14191
+name: LoLCATs 怎样把旧模型改成线性注意力
+authors: Zhang 等
+track: 模型架构
+question: 换掉一个模型的全部注意力层后，为什么先让新层模仿旧层，比直接练习下一词预测更有效？
+intro: 把一条流水线上的零件换成省电版本。先用同样的输入逐件检查输出，再把它们装回整机一起校准。LoLCATs 的两步分别优化局部输出误差和最终语言建模误差。
+primer: 线性注意力把历史压到固定形状的状态，代价是难以复现某些尖锐的注意力分布。LoRA 训练低秩修正矩阵，减少需更新的参数。这是两个独立的设计选择。
+diagram: 取原层输入输出~固定教师权重|学习特征映射~拟合各头输出|替换注意力~近处可保留滑窗|低秩调整~用下一词训练全路径
+derive: 设查询特征 $a=\phi_q(q)$，键特征 $b_i=\phi_k(k_i)$。把加权平均写成 $\sum_i(a^\top b_i)v_i^\top/\sum_i a^\top b_i$，提出 a 得 $a^\top S/(a^\top z)$，其中 $S=\sum_i b_iv_i^\top,z=\sum_i b_i$。每次只需追加一个外积和一个向量。若特征宽 r、值宽 d，每头存 $r(d+1)$ 个数。只要分母非零，该重排在给定特征上精确成立，与原 softmax 的差异来自相似度函数已换。
+quiz: 若两个位置的值完全相同，学生给它们的注意力比例与教师相反，输出均方误差一定会发现吗？
+answer: 若总权重相同就发现不了。两者贡献只由权重之和决定，因此输出相近并不能证明逐词权重也一致。
+experiment: 手算三个位置的特征加权，再用递推状态复算。另设两个相同的值，验证对调权重时输出误差为零。
+bridge: 与 BASED 的固定二阶特征和 HedgeMamba 的两阶段迁移对读。若教师集中读取单一词，保留近处滑窗可能有帮助。应把尖峰按距查询的位置分组，检查远处尖峰是否仍然漏读。
+related: '2412.06464'
+implementation: "from math import isclose\nkeys=[[1,0],[1,1],[0,1]]\nv=[2,5,8]\nq=[2,1]\ndot=lambda a,b:sum(x*y for x,y in zip(a,b))\ns,z=[0,0],[0,0]\nfor b,x in zip(keys,v):\n    s=[a+y*x for a,y in zip(s,b)]\n    z=[a+y for a,y in zip(z,b)]\nw=[dot(q,b) for b in keys]\nassert isclose(dot(q,s)/dot(q,z),dot(w,v)/sum(w))\nassert dot([.2,.8],[3,3])==dot([.8,.2],[3,3])\nprint(dot(q,s)/dot(q,z))\n"
+focus: 归一化向量别丢

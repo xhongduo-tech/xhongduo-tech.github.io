@@ -1,0 +1,118 @@
+title: Language Model Beats Diffusion -- Tokenizer is Key to Visual Generation
+version: 3
+sha256: b393503a10d53239ff4ebc67124d99fcc96777e78e4d525b1dd17ba43a474537
+pages: 19
+chapters:
+- '11.1'
+year: 2023
+order: 1773
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 49.89
+  - 35.42
+  - 32.57
+  - 8.41
+  ref: 图1
+  kind: 图解
+  heading: 两条质量曲线不能混读
+  text: 重建曲线评估分词器保存原图信息的能力，生成曲线还要求序列模型学会编号分布。扩词表可能让前者改善而后者变难。
+- id: 2
+  page: 4
+  box:
+  - 17.54
+  - 50.84
+  - 64.93
+  - 4.61
+  ref: 无查表量化
+  kind: 概念
+  heading: 为何各维能独立选择
+  text: 到符号向量的平方距离是每维平方误差之和。每个坐标分别找更近的正一或负一，就能找到整体最近顶点。
+- id: 3
+  page: 4
+  box:
+  - 17.54
+  - 61.2
+  - 64.93
+  - 3.37
+  ref: 式3
+  kind: 公式
+  heading: 零点如何判
+  text: 两个候选到零等距，论文将零归到负侧。实现和导出时要统一约定，否则同样的激活可能变成不同编号。
+- id: 4
+  page: 4
+  box:
+  - 17.54
+  - 65.79
+  - 64.93
+  - 4.41
+  ref: 式4
+  kind: 公式
+  heading: 每增加一位会怎样
+  text: 第 i 位正数贡献二的 i 减一次幂。把高低位颠倒虽仍可还原，但已有生成模型学到的编号语义会错位。
+- id: 5
+  page: 4
+  box:
+  - 17.54
+  - 70.78
+  - 64.93
+  - 9.29
+  ref: 式5
+  kind: 方法
+  heading: 两项熵方向相反
+  text: 最小化单个输入的平均熵，让它偏向清晰选择。减去平均分布的熵，则鼓励整批覆盖不同编号。大词表还要考虑估计成本。
+- id: 6
+  page: 5
+  box:
+  - 17.54
+  - 61.61
+  - 64.93
+  - 30.96
+  ref: 图2·时间轴
+  kind: 公式
+  heading: 单图如何兼容视频
+  text: 步长 s 时，$1+st$ 帧压为 $1+t$ 帧。解码先放大 s 倍再去掉开头的 $s-1$ 帧，取 t 为零就保留一张图。
+- id: 7
+  page: 7
+  box:
+  - 19.3
+  - 22.85
+  - 60.05
+  - 4.27
+  ref: 表1
+  kind: 实验
+  heading: 同样十二步还差多少
+  text: 非因果基线与新版在 Kinetics 帧预测上的 FVD 分别为 11.6 和 5.2。先约束分词器接触哪些帧，才有可解释的条件生成比较。
+- id: 8
+  page: 9
+  box:
+  - 41.15
+  - 10.74
+  - 18.74
+  - 11.51
+  ref: 表5b
+  kind: 边界
+  heading: 逐行拆开重建收益
+  text: 图像重建 FID 从 2.65 到 2.48 是换 LFQ，继续扩词表到 1.34，最后多项改动后为 1.15。不能把累计差值全部算给第一步。
+sources_extra:
+- title: VQGAN 的显式码本
+  url: https://arxiv.org/abs/2012.09841
+- title: MAGVIT 的多轮视频生成
+  url: https://arxiv.org/abs/2212.05199
+name: MAGVIT第二代的符号位词表
+authors: Lijun Yu 等
+track: 多模态
+question: 不保存一张巨大的向量表，能否仍然给图块分配离散编号？
+intro: 给每个通道一盏灯，正数亮起，其余熄灭。灯的组合就是编号。增加一盏灯可以让候选数量翻倍，但如果所有灯总是一起亮灭，实际只会用到两种组合。
+primer: 传统向量量化要寻找最近的词条。无查表量化 LFQ 把每维投到正一或负一。熵衡量选择的分散程度，可以用来检查单个样本是否明确以及整体词表是否充分利用。
+diagram: 连续向量~四个通道|逐项判正~亮灭各一位|按位加权~合成零到十五|批内统计~检查组合是否多样
+derive: 令 $b_i=\mathbf1_{z_i>0}$，第一维作最低位，则 $k=\sum_{i=1}^d2^{i-1}b_i$。最大值是几何和 $2^d-1$，连同零共有 $2^d$ 种。要容纳 262144 个编号只需十八位。若所有位都复制同一均匀比特，每位熵都是一比特，但联合熵只有一比特。分组估计熵时可能漏掉组间关联。
+quiz: 四个通道依次为负二、零、三、四，按式 3 和 4 得到几号？
+answer: 正值只在第三、第四维，编号四加八等于十二。这里零对应负一，不能照搬某些返回零的符号函数。
+experiment: 遍历四位所有符号模式，确认编号一一覆盖。再构造每位都平衡但只有两种组合的批次，复算边际熵与联合熵。
+bridge: VQGAN 用可学习词向量，MAGVIT 先将视频离散化再做多轮生成。第二代把词表实现、容量、上下采样一起改进。评价生成方法时必须另查引导、筛选与采样预算。
+related: '1711.00937'
+implementation: "from itertools import product\nfrom collections import Counter\nfrom math import log2\ndef code(x):\n    return sum(2**i for i,z in enumerate(x) if z>0)\ndef entropy(x):\n    p = [n/len(x) for n in Counter(x).values()]\n    return -sum(t*log2(t) for t in p)\nassert code([-2,0,3,4])==12\nassert {code(x) for x in product((-1,1),repeat=4)}==set(range(16))\nbatch = [(-1,)*4,(1,)*4]*8\nassert sum(entropy(x) for x in zip(*batch))==4\nassert entropy(batch)==1\nprint(\"实际联合熵\",entropy(batch))\n"
+focus: 零点如何判

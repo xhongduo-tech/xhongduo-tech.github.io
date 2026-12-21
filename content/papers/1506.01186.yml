@@ -1,0 +1,116 @@
+title: Cyclical Learning Rates for Training Neural Networks
+version: 6
+sha256: c4306299816858ca3c0cf03864218ca3d84ef186590dbbe313c0e1aed0c90d14
+pages: 10
+chapters:
+- '3.6'
+year: 2015
+order: 1240
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 50.36
+  - 43.41
+  - 38.82
+  - 4.12
+  ref: 图1
+  kind: 图解
+  heading: 波动不等于训练失败
+  text: 沿着每个周期相同位置比较分类准确率。若只挑全程最高的一点，还需在独立测试集核验选择结果。
+- id: 2
+  page: 2
+  box:
+  - 50.36
+  - 78.98
+  - 38.82
+  - 4.12
+  ref: 图2
+  kind: 公式
+  heading: 峰顶只走了半程
+  text: 从低点升到高点花一个 stepsize，再回到低点还需同样多的更新。实现时先写出三个端点做单元测试。
+- id: 3
+  page: 3
+  box:
+  - 50.36
+  - 71.96
+  - 38.82
+  - 2.74
+  ref: 图3
+  kind: 实验
+  heading: 如何做范围测试
+  text: 这里用八轮逐步升高学习率。某个点的准确率承接前面所有更新的历史，不能当成从头用该学习率得到的最终成绩。
+- id: 4
+  page: 4
+  box:
+  - 9.06
+  - 9.26
+  - 37.48
+  - 24.07
+  ref: 表1
+  kind: 实验
+  heading: 步数不同的同分比较
+  text: CIFAR-10 上固定策略七万步与 triangular2 两万五千步都报 81.4%。它支持该设置下的步数优势，不能直接换成通用时间倍数。
+- id: 5
+  page: 4
+  box:
+  - 52.66
+  - 69.46
+  - 33.8
+  - 6.41
+  ref: 表2
+  kind: 方法
+  heading: 训练分了三个阶段
+  text: 首段 16000 步、半周期 2000 步，共四个周期。后两段均降低上下界并缩短半周期，复现实验不能只复制首段。
+- id: 6
+  page: 5
+  box:
+  - 51.33
+  - 9.26
+  - 39.42
+  - 20.45
+  ref: 表3
+  kind: 边界
+  heading: 优化器也改变结果
+  text: Nesterov 对照七万步为 82.1%，配三角策略两万五千步为 81.3%。提前结束时的精度差要和节省步数一起报告。
+- id: 7
+  page: 6
+  box:
+  - 8.08
+  - 36.49
+  - 38.82
+  - 5.5
+  ref: 表4
+  kind: 方法
+  heading: 重复训练降低偶然性
+  text: 此处比较采用五次运行的平均准确率。若关注很小的差距，还应看每次结果和配对波动。
+- id: 8
+  page: 8
+  box:
+  - 8.08
+  - 70.35
+  - 38.83
+  - 15.09
+  ref: 图12
+  kind: 边界
+  heading: 哪些结论受限于时长
+  text: 作者说明训练阶段受时间限制。只有在相同截止条件下比较，才能判断优势来自前期速度还是最终性能。
+sources_extra:
+- title: 余弦退火与热重启
+  url: https://arxiv.org/abs/1608.03983
+name: 周期学习率
+authors: Leslie N. Smith
+track: 基础方法
+question: 训练中途把学习率调高，会把之前学的都冲掉吗？
+intro: 先用小步宽度扫一遍可能的学习率，找到开始有用和开始不稳的位置，再让学习率在两端往返。读曲线时先标记周期结束点。
+primer: 一个周期包含上升和下降两段。论文中的步长参数表示半个周期有多少次参数更新。批量改变后，一轮遍历数据包含的更新次数也会变。
+diagram: 短跑~由小到大试步幅|取上下界~留出稳定范围|周期往返~先升后降|同相位比较~检查谷底附近的模型
+derive: 令半周期为 h，进度 $r=(t\bmod 2h)/h$，三角系数 $a=1-|r-1|$。普通策略的学习率为 $l+(u-l)a$。若使用 triangular2，第 $j=\lfloor t/(2h)\rfloor$ 个周期的振幅改为 $(u-l)/2^j$。半周期末 $a=1$，整周期末 $a=0$。减半的是振幅，最低值仍为 l。
+quiz: 下界一、初始上界五，第二个周期的峰值是多少？
+answer: 三。振幅从四减到二，加回一得到三。把五直接除以二会算错。
+experiment: 枚举两种调度各两个周期，在起点、峰值与终点打印结果。再照表 2 把阶段长度折成完整周期数。
+bridge: SGDR 采用余弦下降后迅速回到高点，三角策略则逐步回升。比较时除峰值外，还应固定总步数、最低值和评估时刻。
+related: '1706.02677'
+implementation: "def lr(t, decay):\n    j, r = divmod(t, 4)\n    return 1+4*(1-abs(r/2-1))/(2**j if decay else 1)\nfor decay in (False, True):\n    print([lr(t,decay) for t in range(9)])\nassert lr(6,True)==3 and lr(6,False)==5\nassert [(end-start)//(2*h) for start,end,h in\n        [(0,16000,2000),(16000,22000,1000),(22000,25000,500)]] == [4,3,3]\n"
+focus: 峰顶只走了半程

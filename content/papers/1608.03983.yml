@@ -1,0 +1,116 @@
+title: 'SGDR: Stochastic Gradient Descent with Warm Restarts'
+version: 5
+sha256: f14bcfe4dc713782b6b1df90e73f691a8a4d1fa625a08c490c7270fd283a9caa
+pages: 16
+chapters:
+- '3.6'
+year: 2016
+order: 1241
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.54
+  - 34.43
+  - 64.93
+  - 5.85
+  ref: 图1
+  kind: 图解
+  heading: 先画重启边界
+  text: 比较阶梯降低和周期退火时，先对齐总训练预算。曲线回到高点意味着步幅变化，并不自动意味着权重回到原点。
+- id: 2
+  page: 4
+  box:
+  - 17.54
+  - 19.75
+  - 64.93
+  - 7.01
+  ref: 热启动
+  kind: 概念
+  heading: 哪个量被继承
+  text: 论文用上轮的参数继续优化。动量缓存属于优化器状态，复现实验另行写明是否保留，避免把调度器重启误作重新初始化模型。
+- id: 3
+  page: 4
+  box:
+  - 32.02
+  - 30.3
+  - 50.48
+  - 4.3
+  ref: 余弦退火
+  kind: 公式
+  heading: 两端缓中间快
+  text: 对归一化进度求导，斜率与负正弦成正比。首尾为零，中间下降最快。每批更新时进度可以是小数。
+- id: 4
+  page: 4
+  box:
+  - 17.54
+  - 43.72
+  - 64.93
+  - 4.43
+  ref: 延长周期
+  kind: 方法
+  heading: 后期为什么重启更少
+  text: 每次将周期长度乘以同一个系数。取二时，前几轮有较多候选快照，后面有更长的低学习率收敛区间。
+- id: 5
+  page: 4
+  box:
+  - 17.54
+  - 51.42
+  - 64.93
+  - 7.17
+  ref: 随时交付
+  kind: 边界
+  heading: 最新模型可能暂时退步
+  text: 刚重启的高学习率会让测试表现短期变差。比较随时可交付的模型时，要预先规定用哪一个检查点。
+- id: 6
+  page: 5
+  box:
+  - 17.54
+  - 70.74
+  - 64.93
+  - 14.09
+  ref: 图2
+  kind: 实验
+  heading: 读曲线前先看采样策略
+  text: 图注说明 SGDR 只画推荐解。若另一条线包含所有时刻，两者的光滑程度无法直接解释成稳定性差异。
+- id: 7
+  page: 7
+  box:
+  - 17.54
+  - 34.2
+  - 64.93
+  - 5.66
+  ref: 图3
+  kind: 图解
+  heading: 两个数量别相乘了就忘
+  text: 把独立训练次数记为 N，每次取 M 份快照。增加 N 会带来新的训练开销，增加 M 主要增加存储和集成预测次数。
+- id: 8
+  page: 7
+  box:
+  - 18.51
+  - 41.54
+  - 63.83
+  - 8.17
+  ref: 表2
+  kind: 实验
+  heading: 固定一次训练的比较
+  text: CIFAR-10 上单快照基线是十六次运行的中位数 4.03%，一轮训练轨迹取三份快照集成为 3.51%。三次前向的成本也要列出。
+sources_extra:
+- title: 从快照集成到权重平均
+  url: https://arxiv.org/abs/1803.05407
+name: SGDR
+authors: Ilya Loshchilov、Frank Hutter
+track: 基础方法
+question: 热重启时，到底重置了什么？
+intro: 训练接近一个低点时，先存下模型，再调高学习率继续探索。手头保留一份能用的结果，新一轮就可以容忍短暂的退步。
+primer: 一次遍历训练集叫一轮。调度器把当前周期内经过的轮数除以周期长度，得到零到一之间的进度，允许每个小批次都更新。
+diagram: 沿用权重~从上一周期终点出发|余弦下降~逐渐缩小步幅|保留快照~低点附近评估|重置进度~下轮可更长
+derive: 记 $u=T_{\rm cur}/T_i$，学习率 $\eta=l+(h-l)(1+\cos(\pi u))/2$。依次代入零、二分之一和一，得到 h、上下界均值与 l。若周期按倍数 r 增长，前 n 周期总长为 $T_0(r^n-1)/(r-1)$，当 r 等于一时改为 $nT_0$。
+quiz: 首周期十轮，以后翻倍，第五十轮结束了几个完整周期？
+answer: 两个。边界依次在十、三十、七十轮。第五十轮位于第三个周期的中点。
+experiment: 按周期列出重启边界、周期中点的学习率，以及紧邻重启前后的两个值。离散实现需明确端点属于哪一侧。
+bridge: 后来的 SWA 让多个训练时刻共享一次推理。对读时区分多个快照分别预测后集成，与先合并参数再做一次预测。
+related: '1506.01186'
+implementation: "from math import cos,pi,isclose\ndef rate(u):\n    return .05*(1+cos(pi*u))\nend = 0\nfor j in range(4):\n    length = 10*2**j\n    end += length\n    print(end,rate(.5),rate(1-1/length),rate(0))\nassert end==150 and isclose(rate(.5),.05)\n"
+focus: 两端缓中间快

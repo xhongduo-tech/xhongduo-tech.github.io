@@ -1,0 +1,118 @@
+title: Reinforcement Learning with Verifiable yet Noisy Rewards under Imperfect Verifiers
+version: 5
+sha256: 94df6aef0258a22c287569d0e69529b4225f3286f5857786bd82567c636a54ed
+pages: 50
+chapters:
+- '8.6'
+year: 2025
+order: 1586
+level: 拓展
+notes:
+- id: 1
+  page: 7
+  box:
+  - 12.2
+  - 10.2
+  - 75.5
+  - 27.8
+  ref: 算法1·反向校正
+  kind: 方法
+  heading: 先平移还是先缩放
+  text: 先从观测奖励扣除错答被放行的底数，再除以两类条件通过率之差。若分母很小，噪声与估计误差都会被放大。
+- id: 2
+  page: 7
+  box:
+  - 12.31
+  - 40.54
+  - 75.11
+  - 13.05
+  ref: 定理3.3
+  kind: 公式
+  heading: 无偏需要知道什么
+  text: 原定理用真实错判率计算条件期望，未承诺用一批有限复核样本估出的比例仍能精确还原。尤其要区分单题出错与全体平均误差。
+- id: 3
+  page: 7
+  box:
+  - 12.31
+  - 56.22
+  - 75.11
+  - 16.99
+  ref: §3.2·归一化
+  kind: 边界
+  heading: 组内操作可能消掉校正
+  text: 若每条奖励都做相同正仿射变换，先减组均值再除组标准差会把平移和尺度同时消掉，忽略稳定常数时完全相同。实现中必须核对校正放在何处。
+- id: 4
+  page: 8
+  box:
+  - 12.3
+  - 35.9
+  - 75.3
+  - 14.2
+  ref: 命题3.4
+  kind: 公式
+  heading: 前向权重为什么对真阳性均值为零
+  text: 真实正确时，有概率 b 被给负权重 $b-1$，否则取 b。加权后正负抵消。真错样本对应的平均权重则为负 c。
+- id: 5
+  page: 8
+  box:
+  - 12.3
+  - 66.4
+  - 75.3
+  - 16.6
+  ref: 定理3.5
+  kind: 公式
+  heading: 方向一致也有适用条件
+  text: 在固定类别噪声模型下，原始 Y 乘评分函数的期望也只差正比例。前向法增加一个常数基线，有限批方差和后续优化操作值得另查。
+- id: 6
+  page: 9
+  box:
+  - 12.31
+  - 56.18
+  - 75.11
+  - 22.33
+  ref: §3.3·复评
+  kind: 方法
+  heading: 抽十分之一怎样还原总数
+  text: 若随机复核十分之一的规则负例，发现五份可能误拒，推估全体漏拒约五十份，再结合规则正例估计假阴性率。复评模型自身的误判仍会传入估计。
+- id: 7
+  page: 12
+  box:
+  - 12.0
+  - 11.7
+  - 75.8
+  - 43.5
+  ref: 图3·合成噪声
+  kind: 图解
+  heading: 先读最有信息的三组柱子
+  text: 用干净训练和带噪训练的差距看损害，再看校正追回多少。图中指标是用十六份采样评估的 Pass@8，不能直接当作一次生成准确率。
+- id: 8
+  page: 13
+  box:
+  - 13.47
+  - 22.04
+  - 72.78
+  - 9.84
+  ref: 表1·真实噪声
+  kind: 实验
+  heading: 再问一个裁判就能提升吗
+  text: Qwen2.5-Math-1.5B 上，规则平均 31.6，仅复评为 30.1，联合前向校正为 33.7。但 MATH500 上联合方案仍低于规则基线，平均改善有任务差异。
+sources_extra:
+- title: rDPO 的标签翻转模型
+  url: https://arxiv.org/abs/2403.00409
+- title: 组中心化与全局标准化
+  url: https://arxiv.org/abs/2501.03262
+name: 验证器也会判错时，怎样修正强化学习奖励
+authors: Cai、Wang、Liu 等
+track: 对齐与推理
+question: 正确答案因为写法不同被拒绝，错误答案偶尔又被放行。怎样分清修正奖励数值与修正更新方向？
+intro: 从二元判分的混淆矩阵推导两种校正，再检查抽样复评怎样估计漏判率，以及这些推导能否直接搬到组内归一化。
+primer: 假阳性率 a 是错答被判对的比例，假阴性率 b 是正确回答被判错的比例。两者分母分别是真错和真对的回答，不能用被判错的总数代替。
+diagram: 观察~规则判定零或一|复核~抽取部分负例复评|估计~按抽样率还原漏判数|更新~校正奖励或策略梯度权重
+derive: 真值为 R，观察为 Y，则 $\mathbb E[Y\mid R]=a+(1-a-b)R$。令 $c=1-a-b>0$，反向校正 $(Y-a)/c$ 的条件均值为 R。前向权重 $w=Y+b-1$ 的条件均值为 $c(R-1)$。若噪声只取决于真值，评分函数 $G=\nabla\log\pi$ 的期望为零，所以 $\mathbb E[wG]=c\mathbb E[RG]$。这里只保证期望方向，不保证某次更新一致。
+quiz: 若 a 为 0.1、b 为 0.2，两类观测的反向校正奖励是多少？前向权重呢？
+answer: 观察零得到 $-1/7$，观察一得到 $9/7$。前向权重分别为 −0.8 和 0.2。校正值超出零一范围并不违反无偏性。
+experiment: 穷举真假与观测的四种组合，验算两种校正的条件期望和线性平移在组中心化后的效果。
+bridge: 与 rDPO 对读时，先区分成对偏好翻转与单答案误判。面对题型相关的系统性漏判，统一噪声率很难描述全部偏差，应按错误类型分别抽查。
+related: '2504.13837'
+implementation: "from math import isclose\na,b = 0.1,0.2\nc = 1-a-b\nfor truth,p in [(0,a),(1,1-b)]:\n    corrected = (1-p)*(-a/c)+p*((1-a)/c)\n    weight = (1-p)*(b-1)+p*b\n    assert isclose(corrected,truth,abs_tol=1e-9)\n    assert isclose(weight,c*(truth-1),abs_tol=1e-9)\n    print(truth,corrected,weight)\ny = [0,1,0]\nw = [i+b-1 for i in y]\nassert all(isclose(i-sum(y)/3,j-sum(w)/3) for i,j in zip(y,w))\n"
+focus: 无偏需要知道什么
