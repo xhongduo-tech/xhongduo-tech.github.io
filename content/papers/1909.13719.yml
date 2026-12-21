@@ -1,0 +1,118 @@
+title: 'RandAugment: Practical automated data augmentation with a reduced search space'
+version: 2
+sha256: b9745340e336d9dc81a7c7eb1f9560c64c741fa40cfee69bdd439d223c7ddd38
+pages: 13
+chapters:
+- '3.7'
+year: 2019
+order: 1247
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 50.36
+  - 39.16
+  - 38.82
+  - 16.58
+  ref: 表1
+  kind: 问题
+  heading: 搜索空间缩小了哪一部分
+  text: 搜索空间统计要选择的策略。一个候选策略训练多个轮次时，同一张图仍可遇到许多不同变换。
+- id: 2
+  page: 3
+  box:
+  - 8.08
+  - 35.23
+  - 38.82
+  - 8.28
+  ref: 图1
+  kind: 图解
+  heading: 同一个强度刻度怎样读
+  text: 不同操作会把强度映射到角度、像素或颜色变化。相同数字不保证人眼感受到相同程度的改变。
+- id: 3
+  page: 3
+  box:
+  - 50.36
+  - 9.86
+  - 36.95
+  - 6.01
+  ref: 图2
+  kind: 概念
+  heading: 恒等操作也占一次机会
+  text: 菜单中包含不改动图像的操作。设定 N 为二不保证每次恰有两项肉眼可见的变化。
+- id: 4
+  page: 3
+  box:
+  - 51.53
+  - 27.79
+  - 35.38
+  - 2.42
+  ref: 图2
+  kind: 公式
+  heading: 抽取后保留顺序
+  text: 代码调用随机选择时没有关闭放回。复现时若将结果装入集合，会同时丢掉顺序和重复项。
+- id: 5
+  page: 5
+  box:
+  - 8.08
+  - 42.81
+  - 81.1
+  - 11.05
+  ref: 图3
+  kind: 实验
+  heading: 模型大小与样本量分开查
+  text: 固定数据量换网络宽度，再固定模型改训练集规模。用小网络、小数据挑出的强度不一定适合真正的训练。
+- id: 6
+  page: 7
+  box:
+  - 27.23
+  - 9.09
+  - 42.43
+  - 5.55
+  ref: 表3
+  kind: 实验
+  heading: 相同分数不等于同一代价
+  text: ResNet-50 基线首位准确率为 76.3%，三种自动增强方法都列为 77.6%。仅靠这一列排不出先后，需要比较策略搜索和训练时间。
+- id: 7
+  page: 7
+  box:
+  - 11.49
+  - 23.3
+  - 32.0
+  - 5.55
+  ref: 表4
+  kind: 边界
+  heading: 换成检测后重新判断
+  text: ResNet-101 基线 mAP 为 38.8，AutoAugment 为 40.4，RandAugment 为 40.1。还要检查两者允许的动作是否相同。
+- id: 8
+  page: 8
+  box:
+  - 11.82
+  - 9.12
+  - 30.97
+  - 11.11
+  ref: 表5
+  kind: 实验
+  heading: 单个动作的条件收益
+  text: 旋转一项的平均增益列为 1.3。它来自不同随机操作集合中的增量，不能把各行直接相加预测完整菜单的准确率。
+sources_extra:
+- title: 每张图只施加一次随机增强
+  url: https://arxiv.org/abs/2103.10158
+- title: 视觉 Transformer 的数据量与增强强度
+  url: https://arxiv.org/abs/2106.10270
+name: RandAugment
+authors: Ekin D. Cubuk 等
+track: 基础方法
+question: 只调两个数，为什么每张图片仍能有不同的增强？
+intro: 为每张图抽取几个动作，再用同一档强度依次执行。训练者要选的是动作数量和强度，图片实际遇到的变换仍有很多种。
+primer: 把动作想成一张有十四项的菜单。允许抽到同一个动作两次。旋转再平移和先平移再旋转一般得到不同图像，所以动作顺序也有意义。
+diagram: 动作池~固定可抽列表|选数量~每张图抽N次|定强度~用各动作的刻度|验证~在目标规模上比较
+derive: 从十四种操作独立均匀抽两次，有 $14^2=196$ 个有序序列，其中两次相同的有十四个。至少一次抽中旋转的概率为 $1-(13/14)^2=27/196$。若只调三种 N 和五种 M，待验证配置仅 $3\times5=15$ 组。这不表示只有十五种增强结果。
+quiz: 连续两次抽中同一项的概率是多少？若改为无放回呢？
+answer: 有放回时是十四分之一，无放回时为零。删除重复动作会改变原来的训练分布。
+experiment: 枚举两次抽取，复核至少一次旋转、动作相同的计数。再用二维点演示为什么调换动作顺序会改变输出。
+bridge: TrivialAugment 进一步把每张图的动作数固定为一并随机选强度。检验少调一个参数的价值时，应把寻找最优强度的试验成本计入总预算。
+related: '1905.04899'
+implementation: "from itertools import product\nseq = list(product(range(14),repeat=2))\na = sum(i==j for i,j in seq)\nb = sum(0 in pair for pair in seq)\nprint(len(seq),a,b)\nassert (len(seq),a,b)==(196,14,27)\ndef rotate(p):\n    return -p[1],p[0]\ndef shift(p):\n    return p[0]+1,p[1]\np = (1,2)\nassert rotate(shift(p)) != shift(rotate(p))\n"
+focus: 抽取后保留顺序

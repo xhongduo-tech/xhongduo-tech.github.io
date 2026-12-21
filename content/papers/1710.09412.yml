@@ -1,0 +1,116 @@
+title: 'mixup: Beyond Empirical Risk Minimization'
+version: 2
+sha256: d477fc9b3c5232669126d84406f17ae8261d19db8ebddfcb25ad995ca09b47e3
+pages: 13
+chapters:
+- '3.7'
+year: 2017
+order: 1245
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.54
+  - 14.84
+  - 65.2
+  - 3.12
+  ref: 贡献
+  kind: 问题
+  heading: 为什么要构造中间点
+  text: 普通经验风险只直接约束训练样本。加入中间点会要求模型在两个样本之间做较平缓的过渡，这是一种额外的学习偏好。
+- id: 2
+  page: 3
+  box:
+  - 20.86
+  - 14.53
+  - 30.94
+  - 1.29
+  ref: 图1a
+  kind: 公式
+  heading: 抽到的比例服从什么分布
+  text: 对称 Beta 分布的均值始终为一半。形状参数很小会让取值更靠近两端，参数很大则集中在中间。
+- id: 3
+  page: 3
+  box:
+  - 20.86
+  - 16.17
+  - 33.43
+  - 3.11
+  ref: 图1a
+  kind: 方法
+  heading: 同一把尺量输入和目标
+  text: 两条赋值语句要复用同一个系数及同一对样本。整数类别编号没有线性几何意义，不能直接给编号做加权平均。
+- id: 4
+  page: 3
+  box:
+  - 20.86
+  - 21.07
+  - 21.81
+  - 1.29
+  ref: 图1a
+  kind: 方法
+  heading: 两个损失共用一次预测
+  text: 若损失接口只收整数标签，可在同一个输出上算两次交叉熵并加权。还要检查是否开启了类别权重和不同的归一化方式。
+- id: 5
+  page: 4
+  box:
+  - 22.77
+  - 29.92
+  - 54.46
+  - 1.74
+  ref: 图2
+  kind: 图解
+  heading: 连接线上的行为
+  text: 固定两个原始样本，沿连接线改变系数，画出预测随位置的变化。只测两端无法判断中间有没有异常跳动。
+- id: 6
+  page: 4
+  box:
+  - 20.87
+  - 50.41
+  - 58.26
+  - 3.11
+  ref: 表1
+  kind: 实验
+  heading: 同轮数比较
+  text: ResNet-50 都训练 200 轮，首位错误率从 23.6% 降至 22.1%。复算时注意这里给的是错误率，方向是越小越好。
+- id: 7
+  page: 9
+  box:
+  - 18.69
+  - 16.57
+  - 62.61
+  - 3.22
+  ref: 表5
+  kind: 实验
+  heading: 配对策略也能改变结果
+  text: 在权重衰减为万分之一时，随机配对的错误率为 4.24%，近邻配对为 4.98%。配得更像并未在此设置中提高成绩。
+- id: 8
+  page: 9
+  box:
+  - 18.69
+  - 27.52
+  - 62.61
+  - 5.98
+  ref: 表5
+  kind: 边界
+  heading: 只混输入会怎样
+  text: 同为跨类随机配对、权重衰减万分之一，只改输入时为 5.17%，同时改目标时为 4.24%。还要核对结果取的是末十轮中位数。
+sources_extra:
+- title: 从全图叠加到局部替换的对照
+  url: https://arxiv.org/abs/1905.04899
+name: mixup
+authors: Hongyi Zhang 等
+track: 基础方法
+question: 两张图叠在一起，答案该怎么写？
+intro: 把一张猫的图片和一张船的图片按三比一叠加。若仍只告诉模型“这是猫”，就丢掉了训练时已知的混合比例。mixup 同时插值图像与答案。
+primer: 把类别写成只有一项为一的向量。混合两个向量后，所有分量依然非负且总和为一，可以直接计算交叉熵。
+diagram: 打乱样本~得到配对|抽一个比例~两个端点共享|混合输入~只前向一次|混合监督~加权两份损失
+derive: 对同一个混合输入的预测 p，目标 $y=\lambda e_a+(1-\lambda)e_b$。由交叉熵定义，$-\sum_i y_i\log p_i=-\lambda\log p_a-(1-\lambda)\log p_b$。令 $p_i=e^{z_i}/\sum_j e^{z_j}$，代回可得损失为 $\log\sum_j e^{z_j}-y^\top z$，故对分数的导数是 $p-y$。
+quiz: 模型在混合图上给猫 0.6、船 0.4，目标为 0.75、0.25。猫的分数还要提高吗？
+answer: 要。对猫分数的导数为负 0.15，梯度下降会把它往上推。若只保留权重较大的类别，导数就变成负 0.4。
+experiment: 分别用软标签和两个单标签损失计算同一个混合输入的目标，再用有限差分检查分数梯度。不要把两个原始输入各前向一次来替换。
+bridge: CutMix 保留局部像素，用替换面积设置标签。两种方案都要面对同一个问题，混合系数是否真能表达类别证据所占比例。
+related: '1708.02002'
+implementation: "from math import exp,log,isclose\ny = [.75,.25]\np = [.6,.4]\nloss = -sum(a*log(b) for a,b in zip(y,p))\nassert isclose(loss,-.75*log(.6)-.25*log(.4))\ndef shifted(t):\n    return loss+log(.6*exp(t)+.4)-.75*t\nh = 1e-5\nslope = (shifted(h)-shifted(-h))/(2*h)\nprint(loss,slope)\nassert abs(slope+.15)<1e-8\n"
+focus: 抽到的比例服从什么分布

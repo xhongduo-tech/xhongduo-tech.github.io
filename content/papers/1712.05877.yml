@@ -1,0 +1,117 @@
+title: Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference
+version: 1
+sha256: 049f08b194f03bb401e96c841708da3b71ae0924261224bc34444ebdc41ff675
+pages: 14
+chapters:
+- '3.6'
+- '9.3'
+year: 2017
+order: 1243
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 8.09
+  - 30.09
+  - 81.1
+  - 12.52
+  ref: 图1.1
+  kind: 图解
+  heading: 哪些环节真的用整数
+  text: 对照推理与训练两张图。训练时可以保留浮点权重并模拟舍入，部署时才把图改成整数计算通路。
+- id: 2
+  page: 3
+  box:
+  - 8.09
+  - 47.8
+  - 38.86
+  - 12.04
+  ref: 零点
+  kind: 概念
+  heading: 为什么要精确表示零
+  text: 卷积边界补齐和稀疏激活都频繁遇到零。若没有一个整数能精确对应零，每次补齐都会引入偏移。
+- id: 3
+  page: 3
+  box:
+  - 53.05
+  - 39.92
+  - 36.15
+  - 2.12
+  ref: 式4
+  kind: 公式
+  heading: 先累加再舍入
+  text: 乘积和还没有换到输出单位。若每一项先缩放并舍入，小贡献可能在相加前就全部消失。
+- id: 4
+  page: 3
+  box:
+  - 50.36
+  - 50.87
+  - 38.84
+  - 10.35
+  ref: 式6
+  kind: 方法
+  heading: 浮点比例怎样进整数内核
+  text: 当比例在零和一之间时，可拆成接近一的定点乘数和二的负整数次幂。后者对应带舍入的右移，需单独测试负数。
+- id: 5
+  page: 5
+  box:
+  - 50.36
+  - 60.78
+  - 34.61
+  - 1.49
+  ref: 算法1
+  kind: 方法
+  heading: 训练图和推理图怎样衔接
+  text: 用训练图模拟部署时的精度限制，再将固定的量化参数和权重交给推理图。验证时逐层对照反量化输出，找第一个偏离的位置。
+- id: 6
+  page: 6
+  box:
+  - 51.73
+  - 11.67
+  - 36.11
+  - 2.96
+  ref: 表4.1
+  kind: 实验
+  heading: 按同一网络深度读
+  text: 首列从浮点的 76.4% 变成整数模型的 74.9%，相差 1.5 个百分点。量化收益要与目标设备上的延迟一起评估。
+- id: 7
+  page: 7
+  box:
+  - 9.05
+  - 13.8
+  - 36.38
+  - 9.64
+  ref: 表4.3
+  kind: 实验
+  heading: 限制激活范围有什么影响
+  text: 八位条件下 ReLU6 与 ReLU 的准确率分别为 75.4% 和 74.2%。缩到七位后分别是 75.0% 和 73.7%，不要同时换两项来解释一项效果。
+- id: 8
+  page: 7
+  box:
+  - 50.36
+  - 28.54
+  - 38.88
+  - 4.49
+  ref: 图4.1
+  kind: 边界
+  heading: 速度依赖具体芯片
+  text: 横轴是在 Snapdragon 835 大核上测到的延迟。位宽减半并不自动保证延迟减半，数据搬运和可用内核同样重要。
+sources_extra:
+- title: SmoothQuant 在大模型中处理激活离群值
+  url: https://arxiv.org/abs/2211.10438
+name: 整数量化推理
+authors: Benoit Jacob 等
+track: 系统工程
+question: 为什么整数卷积不能直接把两个字节相乘？
+intro: 在一把标了刻度的尺上，数字 128 可以代表真实的零。不先对齐两把尺的零点，就算只是给图片四周补零，也可能无意中加上一圈非零信号。
+primer: 量化让一个整数代表一小段实数。尺度 S 表示相邻两格相差多少，零点 Z 表示哪个整数恰好对应零。不同张量可以用不同的尺。
+diagram: 读两组整数~找各自零点|先居中~整数相乘求和|换输出单位~定点缩放与舍入|加回零点~限制到合法范围
+derive: 由 $r=S(q-Z)$，输入与权重内积为 $S_xS_w\sum_i(q_i-Z_x)(p_i-Z_w)$。令它等于输出 $S_y(y-Z_y)$，解得 $y=Z_y+\mathrm{round}(M A)$，其中 $M=S_xS_w/S_y$，$A=\sum_i q_i p_i-Z_w\sum_i q_i-Z_x\sum_i p_i+nZ_xZ_w$。这是未加偏置的情形，末步还需截到输出范围。
+quiz: 输入零点是 128，用整数零补边，实数意义下补了多少？
+answer: 每个位置补入负 128 倍输入尺度。要补实数零，应写入整数 128。
+experiment: 用短向量对照逐项扣零点和展开求和两种写法。将比例设为四分之一，单独检查负值舍入与饱和。演示采用最近舍入，半格远离零。
+bridge: SmoothQuant 将难处理的激活尺度转移到权重。比较前先核对量化发生在训练时还是训练后、哪些矩阵使用整数内核、吞吐是否包括换尺度。
+related: '2310.10537'
+implementation: "x,w = [128,131,125],[127,129,130]\na = sum((i-128)*(j-127) for i,j in zip(x,w))\nb = sum(i*j for i,j in zip(x,w))-127*sum(x)-128*sum(w)+len(x)*128*127\nassert a == b == -3\ndef output(v):\n    q = ((abs(v)+2)//4)*(1 if v>=0 else -1)\n    return min(255,max(0,128+q))\nprint(a, output(a))\nassert [output(i) for i in (-900,-2,2,900)] == [0,127,129,255]\n"
+focus: 先累加再舍入

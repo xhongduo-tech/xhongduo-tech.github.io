@@ -1,0 +1,116 @@
+title: 'CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features'
+version: 2
+sha256: cae506b1a2c83c9eb1a195a562c4daea828b9d6579a9cfdd3b4f8c38ed1f6d09
+pages: 14
+chapters:
+- '3.7'
+year: 2019
+order: 1246
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 50.36
+  - 56.76
+  - 38.82
+  - 7.52
+  ref: 表1
+  kind: 问题
+  heading: 一项增强要看哪几个指标
+  text: 分类要求判断是什么，定位还要判断在哪里，迁移检测又换了数据和任务。先挑出与应用对应的列，再比较方案。
+- id: 2
+  page: 3
+  box:
+  - 16.95
+  - 26.5
+  - 29.95
+  - 3.57
+  ref: 式1
+  kind: 公式
+  heading: 像素掩码和标签权重的区别
+  text: 每个像素只从一张图取值，标签却是两个类别向量的加权和。保留底图的区域对应第一项，别把面积方向写反。
+- id: 3
+  page: 3
+  box:
+  - 8.08
+  - 46.28
+  - 38.82
+  - 6.11
+  ref: 矩形生成
+  kind: 方法
+  heading: 为什么两张图用相同坐标
+  text: 从底图移除多大区域，就从另一张图的相同位置取多大区域，避免因重缩放引入第三个变化因素。
+- id: 4
+  page: 3
+  box:
+  - 50.36
+  - 34.67
+  - 38.82
+  - 10.53
+  ref: 图1
+  kind: 图解
+  heading: 热图显示了什么
+  text: 看模型响应是否只盯一个具有区分性的局部。热图是若干样本的展示，还要配合定位指标检验这种变化是否普遍。
+- id: 5
+  page: 4
+  box:
+  - 50.78
+  - 20.49
+  - 36.68
+  - 11.04
+  ref: 表3
+  kind: 实验
+  heading: 同一骨干下看首位错误率
+  text: ResNet-50 基线为 23.68%，Mixup 为 22.58%，CutMix 为 21.40%。相对 Mixup 减少 1.18 个百分点，该组参数量均为 25.6M。
+- id: 6
+  page: 6
+  box:
+  - 8.08
+  - 78.14
+  - 38.82
+  - 12.04
+  ref: 设计变体
+  kind: 实验
+  heading: 只换采样中心
+  text: 中心分布会同时改变剪贴区域命中主体的机会和被边缘裁掉的频率。建议额外统计裁剪后的面积分布，避免把两者混为一谈。
+- id: 7
+  page: 12
+  box:
+  - 8.37
+  - 21.74
+  - 34.39
+  - 9.03
+  ref: 算法A1
+  kind: 边界
+  heading: 注意坐标单位
+  text: 式 2 给出按宽高缩放后的边长。附录伪代码显示的是开根后的比例，写入以像素为单位的坐标公式前须乘回宽和高。
+- id: 8
+  page: 12
+  box:
+  - 8.37
+  - 30.8
+  - 80.81
+  - 9.03
+  ref: 算法A1第15行
+  kind: 公式
+  heading: 先写入再复算标签
+  text: 以实际切片端点之差计算面积，能同时吸收边界截断和取整两种影响。若切片为空，标签应完全保留底图。
+sources_extra:
+- title: 让混合区域和图像内容发生联系
+  url: https://arxiv.org/abs/2009.06962
+name: CutMix
+authors: Sangdoo Yun 等
+track: 基础方法
+question: 剪贴框被边缘截掉，答案还按原比例分吗？
+intro: 从第二张图片剪下一块贴到第一张上。剪贴框若有一半伸出了画面，实际换入的像素就只有预想的一半。标签也必须跟着改。
+primer: 二值掩码像一张镂空纸。值为一的位置保留底图，值为零的位置露出另一张图。先用像素面积估计两张图各占多少。
+diagram: 取样~确定计划面积|定位~随机中心和尺寸|裁边~算实际换入面积|监督~按新比例混合两类
+derive: 设原图大小为 $W\times H$，希望保留比例 $\lambda$。若宽高都缩为原来的 r 倍，则替换比例 $r^2=1-\lambda$，所以 $r=\sqrt{1-\lambda}$。裁边后取半开像素区间，实际保留比例变为 $\lambda'=1-(x_2-x_1)(y_2-y_1)/(WH)$。面积权重能确定混合标签，但不能保证物体信息也按此比例分布。
+quiz: 八乘八的图上，四乘四的替换框以左上角为中心，贴进来多少？
+answer: 按边界坐标零为左上角，框内只有二乘二落在画面上，换入比例为十六分之一。原定的四分之一会高估四倍。
+experiment: 把同样的框移动到中央、边中与角落，用实际覆盖的像素数核对公式。打印三种保留比例作为增强管线的回归测试。
+bridge: Puzzle Mix 引入显著性与局部统计。比较时可以专门挑选小物体样本，检验面积权重是否低估了含关键物体的小区域。
+related: '1710.09412'
+implementation: "def check(x,y):\n    a,b = max(0,x-2),min(8,x+2)\n    c,d = max(0,y-2),min(8,y+2)\n    changed = sum(a<=i<b and c<=j<d for i in range(8) for j in range(8))\n    assert changed == (b-a)*(d-c)\n    return 1-changed/64\nvalues = [check(*p) for p in [(4,4),(0,4),(0,0)]]\nprint(values)\nassert values == [.75,.875,.9375]\n"
+focus: 先写入再复算标签

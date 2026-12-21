@@ -1,0 +1,116 @@
+title: Deep Networks with Stochastic Depth
+version: 3
+sha256: f8c7313da059499280b24bd6cc30b95c83cf4886f2610ae1390026d40299782a
+pages: 16
+chapters:
+- '3.7'
+year: 2016
+order: 1244
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 23.94
+  - 17.44
+  - 52.12
+  - 2.34
+  ref: 图1
+  kind: 图解
+  heading: 跳过的是哪条路
+  text: 标记相加节点前的主支与捷径。若输入输出形状不同，仍需让捷径完成尺寸对齐。
+- id: 2
+  page: 5
+  box:
+  - 8.11
+  - 26.08
+  - 83.78
+  - 5.24
+  ref: 图2
+  kind: 图解
+  heading: 起始点不计入块数
+  text: 图中第零个位置代表输入。第一个可随机关闭的块已有小于一的生存率，不能把端点一算成第一块。
+- id: 3
+  page: 6
+  box:
+  - 8.11
+  - 5.82
+  - 83.78
+  - 9.26
+  ref: 式4
+  kind: 公式
+  heading: 从末端反推每层
+  text: 每走一块减少相同的概率，所以最后一块恰好达到指定值。与各层独立性无关的期望公式，也适用于相关开关。
+- id: 4
+  page: 6
+  box:
+  - 8.11
+  - 38.76
+  - 83.8
+  - 21.28
+  ref: 期望深度
+  kind: 方法
+  heading: 换回论文里的网络
+  text: 对 54 个块，代入得到 40.25 个活动块。它是多轮运行平均值，单次路径长度一定是整数。
+- id: 5
+  page: 7
+  box:
+  - 8.11
+  - 48.49
+  - 83.8
+  - 13.67
+  ref: 测试规则
+  kind: 方法
+  heading: 让一次测试保留平均幅度
+  text: 论文在测试时让每条支路都参与，并乘以训练中的存活概率。若训练时已经做了反向缩放，测试时再乘就会压低输出。
+- id: 6
+  page: 7
+  box:
+  - 8.11
+  - 66.99
+  - 83.79
+  - 5.73
+  ref: 集成解释
+  kind: 边界
+  heading: 全开不等于穷举平均
+  text: 同一支路在不同路径上收到的输入可能不同。经过非线性层，平均输入对应的输出通常不等于平均输出。
+- id: 7
+  page: 10
+  box:
+  - 24.21
+  - 8.67
+  - 50.85
+  - 5.38
+  ref: 表2
+  kind: 实验
+  heading: 省下的是真实时间吗
+  text: CIFAR-10 加增强的列从 20 小时 42 分钟降至 15 小时 7 分钟，节约约 27%。先计算完整支路再乘零，未必得到这项收益。
+- id: 8
+  page: 13
+  box:
+  - 8.11
+  - 45.65
+  - 83.79
+  - 27.16
+  ref: 超参数敏感性
+  kind: 实验
+  heading: 两种概率曲线怎样公平比较
+  text: 末端概率相同时，均匀方案与线性衰减方案的平均活动块数不同。若要隔离深度位置，还可做平均计算量匹配的对照。
+sources_extra:
+- title: 深层视觉 Transformer 的残差尺度与随机深度
+  url: https://arxiv.org/abs/2103.17239
+name: 随机深度
+authors: Gao Huang 等
+track: 模型架构
+question: 训练时跳过一部分层，预测时为什么又全部启用？
+intro: 把每个残差块看成一条直路和一条绕行支路。每批样本来时掷一次硬币，决定是否计算支路。直路仍可传递信息，所以暂时关闭支路不会切断整张网络。
+primer: 概率为 p 的开关只有零和一两种取值，平均值为 p。这里统计的是实际经过的残差块数量，一个块内部可以有多层。
+diagram: 保留捷径~输入直接通过|抽取开关~按深度设存活率|仅算活动支路~减少训练计算|预测用全网~按概率缩放
+derive: 令 $p_l=1-(1-p_L)l/L$。随机深度 $D=\sum_{l=1}^L b_l$ 的期望为 $\sum_l p_l=L-(1-p_L)(L+1)/2$，只用到期望的线性性。取 $p_L=1/2$ 得 $(3L-1)/4$。对固定输入，支路贡献满足 $\mathbb E[b_lF(x)]=p_lF(x)$。经过后续非线性后一般无法逐层把期望移进函数。
+quiz: 有四个块，末块生存率一半，平均会经过三个块吗？
+answer: 精确值是 2.75。三个来自大深度近似，少算了四分之一个块的修正。
+experiment: 枚举四个独立开关的全部十六种组合。每条路线按自己的概率加权，再把全网均匀保留一半作为对照。
+bridge: 后续深层视觉 Transformer 也采用随机深度。读实现时先看训练时是否已除以保留概率，并确认关闭支路时有没有真的省去计算。
+related: '1512.03385'
+implementation: "from itertools import product\nfrom math import prod,isclose\ndef expected(probs):\n    return sum(sum(bits)*prod(p if bit else 1-p for bit,p in zip(bits,probs))\n               for bits in product([0,1],repeat=len(probs)))\nlinear = [1-i/8 for i in range(1,5)]\nprint(expected(linear),expected([.5]*4))\nassert isclose(expected(linear),2.75)\n"
+focus: 从末端反推每层
