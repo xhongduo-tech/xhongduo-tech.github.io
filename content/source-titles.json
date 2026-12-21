@@ -966,7 +966,7 @@
   "2608.07424": {"title": "CoBa: Cost-Effective Test-Time Scaling via Compute-Balanced Routing", "first_author": "Yan Zhou"},
   "2608.11888": {"title": "Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents", "first_author": "Gen Dong"},
   "2608.11947": {"title": "A, B, C, or Stable? Accuracy and Order Sensitivity Diverge in LLM Multiple-Choice Evaluation", "first_author": "Karl Hanna"},
-  "2608.15550": {"title": "Adoption of Generative AI in the Workplace: Increasing and Shifting the Balance of Productivity and Communication Activity", "first_author": "Yulin Yu"},
+  "2608.15550": {"title": "Adoption of Generative AI in the Workplace: Increasing and Shifting the Balance of Productivity and Communication Activity", "first_author": "Yulin Yu", "withdrawal": "作者于 2026 年 11 月 2 日撤回此稿，公开前仍需完成公司审批。仅保留版本记录，不作为效果证据。"},
   "2608.17530": {"title": "When to Review: Spaced Repetition for Continual Pre-Training of Language Models", "first_author": "Alankar Atreya"},
   "2608.21374": {"title": "LitReview Arena: Evaluating Literature Review Agents with Battle-Style Peer Review Platform", "first_author": "Ruotong Zhao"},
   "2608.21541": {"title": "Beyond Sparse Weights: When Is Attention Compressible?", "first_author": "Chiwun Yang"},

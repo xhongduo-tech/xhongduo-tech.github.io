@@ -135,7 +135,7 @@
       && (!group || item.study?.group === group)
       && (!study || (study === 'all' ? item.study : item.study?.kind === study))
       && (/^\d+\.\d{1,2}$/.test(q) ? item.chapters.includes(q)
-        : [item.id,item.guide,item.title,item.first_author,item.topic,item.study?.name,item.study?.question,...item.labels].join(' ').toLowerCase().includes(q)));
+        : [item.id,item.guide,item.title,item.first_author,item.topic,item.withdrawal,item.study?.name,item.study?.question,...item.labels].join(' ').toLowerCase().includes(q)));
     results.replaceChildren();
     found.slice(start,start+size).forEach(item => {
       const row = document.createElement('div');
@@ -150,7 +150,14 @@
       if (item.guide) row.append(link(base+'/article/'+(item.slug || item.id)+'/', item.depth+'精读'));
       for (const key of item.chapters) row.append(link(base+'/book/'+key.replace('.','-')+'/', '§ '+key));
       if (item.reading) row.append(originalPages(item.reading));
-      if (item.study && !group) row.append(taskPrompt(item.study));
+      if (item.withdrawal) {
+        const notice = document.createElement('p');
+        notice.className = 'study-task';
+        const label = document.createElement('strong');
+        label.textContent = '已撤回';
+        notice.append(label, '　' + item.withdrawal);
+        row.append(notice);
+      } else if (item.study && !group) row.append(taskPrompt(item.study));
       results.append(row);
     });
     $('source-count').textContent = found.length ? (start+1)+'–'+Math.min(start+size,found.length)+' / '+found.length : '没有匹配的来源';

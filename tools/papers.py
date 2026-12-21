@@ -146,6 +146,8 @@ def source_index(chapters, guides):
                 if not record['title'].strip() or not record['first_author'].strip():
                     raise ValueError(f"缺少题名或第一作者 {item['id']}")
                 item.update(record)
+            if titles.get(item['id'], {}).get('withdrawal') and item.get('guide'):
+                raise ValueError(f"已撤回来源不可列入精读 {item['id']}")
             if 'priority' not in item:
                 raise ValueError(f"新来源尚未分组 {item['id']}")
         add_reading_tasks(seen, guides)
@@ -160,6 +162,8 @@ def add_source_pages(seen, guides):
     for key, record in records.items():
         if key not in seen:
             raise ValueError(f'原文页码找不到来源 {key}')
+        if seen[key].get('withdrawal'):
+            raise ValueError(f'已撤回来源不可列入原文定位 {key}')
         url = record['pdf']
         if key.startswith('https://aclanthology.org/'):
             valid = url == key + '.pdf'
