@@ -1,0 +1,140 @@
+title: 'ORPO: Monolithic Preference Optimization without Reference Model'
+version: 2
+sha256: b7bea325e50e4f6c4efa45d76b6823b72f4c391e9808f5c581729408bb6e91f3
+pages: 22
+chapters:
+- '8.4'
+year: 2024
+order: 1562
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 11.8
+  - 8.5
+  - 37.2
+  - 25.5
+  ref: 图3·动机
+  kind: 图解
+  heading: 两条曲线为什么一起升
+  text: 监督只用胜者，但同题两段回答会共享措辞、格式甚至大段前缀。训练对共享词的预测，也可能提高败者的分数。
+- id: 2
+  page: 4
+  box:
+  - 11.8
+  - 76.8
+  - 37.2
+  - 15.1
+  ref: 式3
+  kind: 公式
+  heading: 先数清分母
+  text: 平均对数概率取指数后是各词条件概率的几何平均值。它能缓和长度影响，却不能解释成整段回答出现的联合概率。
+- id: 3
+  page: 4
+  box:
+  - 51.2
+  - 8.0
+  - 37.1
+  - 19.5
+  ref: 式4至5
+  kind: 公式
+  heading: 赔率比何时接近概率比
+  text: 两项分数都很小时，分母都接近一。只要一项接近一，对数赔率就会比对数概率更敏感，计算时可用稳定的对数差函数。
+- id: 4
+  page: 4
+  box:
+  - 51.2
+  - 27.8
+  - 37.2
+  - 37.0
+  ref: 式6至7
+  kind: 公式
+  heading: 两个损失分别约束什么
+  text: 偏好项只要求相对排序，监督项直接奖励好答案本身。把系数设为零即回到胜者监督，可作为同数据消融。
+- id: 5
+  page: 4
+  box:
+  - 51.2
+  - 65.0
+  - 37.3
+  - 25.2
+  ref: 式8至10
+  kind: 边界
+  heading: 梯度式少了哪一个符号
+  text: 按式 7 的负对数定义求导，式 9 的正系数乘式 10 得到的是下降方向。若把式 8 左边按损失梯度理解，右边需补负号。下方代码直接检验。
+- id: 6
+  page: 5
+  box:
+  - 11.7
+  - 35.3
+  - 37.3
+  - 31.7
+  ref: §5.1·训练流程
+  kind: 方法
+  heading: 比较起点一致吗
+  text: OPT 实验里的 PPO 和 DPO 接在胜者监督训练之后，ORPO 一步联合优化。总轮次、处理过的词数和起点都应记录。
+- id: 7
+  page: 6
+  box:
+  - 11.74
+  - 8.77
+  - 76.52
+  - 23.56
+  ref: 表1
+  kind: 实验
+  heading: 先按同一评测版本读
+  text: Phi-2 上 ORPO 的 AlpacaEval 2.0 分数为 6.35%，监督接 DPO 为 0.78%。切到 1.0 同时换了评测对手，不能直接跨列算进步。
+- id: 8
+  page: 7
+  box:
+  - 11.73
+  - 48.71
+  - 36.95
+  - 12.94
+  ref: 表2·规模
+  kind: 实验
+  heading: 小模型存在反例
+  text: 在 HH-RLHF 的奖励模型比较里，OPT-125M 对 DPO 胜率仅 41.7%，1.3B 则为 70.9%。规模和裁判都会影响结论。
+- id: 9
+  page: 9
+  box:
+  - 51.1
+  - 12.5
+  - 37.2
+  - 17.1
+  ref: 图7·训练轨迹
+  kind: 图解
+  heading: 只看比值会漏掉什么
+  text: 比值上升既可能来自胜者改善，也可能来自败者下降。把两项各自曲线与图 3 对读，可检查是否连好答案一起压低。
+- id: 10
+  page: 9
+  box:
+  - 51.1
+  - 31.6
+  - 37.2
+  - 34.5
+  ref: §7.3·计算
+  kind: 边界
+  heading: 省去两次前向等于快一倍吗
+  text: 文中按两条回答分别计当前与参考前向。省掉参考前向后，当前模型还要反传，实际速度还取决于拼批、缓存和显存占用。
+sources_extra:
+- title: DPO 的参考策略
+  url: https://arxiv.org/abs/2305.18290
+- title: CPO 的无参考偏好目标
+  url: https://arxiv.org/abs/2401.08417
+name: ORPO 同时学会模仿和区分
+authors: Hong、Lee、Thorne
+track: 对齐与推理
+question: 只教模型好答案，为什么坏答案也跟着涨分？怎样用一个模型在同一步更新中拉开两者？
+intro: 从图 3 的两条曲线出发，先分清概率、赔率和赔率比，再用差分检查式 8 的符号。最后核对省去参考模型能少做哪些计算。
+primer: 若某事件概率为 p，赔率为 $p/(1-p)$。例如 0.8 对应 4，0.4 对应三分之二。两者概率比是 2，赔率比却是 6。
+diagram: 评分~分别求两段回复的平均对数概率|变换~计算两者对数赔率之差|对比~惩罚较优项排在后面|模仿~同时降低较优项的负对数似然
+derive: 写 $t=\log p$，则对数赔率 $a(t)=t-\log(1-e^t)$，导数为 $1/(1-p)$。若 $m=a(t_w)-a(t_l)$，偏好损失 $L=-\log\sigma(m)$，则 $\partial L/\partial m=-\sigma(-m)$。故 $\partial L/\partial t_w=-\sigma(-m)/(1-p_w)$，$\partial L/\partial t_l=\sigma(-m)/(1-p_l)$。梯度下降增加好答案的分数，降低差答案的分数。
+quiz: 在两个答案得分都为 0.5 时，偏好项对好答案平均对数概率的导数是多少？
+answer: 此时差值为零，导数是 $-0.5/0.5=-1$。若监督损失也按词平均，合并后总导数为 $-1-\lambda$。
+experiment: 检查式 7 数值导数的正负方向，验证赔率差在高分区会放大。
+bridge: DPO 需要参考策略的对数概率，ORPO 改用当前模型的赔率和显式模仿项。若 DPO 的参考得分已提前缓存，实际每步成本差异还得重新测。
+related: '2305.18290'
+implementation: "from math import exp, log, expm1, log1p, isclose\ndef odds_log(t):\n    return t-log(-expm1(t))\ndef loss(a,b):\n    return log1p(exp(odds_log(b)-odds_log(a)))\nx, eps = log(0.5),1e-5\ng = (loss(x+eps,x)-loss(x-eps,x))/(2*eps)\nassert isclose(g,-1)\nassert isclose(odds_log(log(0.8))-odds_log(log(0.4)),log(6))\nprint(g)\n"
+focus: 两个损失分别约束什么

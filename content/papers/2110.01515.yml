@@ -1,0 +1,118 @@
+title: A Review of the Gumbel-max Trick and its Extensions for Discrete Stochasticity in Machine Learning
+version: 2
+sha256: dd097812223e5ccd1f835ffa0309d4b2227a49c2aaeb032cef95d57d7a9200d0
+pages: 22
+chapters:
+- '1.3'
+year: 2021
+order: 1202
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 7.73
+  - 57.94
+  - 41.4
+  - 14.66
+  ref: §2·温度
+  kind: 概念
+  heading: 先看温度加在哪里
+  text: 原始分数除以温度会改变抽签分布。最高分唯一时降温趋向确定选择，有并列时须单独处理。
+- id: 2
+  page: 2
+  box:
+  - 50.87
+  - 79.0
+  - 41.4
+  - 11.62
+  ref: 式6
+  kind: 方法
+  heading: 一行代码的端点陷阱
+  text: 两次取对数前检查输入，均匀数恰好为零或一都会出问题。使用开区间采样，记录低精度截断是否改变尾部。
+- id: 3
+  page: 5
+  box:
+  - 53.26
+  - 57.54
+  - 39.0
+  - 1.89
+  ref: 式7
+  kind: 公式
+  heading: 为什么取最大就能抽签
+  text: 扰动高分低分都可能获胜。把最大分数改写成最小等待时间，可以算出每个人获胜的精确概率。
+- id: 4
+  page: 5
+  box:
+  - 50.87
+  - 76.53
+  - 41.4
+  - 8.83
+  ref: §4.1.1
+  kind: 公式
+  heading: 同乘常数为什么没影响
+  text: 对数把权重的共同倍数变成所有分数的共同平移。因此只需知道相对权重，归一化常数可以省掉。
+- id: 5
+  page: 6
+  box:
+  - 7.73
+  - 50.29
+  - 41.4
+  - 10.28
+  ref: 式9
+  kind: 方法
+  heading: 放大噪声让谁受益
+  text: 若噪声乘正数 b，把总分再除以 b 不改变名次。等价于原分数除以 b，弱选项更有机会。
+- id: 6
+  page: 11
+  box:
+  - 7.73
+  - 19.73
+  - 41.4
+  - 7.37
+  ref: 图7
+  kind: 图解
+  heading: 不放回地抽两人
+  text: 同一组扰动按分数排序，取前两名不会重复。重抽两轮最大值允许重复，二者不能用同一套包含概率。
+- id: 7
+  page: 13
+  box:
+  - 7.73
+  - 49.11
+  - 41.4
+  - 7.46
+  ref: 式25
+  kind: 边界
+  heading: 平滑后要能接住混合输入
+  text: 原先只接受类别编号的查表操作，需要定义怎样处理一组连续权重，否则即使抽样可导也无法沿整个程序传递梯度。
+- id: 8
+  page: 13
+  box:
+  - 7.73
+  - 56.18
+  - 41.4
+  - 17.79
+  ref: §5.2.1
+  kind: 实验
+  heading: 该怎样比较偏差与噪声
+  text: 综述讨论了温度折中。可追加实验，在两个类别上直接求出期望的真实梯度，再按温度记录样本梯度均值和方差。平滑目标上的无偏性不能转给原目标。
+sources_extra:
+- title: Gumbel-Softmax 的连续替代
+  url: https://arxiv.org/abs/1611.01144
+- title: 对直通估计做条件平均
+  url: https://arxiv.org/abs/2010.04838
+name: Gumbel-max
+authors: Iris A. M. Huijben 等
+track: 基础方法
+question: 抽签为什么等价于给每个分数加噪声？
+intro: 甲有三张票，乙有一张。每轮只抽一个人，却要让抽中比例长期接近三比一。跟着式 7 把抽票变成赛跑。
+primer: 权重只要为正即可，不必加起来等于一。每个选项独立抽一个随机数，同一随机数加给所有选项不会改变名次。
+diagram: 权重三比一~先取对数|各抽一个随机数~转成独立噪声|比较两项~最大者获选|需要求导时~另设平滑近似
+derive: 取独立 $U_i$ 均匀分布在开区间 $(0,1)$。令 $E_i=-\log U_i/w_i$，则 $P(E_i>t)=e^{-w_i t}$。最大化 $\log w_i-\log(-\log U_i)$ 等于最小化 $E_i$。第 i 项在 t 时先到的密度是 $w_i e^{-w_i t}\prod_{j\ne i}e^{-w_jt}$，从零积分到无穷得 $w_i/\sum_jw_j$。
+quiz: 加噪后把所有分数除以二，获胜者改变吗？若先把原始对数权重除以二再加噪呢？
+answer: 前者名次不变。后者等价于权重开方，甲的获选概率改为 $\sqrt3/(1+\sqrt3)$。
+experiment: 固定同一批随机数，比较三种温度位置，并逐次断言两种抽样表示选中同一人。
+bridge: 直通估计让前向取硬类别、反向借用平滑函数。条件平均可以减小估计的方差，但要另外对照可枚举的小问题才能检查偏差。
+related: '1312.6114'
+implementation: "from random import Random\nfrom math import log, sqrt\nrng = Random(7)\nwins = cool = 0\nfor _ in range(30000):\n    x,y = (-(log(1-rng.random())) for i in range(2))\n    a,b = log(3)-log(x), -log(y)\n    assert (a>b) == (x/3 < y) == (a/2>b/2)\n    wins += a>b\n    cool += log(3)/2-log(x)>b\nassert abs(wins/30000-.75)<.015\nassert abs(cool/30000-sqrt(3)/(1+sqrt(3)))<.015\nprint(wins/30000,cool/30000)\n"
+focus: 为什么取最大就能抽签

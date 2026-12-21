@@ -1,0 +1,134 @@
+title: Understanding deep learning requires rethinking generalization
+version: 2
+sha256: a71f1294a021cebc6939ec977fc073b6d7b4f183950eba761ec55364d30b729f
+pages: 15
+chapters:
+- '1.4'
+year: 2016
+order: 1206
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 17.52
+  - 29.75
+  - 64.96
+  - 5.89
+  ref: 图1
+  kind: 图解
+  heading: 分开看能否学完和多久学完
+  text: 损失能降下去不代表需要同样多步。训练时限过短，可能把收敛慢误解为没有拟合能力。
+- id: 2
+  page: 4
+  box:
+  - 22.0
+  - 62.76
+  - 60.48
+  - 5.16
+  ref: §2.1
+  kind: 方法
+  heading: 乱标签和乱像素破坏了什么
+  text: 随机标签改变输入与目标的配对。固定像素置换应用于训练与测试两侧，改变空间邻接但保留单图的信息。
+- id: 3
+  page: 5
+  box:
+  - 17.52
+  - 28.64
+  - 64.96
+  - 10.09
+  ref: 部分污染
+  kind: 实验
+  heading: 阶梯实验怎么做
+  text: 从完全干净到完全重抽，中途逐档增加污染。每档同时记录训练耗时与干净测试成绩。重抽时还有机会碰巧抽回原类别。
+- id: 4
+  page: 6
+  box:
+  - 19.61
+  - 20.86
+  - 58.4
+  - 7.27
+  ref: 表1
+  kind: 公式
+  heading: 一样满分，两种测试结果
+  text: Inception 在无随机裁剪、无权重衰减时训练都能全对。真实标签组测试 85.75%，随机组 9.78%，后一项离十分类机会值只有 0.22 个百分点。
+- id: 5
+  page: 6
+  box:
+  - 19.61
+  - 40.75
+  - 58.4
+  - 4.51
+  ref: 表1·MLP
+  kind: 实验
+  heading: 换网络还能记吗
+  text: 三层隐藏层的 MLP 在随机标签上训练 100%，测试 10.48%。卷积结构并非出现记忆的必要条件。
+- id: 6
+  page: 8
+  box:
+  - 17.52
+  - 46.37
+  - 64.96
+  - 11.89
+  ref: 有限样本
+  kind: 边界
+  heading: 能表示与能优化分两问
+  text: 构造某组参数能表示指定输出，不能保证梯度下降一定找到它。若同一输入被标两个不同类别，确定性模型甚至无法同时满足约束。
+- id: 7
+  page: 9
+  box:
+  - 17.52
+  - 65.5
+  - 64.96
+  - 10.04
+  ref: 式3
+  kind: 方法
+  heading: 多个零误差解如何选择
+  text: 在线性方程中，解加上输入矩阵零空间里的任何向量都不改训练输出，测试输出却可能改变。最小范数解抛弃这部分。
+- id: 8
+  page: 14
+  box:
+  - 31.57
+  - 84.71
+  - 36.76
+  - 9.47
+  ref: 表4
+  kind: 边界
+  heading: 正则化是否彻底阻止记忆
+  text: 加权重衰减的 Inception 仍达 100%，同表 AlexNet 却未收敛。要保留这条例外，也别把记忆仍发生解释成正则化毫无益处。
+sources_extra:
+- title: 双下降中的插值阈值
+  url: https://arxiv.org/abs/1812.11118
+name: 随机标签实验
+authors: Chiyuan Zhang 等
+track: 基础方法
+question: 能把乱写的答案背下来，还能相信训练分数吗？
+intro: 先把十类图片的标签每张独立重抽一次，之后保持不变。训练集能考满分，意味着什么？
+primer: 记忆指在练过的样本上恢复指定标签。泛化关心没见过的样本。重抽训练标签切断原有对应，测试仍用原任务评价。
+diagram: 固定图片~保留原始测试集|重抽训练答案~每张图固定一个标签|训练到拟合~检查能否记住|独立测试~对比机会水平
+derive: 若训练标签与真实任务独立，且测试标签在给定预测时十类等可能，则命中率为 $\sum_{c=1}^{10}P(\hat y=c)/10=0.1$。后一个条件很重要，真实神经网络可能带有先验。若一万道测试题独立且每题命中率确为 0.1，样本准确率标准差为 $\sqrt{0.1\times0.9/10000}=0.003$。
+quiz: 把猫和狗的类别编号统一交换，能代替逐张抽签吗？
+answer: 不能。统一交换保留可学习规律，只要在测试时采用同一套新编号，仍可学习类别。
+experiment: 用查表器做可控对照，分别计算训练准确率和对独立均匀标签的期望命中率，再把错误编号换回。
+bridge: 双下降研究继续追问同样能插值的模型为何测试误差不同。测试时应画出整条容量曲线，固定随机标签比例，另扫不同噪声水平。
+related: '2305.07759'
+implementation: 'from random import Random
+
+  rng = Random(42)
+
+  truth = [i%10 for i in range(1000)]
+
+  book = {i:rng.randrange(10) for i in range(1000)}
+
+  assert all(book[i] == y for i,y in book.items())
+
+  hits = sum(guess==y for guess in book.values() for y in range(10))
+
+  assert hits/(len(book)*10)==.1
+
+  assert all(((y+1)%10-1)%10==y for y in truth)
+
+  print("碰巧与原标注相同",sum(book[i]==y for i,y in enumerate(truth)))
+
+  '
+focus: 一样满分，两种测试结果

@@ -1,0 +1,138 @@
+title: Neural Ordinary Differential Equations
+version: 6
+sha256: 32195e2c86f3886279395e93b8b99f2e5d242cb6306eaf2b239ed68b66bce151
+pages: 19
+chapters:
+- '1.2'
+year: 2018
+order: 1201
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 53.07
+  - 66.56
+  - 29.67
+  - 7.01
+  ref: 图1
+  kind: 图解
+  heading: 深度怎样变成时间
+  text: 左图每层指定一次变化，右图沿连续轨迹取点。运行时仍做有限次运算，点数由求解规则决定。
+- id: 2
+  page: 2
+  box:
+  - 17.41
+  - 9.27
+  - 65.3
+  - 8.38
+  ref: 自适应步长
+  kind: 方法
+  heading: 平缓处能跨得远些
+  text: 同一套速度函数可以在局部变化快时多算几次。收紧误差容限通常增加求值次数，网络参数量保持不变。
+- id: 3
+  page: 2
+  box:
+  - 57.02
+  - 64.07
+  - 25.55
+  - 3.23
+  ref: 式4
+  kind: 公式
+  heading: 为什么符号反过来
+  text: 若状态微扰按 $\delta z'=f_z\delta z$ 演化，希望内积 $a^\top\delta z$ 保持不变。乘积求导令其为零，得列向量约定下 $a'=-f_z^\top a$。
+- id: 4
+  page: 3
+  box:
+  - 17.48
+  - 15.25
+  - 64.98
+  - 12.44
+  ref: 算法1
+  kind: 方法
+  heading: 三个量一起倒着走
+  text: 把状态、伴随与累计参数梯度拼在一起，从终点回到起点。矩阵与向量的乘积可直接由自动微分取得，无需保存整个雅可比矩阵。
+- id: 5
+  page: 3
+  box:
+  - 51.0
+  - 72.79
+  - 31.61
+  - 5.73
+  ref: 表1
+  kind: 实验
+  heading: 看清常数内存的条件
+  text: MNIST 上 ODE-Net 与 RK-Net 都为 0.22M 参数，错误率分别为 0.42% 和 0.47%。常数描述相对积分步数的状态存储，批量与状态宽度仍会占内存。
+- id: 6
+  page: 4
+  box:
+  - 17.49
+  - 29.31
+  - 65.03
+  - 8.37
+  ref: 图3c
+  kind: 实验
+  heading: 反向究竟要算几次
+  text: 在给定容限区间里，反向与正向求值次数之比的中位数约为 0.8。反向一次还要做导数运算，耗时比不能照抄。
+- id: 7
+  page: 4
+  box:
+  - 17.54
+  - 76.5
+  - 64.93
+  - 8.22
+  ref: 定理1
+  kind: 公式
+  heading: 密度为何随轨迹改变
+  text: 一维正速度斜率让相邻粒子分开，同一段概率质量分摊到更长区间。多维用局部速度雅可比的迹衡量体积膨胀，对数密度变化率取负迹。
+- id: 8
+  page: 4
+  box:
+  - 17.54
+  - 85.97
+  - 64.98
+  - 5.32
+  ref: 脚注1
+  kind: 边界
+  heading: 旧版的一半来自什么
+  text: 首版传播很广的约一半来自实验记录错误。本精读锚定第六版，优先使用改正后的图 3c 和文字。
+- id: 9
+  page: 8
+  box:
+  - 34.68
+  - 29.59
+  - 30.23
+  - 4.89
+  ref: 表2
+  kind: 实验
+  heading: 少观察一些点再比较
+  text: 只观察 30 个点时，潜变量 ODE 与循环基线的预测均方根误差为 0.1642 和 0.3937。全部观察时差距缩小至 0.0467，结论限于该合成任务。
+- id: 10
+  page: 9
+  box:
+  - 17.54
+  - 13.73
+  - 64.93
+  - 8.37
+  ref: 重建轨迹
+  kind: 边界
+  heading: 为什么原路返回也会走偏
+  text: 前向强烈收缩的轨迹在反向会放大微小差异。除了看终点输出，应检查回到起点的偏差与参数梯度的差分验证。
+sources_extra:
+- title: ANODE 的离散梯度与检查点
+  url: https://arxiv.org/abs/1902.10298
+name: Neural-ODE
+authors: Ricky T. Q. Chen 等
+track: 基础方法
+question: 怎样只给变化速度，就能训练一个网络？
+intro: 先把一次残差更新想成沿当前方向走一小步。若只规定每一点往哪里走，求解器可以自己决定走几步。训练时还要把终点误差送回起点。
+primer: 导数给出瞬时变化率。微分方程给出各位置的变化率，再指定初值，才能求出具体轨迹。伴随变量记录终点损失对中间状态的敏感程度。
+diagram: 初值~起点为一|速度~当前值乘参数|向前积分~得到终点和损失|反向积分~累计各时刻的参数贡献
+derive: 用标量 $z'=\theta z,\ z(0)=1$，令损失 $L=z(T)^2/2$。解为 $z(t)=e^{\theta t}$。终点伴随 $a(T)=z(T)$，再由 $a'=-\theta a$ 得 $a(t)=z(T)e^{\theta(T-t)}$。参数每一刻的贡献为 $a(t)\partial_\theta f=a(t)z(t)=e^{2\theta T}$，积分得 $T e^{2\theta T}$。直接对 $L=e^{2\theta T}/2$ 求导一致。若实际只走有限次欧拉步，程序对应的梯度另算。
+quiz: 时间为一，速度为负的当前值，欧拉法只走一步，终点和精确终点各是多少？
+answer: 欧拉法从一减去一，得到零。精确值为 $e^{-1}$。从近似终点零再反向走无法恢复一。
+experiment: 比较固定步数下离散程序的解析梯度和中心差分，再看加密步数能否趋向连续解。
+bridge: ANODE 指出沿时间反向重建可能放大舍入误差。保存少数前向检查点、分段重算并对实际离散步骤反传，可以用更多存储换取更可靠的梯度。复测时分别记录函数求值次数、峰值内存和梯度误差。
+related: '1502.05767'
+implementation: "from math import exp\ntheta, eps = -1., 1e-5\nfor n in (1,4,64,1024):\n    def loss(t):\n        return (1+t/n)**(2*n)/2\n    grad = (1+theta/n)**(2*n-1)\n    fd = (loss(theta+eps)-loss(theta-eps))/(2*eps)\n    assert abs(grad-fd)<1e-7\n    print(n,grad,abs(grad-exp(2*theta)))\nassert abs(grad-exp(-2))<.001\n"
+focus: 为什么符号反过来

@@ -1,0 +1,127 @@
+title: 'Variational Inference: A Review for Statisticians'
+version: 9
+sha256: 21eea6bd5fb44a04f9c610da504803ceac7ebd24a88e49bde030eccdac3e6b62
+pages: 41
+chapters:
+- '1.4'
+year: 2016
+order: 1203
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 19.25
+  - 70.21
+  - 61.66
+  - 12.23
+  ref: §1·方差
+  kind: 边界
+  heading: 估计中心正确也可能过于自信
+  text: 两个未知量沿斜线一起变化时，独立近似可能把各自范围都压窄。比较区间时应核对实际覆盖率。
+- id: 2
+  page: 6
+  box:
+  - 36.55
+  - 69.26
+  - 44.14
+  - 3.03
+  ref: 式13
+  kind: 公式
+  heading: 为什么要奖励分散
+  text: 第二项是熵。如果只看联合分数的平均，最好的办法可能是全押一类，丢失真实存在的不确定性。
+- id: 3
+  page: 7
+  box:
+  - 36.82
+  - 24.4
+  - 43.88
+  - 2.98
+  ref: 式14
+  kind: 公式
+  heading: 差距恰等于什么
+  text: 模型和数据固定时，对数证据是常数。下界每增加一点，到真实后验的这一方向 KL 就少一点。
+- id: 4
+  page: 9
+  box:
+  - 19.25
+  - 25.38
+  - 61.71
+  - 4.69
+  ref: 图1
+  kind: 图解
+  heading: 看椭圆的朝向
+  text: 倾斜表示两个坐标相关。将分布限制成各维独立时，椭圆只能沿坐标轴展开，旋转角度这一信息会被舍去。
+- id: 5
+  page: 10
+  box:
+  - 19.3
+  - 14.99
+  - 35.3
+  - 12.45
+  ref: 算法1
+  kind: 方法
+  heading: 一轮坐标更新怎么做
+  text: 固定其他分量，更新一个分量并立刻使用新值。精确更新不该让下界下降，数值实现宜逐轮检查并保留多个初值。
+- id: 6
+  page: 11
+  box:
+  - 19.3
+  - 45.83
+  - 61.4
+  - 1.67
+  ref: 图2
+  kind: 实验
+  heading: 换起点也算对照
+  text: 数据与模型不变，不同初始化可能到达不同局部解。报告最好结果时也应给出其余起点的分布。
+- id: 7
+  page: 16
+  box:
+  - 19.3
+  - 87.01
+  - 61.4
+  - 2.73
+  ref: 脚注5
+  kind: 边界
+  heading: 作者为何限制图6的结论
+  text: 这里的速度比较选定了具体采样算法。换采样器、预热长度和精度要求，方法排序可以改变。
+- id: 8
+  page: 21
+  box:
+  - 19.3
+  - 53.43
+  - 61.4
+  - 4.69
+  ref: 式57
+  kind: 方法
+  heading: 少看数据后如何补偿
+  text: 均匀取一个观测去估计全体局部贡献时，要乘总样本数。全局先验只出现一次，不能一起放大。
+- id: 9
+  page: 26
+  box:
+  - 19.25
+  - 45.3
+  - 61.69
+  - 7.71
+  ref: §后续方向
+  kind: 问题
+  heading: 怎样验证独立假设的代价
+  text: 固定模型与计算预算，换成可表达相关性的近似族，同时报告优化难度和区间宽度。否则很难分清目标受限与优化未收敛。
+sources_extra:
+- title: 重要性加权自编码器的多样本下界
+  url: https://arxiv.org/abs/1509.00519
+name: 变分推断
+authors: David M. Blei 等
+track: 基础方法
+question: 看不见真实后验，怎样知道近似在进步？
+intro: 观察到一张模糊图片，想知道它来自哪个类别。即便能给各类打联合分数，也可能算不起全部可能性的总和。先用两类小题把这个总和藏起来。
+primer: 把观测记成 x，隐藏解释记成 z。后验是在已知 x 之后对 z 的概率分配。用方便计算的 q 去逼近它，代价是有些形状可能永远表达不了。
+diagram: 联合分数~两种解释得三分和一分|猜一个分布~先各占一半|算下界~奖励解释力和适当分散|调整比例~检查下界与真实值之差
+derive: 用 $p(z\mid x)=p(x,z)/p(x)$ 展开 $\mathrm{KL}(q\Vert p(z\mid x))=\mathbb E_q[\log q-\log p(x,z)]+\log p(x)$。移项得到证据下界 $\mathcal L=\mathbb E_q[\log p(x,z)-\log q]$。因 KL 非负，下界不超过对数证据。固定其余因子时，将依赖第 j 项的部分写成负 KL 加常数，故最优因子正比于 $\exp(\mathbb E_{-j}\log p(x,z))$。
+quiz: 把两类联合概率 0.3、0.1 同时减半，最优 q 和最大下界各如何变化？
+answer: 最优分配仍为四分之三和四分之一。证据从 0.4 到 0.2，最大下界减少 $\log 2$。
+experiment: 枚举两个联合分数下的所有整数百分比，逐点验证下界加 KL 的恒等式。
+bridge: 重要性加权方法用多次采样收紧下界。复测时把下界的改善、留出样本预测和后验区间覆盖率分开，一项改善不能代替另外两项。
+related: '1312.6114'
+implementation: "from math import log\nfor scale in (1,.5):\n    joint = [.3*scale,.1*scale]\n    z = sum(joint)\n    values = {}\n    for i in range(101):\n        q = [i/100,1-i/100]\n        L = sum(a*log(b/a) for a,b in zip(q,joint) if a)\n        kl = sum(a*log(a*z/b) for a,b in zip(q,joint) if a)\n        assert abs(L+kl-log(z))<1e-12\n        values[i]=L\n    assert max(values,key=values.get)==75\n    print(values[75])\n"
+focus: 差距恰等于什么

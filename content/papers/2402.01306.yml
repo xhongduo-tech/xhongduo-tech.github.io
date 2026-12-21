@@ -1,0 +1,140 @@
+title: 'KTO: Model Alignment as Prospect Theoretic Optimization'
+version: 5
+sha256: 8d8f158b8c96a825b55fea61c2d420a6e6f6ddfc3939fad1f11ed45552603102
+pages: 21
+chapters:
+- '8.4'
+year: 2024
+order: 1561
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 12.15
+  - 22.12
+  - 32.27
+  - 39.79
+  ref: 摘要
+  kind: 问题
+  heading: 什么叫收益与损失
+  text: 同样多出的概率，放在不同参照水平下可能有不同价值。论文借用人类决策理论设计训练目标，模型本身是否具有人类心理特征仍是另一问题。
+- id: 2
+  page: 5
+  box:
+  - 50.1
+  - 34.4
+  - 38.9
+  - 23.1
+  ref: §4.1·价值函数
+  kind: 概念
+  heading: 为什么选平滑曲线
+  text: 用逻辑函数近似收益区逐渐变平、损失区弯向另一侧的形状。斜率让偏移幅度相同的样本获得不同程度的更新。
+- id: 3
+  page: 5
+  box:
+  - 50.1
+  - 73.5
+  - 38.9
+  - 17.7
+  ref: 式8
+  kind: 公式
+  heading: 正负样本各有一条曲线
+  text: 好评鼓励相对参考点向上，差评则相反。两类各有一个倍率，损失里的常数只改变零点，不改变更新方向。
+- id: 4
+  page: 6
+  box:
+  - 9.0
+  - 27.7
+  - 38.5
+  - 10.8
+  ref: §4.1·反传
+  kind: 方法
+  heading: 参考点随训练变却不求导
+  text: 每批重新估算基准，当前更新把它当常量。若反传穿过基准，一条样本还会经这条路径影响同批其余样本。
+- id: 5
+  page: 6
+  box:
+  - 9.0
+  - 52.8
+  - 38.5
+  - 29.0
+  ref: §4.1·错配估计
+  kind: 方法
+  heading: 把答案循环移一格
+  text: 让问题配上别题回答，计算平均对数比并截到非负。错配分布不同于当前策略采样，截断又引入偏差，微批至少要有两条。
+- id: 6
+  page: 7
+  box:
+  - 8.9
+  - 9.5
+  - 80.0
+  - 24.3
+  ref: 图3·规模
+  kind: 图解
+  heading: 零线代表哪种胜利
+  text: 纵轴是和监督微调目标对比时相对五成胜率的变化。KTO 高于 DPO 的柱子仍可能落在零线之下，同时要看模型家族和误差条。
+- id: 7
+  page: 7
+  box:
+  - 50.1
+  - 73.0
+  - 38.9
+  - 14.7
+  ref: 式9·比例
+  kind: 公式
+  heading: 标签数变化后怎样调
+  text: 总权重比取 1 至 1.5 是作者的经验范围。若应用更在意压低坏回答，可另设目标并测量漏判率。
+- id: 8
+  page: 8
+  box:
+  - 8.9
+  - 9.5
+  - 38.8
+  - 34.2
+  ref: 表2·消融
+  kind: 实验
+  heading: 删除参考点代价多大
+  text: 主行 GSM8K 从 53.5 到去参考点的 49.5，BBH 从 52.6 到 49.0。两个任务的差值不同，不能把结果简化成统一提升。
+- id: 9
+  page: 9
+  box:
+  - 50.0
+  - 9.4
+  - 39.0
+  - 15.6
+  ref: 表3·数据量
+  kind: 实验
+  heading: 每题只留一条怎么样
+  text: Mistral-7B 在 OpenAssistant 上每题一条的胜率为 0.631，全用为 0.652，DPO 为 0.600。表中的 90% 区间有重叠，点估计未证明稳定领先。
+- id: 10
+  page: 9
+  box:
+  - 50.0
+  - 58.5
+  - 39.0
+  - 25.8
+  ref: 命题4.1
+  kind: 边界
+  heading: 抗噪与忽视难例是一体两面
+  text: 极端错标样本的影响会减弱，真正罕见而重要的回答也可能进入同一饱和区。训练时可按偏移分桶检查更新幅度。
+sources_extra:
+- title: DPO 的同题偏好对
+  url: https://arxiv.org/abs/2305.18290
+- title: ORPO 的参考模型取舍
+  url: https://arxiv.org/abs/2403.07691
+name: KTO 一条好评也能训练模型吗
+authors: Ethayarajh、Xu、Muennighoff 等
+track: 对齐与推理
+question: 只有单条回复的赞或踩，怎样知道该把回答概率推高多少？
+intro: 从一条好评出发，计算当前模型相对参考模型的变化，再拿这个变化与一批回答的基准比较。最后看拆开偏好对究竟损失了什么。
+primer: 对数概率比为正说明这段回答比参考模型下更可能。KTO 再减去一个参考点，把相同的概率变化放到模型整体偏移的背景下衡量。
+diagram: 标记~好评取正号差评取负号|比较~求对数概率比|校正~减去停止梯度的基准|更新~让标签方向的效用升高
+derive: 记标签 $s=\pm1$，对数概率比 r，基准 z。令 $u=s\beta(r-z)$，单例损失 $L=\lambda_s[1-\sigma(u)]$。固定 z，利用 $\sigma'=\sigma(1-\sigma)$ 得 $\partial L/\partial r=-s\beta\lambda_s\sigma(u)(1-\sigma(u))$。绝对值在 $r=z$ 达到 $\beta\lambda_s/4$，偏离两侧都衰减，错得很远的样本也可能学不动。
+quiz: 每条好评配十条差评，差评权重为 1，式 9 推荐好评权重多大？
+answer: 把计数比 1 比 10 代入，得 10 至 15。这平衡的是总权重，实际梯度还受饱和程度影响。
+experiment: 对比两类反馈在基准两侧的梯度，再复算表 2 删除参考点的差值。
+bridge: DPO 直接在同题两条答案之间比较。把较优答案当好评会把两条都很差的情况误编码，评价时应单列真实赞踩与从偏好拆出的标签。
+related: '2305.18290'
+implementation: "from math import exp, isclose\ndef gradient(r,s,beta=0.2):\n    p = 1/(1+exp(-s*beta*r))\n    return -s*beta*p*(1-p)\nassert gradient(0,1) == -gradient(0,-1)\nassert abs(gradient(-50,1)) < abs(gradient(0,1))\nassert isclose(52.6-49.0,3.6) and isclose(53.5-49.5,4)\nprint([gradient(x,1) for x in (-50,0,50)])\n"
+focus: 正负样本各有一条曲线

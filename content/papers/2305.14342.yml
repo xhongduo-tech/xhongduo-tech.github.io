@@ -1,0 +1,127 @@
+title: 'Sophia: A Scalable Stochastic Second-order Optimizer for Language Model Pre-training'
+version: 4
+sha256: 176e26b9c32bfcc36b1db9affba822d2389ee7f83d4dbea2cf2c5bfe44ca72fd
+pages: 32
+chapters:
+- '1.6'
+year: 2023
+order: 1211
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 10.99
+  - 41.18
+  - 36.33
+  - 16.41
+  ref: 图2
+  kind: 图解
+  heading: 先跟着两个坐标走
+  text: 陡峭轴限制统一学习率，平缓轴只能一点点挪。逐坐标缩放让同一个全局学习率产生两种位移。
+- id: 2
+  page: 3
+  box:
+  - 50.98
+  - 47.16
+  - 36.5
+  - 8.71
+  ref: 算法3
+  kind: 方法
+  heading: 哪个缓存可以不更新
+  text: 每步都要读入新梯度。只有曲率缓存允许复用，权重衰减单独施加，不能把它也塞进裁剪分子。
+- id: 3
+  page: 4
+  box:
+  - 63.24
+  - 63.28
+  - 25.69
+  - 4.88
+  ref: 图3
+  kind: 边界
+  heading: 看清直方图的入选条件
+  text: 图中只统计对角线的正项，跨度大支持按维度缩放。不能从这张图推断所有方向都有正曲率。
+- id: 4
+  page: 6
+  box:
+  - 33.56
+  - 61.95
+  - 55.55
+  - 1.8
+  ref: 式6
+  kind: 公式
+  heading: 两道保护各管一件事
+  text: 分母下限防止除零，逐元素截断再限制极端比值。全局范数裁剪会同时缩小其他正常坐标，行为不同。
+- id: 5
+  page: 7
+  box:
+  - 10.99
+  - 35.1
+  - 78.17
+  - 11.79
+  ref: 随机探针
+  kind: 公式
+  heading: 一次乘法怎样看见对角线
+  text: 对均值零且协方差为单位阵的探针 u，展开 $u_i(Hu)_i$。交叉项期望为零，只剩 $H_{ii}$。单次结果仍含交叉噪声。
+- id: 6
+  page: 12
+  box:
+  - 11.07
+  - 39.1
+  - 78.09
+  - 8.15
+  ref: 图5
+  kind: 实验
+  heading: 同一规模内比较
+  text: 125M 模型上 AdamW 与 Sophia-G 的验证损失分别为 2.921 与 2.875。终点差为 0.046，单凭这两个值无法推导提速倍数。
+- id: 7
+  page: 13
+  box:
+  - 54.66
+  - 64.9
+  - 31.64
+  - 8.96
+  ref: 表1
+  kind: 实验
+  heading: 把秒数乘回去
+  text: 770M 行每步从 3.25 秒升到 3.42 秒。只有达到同一目标所需步数比低于 3.25 除以 3.42，才真正节约训练时间。
+- id: 8
+  page: 14
+  box:
+  - 10.98
+  - 62.82
+  - 78.27
+  - 24.96
+  ref: 图8a
+  kind: 实验
+  heading: 刷新越勤越好吗
+  text: 30M 实验中每步刷新按步数表现更好，却多约五成计算。按计算量比较，间隔十步的配置反而占优。
+- id: 9
+  page: 15
+  box:
+  - 10.98
+  - 9.25
+  - 78.27
+  - 16.7
+  ref: 图8c
+  kind: 边界
+  heading: 单独保留截断
+  text: 去掉预条件后，强截断接近只跟动量符号走。要检验曲率的贡献，需同时比较保留曲率但去掉截断的版本。
+sources_extra:
+- title: 有限预算下预训练损失和下游表现的分歧
+  url: https://arxiv.org/abs/2507.08472
+name: Sophia
+authors: Hong Liu 等
+track: 基础方法
+question: 梯度相同的两处为什么该走不同距离？
+intro: 在一个方向上迈一步，坡度马上反转。在另一个方向上走十步，坡度变化仍很小。Sophia 用偶尔测量的弯曲程度调节每个参数的步子。
+primer: 梯度告诉你当前斜率，二阶导数告诉你斜率变化多快。把所有二阶偏导排成表叫海森矩阵，只看对角线就忽略了不同参数之间的牵连。
+diagram: 每步~平滑梯度|间隔若干步~刷新对角估计|相除~陡弯处少走|逐维截断~限制异常步长
+derive: 近似单坐标损失变化为 $m d+\gamma h d^2/2$，限制 $|d|\le 1$。若 $\gamma h>0$，求导令零得 $d=-m/(\gamma h)$，超出区间就取最近端点。算法将分母保底为 $\epsilon$，最终乘学习率 $\eta$。若估计为负且 $|m|>\epsilon$，该维就沿负动量方向走满一步。
+quiz: 单坐标步长有上界，整步长度也一定不超过学习率吗？
+answer: 不一定。忽略衰减，若一百维都走满，整体欧氏长度可达学习率的十倍。
+experiment: 用同一动量分别试平缓、陡峭、负曲率。再计算表 1 的单步耗时比，求在相同硬件下需要节省多少步才能回本。
+bridge: 后续三优化器对比中，Sophia 的损失较低，GPU 小时与下游任务的领先者却各不相同。替换优化器前先用实际任务复测。
+related: '2302.06675'
+implementation: "def move(m, h, gamma=1, lr=.1):\n    ratio = m / max(gamma*h, 1e-12)\n    return -lr * max(-1, min(1, ratio))\nsteps = [move(.5, h) for h in (.2, 2, -1)]\nprint(steps, 1-3.25/3.42)\nassert steps == [-.1, -.025, -.1]\n"
+focus: 两道保护各管一件事

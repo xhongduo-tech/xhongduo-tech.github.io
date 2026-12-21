@@ -1,0 +1,127 @@
+title: Optimizing Neural Networks with Kronecker-factored Approximate Curvature
+version: 7
+sha256: da06b21e402d147a2852a3ca7c63be8b0448d5083053b595d754e9bf6439e1fe
+pages: 58
+chapters:
+- '1.1'
+year: 2015
+order: 1200
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 16.44
+  - 36.49
+  - 67.13
+  - 25.55
+  ref: 摘要
+  kind: 问题
+  heading: 想让哪一步便宜
+  text: 自然梯度考虑同样的参数位移会让输出分布变化多大。直接求解涉及所有参数的大矩阵方程，代价随网络急剧上升。
+- id: 2
+  page: 6
+  box:
+  - 11.65
+  - 47.89
+  - 76.69
+  - 3.59
+  ref: §2·Fisher
+  kind: 概念
+  heading: 哪一种变化算远
+  text: 当分布随参数平滑变化，小位移的 KL 散度二阶项约为 $\delta^\top F\delta/2$。同样的步长沿较敏感方向走，分布变化更大。
+- id: 3
+  page: 7
+  box:
+  - 11.65
+  - 73.82
+  - 76.69
+  - 3.78
+  ref: §3·分块
+  kind: 方法
+  heading: 先把参数按层分组
+  text: 行列各对应一层，一块描述两层梯度的联合变化。单独取某层自己的方块，就得到下方可手算的情形。
+- id: 4
+  page: 8
+  box:
+  - 17.0
+  - 37.0
+  - 69.0
+  - 10.0
+  ref: §3·分解
+  kind: 公式
+  heading: 一次近似换来两次小求解
+  text: 先把单样本梯度拆成外积，这一步准确。再把乘积的平均换成平均的乘积，节约空间也引入误差。
+- id: 5
+  page: 8
+  box:
+  - 11.65
+  - 61.26
+  - 76.69
+  - 9.03
+  ref: §3·依赖
+  kind: 边界
+  heading: 误差为零均值还不够
+  text: 即使每个输入下误差均值都为零，其方差仍可能随输入增大。输入强度与误差强度一起变大时，分开平均会漏掉正相关。
+- id: 6
+  page: 9
+  box:
+  - 11.65
+  - 28.25
+  - 76.69
+  - 13.95
+  ref: 图2
+  kind: 图解
+  heading: 看相同位置的色块
+  text: 先在两幅矩阵找到同一层对应的方块，再找相隔较远的两层。大致结构相像不能保证求逆后弱方向仍然准确。
+- id: 7
+  page: 19
+  box:
+  - 11.65
+  - 75.91
+  - 76.69
+  - 10.88
+  ref: 曲率估计
+  kind: 边界
+  heading: 为什么真实标签不一定合适
+  text: Fisher 对模型自身的输出分布取期望。直接拿训练标签形成经验梯度外积会改变估计目标，即使数据量很大也应分别标明。
+- id: 8
+  page: 26
+  box:
+  - 11.65
+  - 30.31
+  - 76.69
+  - 13.67
+  ref: 图7
+  kind: 实验
+  heading: 固定起点才看得清阻尼
+  text: 在第 500 次迭代的同一网络上，横轴改阻尼强度，纵轴看一次更新的目标改善。检查是否重缩放时还要对齐动量设置。
+- id: 9
+  page: 45
+  box:
+  - 11.65
+  - 26.67
+  - 76.69
+  - 12.67
+  ref: 图11·解读
+  kind: 实验
+  heading: 每步快是否每秒也快
+  text: 块三对角方案每步进展通常多约 25% 至 40%，但每步也更贵。对照图 10 的时间轴再选实现，不要把比例直接当作吞吐增益。
+sources_extra:
+- title: EKFAC 对方向与缩放误差的分离
+  url: https://arxiv.org/abs/1806.03884
+name: K-FAC
+authors: James Martens 等
+track: 基础方法
+question: 为什么把梯度矩阵左乘一次、右乘一次？
+intro: 假如一层有一千个输入和一千个输出，参数已有一百万。直接记录每两项更新之间的关系需要万亿个位置。看作者如何用两个小矩阵保留部分关系。
+primer: 把一层写成输出向量等于权重矩阵乘输入。输入各维经常一起变，输出的误差信号也有自己的相关性。两端的关系可以分别估计。
+diagram: 一条样本~输入列与误差列|梯度~两列做外积|分别统计~输入与误差的二阶矩|解两次方程~从左右两侧修正更新
+derive: 设输入 a、预激活梯度 g，单样本权重梯度 $D=ga^\top$。逐列展开得 $a\otimes g$，再做外积并取期望得 $F=\mathbb E[(aa^\top)\otimes(gg^\top)]$。用 $A=\mathbb E[aa^\top]$ 和 $G=\mathbb E[gg^\top]$ 近似为 $A\otimes G$。若层间再取块对角且两因子可逆，解 $(A\otimes G)\operatorname{vec}(X)=\operatorname{vec}(B)$ 等价于 $GXA^\top=B$。因 A 对称，得到 $X=G^{-1}BA^{-1}$。实际更新还要取负方向并处理阻尼。
+quiz: 一层有四个输入、三个输出，忽略偏置和对称压缩，完整块与两个因子各存几个数？
+answer: 完整块是十二乘十二，共 144 个数。两个因子共 $4^2+3^2=25$ 个数，尚未计分解缓存。
+experiment: 用两个等概率输入状态构造条件均值为零的梯度，分别求精确二阶矩与分开估计的结果。再固定阻尼，比较步幅。
+bridge: EKFAC 沿用近似特征方向，再估每个方向的二阶矩。检验精度更高是否值得，要固定批量、阻尼搜索与更新频率，同时比较达到同一损失的秒数与存储峰值。
+related: '1502.05767'
+implementation: "from fractions import Fraction as F\nsamples = [(a,g) for a in (1,3) for g in (a,-a)]\ndef mean(fn):\n    return F(sum(fn(a,g) for a,g in samples),len(samples))\nexact = mean(lambda a,g:(a*g)**2)\napprox = mean(lambda a,g:a*a)*mean(lambda a,g:g*g)\nassert mean(lambda a,g:a*g) == 0\nassert (exact,approx) == (41,25)\n# 同一个外部目标梯度为 1，整体阻尼为 1。\nprint(float(1/(exact+1)),float(1/(approx+1)))\n"
+focus: 一次近似换来两次小求解

@@ -1,0 +1,119 @@
+title: 'Shampoo: Preconditioned Stochastic Tensor Optimization'
+version: 2
+sha256: dedd4fdb7f591342eb3bcee119d7d51f3b751d7070afc0b1ba59560ef2594d64
+pages: 21
+chapters:
+- '1.6'
+- '14.7'
+year: 2018
+order: 1212
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 20.62
+  - 24.68
+  - 58.79
+  - 2.87
+  ref: 图1
+  kind: 图解
+  heading: 三维如何展开
+  text: 把三乘四乘五的张量沿第一轴展开成三行二十列，行之间的内积形成三阶方阵。换另外两轴分别得到四阶和五阶方阵。
+- id: 2
+  page: 3
+  box:
+  - 44.42
+  - 16.74
+  - 14.89
+  - 4.46
+  ref: 算法1
+  kind: 方法
+  heading: 乘法顺序决定保留哪一轴
+  text: 梯度乘转置保留行，转置乘梯度保留列。每轮把新观察加到旧统计，初值加正对角项以免在零方向上求逆。
+- id: 3
+  page: 3
+  box:
+  - 39.94
+  - 23.61
+  - 23.72
+  - 3.23
+  ref: 算法1
+  kind: 公式
+  heading: 看懂两侧小指数
+  text: 先按左侧矩阵的特征向量组合各行，再按右侧矩阵的特征向量组合各列。直接对表里每个数开根会丢掉旋转。
+- id: 4
+  page: 3
+  box:
+  - 11.99
+  - 35.15
+  - 76.08
+  - 15.47
+  ref: 空间代价
+  kind: 概念
+  heading: 长条矩阵也要算账
+  text: 若只有一列和一万个行坐标，左边仍然是一万阶方阵。这种形状不能指望双侧分解自动省下大量空间。
+- id: 5
+  page: 11
+  box:
+  - 32.4
+  - 25.8
+  - 35.22
+  - 1.66
+  ref: 算法2
+  kind: 方法
+  heading: 多轴如何分摊
+  text: 每个轴轮流作用一次。对 k 阶张量，各边指数取负的 1 除以 2k，标量退化时合计仍为负二分之一。
+- id: 6
+  page: 13
+  box:
+  - 26.79
+  - 8.5
+  - 46.45
+  - 8.15
+  ref: 表1
+  kind: 实验
+  heading: 先把速度换成时间
+  text: LM1B 每秒步数由 Adam 的 4.871 变为 3.509。同样步数耗时约为原来的 1.39 倍，各网络上代价比例并不固定。
+- id: 7
+  page: 14
+  box:
+  - 20.38
+  - 55.36
+  - 59.27
+  - 1.66
+  ref: 图4
+  kind: 边界
+  heading: 困惑度曲线要联读吞吐
+  text: 找到同一测试对数困惑度处的训练进度，再用表 1 折成时间。每步学得多是否足以抵消额外耗时，需要两张图表一起回答。
+- id: 8
+  page: 17
+  box:
+  - 27.36
+  - 28.01
+  - 45.32
+  - 1.66
+  ref: 算法3
+  kind: 方法
+  heading: 怎样隔离非对角信息
+  text: 对角版本保留行列各自的能量，省略行与行、列与列的交叉项。可固定样本顺序做对照，另记求根时间。
+sources_extra:
+- title: SOAP 怎样把基底旋转与自适应步幅结合
+  url: https://arxiv.org/abs/2409.11321
+- title: 对预条件矩阵近似对象的再分析
+  url: https://arxiv.org/abs/2406.17748
+name: Shampoo
+authors: Vineet Gupta 等
+track: 基础方法
+question: 行和列各记一份历史，要开几次方？
+intro: 一张表格里的数字能按行一起变，也能按列一起变。把每格当成互不相干的量会漏掉这些关系，把每对格子都记录下来又很贵。
+primer: 梯度矩阵与权重同形。两行做内积，得到它们共同变化的程度。把所有行对排成方阵，再对列做一次相同操作。
+diagram: 梯度表~三行四列|行内积~三阶方阵|列内积~四阶方阵|左右缩放~还原三行四列
+derive: 累计 $L=\epsilon I+\sum GG^\top,R=\epsilon I+\sum G^\top G$。更新方向为 $L^{-1/4}GR^{-1/4}$。看标量特例，两边累计量都等于 $s=\epsilon+\sum g^2$，于是 $s^{-1/4}g s^{-1/4}=g/\sqrt s$。两边若都取逆平方根就变成 $g/s$。矩阵情形需在各自特征基底内做幂运算。
+quiz: 三乘四矩阵的完整二阶表和左右两表分别需要多少个元素？
+answer: 完整表有十二的平方即 144 项，两表合计 9 加 16 等于 25 项。这里未计分解缓存。
+experiment: 选取对角梯度，让矩阵幂能逐项手算。重复同一梯度四次，比较两端各取负四分之一次幂和负二分之一次幂的衰减速度。
+bridge: SOAP 在随 Shampoo 更新的基底里运行 Adam。复验时分别改变基底刷新周期与坐标内的缩放方法，才能区分两种贡献。
+related: '1503.05671'
+implementation: "def scale(g, t, power):\n    s = t*g*g\n    return s**power * g * s**power\nfor t in [1, 4]:\n    print(t, [scale(g, t, -.25) for g in (2, -3)])\nassert abs(scale(2, 4, -.25)-.5) < 1e-9\nassert scale(2, 4, -.5) == .125\n"
+focus: 看懂两侧小指数

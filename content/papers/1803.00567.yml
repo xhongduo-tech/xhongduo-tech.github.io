@@ -1,0 +1,117 @@
+title: Computational Optimal Transport
+version: 4
+sha256: 5292a1fc53631ac28fdbcccecc060de8e072b3008fb8d36c22d963a8f6a06bac
+pages: 209
+chapters:
+- '1.5'
+year: 2018
+order: 1207
+level: 拓展
+notes:
+- id: 1
+  page: 23
+  box:
+  - 18.83
+  - 16.17
+  - 63.99
+  - 5.23
+  ref: 注2.14
+  kind: 概念
+  heading: 运输表也能当联合分布
+  text: 随机挑一单位货，记录起点与终点。表格就是这对随机变量的联合概率，行列和是两个边缘分布。
+- id: 2
+  page: 64
+  box:
+  - 17.14
+  - 45.37
+  - 67.36
+  - 5.64
+  ref: 图4.2
+  kind: 图解
+  heading: 看质量如何扩散
+  text: 对照不同熵系数下的亮区。两端密度给定，中间连线的分布随正则改变。趋向分散不等于每格等量。
+- id: 3
+  page: 66
+  box:
+  - 18.83
+  - 30.28
+  - 63.99
+  - 23.39
+  ref: 注4.4
+  kind: 边界
+  heading: 独立是哪个极端
+  text: 供需不均时，独立耦合仍会让大仓库多发、需求大的店多收。它放松起点与终点之间的依赖，保留边缘。
+- id: 4
+  page: 68
+  box:
+  - 27.1
+  - 20.21
+  - 57.39
+  - 2.1
+  ref: 式4.13
+  kind: 公式
+  heading: 两个守恒条件
+  text: 矩阵右乘全一列向量得到行和，转置后重复得到列和。排查代码先核对两侧向量的长度。
+- id: 5
+  page: 68
+  box:
+  - 33.61
+  - 42.47
+  - 50.88
+  - 3.62
+  ref: 式4.15
+  kind: 公式
+  heading: 为什么要交替除
+  text: 每次只调一侧的倍率，另一侧的和可能被改变。若只在列更新后检查列和，第一轮就可能误判收敛。
+- id: 6
+  page: 70
+  box:
+  - 17.14
+  - 42.43
+  - 67.38
+  - 17.93
+  ref: 注4.7
+  kind: 边界
+  heading: 哪些数会下溢
+  text: 成本除以极小正则强度可能非常大，负指数在浮点中被舍为零，下一轮就可能除零。缩小正则前要记录动态范围。
+- id: 7
+  page: 77
+  box:
+  - 17.14
+  - 54.02
+  - 67.38
+  - 5.23
+  ref: §4.3
+  kind: 方法
+  heading: 大问题慢在哪里
+  text: 每轮都要做核矩阵和向量的乘积。先看多组任务能否共用成本核，再考虑批量矩阵乘法和分块计算。
+- id: 8
+  page: 83
+  box:
+  - 17.14
+  - 31.78
+  - 67.37
+  - 7.25
+  ref: 注4.23
+  kind: 实验
+  heading: 怎样检验对数域实现
+  text: 对固定小矩阵逐步降低正则，比较普通域与对数域返回的边缘残差和非有限值。此处是数值稳定性复测设计，具体断点取决于浮点格式。
+sources_extra:
+- title: Sinkhorn 散度与去偏
+  url: https://arxiv.org/abs/1810.08278
+name: 熵正则最优传输
+authors: Gabriel Peyré 等
+track: 基础方法
+question: 怎样同时满足每个仓库的发货量和收货量？
+intro: 两个仓库向两家店供货，最近的路线可能通向同一家店。第 4 章的矩阵缩放算法解决了这种列总量失衡。
+primer: 一张表每格写运输量，行和是库存，列和是需求。成本越低越想多送，熵项又鼓励避免过度集中。两边总量必须相等。
+diagram: 成本~每对地点一格|变成偏好~成本越低权重越高|缩放行列~交替满足供需|双向核验~两边残差都要小
+derive: 目标为 $\sum P_{ij}C_{ij}+\epsilon\sum P_{ij}(\log P_{ij}-1)$。在严格正边缘和有限成本下，对行列约束引入乘子 f、g。驻点满足 $C_{ij}+\epsilon\log P_{ij}=f_i+g_j$。令 $K_{ij}=e^{-C_{ij}/\epsilon}$，得到 $P_{ij}=u_iK_{ij}v_j$。按行求和后 $u_i=a_i/(Kv)_i$，按列同理 $v_j=b_j/(K^\top u)_j$。
+quiz: 成本全相同、两侧总量均为一，正则解怎样分货？
+answer: 每家仓库按需求份额发货，$P_{ij}=a_i b_j$。运输费用对所有可行解相同，熵项选出独立耦合。
+experiment: 两边各有两点，只改熵强度，检查两组边缘与高成本线路上的总质量。
+bridge: 加入熵可以简化计算，却引入分散偏差。Sinkhorn 散度扣除两项自比较成本，适于检验一个分布与自身比较时为何还要校正。
+related: '1807.03748'
+implementation: "from math import exp\ndef transport(e):\n    q=exp(-1/e)\n    K=[[1,q],[q,1]]\n    a,b=[.6,.4],[.3,.7]\n    v=[1,1]\n    for _ in range(200):\n        u=[a[i]/sum(K[i][j]*v[j] for j in range(2)) for i in range(2)]\n        v=[b[j]/sum(K[i][j]*u[i] for i in range(2)) for j in range(2)]\n    P=[[u[i]*K[i][j]*v[j] for j in range(2)] for i in range(2)]\n    for rows,targets in ((P,a),(zip(*P),b)):\n        assert all(abs(sum(row)-s)<1e-9 for row,s in zip(rows,targets))\n    return P[0][1]+P[1][0]\n\
+  assert transport(.2)<transport(2)\nprint(transport(.2),transport(2))\n"
+focus: 为什么要交替除
