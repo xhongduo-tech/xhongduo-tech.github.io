@@ -37,7 +37,12 @@
     <select aria-label="批注范围" id="depth"><option value="">全部精读</option><option>逐段</option><option>选段</option></select>
     <select aria-label="阅读层次" id="level"><option value="">全部层次</option><option>核心</option><option value="priority">优先拓展</option><option value="拓展">全部拓展</option></select>
   </div>
-  <p class="small muted" id="guide-count" role="status"></p>
+  <p class="small muted" id="guide-count" role="status" tabindex="-1"></p>
+  <nav class="source-nav guide-nav" aria-label="精读列表分页" hidden>
+    <button data-step="-1">上一页</button>
+    <select aria-label="跳到精读列表页" id="guide-page"></select>
+    <button data-step="1">下一页</button>
+  </nav>
   <ol class="guide-list">
     {% for g in guides %}
     <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-depth="{{ '逐段' if g.scope else '选段' }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-priority="{{ g.priority }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
@@ -51,6 +56,11 @@
     </li>
     {% endfor %}
   </ol>
+  <nav class="source-nav guide-nav" aria-label="精读列表底部分页" hidden>
+    <button data-step="-1">上一页</button>
+    <span id="guide-range"></span>
+    <button data-step="1">下一页</button>
+  </nav>
   <p id="guide-empty" hidden>没有符合条件的精读。可在下方索引里继续查原文。</p>
 </section>
 <section id="sources">

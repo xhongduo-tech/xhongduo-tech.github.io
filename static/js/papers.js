@@ -7,8 +7,12 @@
   $('source-intro').hidden = Boolean(group);
   $('study').hidden = Boolean(group);
   $('study').value = url.searchParams.get('study') || '';
-  if (url.searchParams.get('depth') === 'full') $('depth').value = '逐段';
-  if (url.searchParams.get('level') === 'priority') $('level').value = 'priority';
+  const guideFilters = ['track','depth','level','guide-q'];
+  for (const id of guideFilters) {
+    const param = url.searchParams.get(id);
+    if (param) $(id).value = id === 'depth' && param === 'full' ? '逐段' : param;
+    if ($(id).selectedIndex === -1) $(id).selectedIndex = 0;
+  }
   if (url.searchParams.get('queue') === 'priority') $('priority').value = '优先';
   if (url.searchParams.get('status') === 'no') $('guide-status').value = 'no';
   function syncFilter() {
@@ -16,10 +20,6 @@
       if ($(key).value) url.searchParams.set(key, $(key).value);
       else url.searchParams.delete(key);
     }
-    if ($('depth').value === '逐段') url.searchParams.set('depth','full');
-    else url.searchParams.delete('depth');
-    if ($('level').value === 'priority') url.searchParams.set('level','priority');
-    else url.searchParams.delete('level');
     if ($('priority').value) url.searchParams.set('queue',$('priority').value === '优先' ? 'priority' : $('priority').value);
     else url.searchParams.delete('queue');
     if ($('guide-status').value) url.searchParams.set('status',$('guide-status').value);
@@ -58,26 +58,73 @@
       }
     } catch {}
   }
-  function filter() {
+  const entries = guides.map(item => ({
+    item, search: (item.textContent+' '+item.dataset.search).toLowerCase()
+  }));
+  const pageSize = 20;
+  let page = 1, matches = [];
+  const navs = document.querySelectorAll('.guide-nav');
+  function renderPage(requested, navigate=false) {
+    const total = Math.max(1, Math.ceil(matches.length / pageSize));
+    page = Math.min(total, Math.max(1, Math.trunc(requested) || 1));
+    const start = (page-1)*pageSize;
+    const shown = new Set(matches.slice(start,start+pageSize));
+    for (const item of guides) item.hidden = !shown.has(item);
+    for (const nav of navs) {
+      nav.hidden = total === 1;
+      nav.querySelector('[data-step="-1"]').disabled = page === 1;
+      nav.querySelector('[data-step="1"]').disabled = page === total;
+    }
+    const picker = $('guide-page');
+    if (picker.options.length !== total) {
+      picker.replaceChildren(...Array.from({length:total}, (_,i) =>
+        new Option('第 '+(i+1)+' / '+total+' 页', i+1)));
+    }
+    picker.value = page;
+    $('guide-range').textContent = (start+1)+'–'+(start+shown.size)+' / '+matches.length;
+    if (navigate) {
+      $('guide-count').focus({preventScroll:true});
+      $('guide-count').scrollIntoView({block:'start'});
+    }
+  }
+  function rememberGuides() {
+    for (const id of guideFilters) {
+      const value = $(id).value;
+      if (value) url.searchParams.set(id, id === 'depth' && value === '逐段' ? 'full' : value);
+      else url.searchParams.delete(id);
+    }
+    if (page > 1) url.searchParams.set('page',page);
+    else url.searchParams.delete('page');
+    url.hash = '';
+    history.replaceState(null,'',url);
+  }
+  function filter(requested) {
     const query = $('guide-q').value.trim().toLowerCase();
     const level = $('level').value;
-    guides.forEach(item => {
+    matches = entries.filter(({item, search}) => {
       const matchesLevel = level === 'priority'
         ? item.dataset.level === '拓展' && item.dataset.priority === '优先'
         : !level || item.dataset.level === level;
-      item.hidden = !matchesLevel || ['track','depth'].some(k => $(k).value && $(k).value !== item.dataset[k])
-        || !(item.textContent + ' ' + item.dataset.search).toLowerCase().includes(query);
-    });
-    const visible = guides.filter(g => !g.hidden);
-    const core = visible.filter(g => g.dataset.level==='核心').length;
+      return matchesLevel && ['track','depth'].every(k => !$(k).value || $(k).value === item.dataset[k])
+        && search.includes(query);
+    }).map(({item}) => item);
+    const core = matches.filter(g => g.dataset.level==='核心').length;
     const summary = level === 'priority' ? '优先拓展' : level;
-    $('guide-count').textContent = summary ? summary+' '+visible.length+' 篇'
-      : '核心 '+core+' 篇　·　拓展 '+(visible.length-core)+' 篇';
-    $('guide-empty').hidden = visible.length > 0;
+    $('guide-count').textContent = summary ? summary+' '+matches.length+' 篇'
+      : '核心 '+core+' 篇　·　拓展 '+(matches.length-core)+' 篇';
+    $('guide-empty').hidden = matches.length > 0;
+    renderPage(requested);
   }
-  for (const k of ['track','level','depth','guide-q']) $(k).oninput = filter;
-  for (const id of ['depth','level']) $(id).addEventListener('change',syncFilter);
-  filter();
+  for (const k of guideFilters) $(k).oninput = () => { filter(1); rememberGuides(); };
+  function changePage(requested) {
+    renderPage(requested,true);
+    rememberGuides();
+  }
+  $('guide-page').onchange = e => changePage(e.target.value);
+  for (const button of document.querySelectorAll('.guide-nav button')) {
+    button.onclick = () => changePage(page+Number(button.dataset.step));
+  }
+  filter(url.searchParams.get('page'));
   const results = $('source-list');
   let all = [], offset = 0;
   const size = 6;

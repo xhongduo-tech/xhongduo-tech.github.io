@@ -15,6 +15,11 @@
 .guide-list small,.guide-list [lang] { color:var(--dim); font-size:.85rem }
 .guide-list a>small { margin-left:auto; white-space:nowrap }
 .guide-id { font:1rem var(--mono) }
+.guide-list a>div { min-width:0; overflow-wrap:anywhere }
+#guide-count { scroll-margin-top:calc(var(--bar) + 1rem) }
+.guide-nav[hidden] { display:none }
+.guide-nav { flex-wrap:wrap; font-variant-numeric:tabular-nums }
+#guide-page { background:var(--bg); color:var(--fg); font:inherit; padding:.45rem; border:1px solid var(--line-2); border-radius:7px }
 #sources { border-block:1px solid var(--line); margin:2rem 0; padding-block:1rem 2rem; color:var(--dim); font-size:.94rem }
 #sources h2 { color:var(--fg) }
 #source-list>div { padding:.62rem 0; border-top:1px solid var(--line); flex-wrap:wrap }
