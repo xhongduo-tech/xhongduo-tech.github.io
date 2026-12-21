@@ -41,7 +41,9 @@
 #pdf-link { margin-left:auto }
 #note-num { flex:1; text-overflow:ellipsis }
 #viewer,.annotation-scroll { overflow:auto; overscroll-behavior:contain; position:relative; scrollbar-width:thin; overflow-anchor:none }
-#viewer { background:var(--bg-3); direction:ltr }
+#viewer { background:var(--bg-3); direction:ltr; scrollbar-gutter:stable }
+.panes>section { grid-template-columns:minmax(0,1fr) }
+.panes :is(#viewer,.annotation-scroll,.desk-tools) { min-width:0 }
 #sheet { position:relative; background:white }
 #sheet canvas { display:block; width:100%; height:auto }
 #paper-status { max-width:27rem; margin:10% auto; padding:2rem; color:var(--dim) }

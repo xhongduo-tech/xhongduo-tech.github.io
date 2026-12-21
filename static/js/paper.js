@@ -120,13 +120,17 @@ function markPage() {
 }
 async function render() {
   if (!pdf) return;
+  const width = Math.floor(viewer.clientWidth * Number($('zoom').value));
+  if (!width) return;
   const id = ++revision;
   task?.cancel();
-  const width = Math.floor(viewer.clientWidth * Number($('zoom').value));
   const stamp = [loadId,page,width].join('/');
   if (sheet.dataset.stamp === stamp) { markPage(); focusArea(); return; }
-  sheet.replaceChildren();
-  delete sheet.dataset.stamp;
+  // Keep the current page visible during a resize. Never retain another page's pins.
+  if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/')) {
+    sheet.replaceChildren();
+    delete sheet.dataset.stamp;
+  }
   try {
     const pg = await pdf.getPage(page);
     if (id !== revision) return;
@@ -224,7 +228,13 @@ $('marks').onclick = e => {
   b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   markPage();
 };
-new ResizeObserver(render).observe(viewer);
+let viewerWidth = 0;
+new ResizeObserver(() => {
+  if (viewer.clientWidth !== viewerWidth) {
+    viewerWidth = viewer.clientWidth;
+    render();
+  } else if (pdf && sheet.dataset.stamp) focusArea();
+}).observe(viewer);
 let start = 0;
 try {
   const cursor = localStorage.getItem(key+'.cursor');
@@ -275,7 +285,14 @@ async function openPaper(file) {
     TextLayer = lib.TextLayer;
     lib.GlobalWorkerOptions.workerSrc = new URL('pdf.worker.min.mjs',root).href;
     const input = file ? {data:await file.arrayBuffer()} : {url};
-    if (file && crypto.subtle) {
+    // PMLR URLs have no version suffix. Verify the bytes before placing any marks.
+    if (!file && new URL(url).hostname === 'proceedings.mlr.press') {
+      const response = await fetch(url);
+      if (!response.ok) throw Error('fetch');
+      delete input.url;
+      input.data = await response.arrayBuffer();
+    }
+    if (input.data && crypto.subtle) {
       const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',input.data));
       const digest = [...bytes].map(n=>n.toString(16).padStart(2,'0')).join('');
       if (digest!==$('main').dataset.hash) throw Error('version');
