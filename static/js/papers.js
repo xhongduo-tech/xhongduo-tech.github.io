@@ -98,6 +98,29 @@
       link('?group='+encodeURIComponent(key)+'#sources', '对读本组 '+size+' 篇 →'));
     return task;
   }
+  function originalPages({pdf, pages, marks}) {
+    const panel = document.createElement('details');
+    panel.className = 'source-pages';
+    const summary = document.createElement('summary');
+    const version = pdf.match(/v\d+$/)?.[0] || '会议版';
+    summary.textContent = '原文定位　' + version + ' · ' + pages + ' 页';
+    const links = document.createElement('div');
+    const groups = new Map([[1, ['首页']]]);
+    for (const [label, page] of Object.entries(marks)) {
+      if (!groups.has(page)) groups.set(page, []);
+      groups.get(page).push(label);
+    }
+    for (const [page, labels] of [...groups].sort((a, b) => a[0] - b[0])) {
+      const a = link(pdf + '#page=' + page, labels.join(' / ') + ' · 第 ' + page + ' 页 ↗');
+      a.target = '_blank';
+      a.rel = 'noopener';
+      links.append(a);
+    }
+    const hint = document.createElement('p');
+    hint.textContent = '页码按 PDF 从首页起算，依据标题与图表编号自动定位。若阅读器停在首页，可输入对应页码。';
+    panel.append(summary, links, hint);
+    return panel;
+  }
   function show(start) {
     offset = start;
     const q = $('source-q').value.trim().toLowerCase(), status = $('guide-status').value;
@@ -126,6 +149,7 @@
       if (item.edition && item.edition!==item.url) row.append(link(item.edition,'会议版'));
       if (item.guide) row.append(link(base+'/article/'+(item.slug || item.id)+'/', item.depth+'精读'));
       for (const key of item.chapters) row.append(link(base+'/book/'+key.replace('.','-')+'/', '§ '+key));
+      if (item.reading) row.append(originalPages(item.reading));
       if (item.study && !group) row.append(taskPrompt(item.study));
       results.append(row);
     });

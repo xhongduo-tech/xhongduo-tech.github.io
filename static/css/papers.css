@@ -172,3 +172,9 @@ body[data-page=paper]>.footer { display:none }
 .reading-paths details { scroll-margin-top:5rem }
 .desk .paper-route { display:block; border-left:2px solid var(--line-2); padding-left:.8rem; margin:1rem 0; font:.9rem/1.65 var(--sans) }
 .paper-route span { display:block; margin-top:.25rem; color:var(--dim) }
+
+.source-pages { flex: 1 0 100%; min-width: 0; color: var(--dim); font-size: .88rem }
+.source-pages summary { cursor: pointer; color: var(--fg); padding-block: .25rem }
+.source-pages div { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; margin-block: .35rem }
+#source-list .source-pages a { flex: 0 1 auto; margin: 0; line-height: 1.7; color: var(--acc); overflow-wrap: anywhere }
+.source-pages p { margin: .35rem 0 .6rem; line-height: 1.65 }

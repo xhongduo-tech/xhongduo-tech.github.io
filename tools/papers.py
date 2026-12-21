@@ -149,7 +149,34 @@ def source_index(chapters, guides):
             if 'priority' not in item:
                 raise ValueError(f"新来源尚未分组 {item['id']}")
         add_reading_tasks(seen, guides)
+        add_source_pages(seen, guides)
     return list(seen.values())
+
+
+def add_source_pages(seen, guides):
+    """页码取自固定 PDF 的物理页序，独立于精读稿和人工批注统计。"""
+    records = json.loads((ROOT / 'content/source-pages.json').read_text(encoding='utf-8'))
+    originals = {g['source_id']: g for g in guides}
+    for key, record in records.items():
+        if key not in seen:
+            raise ValueError(f'原文页码找不到来源 {key}')
+        url = record['pdf']
+        if key.startswith('https://aclanthology.org/'):
+            valid = url == key + '.pdf'
+        elif key.startswith('https://proceedings.mlr.press/'):
+            valid = url == key + '/' + key.rsplit('/', 1)[1] + '.pdf'
+        else:
+            valid = re.fullmatch(re.escape('https://arxiv.org/pdf/' + key) + r'v[1-9]\d*', url)
+        pages = record['pages']
+        if not valid or type(pages) is not int or pages < 1 or not re.fullmatch(r'[0-9a-f]{64}', record['sha256']):
+            raise ValueError(f'原文版本或页数有误 {key}')
+        if any(not label.strip() or type(p) is not int or not 1 <= p <= pages
+               for label, p in record['marks'].items()):
+            raise ValueError(f'原文页码越界 {key}')
+        guide = originals.get(key)
+        if guide and (guide['sha256'] != record['sha256'] or guide['pages'] != pages):
+            raise ValueError(f'精读与页码索引需使用同一原文 {key}')
+        seen[key]['reading'] = record
 
 
 def add_reading_tasks(seen, guides):
