@@ -1,0 +1,116 @@
+title: Revisiting the Nystrom Method for Improved Large-Scale Machine Learning
+version: 2
+sha256: 61d477e4abb88757617dd7035c71a097f401e11fff357fef3a94ec80921c7341
+pages: 60
+chapters:
+- '1.7'
+year: 2013
+order: 1225
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 11.65
+  - 63.43
+  - 76.69
+  - 3.4
+  ref: 杠杆分数
+  kind: 概念
+  heading: 怎样衡量一个样本的独特性
+  text: 取前 k 个正交特征向量组成矩阵，逐行计算平方长度。所有分数之和为 k，少数行占比很高时，均匀抽样可能漏掉它们。
+- id: 2
+  page: 5
+  box:
+  - 17.75
+  - 19.96
+  - 50.54
+  - 4.67
+  ref: 近似公式
+  kind: 公式
+  heading: 中间为什么需要小表
+  text: 若直接把 C 与它的转置相乘，重复代表会被重复计权。中间的伪逆校正了代表之间的相关性。
+- id: 3
+  page: 5
+  box:
+  - 11.65
+  - 25.32
+  - 76.69
+  - 4.95
+  ref: 数值稳定
+  kind: 边界
+  heading: 小特征值有多危险
+  text: 在求逆时，非常小的正数会变成很大的数。区分数学上可逆和浮点下能稳定计算，复验需记录阈值。
+- id: 4
+  page: 7
+  box:
+  - 11.65
+  - 87.55
+  - 76.69
+  - 4.82
+  ref: 表2
+  kind: 实验
+  heading: 为什么误差比还能小于一
+  text: 分母采用最优固定秩误差，分子允许使用更多列而不一定截回同一秩。约束不同就没有矛盾。
+- id: 5
+  page: 18
+  box:
+  - 17.51
+  - 76.18
+  - 64.97
+  - 6.45
+  ref: 图1
+  kind: 图解
+  heading: 上下两组面板分开看
+  text: 先固定误差范数，比较是否限制最终秩，再固定列数看不同抽样方法。换成迹范数时，小特征值的累积会更显眼。
+- id: 6
+  page: 26
+  box:
+  - 12.63
+  - 64.4
+  - 75.71
+  - 6.79
+  ref: 算法2
+  kind: 方法
+  heading: 抽样概率本身也有成本
+  text: 这里近似的是用于抽样的分数。统计总时间时要把预处理和用抽到的列构造近似两段都计入。
+- id: 7
+  page: 42
+  box:
+  - 40.5
+  - 42.39
+  - 18.99
+  - 2.44
+  ref: 引理1
+  kind: 公式
+  heading: 误差从投影里看
+  text: 把半正定矩阵分成两个平方根，中间插入投影。把投影换成单位阵减去投影，就得到正半定的残差。
+- id: 8
+  page: 50
+  box:
+  - 11.65
+  - 28.86
+  - 76.69
+  - 5.12
+  ref: 引理2
+  kind: 边界
+  heading: 抽样分布不能省略
+  text: 使用前部特征空间的杠杆信息属于特定抽样假设。把概率改成均匀后，需要重新核对误差保证。
+sources_extra:
+- title: 递归估计带正则的杠杆分数
+  url: https://arxiv.org/abs/1605.07583
+name: Nyström近似
+authors: Alex Gittens 等
+track: 基础方法
+question: 能只看一小部分样本就补全相似度表吗？
+intro: 一万人之间两两比较要填一亿格。先选少数代表，计算每个人与代表的相似度，再用代表之间的小表校正重复信息。
+primer: 把每个人想成一个向量，内积作为相似度。这样得到的表对称且半正定。只保留代表张成的空间，相当于把每个人的向量投影到这片空间。
+diagram: 选代表~抽出若干列|取交叉块~代表彼此的相似度|去除重复~计算小表伪逆|拼回~估计所有样本对
+derive: 设 $A=FF^\top$，用选择矩阵 S 取列，记 $Z=F^\top S$。于是 $C=AS=FZ$，$W=S^\top AS=Z^\top Z$，故 $CW^\dagger C^\top=F[Z(Z^\top Z)^\dagger Z^\top]F^\top$。中括号是到 Z 列空间的正交投影。如果代表都指向同一方向，加再多也无法恢复垂直信息。
+quiz: 两个代表完全相同，小表还可以直接求逆吗？
+answer: 不可以。两列相同使矩阵奇异，可用伪逆或去掉重复代表。若只是极为接近，还应检查截断阈值。
+experiment: 用三个二维向量分别当唯一代表，比较完整相似度表与重构表的平方误差。每次抽取的列数一致，差别来自代表方向。
+bridge: 后续递归采样研究改用带正则的杠杆分数。若主要目标是减少核函数调用，预先算完整核矩阵再找理想代表会失去节省的意义。
+related: '0909.4061'
+implementation: "rows = [(1,0), (0,1), (2,0)]\ndef dot(x,y):\n    return sum(a*b for a,b in zip(x,y))\ndef err(z):\n    return sum((dot(x,y)-dot(x,z)*dot(y,z)/dot(z,z))**2\n               for x in rows for y in rows)\nprint([err(z) for z in rows])\nassert err(rows[0]) == err(rows[2]) < err(rows[1])\n"
+focus: 中间为什么需要小表

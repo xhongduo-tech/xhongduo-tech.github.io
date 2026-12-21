@@ -1,0 +1,116 @@
+title: Error Feedback Fixes SignSGD and other Gradient Compression Schemes
+version: 2
+sha256: f67a1541b0c9a5ade16bea610aa633e6a889884a752bea3148da5b3a53da6897
+pages: 22
+chapters:
+- '1.6'
+year: 2019
+order: 1222
+level: 拓展
+notes:
+- id: 1
+  page: 4
+  box:
+  - 16.36
+  - 51.75
+  - 67.28
+  - 6.04
+  ref: 备注1
+  kind: 问题
+  heading: 为什么符号多数可能走错
+  text: 假设十次梯度中九次为一，一次为负二十。平均梯度为负，平均符号却为正。取符号抹去了那次大幅变化。
+- id: 2
+  page: 5
+  box:
+  - 16.36
+  - 24.57
+  - 67.28
+  - 4.53
+  ref: 图1
+  kind: 图解
+  heading: 画出走不到的方向
+  text: 将原梯度和符号方向叠在一起。若每次压缩后的方向都在同一条线上，缩小步长也无法补回垂直方向的移动。
+- id: 3
+  page: 5
+  box:
+  - 17.3
+  - 74.56
+  - 66.34
+  - 10.57
+  ref: 算法2
+  kind: 公式
+  heading: 残差从哪个量里扣
+  text: 要用包含旧误差的候选减去实际发送量。只拿当前梯度减去发送量，会漏掉之前积压的部分。
+- id: 4
+  page: 6
+  box:
+  - 16.36
+  - 53.72
+  - 67.28
+  - 3.01
+  ref: 定理二
+  kind: 边界
+  heading: 收敛到什么
+  text: 光滑性、随机梯度和压缩条件共同参与界的推导。非凸问题控制的是梯度范数一类指标，不能直接推出测试精度。
+- id: 5
+  page: 7
+  box:
+  - 16.36
+  - 77.27
+  - 67.28
+  - 2.99
+  ref: 备注7
+  kind: 方法
+  heading: 只留最大坐标
+  text: 最坏情形下各坐标平方相同，保留一个只覆盖总平方和的 d 分之一。能满足压缩条件并不说明常数好看。
+- id: 6
+  page: 9
+  box:
+  - 16.36
+  - 61.47
+  - 67.28
+  - 2.99
+  ref: 备注10
+  kind: 概念
+  heading: 为什么关心张成空间
+  text: 从零出发，历次梯度的线性组合都在它们张成的空间内。望远镜消项说明偏离该空间的距离可由最后残差控制。
+- id: 7
+  page: 11
+  box:
+  - 33.88
+  - 44.41
+  - 31.59
+  - 4.23
+  ref: 表1
+  kind: 实验
+  heading: 负号代表差值
+  text: 批量 8 时第一列基线准确率为 74.91%，符号法和带反馈版本相对基线分别差负 36.35 和负 0.64 个百分点。
+- id: 8
+  page: 15
+  box:
+  - 16.36
+  - 55.8
+  - 67.28
+  - 4.5
+  ref: 图5
+  kind: 边界
+  heading: 反例也有反方向
+  text: 在附录的玩具任务中，直接使用符号反而更快。反馈解决特定偏差，并不保证所有目标上都更省步数。
+sources_extra:
+- title: EF21 对误差反馈及其收敛条件的改进
+  url: https://arxiv.org/abs/2106.05203
+name: 误差反馈
+authors: Sai Praneeth Karimireddy 等
+track: 系统工程
+question: 压缩时丢掉的梯度，下次还能补回来吗？
+intro: 每轮只能传一个坐标。若两维更新一直是三和二，永远只发三就会让另一维寸步不动。把没发出的部分留下来，下一轮排序就会改变。
+primer: 把准备移动的量和实际发送的量作差，这个差叫残差。这里先乘学习率再压缩，所以残差已经具有参数位移的单位。
+diagram: 本轮位移~乘学习率|加旧残差~重新参与竞争|只发一部分~更新参数|留下差值~等待下轮
+derive: 令 $p_t=\gamma g_t+e_t$，发送 $\Delta_t=C(p_t)$。由 $e_{t+1}=p_t-\Delta_t$ 得 $\Delta_t=\gamma g_t+e_t-e_{t+1}$。逐步相加并令 $e_0=0$，得到 $\sum_{t<T}\Delta_t=\gamma\sum_{t<T}g_t-e_T$。右侧梯度来自实际访问点，与未压缩轨迹上的梯度未必相同。
+quiz: 每轮输入三和二，按绝对值只发最大坐标，带反馈时第二轮发送什么？
+answer: 第一轮留下零和二，第二轮候选为三和四，发出零和四，留下三和零。
+experiment: 逐轮核对已发量与残差之和。切换成每轮清空缓存后，比较第二维累计收到的位移。
+bridge: EF21 重新组织了压缩器的记忆与更新。对照时写清客户端缓存表达的是未传位移还是梯度估计，尤其注意变学习率时的单位。
+related: '1905.13727'
+implementation: "def run(remember):\n    e, sent = [0, 0], [0, 0]\n    for t in range(1, 5):\n        p = [3+e[0], 2+e[1]]\n        j = max(range(2), key=lambda i: abs(p[i]))\n        sent[j] += p[j]\n        p[j] = 0\n        e = p if remember else [0, 0]\n        if remember:\n            assert [x+y for x,y in zip(sent,e)] == [3*t,2*t]\n    return sent\nprint(run(True), run(False))\nassert run(False)[1] == 0 < run(True)[1]\n"
+focus: 残差从哪个量里扣

@@ -1,0 +1,129 @@
+title: 'HelpSteer: Multi-attribute Helpfulness Dataset for SteerLM'
+version: 1
+sha256: af48d77f75761d69e1d083fc5a2168351d81be30b47138bdb9b5178a6bc025f5
+pages: 14
+chapters:
+- '8.4'
+year: 2023
+order: 1572
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 11.73
+  - 57.14
+  - 37.27
+  - 28.88
+  ref: §3.1·任务来源
+  kind: 问题
+  heading: 为什么主动增加改写和摘要
+  text: 这些任务常附长参考文本，志愿者较少自发提供。人为补足有助于检验忠实改写，采样比例也会影响属性相关性。
+- id: 2
+  page: 3
+  box:
+  - 11.79
+  - 87.48
+  - 37.21
+  - 4.74
+  ref: §3.1·生成
+  kind: 方法
+  heading: 一万道提示怎样变成近四万份标注
+  text: 每道提示由内部 43B 模型生成四份回答。不能把同题候选当作四个独立问题，划分训练和验证集时应保留题目分组。
+- id: 3
+  page: 3
+  box:
+  - 51.25
+  - 32.28
+  - 37.26
+  - 22.46
+  ref: §3.1·标注
+  kind: 方法
+  heading: 逐条打分减少哪种成本
+  text: 若要比较所有候选对，八份回答需二十八次比较，逐条评分只需看八份。不过每份要判断五个维度，标签数量不能直接折算成人时。
+- id: 4
+  page: 3
+  box:
+  - 51.32
+  - 66.41
+  - 37.21
+  - 25.81
+  ref: §3.1·质检
+  kind: 边界
+  heading: 谁来界定有用
+  text: 约两百名美国标注者经过培训与试标，之后还有人工复核。统一量表有助于一致性，跨语言和文化的适用性仍需另测。
+- id: 5
+  page: 4
+  box:
+  - 11.7
+  - 20.6
+  - 37.2
+  - 33.0
+  ref: 表2·相关性
+  kind: 公式
+  heading: 哪个属性最接近有用性
+  text: 正确性相关系数 0.8525，连贯性 0.6348，复杂度和冗长度均约 0.25。五档评分按等距数字处理是这里的建模选择。
+- id: 6
+  page: 6
+  box:
+  - 11.71
+  - 41.14
+  - 37.29
+  - 38.55
+  ref: §4.4·训练
+  kind: 方法
+  heading: 哪些样本实际用来训练生成器
+  text: 属性预测器结合 HelpSteer 与 Open Assistant 的九个标签，生成器的条件监督训练用 Open Assistant。本文还略去了原方案中的自举再训练。
+- id: 7
+  page: 7
+  box:
+  - 11.74
+  - 60.68
+  - 36.94
+  - 13.17
+  ref: 表4·人工对比
+  kind: 实验
+  heading: 不同对手要分开报
+  text: SteerLM 对 Llama 2 Chat 为 57.5%，对开源 HH-RLHF 基线为 62.9%。只测了三个系统，不能由这张表判断与所有自动评测基线的关系。
+- id: 8
+  page: 8
+  box:
+  - 11.73
+  - 8.69
+  - 37.23
+  - 19.19
+  ref: 表5·单项消融
+  kind: 实验
+  heading: 相关性和训练作用是否同向
+  text: 去掉正确性后 MT-Bench 从 7.54 降到 6.92。去掉有用性后 MT-Bench 下降，TruthfulQA 却从 0.5613 升到 0.5754，两个目标有时会分歧。
+- id: 9
+  page: 8
+  box:
+  - 53.94
+  - 36.95
+  - 31.71
+  - 20.87
+  ref: §7·引力示例
+  kind: 图解
+  heading: 先比较两段解释的用词
+  text: 看同一问题如何调整术语和句子结构。单例展示了控制的可能性，要验证稳定性还需多题固定事实要求，分别测目标复杂度与正确率。
+sources_extra:
+- title: UltraFeedback 的属性定义
+  url: https://arxiv.org/abs/2310.01377
+- title: 回答长度对裁判的影响
+  url: https://arxiv.org/abs/2404.04475
+name: HelpSteer 有帮助、正确和详细是同一件事吗
+authors: Wang、Dong、Zeng 等
+track: 对齐与推理
+question: 给儿童和工程师解释引力，可能需要不同的复杂度。只给一个总分，模型怎样知道该改内容还是换表达？
+intro: 从每条回答的五个分数出发，把属性预测、条件生成和独立评估分开。再用相关系数与消融回答两个容易混淆的问题。
+primer: 有用性、正确性和连贯性描述质量，复杂度与冗长度描述表达。每项取 0 至 4，后两项的高值未必适合所有用户。
+diagram: 人评~逐条标注五项属性|拟合~从末层表示回归属性|扩充~给其他语料补标签|生成~指定目标属性再回答
+derive: 对同一批回答，记正确性为 X、有用性为 Y。两者中心化后相关系数 $r=\sum_i x_iy_i/\sqrt{\sum_i x_i^2\sum_i y_i^2}$。带截距的一元最小二乘斜率为 $\sum_i x_iy_i/\sum_i x_i^2$，故拟合值平方和除以总平方和等于 $r^2$。表 2 的 0.8525 平方约 0.727，表示线性关联强度，不能当因果贡献。
+quiz: 若把 0 至 4 分的正确性改成 0 至 100 分，相关系数会变吗？把各属性的相关系数平方相加能否得到总体解释率？
+answer: 正比例缩放在分子分母中抵消。各属性可能解释同一部分变化，直接相加会重复计算。
+experiment: 用四条虚构评分验证缩放不变性，再核算去除正确性与去除有用性的两类结果。
+bridge: UltraFeedback 同时给多项模型评分。两套数据的量尺和标签定义不同，融合前可请同一批标注者给交叉样本复评，再检查评分映射是否稳定。
+related: '2404.04475'
+implementation: "from math import sqrt, isclose\ndef center(a):\n    return [v-sum(a)/len(a) for v in a]\ndef corr(a,b):\n    x,y = center(a),center(b)\n    return sum(i*j for i,j in zip(x,y))/sqrt(sum(i*i for i in x)*sum(j*j for j in y))\na,b = [0,1,3,4],[0,2,2,4]\nassert isclose(corr(a,b),corr([25*v for v in a],b))\nassert isclose(7.54-6.92,0.62)\nprint(0.8525**2, round(0.5754-0.5613,4))\n"
+focus: 哪个属性最接近有用性

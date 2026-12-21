@@ -1,0 +1,140 @@
+title: 'REINFORCE++: Stabilizing Critic-Free Policy Optimization with Global Advantage Normalization'
+version: 9
+sha256: b868a07e9d068dd4bc13eca28e7ce4afc380e26380b05c741d5dd2cc6821a59f
+pages: 16
+chapters:
+- '8.5'
+year: 2025
+order: 1575
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 11.6
+  - 8.4
+  - 76.8
+  - 23.0
+  ref: 图1·流程
+  kind: 图解
+  heading: 四条路径的参照从哪来
+  text: PPO 训练价值网络，ReMax 还生成贪心回答，GRPO 和 RLOO 用同题样本，右下角改用全批统计。比较时也要计入生成参照回答的成本。
+- id: 2
+  page: 3
+  box:
+  - 13.21
+  - 44.82
+  - 35.78
+  - 11.17
+  ref: §2.2·近零方差
+  kind: 边界
+  heading: 分母变小一定会爆炸吗
+  text: 若同组全部同分，中心化分子也是零，加稳定常数后优势为零。更实际的风险是微小的随机差异经局部标准化后获得与真正大差异相似的权重。
+- id: 3
+  page: 3
+  box:
+  - 51.0
+  - 33.6
+  - 37.5
+  - 14.6
+  ref: 式4·单答回报
+  kind: 公式
+  heading: 同一回答的各词为何不同
+  text: 末尾奖励由整段回答共享，每个位置另外扣除从当前位置起累计的对数概率比成本。实现可沿词元轴从后向前累加并屏蔽填充。
+- id: 4
+  page: 3
+  box:
+  - 51.0
+  - 48.5
+  - 37.5
+  - 14.1
+  ref: 式5·全局统计
+  kind: 方法
+  heading: 分布式训练需要同步什么
+  text: 各卡累积有效项计数、和及平方和再汇总。直接平均各卡标准差会漏掉卡间均值差异，微批大小也可能改变有效统计范围。
+- id: 5
+  page: 4
+  box:
+  - 11.6
+  - 8.4
+  - 37.4
+  - 33.2
+  ref: 算法1
+  kind: 方法
+  heading: 一次采样后何时重算优势
+  text: 旧策略生成一批回答后，先完成奖励、优势和标准化，再进行多步裁剪优化。需保存采样时的概率，避免分母随更新漂移。
+- id: 6
+  page: 4
+  box:
+  - 11.6
+  - 43.6
+  - 37.4
+  - 24.9
+  ref: 式6至7
+  kind: 公式
+  heading: 多答版把两步拆开
+  text: 第一阶段只减同题均值，第二阶段才使用全局标准差。若某题组内全对或全错且奖励相同，该题仍没有组内相对信号。
+- id: 7
+  page: 4
+  box:
+  - 11.7
+  - 73.2
+  - 37.3
+  - 18.8
+  ref: 式8·正则项
+  kind: 公式
+  heading: 两个版本还差在哪里
+  text: 多答版将对参考策略的偏离成本分离到损失中。单答版直接调整回报，不能只改采样次数就认为实现了另一版本。
+- id: 8
+  page: 6
+  box:
+  - 11.73
+  - 11.12
+  - 76.67
+  - 10.75
+  ref: 表1·通用对话
+  kind: 实验
+  heading: 分数接近时再看长度
+  text: 单答版本得 46.7，GRPO 得 46.8，平均长度分别为 832 和 860。表中每词分数用总分除以长度，不等于每秒吞吐或单位训练成本。
+- id: 9
+  page: 6
+  box:
+  - 11.73
+  - 23.8
+  - 76.75
+  - 11.4
+  ref: 表2·极小训练集
+  kind: 实验
+  heading: 训练正确率和外推为何反向
+  text: 在三十题训练设置下，GRPO 训练 Pass@1 为 95.0，跨年测试为 0.0，多答版本分别为 71.0 和 2.5。小样本差异需要更多题目和种子复验。
+- id: 10
+  page: 6
+  box:
+  - 15.99
+  - 56.83
+  - 67.97
+  - 8.37
+  ref: 表3·从基座训练
+  kind: 边界
+  heading: 哪个比较没有改善
+  text: AIME-24 与 AMC-23 的八次尝试指标较高，MATH-500 单次指标却是 72 对 73。跨任务同时改变了评测预算，不能把各列差值当作同一尺度。
+sources_extra:
+- title: 无价值网络的策略梯度
+  url: https://arxiv.org/abs/2402.14740
+- title: VAPO 的长序列价值估计
+  url: https://arxiv.org/abs/2504.05118
+name: REINFORCE++ 一题只答一次，也能估计优势吗
+authors: Hu、Liu 等
+track: 对齐与推理
+question: 若每道题只生成一个答案，用它减自己的均值只会得到零。怎样让不同题目的回答共同提供参照？
+intro: 先用两组奖励比较局部和全局标准化，再区分每题一答与多答版本。最后看全局标准化仍然解决不了哪些稀疏奖励问题。
+primer: 优势表示某次行动比参照好多少。正值鼓励该行动，负值抑制它。减均值决定参照点，除标准差决定尺度，两步可使用不同范围的样本。
+diagram: 采样~每个提示取一条或多条回复|中心化~多答版本先减组均值|标准化~使用全批统计量|更新~裁剪策略概率比
+derive: 对第 g 组第 i 条回答，先算 $u_{gi}=r_{gi}-\bar r_g$。每组偏差和为零，等权按回答汇总时全局均值也是零，全局方差为 $\sum_{gi}u_{gi}^2/N$。同一正分母保留组间偏差幅度比例。每题只有一条时 $u_{g1}=0$，因此单答版跳过组中心化，直接处理含偏移代价的回报。
+quiz: 两组奖励分别为 0、1 和 0、0.1。局部与全局标准化后，各组正优势之比是多少？
+answer: 忽略稳定常数，组内分别除以自身标准差得到一比一。先减各组均值再除以全批标准差得到十比一。若本来就用了不同的奖励量尺，十比一未必合理。
+experiment: 用两个组重算比例，再检验所有回答同分时的结果。
+bridge: 对读 GRPO 和 VAPO 时记录每题采样数、是否训练价值网络、归一化范围及总生成词数。去掉价值模型能节省参数，却不会自动补齐组内没有奖励差异的样本。
+related: '2402.14740'
+implementation: "from statistics import mean,pstdev\nfrom math import isclose\ndef normalize(a):\n    return [(x-mean(a))/(pstdev(a)+1e-12) for x in a]\na,b = [0,1],[0,0.1]\nlocal = normalize(a)+normalize(b)\nglobal_adv = normalize([x-mean(g) for g in (a,b) for x in g])\nassert isclose(local[1]/local[3],1)\nassert isclose(global_adv[1]/global_adv[3],10)\nassert normalize([1,1])==[0,0]\nprint(local,global_adv)\n"
+focus: 多答版把两步拆开

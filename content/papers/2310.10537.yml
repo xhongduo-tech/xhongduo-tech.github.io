@@ -1,0 +1,116 @@
+title: Microscaling Data Formats for Deep Learning
+version: 3
+sha256: 3c22864ff532e69382d6d4d13e73bca3e4555c07b5a38059456ef18ef570bf2e
+pages: 9
+chapters:
+- '1.7'
+year: 2023
+order: 1223
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 17.54
+  - 64.58
+  - 65.13
+  - 2.96
+  ref: 图1
+  kind: 图解
+  heading: 一份尺度服务多少数
+  text: 图中的 X 只存一次，每个位置单独保存短值。两块里相同的位串可能代表不同数值。
+- id: 2
+  page: 3
+  box:
+  - 23.39
+  - 26.25
+  - 52.81
+  - 8.83
+  ref: 表1
+  kind: 公式
+  heading: 四位只指元素
+  text: 表中具体格式的块长为 32，共享尺度 E8M0 占八位。MXFP6 又有两种指数与尾数分配，位数相同也可能有不同范围。
+- id: 3
+  page: 3
+  box:
+  - 18.35
+  - 52.0
+  - 34.53
+  - 3.0
+  ref: 算法1
+  kind: 方法
+  heading: 先找二进制数量级
+  text: 对块内最大绝对值取以二为底的对数并向下取整，再减元素的最大正常指数。全零块需要先分支处理，避免对零取对数。
+- id: 4
+  page: 3
+  box:
+  - 18.35
+  - 54.9
+  - 51.83
+  - 5.86
+  ref: 算法1
+  kind: 方法
+  heading: 缩小后仍可能越界
+  text: 将每个值除以倍率后再量化。即使最大指数对齐，尾数也可能装不下，需要截到可表示范围内。
+- id: 5
+  page: 4
+  box:
+  - 17.54
+  - 43.66
+  - 64.98
+  - 4.23
+  ref: 图2
+  kind: 图解
+  heading: 低精度用在何处
+  text: 顺着箭头区分矩阵乘法与逐元素操作。点积输入格式不会自动规定累加器、主权重和优化器状态的位数。
+- id: 6
+  page: 5
+  box:
+  - 17.48
+  - 29.76
+  - 64.99
+  - 4.24
+  ref: 表2
+  kind: 边界
+  heading: 直接转换的含义
+  text: 权重和激活从已有基线直接量化。若额外做微调或误差补偿，就属于不同预算，不能合并排名。
+- id: 7
+  page: 7
+  box:
+  - 18.53
+  - 42.56
+  - 17.94
+  - 7.17
+  ref: 表7
+  kind: 实验
+  heading: 先只换成六位
+  text: GPT-1.5B 行的基线损失为 2.74，两种六位配置均显示 2.75。显示精度相同不代表内部结果完全相等。
+- id: 8
+  page: 7
+  box:
+  - 18.61
+  - 67.12
+  - 17.8
+  - 7.75
+  ref: 表8
+  kind: 实验
+  heading: 再压缩权重
+  text: 同一规模改为四位权重，激活和梯度仍为六位，损失为 2.76。这组实验不能证明全程四位训练也有同样表现。
+sources_extra:
+- title: MXFP4 训练中的块内离群值与舍入方差
+  url: https://arxiv.org/abs/2502.20586
+name: MX微缩放
+authors: Bita Darvish Rouhani 等
+track: 系统工程
+question: 四位浮点数为什么平均要占4.25位？
+intro: 三十二个数共用一个表示数量级的刻度，每个数再记录相对值。这能省下重复的位，但一个特别大的数也可能让同组小数失去细节。
+primer: 把数据按块切开，块内每个元素由一个共享倍率和一个短浮点数相乘得到。元素内部还可以有自己的指数，别把两层尺度混在一起。
+diagram: 分块~每组三十二项|找最大绝对值~决定共享指数|除以倍率~舍入到短格式|做点积~合并两块倍率
+derive: 每块存 k 个 b 位元素和一个八位共享尺度，平均 $b+8/k$ 位。代入 $k=32,b=4$ 得 $4.25$。若两个向量同一块内分别为 $x_i=Xp_i,y_i=Yq_i$，则 $\sum_i x_iy_i=XY\sum_i p_iq_i$。跨块时 XY 不一定相同，必须分别恢复尺度才能求和。
+quiz: 一百个数按整块补零，采用 MXFP4，至少要多少字节？
+answer: 四块，每块 136 位即十七字节，共六十八字节。未计硬件对齐、索引或其他副本。
+experiment: 枚举 E2M1 非负取值，固定小数为一，只改变同一块中的最大值，观察共享倍率变大后小数何时被舍入为零。
+bridge: 后续 MXFP4 训练研究把离群值和随机舍入方差联系起来，引入随机哈达玛变换。比较结果时要先确定权重、激活和梯度各用了多少位。
+related: '2209.05433'
+implementation: "from math import floor, log2\nlevels = (0, .5, 1, 1.5, 2, 3, 4, 6)\ndef recover_one(peak):\n    scale = 2**(floor(log2(peak))-2)\n    return scale*min(levels, key=lambda v: abs(v-1/scale))\nprint([recover_one(p) for p in (4, 8, 32)])\nassert recover_one(4) == 1 and recover_one(32) == 0\n"
+focus: 四位只指元素

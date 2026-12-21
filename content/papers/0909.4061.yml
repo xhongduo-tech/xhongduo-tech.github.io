@@ -1,0 +1,116 @@
+title: 'Finding structure with randomness: Probabilistic algorithms for constructing approximate matrix decompositions'
+version: 2
+sha256: d5d99d95b3d9657de6413f4c26d635238103ef9cf1a28ff1b7fde531cf11f6be
+pages: 74
+chapters:
+- '1.7'
+year: 2009
+order: 1224
+level: 拓展
+notes:
+- id: 1
+  page: 8
+  box:
+  - 11.65
+  - 36.73
+  - 60.52
+  - 6.03
+  ref: 定理1.1
+  kind: 边界
+  heading: 误差保证有前提
+  text: 目标秩和额外抽取的列数都至少为二，总数还不能超过较短的矩阵维度。这里的随机数有指定分布。
+- id: 2
+  page: 22
+  box:
+  - 14.95
+  - 19.08
+  - 51.08
+  - 5.99
+  ref: 算法4.1
+  kind: 方法
+  heading: 先看矩阵形状
+  text: 原表有 m 行 n 列，右乘 n 行的小批随机向量后仍有 m 行。QR 分解保留输出空间中彼此独立的方向。
+- id: 3
+  page: 27
+  box:
+  - 14.95
+  - 23.46
+  - 53.75
+  - 5.39
+  ref: 算法4.4
+  kind: 公式
+  heading: 为什么乘了转置又乘回来
+  text: 在输入空间和输出空间之间往返，把奇异值大的方向放大。每次途中重新正交化，减轻舍入造成的次要方向丢失。
+- id: 4
+  page: 29
+  box:
+  - 14.67
+  - 20.41
+  - 40.12
+  - 8.07
+  ref: 算法5.1
+  kind: 方法
+  heading: 还需再读一次原表
+  text: 得到基后还要左乘基的转置，构造小矩阵。文件太大只能顺序读时，这一遍访问也有成本。
+- id: 5
+  page: 39
+  box:
+  - 11.65
+  - 48.25
+  - 60.54
+  - 9.02
+  ref: 图7.2
+  kind: 图解
+  heading: 对照理论下限
+  text: 取同样多的基向量时，将投影误差与下一枚奇异值比较。跟随最优曲线不代表每次随机抽样都能取到最优。
+- id: 6
+  page: 43
+  box:
+  - 11.65
+  - 42.95
+  - 60.55
+  - 9.02
+  ref: 图7.6
+  kind: 实验
+  heading: 什么时候该停止再读
+  text: 该数据上幂次从零改为一后，大奇异值的估计已经改善明显，读过三至五遍后增益很小。这里的遍数和幂次不是一个量。
+- id: 7
+  page: 56
+  box:
+  - 11.65
+  - 73.38
+  - 60.52
+  - 7.54
+  ref: 定理10.5
+  kind: 概念
+  heading: 累积损失看哪一项
+  text: 弗罗贝尼乌斯范数的平方会累加各个遗漏方向的能量。许多小误差也能堆成大误差。
+- id: 8
+  page: 57
+  box:
+  - 14.6
+  - 34.69
+  - 57.54
+  - 1.48
+  ref: 定理10.6
+  kind: 边界
+  heading: 最坏的输入方向
+  text: 谱范数衡量长度为一的输入最多会造成多大输出误差。这个最坏方向上的误差仍可以对算法随机性取期望。
+sources_extra:
+- title: 从幂迭代到块 Krylov 子空间
+  url: https://arxiv.org/abs/1504.05477
+name: 随机低秩分解
+authors: Nathan Halko 等
+track: 基础方法
+question: 用几次矩阵乘法能找到主要方向吗？
+intro: 把一张大表的各列按随机权重相加，重复几次。若大部分列都能用少数方向表示，这几次混合就可能已经包含了想找的方向。
+primer: 矩阵把一个输入向量变成输出向量。奇异值表示某个输入方向被放大多少，正交基则是一组长度为一且彼此垂直的坐标轴。
+diagram: 随机试探~同时送入几列随机数|正交化~去掉重复方向|投影~缩成少量行|小表分解~将左侧方向映回原空间
+derive: 设 $A=U\Sigma V^\top$，由 $U^\top U=V^\top V=I$ 得 $(AA^\top)^qA=U\Sigma^{2q+1}V^\top$。当头两个奇异值是四和一，幂迭代一次将两者比例从四放到六十四。取得正交基 Q 后，$B=Q^\top A$，若 $B=\tilde U S V_B^\top$，就有 $QQ^\top A=(Q\tilde U)SV_B^\top$。省下的是大表直接分解的代价。
+quiz: 目标保留十个方向，额外抽五列，最终必须存十五个方向吗？
+answer: 不必。多抽用于减少遗漏，最后仍可把小矩阵的奇异值截到十个。投影误差和截断误差都要计入。
+experiment: 固定一个试探向量与对角矩阵，逐次计算投影后剩余的平方误差。这里隔离幂次作用，不估计随机试探的平均收益。
+bridge: 后续块 Krylov 方法把历次子空间合起来利用。它多存基向量并增加正交化开销，对比时应同时记录原矩阵读取次数和峰值内存。
+related: '1802.09568'
+implementation: "from math import hypot\ndef error(q):\n    a, b = 4**(2*q+1), 1\n    u, v = a/hypot(a,b), b/hypot(a,b)\n    return 17-(16*u*u+v*v)\nprint([error(q) for q in range(3)])\nassert error(0)>error(1)>error(2)>=1\n"
+focus: 为什么乘了转置又乘回来

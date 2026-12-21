@@ -1,0 +1,129 @@
+title: 'Learning to (Learn at Test Time): RNNs with Expressive Hidden States'
+version: 4
+sha256: 46c960fa5abc08a651d52ffba5e2e59d9b4cd2ebecda02f4fb999a1873102163
+pages: 33
+chapters:
+- '14.2'
+year: 2024
+order: 2040
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 14.0
+  - 10.0
+  - 72.0
+  - 32.95
+  ref: 图3
+  kind: 图解
+  heading: 同一张图能容纳几种记忆
+  text: 先找初始状态，再找每步如何更新，最后找输出函数。TTT 把学习器参数放在状态的位置，输入序列自然成为内层数据集。
+- id: 2
+  page: 4
+  box:
+  - 14.6
+  - 42.3
+  - 70.91
+  - 14.65
+  ref: 式1–2
+  kind: 公式
+  heading: 先学当前词再读状态
+  text: 式 1 使用更新后的权重。预测下一词时当前词已经可见，因此重建当前表示可作为训练信号，无需提前拿到下一词的答案。
+- id: 3
+  page: 5
+  box:
+  - 14.54
+  - 37.05
+  - 71.16
+  - 7.53
+  ref: §2.2
+  kind: 方法
+  heading: 外层怎样教会内层学习
+  text: 内层梯度本身也是输入与参数的函数。外层要追踪这步更新怎样影响最终预测，因此反向计算可能涉及梯度的导数，随意截断会改变优化对象。
+- id: 4
+  page: 6
+  box:
+  - 14.59
+  - 9.82
+  - 31.87
+  - 15.32
+  ref: 图5
+  kind: 方法
+  heading: 共享任务与独立状态
+  text: 代码把任务放在层的初始化中，把学习器建在处理序列的前向调用里。实现流式推理时，同一请求各步应续用状态，不同请求要分别保存。
+- id: 5
+  page: 7
+  box:
+  - 14.54
+  - 69.45
+  - 71.16
+  - 17.51
+  ref: §2.4
+  kind: 概念
+  heading: 一批词怎样同时求梯度
+  text: 块内各词基于同一个块首权重求梯度，随后按因果顺序累加到各自位置。前词能改变后词看到的状态，却不再立刻改变后词计算梯度的起点。
+- id: 6
+  page: 8
+  box:
+  - 14.0
+  - 10.0
+  - 72.0
+  - 27.55
+  ref: 图7
+  kind: 实验
+  heading: 批量十六为何是折中
+  text: 一个词一更新更接近在线梯度下降，整段共用一次起点能放大并行度。图中作者选十六，报告对应困惑度 11.09，速度曲线还受实现影响。
+- id: 7
+  page: 9
+  box:
+  - 14.54
+  - 60.94
+  - 71.16
+  - 9.34
+  ref: §2.5
+  kind: 方法
+  heading: 增加算术换取矩阵并行
+  text: 原始形式每批约 $O(bd^2)$，对偶形式另加 $O(b^2d)$。b 较小时额外项有限，能否获益还要看矩阵内核对设备的利用率。
+- id: 8
+  page: 14
+  box:
+  - 14.54
+  - 48.7
+  - 70.91
+  - 13.55
+  ref: §3.2
+  kind: 实验
+  heading: 同一语料随长度看排名
+  text: Books 的 2K 条件下 Mamba 略优于 TTT-Linear，32K 时使用相应 Mamba 骨干的两个 TTT 变体表现更好。结论要同时标明骨干和长度。
+- id: 9
+  page: 18
+  box:
+  - 14.6
+  - 60.0
+  - 70.81
+  - 4.51
+  ref: 讨论
+  kind: 边界
+  heading: 未验证的长度外推
+  text: 文中没有完成百万或十亿长度的训练。状态的大小不随序列增长，只解决存储随长度增长的问题，远距离信息是否可恢复仍需单测。
+sources_extra:
+- title: DeltaNet 的误差修正
+  url: https://arxiv.org/abs/2406.06484
+- title: Titans 的动量与遗忘
+  url: https://arxiv.org/abs/2501.00663
+name: TTT 把循环状态变成一个小模型
+authors: Sun 等
+track: 模型架构
+question: 模型回答时没有标准答案，怎样还能边读边学习？
+intro: 同一个词可以产生两份描述。让一个小模型从第一份预测第二份，把预测错误当作修改依据。这个小模型的参数就是随文章变化的记忆。外面的大模型通过大量文章学习怎样设计这道练习题。
+primer: 内循环仅处理当前序列，更新小模型权重 W。外循环用下一词预测损失学习共享投影和初始状态。一次独立请求结束时，序列状态应与下一次请求隔离。
+diagram: 当前词生成两份描述~键作输入，值作目标|计算重建误差~用当前状态预测|沿负梯度更新~改写本序列状态|用查询读出~输出交给下一层
+derive: 看线性特例 $f(k;W)=Wk$，取 $\ell=\|Wk-v\|^2$。设 $e=Wk-v$，微分 $d\ell=2e^\top(dW)k$，故 $\nabla_W\ell=2ek^\top$。代入式 2 得 $W'=W-2\eta ek^\top$，查询读出 $W'q=Wq-2\eta e(k^\top q)$。同一键再次预测时误差变成 $(1-2\eta\|k\|^2)e$。若键为单位向量、步长为一半，这条关联在一次更新后拟合。结论仅适用于这里的无偏置线性平方损失。
+quiz: 更新键 k 后，另一个与 k 正交的查询读出会不会变化？若另一个查询与 k 完全相同呢？
+answer: 正交时修正项中的内积为零。查询相同则得到完整的同键修正，若步长太大，误差甚至会翻转并放大。
+experiment: 用二维线性读出重建标量目标。检查旧查询不受正交写入影响，再比较一步拟合与步长过大的结果。
+bridge: DeltaNet 也让写入量取决于旧预测的误差，Titans 进一步引入动量与衰减。对读时固定一次写入的键范数，再比较逐词更新和块内共享初始权重的差异，避免把近似更新与并行实现混为一谈。
+related: '2406.06484'
+implementation: "def read(w,x):\n    return sum(a*b for a,b in zip(w,x))\ndef write(w,k,v,eta):\n    error=read(w,k)-v\n    return [a-2*eta*error*b for a,b in zip(w,k)]\nw=[2,3]\nk=[1,0]\nnew=write(w,k,6,.5)\nassert read(new,k)==6 and read(new,[0,1])==3\nbad=write(w,k,6,1.5)\nassert abs(read(bad,k)-6)>abs(read(w,k)-6)\nprint(new,bad)\n"
+focus: 先学当前词再读状态

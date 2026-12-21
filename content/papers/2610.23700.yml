@@ -1,0 +1,116 @@
+title: Equivalence testing and run-count design for stochastic machine-learning experiments
+version: 1
+sha256: d1157426a527e15063038d71689e4bf378e6a6189127c57701e979e5724aeabe
+pages: 31
+chapters:
+- '3.3'
+year: 2026
+order: 1232
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 16.7
+  - 59.83
+  - 62.49
+  - 10.06
+  ref: 两层模型
+  kind: 概念
+  heading: 先判断独立单位
+  text: 一次训练产生一套模型，同一模型又在许多测试项上得分。把所有种子与测试项组合当成独立训练，会严重高估有效样本量。
+- id: 2
+  page: 7
+  box:
+  - 16.7
+  - 69.96
+  - 62.48
+  - 4.37
+  ref: 两个单侧检验
+  kind: 公式
+  heading: 两端都要过关
+  text: 下边界问是否足够大，上边界问是否足够小。只排除一侧还不能宣称双向等效。
+- id: 3
+  page: 11
+  box:
+  - 16.7
+  - 34.95
+  - 62.48
+  - 11.28
+  ref: 图1
+  kind: 图解
+  heading: 纵轴是每种方法的运行次数
+  text: 图中假定真实差为零、目标功效八成。容差缩小时所需次数上升，读纵轴时注意它使用对数刻度。
+- id: 4
+  page: 14
+  box:
+  - 20.82
+  - 44.35
+  - 62.48
+  - 10.17
+  ref: 图2
+  kind: 实验
+  heading: 模拟如何检验近似
+  text: 每个点重复两千次，误差条给出三倍蒙特卡洛标准误。它反映模拟频率的不确定性，与原始指标的置信区间不同。
+- id: 5
+  page: 15
+  box:
+  - 16.7
+  - 30.68
+  - 62.46
+  - 9.04
+  ref: 图3
+  kind: 实验
+  heading: 共用测试集的影响
+  text: 图中检验标称 95% 区间对真值的覆盖率。要把这个覆盖率实验与用于等效判定的 90% 区间分开。
+- id: 6
+  page: 17
+  box:
+  - 16.7
+  - 14.19
+  - 61.47
+  - 8.11
+  ref: 表2
+  kind: 实验
+  heading: 容差减半要多做几轮
+  text: 设定标准差为 0.008，八成功效下容差从 0.01 减到 0.005，每种方法从 12 次增至 45 次。这些次数依赖方差假设。
+- id: 7
+  page: 23
+  box:
+  - 17.57
+  - 22.28
+  - 60.75
+  - 9.74
+  ref: 表4
+  kind: 方法
+  heading: 拿一行自行验算
+  text: 十对 Adam 与 SGD 的差值区间从负 0.0080 到正 0.0077，落在正负 0.01 内。这里使用配对差值，不能随意打散两列。
+- id: 8
+  page: 23
+  box:
+  - 16.7
+  - 58.64
+  - 62.49
+  - 15.66
+  ref: 案例范围
+  kind: 边界
+  heading: 等效结论能带到哪里
+  text: 这组小网络用于检验统计程序，模型规模与任务配置有限。把它推广到大模型优化器，需要新实验和新的容差依据。
+sources_extra:
+- title: 哪些随机因素会让模型差值不稳定
+  url: https://arxiv.org/abs/2103.03098
+name: 等效检验
+authors: Dmytro Knopov 等
+track: 评测与安全
+question: 没测出差异，就能换成便宜模型吗？
+intro: 替换模型前先定一个业务上能忽略的差异范围。实验的任务是排除两端不可接受的差距。只有两三次训练时，一个很宽的区间也可能包含零。
+primer: 有两种不同问题。只担心新模型变差，可以考虑非劣性。若要说明两个方向上的差异都足够小，则要同时检验两条边界。
+diagram: 先定容差~看指标单位|设计配对~区分种子与测试项|求差值区间~保留两端|判定~整体落在容差内
+derive: 设平均差为 $\hat d$，标准误为 s，自由度为 $\nu$。在单侧水平 $\alpha$ 下排除两端，需要 $\hat d-t_{1-\alpha,\nu}s>-\delta$ 且 $\hat d+t_{1-\alpha,\nu}s<\delta$。合并成 $|\hat d|+t_{1-\alpha,\nu}s<\delta$。取 $\alpha=0.05$ 时，对应双侧 90% 区间完全落在等效带内。
+quiz: 容差为正负 0.01，区间从 0.002 到 0.008，能否判为等效？
+answer: 按这条规则可以。区间不含零也能落在容差内，统计上可辨认的小差异仍可能没有实际影响。
+experiment: 用论文表 4 第一行的区间核对结论，再给出一个跨零但过宽的例子。这里只复核已有区间，不从两个端点反推样本量。
+bridge: 与早期方差研究对读时，尤其注意复用同一测试集的影响。更多训练种子无法消除所有测试集抽样误差。阈值应在观察成绩前确定。
+related: '2103.03098'
+implementation: "def equivalent(lo, hi, margin):\n    return -margin < lo <= hi < margin\nfor interval in [(-.008,.0077), (-.02,.02), (.002,.008)]:\n    print(interval, equivalent(*interval, .01))\nassert equivalent(-.008,.0077,.01)\nassert not equivalent(-.02,.02,.01)\n"
+focus: 两端都要过关

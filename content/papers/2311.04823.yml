@@ -1,0 +1,129 @@
+title: Hierarchically Gated Recurrent Neural Network for Sequence Modeling
+version: 1
+sha256: 0cf72d51bc8cc8977cf6192b6482d4acec84a1ee99382ce14ede7180e4351b20
+pages: 20
+chapters:
+- '14.2'
+year: 2023
+order: 2038
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 24.04
+  - 72.66
+  - 31.02
+  - 5.83
+  ref: 式1
+  kind: 概念
+  heading: 先读实数版本
+  text: 旧状态逐元素乘遗忘门，新输入逐元素乘输入门。两个门在这个出发式里分别计算，还没有要求它们加起来等于一。
+- id: 2
+  page: 4
+  box:
+  - 17.0
+  - 10.0
+  - 66.0
+  - 24.09
+  ref: 图1
+  kind: 图解
+  heading: 把跨时间与跨通道分开
+  text: HGRU 负责把过去的状态带到下一词，GLU 负责混合同一位置的通道。沿图中的循环计算支路寻找门与旋转角。
+- id: 3
+  page: 4
+  box:
+  - 17.54
+  - 71.27
+  - 64.93
+  - 7.39
+  ref: 下界构造
+  kind: 方法
+  heading: 为什么减掉第一项
+  text: 每个通道沿层数做 softmax，再取累积和减去第一层的份额。第一层下界为零，最高层为一减第一项，仍有空间遗忘。
+- id: 4
+  page: 4
+  box:
+  - 17.54
+  - 85.42
+  - 42.77
+  - 5.65
+  ref: 门参数化
+  kind: 公式
+  heading: 抬高的是可选范围的下端
+  text: $\lambda=\gamma+(1-\gamma)\mu$ 把零到一的区间映射到下界与一之间。高层下界更大仍不保证每个位置的实际门值都比低层大。
+- id: 5
+  page: 5
+  box:
+  - 32.54
+  - 27.91
+  - 50.04
+  - 1.94
+  ref: 式2
+  kind: 公式
+  heading: 保存与写入共享一份预算
+  text: 旋转只改变方向。保留率越大，乘在新内容前面的系数越小。读式 4 时可借此追踪早期内容衰减了多少。
+- id: 6
+  page: 5
+  box:
+  - 17.46
+  - 47.51
+  - 65.21
+  - 5.21
+  ref: 式4
+  kind: 方法
+  heading: 相对距离从哪里来
+  text: 同一通道每步都旋转相同角度，因此经过相同步数就累积相同相位。若逐词改变角度，累计角度就依赖这段路径上的具体输入。
+- id: 7
+  page: 9
+  box:
+  - 49.84
+  - 49.51
+  - 32.89
+  - 12.1
+  ref: 表9
+  kind: 实验
+  heading: 门分别控制什么
+  text: 去掉输入权重或输出门时，困惑度分别为 25.03 与 25.50，都高于完整模型的 24.14。输入门约束写入，输出门约束读取。
+- id: 8
+  page: 9
+  box:
+  - 49.84
+  - 71.5
+  - 32.89
+  - 18.29
+  ref: 表10
+  kind: 实验
+  heading: 只有固定下界够不够
+  text: 取消下界为 24.71，随机下界为 24.60，反向排列为 24.63。只保留下界且不看输入为 27.70，说明还需随内容调节。
+- id: 9
+  page: 10
+  box:
+  - 49.84
+  - 16.41
+  - 32.89
+  - 14.88
+  ref: 表11
+  kind: 边界
+  heading: 角度越灵活越好吗
+  text: 无复数旋转为 25.34，角度随输入变化为 28.74，原版为 24.14。表中比较限于这项语言建模设置，无法单凭它认定模型已经学会任意长度的精确定位。
+sources_extra:
+- title: xLSTM 的记忆更新
+  url: https://arxiv.org/abs/2405.04517
+- title: Gated DeltaNet 的衰减与纠错
+  url: https://arxiv.org/abs/2412.06464
+name: HGRN 给记忆保留率设下界
+authors: Qin 等
+track: 模型架构
+question: 如果每一步都能决定忘掉多少，为什么还要限制高层每次至少保留多少？
+intro: 读一句话时，刚出现的修饰词很快就会失效，段落主题却要保持很久。HGRN 给不同层分配不同的最低保留率，同时允许模型根据正在读的内容提高保留率。先只看一个数的衰减，再看复数如何记录距离。
+primer: 循环网络把读过的内容放进状态 h。文中的遗忘门数值越大，旧状态留下得越多。复数可视作平面上的箭头，乘单位复数只会让箭头旋转。
+diagram: 底层自由更新~下界从零开始|高层抬高下界~保留更多历史|每步旋转与衰减~相位携带跨度|写入新内容~权重取剩余份额
+derive: 在单一通道令 $a_t=\lambda_te^{i\theta}$，式 2 写作 $h_t=a_th_{t-1}+(1-\lambda_t)c_t$。第 s 步写入后再经过 $t-s$ 次递推，其系数为 $(1-\lambda_s)\prod_{j=s+1}^t\lambda_j\,e^{i(t-s)\theta}$。若各步保留率至少为 $\gamma$，已经写入的那份贡献在 n 步后的模长至少乘上 $\gamma^n$。这个下界只针对单条路径，写入时的系数可能很小，不同方向的贡献还可能相互抵消。
+quiz: 把保留率从 0.9 调到 0.99，原有信号变为一半需要多少步？每步新内容的权重又如何变？
+answer: 解 $\lambda^n=1/2$，连续结果约 6.58 与 68.97，首次降到一半以下分别为第七与第六十九步。新内容权重同时从 0.1 降为 0.01。
+experiment: 用三个数做复数递推，独立展开每个输入对末态的贡献，再以对数计算首次减半的步数。
+bridge: 对照 xLSTM 的门控与 Gated DeltaNet 的矩阵更新。提高保留率延缓的是沿通道的衰减，若同一名称的资料需要频繁修订，旧值也可能干扰新值。可固定跨度，逐步增加修订次数来测试这种冲突。
+related: '2412.06464'
+implementation: "from math import ceil,log,prod\nfrom cmath import exp\na=[.6,.8,.9]\nc=[1,4,2]\nr=exp(.4j)\nh=0\nfor g,x in zip(a,c):\n    h=g*r*h+(1-g)*x\nexpanded=sum((1-g)*c[i]*prod(a[i+1:])*r**(len(a)-1-i) for i,g in enumerate(a))\nassert abs(h-expanded)<1e-12\nsteps=[ceil(log(.5)/log(g)) for g in (.9,.99)]\nassert steps==[7,69]\nprint(h,steps)\n"
+focus: 保存与写入共享一份预算

@@ -1,0 +1,119 @@
+title: Focal Loss for Dense Object Detection
+version: 2
+sha256: 2e6f45b97007009f32b82a3c19f35638d8da7022d8d4e4416b9078de91339f71
+pages: 10
+chapters:
+- '3.1'
+- '3.4'
+year: 2017
+order: 1226
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 8.08
+  - 42.21
+  - 38.82
+  - 9.67
+  ref: 图1
+  kind: 图解
+  heading: 从右往左读
+  text: 右侧是真实类别概率接近一的容易样本。曲线在那里拉开相对差异，最左侧难例的权重则相对接近。
+- id: 2
+  page: 3
+  box:
+  - 60.03
+  - 47.39
+  - 29.15
+  - 2.12
+  ref: 式4
+  kind: 公式
+  heading: 附加因子也参与反传
+  text: 指数为零时退回交叉熵。指数大于零时，真类概率同时出现在对数和前面的权重里，两条求导路径都要保留。
+- id: 3
+  page: 3
+  box:
+  - 59.31
+  - 79.6
+  - 29.87
+  - 2.12
+  ref: 式5
+  kind: 概念
+  heading: 两个旋钮各管什么
+  text: 类别权重按前景和背景指定，聚焦项则随当前预测改变。同一类别里也能有不同的难度。
+- id: 4
+  page: 4
+  box:
+  - 8.08
+  - 18.95
+  - 38.82
+  - 19.59
+  ref: 初始化
+  kind: 方法
+  heading: 训练刚开始还没有容易样本
+  text: 若每个位置都以一半概率预测前景，大量负例会一起产生梯度。先把初始前景概率调低可以缓和这一阶段。
+- id: 5
+  page: 5
+  box:
+  - 8.08
+  - 25.59
+  - 81.1
+  - 6.9
+  ref: 图3
+  kind: 图解
+  heading: 回归和分类分两路
+  text: 同一套多尺度特征交给类别预测和位置回归两个子网络。这里讨论的重加权作用在分类一侧。
+- id: 6
+  page: 6
+  box:
+  - 37.87
+  - 11.94
+  - 18.84
+  - 9.11
+  ref: 表1b
+  kind: 实验
+  heading: 哪几行能隔离指数
+  text: 固定类别权重为 0.25，指数从一到二再到五，AP 依次为 33.7、34.0、32.2。更强抑制并不总有利。
+- id: 7
+  page: 7
+  box:
+  - 8.08
+  - 24.1
+  - 81.1
+  - 4.15
+  ref: 图4
+  kind: 实验
+  heading: 看损失集中到哪一群
+  text: 这是归一化后的累计曲线。它能说明一小部分负样本贡献多少损失，不能直接比较两类的损失总量。
+- id: 8
+  page: 9
+  box:
+  - 50.36
+  - 27.32
+  - 36.96
+  - 1.38
+  ref: 图6
+  kind: 边界
+  heading: 换到导数坐标
+  text: 对训练更新更直接的是导数。比较两个损失变体时，先确认横轴使用带标签符号的分数，不能直接代入概率。
+sources_extra:
+- title: 用焦点损失训练的概率校准实验
+  url: https://arxiv.org/abs/2002.09437
+- title: 将质量估计引入密集检测
+  url: https://arxiv.org/abs/2006.04388
+name: 焦点损失
+authors: Tsung-Yi Lin 等
+track: 基础方法
+question: 十万个容易的背景框会怎样影响学习？
+intro: 一张图片里可能只有几个目标，却有成千上万个候选位置。每个背景框只产生很小的误差，合在一起也可能盖住少数真正难判断的框。
+primer: 把分给正确类别的概率写成 p。对于背景框，它是模型给背景的概率。交叉熵用负对数计错，p 越接近一，单个损失越小。
+diagram: 候选位置~区分前景与背景|取真类概率~统一正负例|按难度调权~压低容易样本|汇总~看总梯度
+derive: 令 $p=\sigma(z)$，z 是朝正确类别取向的分数。$L=-(1-p)^\gamma\log p$，由 $dp/dz=p(1-p)$ 与乘积法则得 $dL/dz=(1-p)^\gamma[\gamma p\log p-(1-p)]$。若 $p=1-\delta$ 且 $\delta$ 很小，用 $\log(1-\delta)\approx-\delta$ 得导数约为 $-(\gamma+1)\delta^{\gamma+1}$。
+quiz: 正确概率为 0.99，聚焦指数取二，损失缩到原来多少？
+answer: 损失乘以万分之一。梯度还要对乘子求导，不能照抄这个倍数。
+experiment: 用一万个容易样本和一个难样本对比损失占比。再用中心差分检查完整导数，防止在实现时把动态权重错误地当常量。
+bridge: 后续研究用焦点损失考察置信度校准。检测平均精度看排序与定位，概率校准看相同分数段的真实命中率，应该分开测。
+related: '1712.09913'
+implementation: "from math import log, exp\ndef loss(p, g):\n    return -(1-p)**g*log(p)\nfor g in (0, 2):\n    a, b = 10000*loss(.99,g), loss(.25,g)\n    print(g, a/(a+b))\ndef f(z):\n    return loss(1/(1+exp(-z)), 2)\nh = 1e-5\nassert abs((f(h)-f(-h))/(2*h)-.25*(log(.5)-.5)) < 1e-8\n"
+focus: 附加因子也参与反传

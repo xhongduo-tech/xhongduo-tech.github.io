@@ -1,0 +1,131 @@
+title: 'ATLAS: Learning to Optimally Memorize the Context at Test Time'
+version: 1
+sha256: 849fefc4d6bdb0737a9a8416ad2fca2fe7e0506969c23eacdf4a70cc986e7fca
+pages: 31
+chapters:
+- '14.2'
+year: 2025
+order: 2042
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 12.0
+  - 8.0
+  - 80.0
+  - 20.63
+  ref: 图1
+  kind: 图解
+  heading: 对比损失的输入
+  text: 左侧让最新一条关联决定当前更新，右侧还要顾及一段近期历史。两边都能有长期状态，差别在本次更新要重新检查谁。
+- id: 2
+  page: 7
+  box:
+  - 11.61
+  - 35.18
+  - 80.45
+  - 27.91
+  ref: 式6–7
+  kind: 问题
+  heading: 全部复习要付什么代价
+  text: 从单条误差扩到所有历史，若每步重新扫描，第 t 步要检查 t 条，累计工作量呈二次增长。过时的内容也会反复影响目标。
+- id: 3
+  page: 7
+  box:
+  - 14.13
+  - 79.94
+  - 75.36
+  - 8.99
+  ref: 式9
+  kind: 公式
+  heading: 滑动窗口内的折中
+  text: 每项误差对应一个键值关联，权重控制它在本次更新中的影响。展开推导可以看到，即便记忆只有一个数，窗口大小也会改变最佳预测。
+- id: 4
+  page: 8
+  box:
+  - 11.61
+  - 69.07
+  - 80.45
+  - 15.51
+  ref: 式12–13
+  kind: 方法
+  heading: 目标与求解器分开
+  text: 当窗口只含一条且权重为一，加入动量与衰减就能联系到 Titans。扩大窗口后，不同旧样本的误差在当前权重上一起计算。
+- id: 5
+  page: 9
+  box:
+  - 11.59
+  - 43.04
+  - 80.28
+  - 7.8
+  ref: §3.3
+  kind: 方法
+  heading: 两种长度不要混用
+  text: 内层目标的局部长度控制复习范围，分块长度控制哪些计算能并行。块内共享计算起点，块间传递状态，复现时要分别记录两项。
+- id: 6
+  page: 12
+  box:
+  - 11.59
+  - 38.28
+  - 80.38
+  - 16.06
+  ref: 式32–33
+  kind: 方法
+  heading: 先合并梯度再变换
+  text: 误差梯度先进入动量，Newton–Schulz 迭代再处理该矩阵，结果用于修改记忆。逐条先变换再相加一般得不到相同方向。
+- id: 7
+  page: 13
+  box:
+  - 11.59
+  - 55.43
+  - 80.28
+  - 9.33
+  ref: 模型配置
+  kind: 概念
+  heading: 记忆以外还有哪些部件
+  text: 投影后还有宽度四的短卷积，键与查询做归一化。深记忆用带残差的双层感知机。把整套模型与单一线性层比较时，变量并不只剩窗口。
+- id: 8
+  page: 16
+  box:
+  - 11.61
+  - 36.87
+  - 80.3
+  - 9.02
+  ref: §6.3
+  kind: 边界
+  heading: 千万长度的条件
+  text: BABILong 实验使用移除持久记忆词元的 MAC 架构，并按任务设置微调。相关成绩支持这项配置，无法直接外推到通用零样本问答。
+- id: 9
+  page: 18
+  box:
+  - 60.69
+  - 40.13
+  - 32.54
+  - 18.43
+  ref: 表6
+  kind: 实验
+  heading: 标题里的概括要逐列检查
+  text: 默认困惑度 19.97、常识准确率 52.77。窗口退到一时为 21.98、49.26。去掉 Muon 则为 19.65、52.56，困惑度反而略好，无法说所有部件都改善了每个指标。
+sources_extra:
+- title: TTT 的隐状态学习器
+  url: https://arxiv.org/abs/2407.04620
+- title: Titans 的梯度动量
+  url: https://arxiv.org/abs/2501.00663
+- title: Gated DeltaNet 的单步纠错
+  url: https://arxiv.org/abs/2412.06464
+name: ATLAS 每次写入前回看一段
+authors: Behrouz 等
+track: 模型架构
+question: 刚读到一个新事实，改写记忆时要不要顺便检查最近几条旧事实还能否答对？
+intro: 一份排班表上同一个人出现两次。若第二次是更正，就该偏向新值。若两条记录同样可靠，就该权衡两条误差。ATLAS 让最近一段中的多个关联一起影响当前写入。它也让我们看到，如何取舍得由任务本身决定。
+primer: 记忆网络 M 把键映射到值。Omega 规则评估窗口内多个预测的误差，优化器再据此更新 M。窗口控制每次复习多少旧例，状态还能带着更早的信息。
+diagram: 收集局部键值~选最近的若干对|重测全部预测~在同一记忆上比较|按权重合并误差~决定本次修改方向|更新长期状态~继续服务后文查询
+derive: 取式 9 的标量特例 $M(k)=wk$，令 $L=\sum_i\gamma_i(wk_i-v_i)^2$。展开并求导得 $L'=2w\sum_i\gamma_i k_i^2-2\sum_i\gamma_i k_i v_i$。若权重非负且分母为正，二阶导数为正，最优 $w^*=\sum_i\gamma_i k_i v_i/\sum_i\gamma_i k_i^2$。两次键都为一，值为二和八，等权时最优为五。旧记录权重降为三分之一后最优为 6.5。实际网络每步做近似优化，无须到达这个解析解。
+quiz: 若八才是订正后的唯一真值，等权复习两条记录比只学最新记录更好吗？
+answer: 只学最新记录的最优预测是八，等权目标会折中到五。窗口扩大能保护旧关联，也可能保护已经作废的信息。
+experiment: 在两条冲突记录上求解析解，用有限差分核对梯度为零，并比较只看最新记录和衰减旧记录时的预测。
+bridge: TTT 解释为何可把权重当状态，Titans 把历史梯度装进动量。这里回看旧样本时会按当前状态重新计算误差。把旧梯度续用和重新测量分开比较，才能判断提升来自哪个机制。
+related: '2412.06464'
+implementation: "from math import isclose\nfor weights,expected in [([1,1],5),([1/3,1],6.5),([0,1],8)]:\n    data=list(zip(weights,[1,1],[2,8]))\n    def loss(w):\n        return sum(g*(w*k-v)**2 for g,k,v in data)\n    w=sum(g*k*v for g,k,v in data)/sum(g*k*k for g,k,v in data)\n    h=1e-5\n    assert isclose(w,expected)\n    assert abs((loss(w+h)-loss(w-h))/(2*h))<1e-7\n    print(w,loss(w))\n"
+focus: 滑动窗口内的折中

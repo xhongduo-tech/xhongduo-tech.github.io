@@ -1,0 +1,129 @@
+title: Normalized Rewards for Preference Optimization
+version: 1
+sha256: d880005f9c26b3c7604263ecf7824b8b3f5c6e742957261a5d142650d5217746
+pages: 20
+chapters:
+- '8.4'
+year: 2026
+order: 1574
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 9.0
+  - 8.5
+  - 79.6
+  - 31.4
+  ref: 图1·重算
+  kind: 图解
+  heading: 第三项不变，概率却变大了
+  text: 上支路的三个未归一化权重是 0.1、0.2、0.3，除以总和后丙从三成变成五成。下支路为 0.2、0.5、0.3，丙仍占三成。这是示意模型。
+- id: 2
+  page: 4
+  box:
+  - 9.0
+  - 25.4
+  - 38.7
+  - 14.1
+  ref: §3·归一化
+  kind: 概念
+  heading: 为什么不枚举所有回答
+  text: 长文本的候选空间极大，直接追踪每种可能续写几乎不可行。实际可观测的是采样到的一对回答，只能对局部变化施加约束。
+- id: 3
+  page: 4
+  box:
+  - 9.0
+  - 39.6
+  - 38.7
+  - 26.4
+  ref: 式11·两项总量
+  kind: 公式
+  heading: 惩罚为零仍能改变偏好
+  text: 若原概率为 0.4 和 0.3，改成 0.2 和 0.5，总和不变，顺序却颠倒。单看这个正则项无法判断谁更好。
+- id: 4
+  page: 4
+  box:
+  - 50.0
+  - 8.8
+  - 38.8
+  - 13.3
+  ref: 式12·长度处理
+  kind: 公式
+  heading: “守恒”的量变了
+  text: 实际换成逐词概率几何平均值，缓和长回答概率连乘造成的数值差异。两项分数和相同不保证两条完整序列的联合概率总量不变。
+- id: 5
+  page: 4
+  box:
+  - 50.0
+  - 22.4
+  - 38.8
+  - 18.0
+  ref: 式13至14
+  kind: 方法
+  heading: 可以挂到两种目标上
+  text: N-DPO 对原目标也作长度处理，N-SimPO 在已有长度处理基础上增加惩罚。比较改动贡献时必须控制长度处理这一变量。
+- id: 6
+  page: 7
+  box:
+  - 9.0
+  - 8.5
+  - 79.9
+  - 20.0
+  ref: 表1·控长胜率
+  kind: 实验
+  heading: 提升有多大
+  text: Mistral 上 DPO 从 23.66 到 N-DPO 的 25.48，Llama 上从 21.72 到 24.97。对照同列标准误，别把不同评测版本和原始胜率混用。
+- id: 7
+  page: 8
+  box:
+  - 17.36
+  - 61.7
+  - 62.72
+  - 14.97
+  ref: 表3·跨数据
+  kind: 边界
+  heading: 生成分数能替代排序准确率吗
+  text: Mistral 在 UltraFeedback 上的隐式奖励准确率从 80.73 到 94.28，在 HelpSteer2 却从 66.15 到 56.33。反馈来源不同会改变结论。
+- id: 8
+  page: 12
+  box:
+  - 8.87
+  - 13.84
+  - 79.71
+  - 10.25
+  ref: 表4·消融
+  kind: 实验
+  heading: 固定长度处理后再比较
+  text: Mistral 的控长胜率由零正则的 20.21 到 22.10。附录与主表的绝对结果不同，归因时应留在同一消融表内。
+- id: 9
+  page: 13
+  box:
+  - 27.53
+  - 54.62
+  - 42.38
+  - 16.91
+  ref: 表9·离群值
+  kind: 边界
+  heading: 数量接近说明尾部也相似吗
+  text: 两种方法分别用 −2.0000 与 −3.3151 作阈值。即使选出的比例都接近 5%，尾部均值与极值仍不同。比较严重程度应同时报告阈值。
+sources_extra:
+- title: DPOP 的胜者阈值
+  url: https://arxiv.org/abs/2402.13228
+- title: HyPO 对未见回答的外推分析
+  url: https://arxiv.org/abs/2406.01462
+name: N-DPO 两个候选都掉分，概率去了哪里
+authors: Im、Danieli、Seto 等
+track: 对齐与推理
+question: 模型把乙排到了甲前面，却把最多概率给了从未比较过的丙。怎样约束这种变化？
+intro: 跟着图 1 重算三个候选归一化后的概率。接着比较原始序列概率与按长度处理后的分数，弄清正则项真正守住的量。
+primer: 偏好训练看一对回答之间的差异。若两份回答的概率同时缩小，相对排序仍可能改善，而剩余概率会流向配对之外的回答。
+diagram: 算分~两条回复分别按长度处理|合计~比较策略与参考的两项之和|惩罚~对数偏差平方|训练~叠加到原偏好损失
+derive: 记两份回复的平均对数概率为 a、b，参考分数和为 $S_0$。设 $u=\log(e^a+e^b)-\log S_0$，惩罚 $R=\lambda u^2$。求导得 $\partial R/\partial a=2\lambda u e^a/(e^a+e^b)$，对 b 同理。两项和偏小时梯度下降会提高两项，较大的分数分到更大修正。为避免下溢，可直接用对数求和指数运算。
+quiz: 若两项分数之和从 0.7 变到 0.35，和变到 1.4 时惩罚一样吗？
+answer: 一样，比值为一半或两倍，对数互为相反数。长度归一化后的两项和可以大于一，这组数字无法当成互斥事件概率之和。
+experiment: 复算图 1 中丙的概率，再用差分验证正则项修正方向。
+bridge: DPOP 单独保护胜者，N-DPO 约束两份分数的总和。若偏好对本身质量很差，是否应该留住原来的总量仍取决于未标注候选的质量。
+related: '2404.04475'
+implementation: "from math import exp, log, isclose\ndef penalty(a,b):\n    return log((exp(a)+exp(b))/0.7)**2\na,b = log(0.1),log(0.2)\nassert isclose(0.3/(0.1+0.2+0.3),0.5)\neps = 1e-5\ng = (penalty(a+eps,b)-penalty(a-eps,b))/(2*eps)\nassert isclose(g,2*log(0.3/0.7)/3)\nassert g<0\nprint(g)\n"
+focus: “守恒”的量变了

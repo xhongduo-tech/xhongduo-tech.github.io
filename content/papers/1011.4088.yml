@@ -1,0 +1,128 @@
+title: An Introduction to Conditional Random Fields
+version: 1
+sha256: f8155baa265ff52e4188a95f4f2d6c8b47162979b9421af3dac2c06622479c77
+pages: 90
+chapters:
+- '3.2'
+year: 2010
+order: 1230
+level: 拓展
+notes:
+- id: 1
+  page: 19
+  box:
+  - 23.4
+  - 44.53
+  - 54.86
+  - 2.48
+  ref: 图2.3
+  kind: 图解
+  heading: 从分类过渡到标注
+  text: 先分清建模输入与标签的联合概率，还是直接建模给定输入后的标签概率。再把单个标签扩展为一串。
+- id: 2
+  page: 21
+  box:
+  - 23.4
+  - 42.39
+  - 54.86
+  - 2.48
+  ref: 图2.5
+  kind: 图解
+  heading: 转移也能看输入
+  text: 同样是从一个标签转到另一个标签，当前看见汉字还是标点可以影响分数。线性链约束的是标签之间的依赖。
+- id: 3
+  page: 32
+  box:
+  - 23.4
+  - 57.91
+  - 54.88
+  - 5.26
+  ref: 前向变量
+  kind: 概念
+  heading: 一格保存多少信息
+  text: 不必记录走到此处的每条路。只要后面的因子通过当前状态连接，就能把前缀合并成一个数。
+- id: 4
+  page: 32
+  box:
+  - 48.39
+  - 78.86
+  - 29.89
+  - 1.72
+  ref: 式3.6
+  kind: 公式
+  heading: 乘完再相加
+  text: 对固定终点遍历所有前一个标签。矩阵行列的约定务必写明，转置写错在对称测试数据上可能看不出来。
+- id: 5
+  page: 33
+  box:
+  - 46.4
+  - 44.93
+  - 31.88
+  - 1.72
+  ref: 式3.9
+  kind: 公式
+  heading: 从另一端带回证据
+  text: 后向变量累计给定当前位置后的所有延续。前后两项相乘再除以总权重，得到某一位置的边缘概率。
+- id: 6
+  page: 34
+  box:
+  - 49.01
+  - 55.28
+  - 29.27
+  - 1.72
+  ref: 式3.15
+  kind: 方法
+  heading: 只换一个运算
+  text: 求最大时还要记住是哪一个前驱获胜，最后从最佳终点向前回溯。每一列单独挑最大值可能拼不回同一条路径。
+- id: 7
+  page: 44
+  box:
+  - 23.4
+  - 65.02
+  - 54.88
+  - 5.22
+  ref: 数值稳定
+  kind: 方法
+  heading: 整句相乘可能下溢
+  text: 转到对数域后乘法变加法。对多个对数权重求和时，用最大值平移后做指数求和再取对数，最后补回最大值。
+- id: 8
+  page: 49
+  box:
+  - 23.4
+  - 64.99
+  - 54.88
+  - 17.94
+  ref: 似然梯度
+  kind: 概念
+  heading: 训练也要做推断
+  text: 对数归一化项求导会出现模型分布下的特征期望。更新比较观测特征与模型期待出现的特征。
+- id: 9
+  page: 71
+  box:
+  - 23.4
+  - 62.3
+  - 54.88
+  - 8.84
+  ref: 标签偏置
+  kind: 边界
+  heading: 局部归一化会发生什么
+  text: 若某个状态只允许一条出边，该边条件概率只能为一。全局打分仍能依据后文降低经过该状态的整条路径权重。
+sources_extra:
+- title: 用神经网络生成特征再做序列标注
+  url: https://arxiv.org/abs/1603.01354
+name: 条件随机场
+authors: Charles Sutton、Andrew McCallum
+track: 基础方法
+question: 为什么给一句话贴标签要把整条路径一起打分？
+intro: 在“北京大学”里，“大学”可能延续前面的机构名，也可能单独成词。给每个字挑最可能的标签，不一定能拼出最合理的整句标注。
+primer: 给每个位置的相邻标签组合一个非负权重。路径权重是沿途各项相乘。只有把所有路径权重加起来，才知道每条路径占多大比例。
+diagram: 局部打分~看当前字和相邻标签|向前求和~合并同结尾路径|归一化~得到路径概率|改求最大~找出最优整句
+derive: 令 $\alpha_t(j)$ 为前 t 步以 j 结尾的路径权重和。按前一个标签 i 分组，每组都乘同一项，故 $\alpha_t(j)=\sum_i\alpha_{t-1}(i)\psi_t(j,i,x)$。最后 $Z=\sum_j\alpha_T(j)$。T 步、M 类，从遍历 $M^T$ 条路径缩到 $O(TM^2)$。把求和换成最大并记录来源，就能回溯最优路径。
+quiz: 两条到达同一状态的路径权重为二和三，下一条边权为四，求和和求最大分别得到多少？
+answer: 求和得到二十，求最大得到十二。前者用于统计所有可能性，后者只保留一条最佳前缀。
+experiment: 用三个位置和两种标签穷举核对两条递推。再去掉状态转移偏好，检查整句选择是否退化为逐位置选择。
+bridge: 后来的双向 LSTM、卷积与 CRF 组合用神经网络产生特征。评估解码层时，固定编码器再比较逐位置分类与全局解码。
+related: '1806.07572'
+implementation: "from itertools import product\nfrom math import prod\nem = [[2,1],[1,3],[3,2]]\nfor bias in (1, 4):\n    def edge(i,j):\n        return bias if i==j else 1\n    ways = [prod(em[t][j] for t,j in enumerate(path)) *\n            prod(edge(i,j) for i,j in zip(path,path[1:]))\n            for path in product(range(2),repeat=3)]\n    for reduce in (sum,max):\n        a = em[0]\n        for row in em[1:]:\n            a = [row[j]*reduce(a[i]*edge(i,j) for i in range(2)) for j in range(2)]\n\
+  \        print(reduce.__name__,reduce(a))\n        assert reduce(a) == reduce(ways)\n    if bias==1:\n        assert max(ways)==prod(map(max,em))\n"
+focus: 乘完再相加

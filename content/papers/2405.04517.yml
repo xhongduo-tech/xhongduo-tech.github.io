@@ -1,0 +1,129 @@
+title: 'xLSTM: Extended Long Short-Term Memory'
+version: 2
+sha256: 4ff5c189ebae4b8d1df59435654434a1993b7de3924708609fce1dd086cb8da4
+pages: 55
+chapters:
+- '14.2'
+year: 2024
+order: 2043
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 17.0
+  - 61.0
+  - 66.0
+  - 29.91
+  ref: 图1
+  kind: 图解
+  heading: 从一个单元看向整个网络
+  text: 左侧是原始记忆单元，中间两种变体分别强调记忆混合和矩阵存储，右侧再将这些单元装进残差块。先分清单元类型再比较网络配置。
+- id: 2
+  page: 3
+  box:
+  - 22.06
+  - 50.84
+  - 60.51
+  - 1.58
+  ref: 式2
+  kind: 概念
+  heading: 两道门的职责
+  text: 遗忘门决定旧状态还保留多少，输入门决定候选值写入多少。两者都受限时，大量旧记录可能让一次新证据很难扭转结果。
+- id: 3
+  page: 4
+  box:
+  - 20.69
+  - 11.63
+  - 61.88
+  - 6.7
+  ref: 式8–10
+  kind: 公式
+  heading: 为分子配上同样的计数
+  text: 归一化状态把输入值替换成常数一，沿用同一遗忘门与输入门。这样输出读到的是按实际存留权重形成的平均值。
+- id: 4
+  page: 4
+  box:
+  - 17.46
+  - 30.03
+  - 65.23
+  - 13.02
+  ref: 式15–17
+  kind: 公式
+  heading: 为什么要带上上一步的尺度
+  text: 旧状态已被除过一次。若只比较当前两个门的对数，上一轮累积的尺度就丢了。把旧尺度加回遗忘门对数后再比较，才能正确对齐。
+- id: 5
+  page: 4
+  box:
+  - 17.48
+  - 49.04
+  - 65.19
+  - 8.39
+  ref: 记忆混合
+  kind: 方法
+  heading: 逐步依赖从哪里来
+  text: 先前隐藏向量会经循环连接参与新候选与各道门。这样可以在记忆单元间传递信息，也让后一步门值依赖前一步的计算结果。
+- id: 6
+  page: 5
+  box:
+  - 17.48
+  - 9.28
+  - 64.98
+  - 4.24
+  ref: 矩阵归一化
+  kind: 边界
+  heading: 分母为何要取绝对值再设下限
+  text: 键与查询的内积有正负，累加后可能抵消。用绝对值和一取较大者，可以避免接近零的分母放大输出，也改变了普通加权平均的解释。
+- id: 7
+  page: 5
+  box:
+  - 18.86
+  - 15.08
+  - 62.99
+  - 6.96
+  ref: 式19–21
+  kind: 方法
+  heading: 换成矩阵后怎样查找
+  text: 写入一项 $vk^\top$ 后，用查询 q 右乘，就得到 $v(k^\top q)$。相近的键对当前输出贡献可能更大，读出的归一化量也随查询变化。
+- id: 8
+  page: 14
+  box:
+  - 17.48
+  - 42.52
+  - 65.25
+  - 20.77
+  ref: §5
+  kind: 边界
+  heading: 并行能力不能按家族统称
+  text: sLSTM 的记忆混合带来时间依赖，mLSTM 则有并行实现。混合堆叠后仍应按实际比例测端到端速度。
+- id: 9
+  page: 42
+  box:
+  - 17.49
+  - 26.78
+  - 65.02
+  - 7.44
+  ref: 表8
+  kind: 实验
+  heading: 卷积的影响要在同一布局里读
+  text: 保持预先升维布局和 48 个块，加入卷积后困惑度从 15.41 降至 13.43。另一个 13.90 的方案还换成 24 个块，难把差距只归给升维位置。
+sources_extra:
+- title: HGRN 的分层门控
+  url: https://arxiv.org/abs/2311.04823
+- title: Gated DeltaNet 的矩阵纠错
+  url: https://arxiv.org/abs/2412.06464
+name: xLSTM 如何稳住指数门
+authors: Beck 等
+track: 模型架构
+question: 如果一条新证据要比一千条旧记录重要得多，怎样让它获得足够高的权重，又避免数值溢出？
+intro: 先看一个加权平均。把每个权重都乘以一亿，平均值不变，但计算机里的数字可能大到存不下。xLSTM 让分子和分母共用一个缩放因子，既允许权重跨越很大的范围，又能安全地计算比例。
+primer: sLSTM 在各个记忆单元中维护标量状态及归一化量。mLSTM 把状态升级成矩阵，能用不同的查询读出不同组合。两条路线都使用门控制信息的进入和保留。
+diagram: 比较两种贡献~旧状态乘遗忘门，新值乘输入门|记录对数最大值~用来确定共同尺度|缩放后再相加~分子分母同步调整|读出比例~最后经过输出门
+derive: 式 8–10 给出 $c_t=f_tc_{t-1}+i_tz_t$ 和 $n_t=f_tn_{t-1}+i_t$。定义缩放状态 $\bar c_t=e^{-m_t}c_t$，对 n 同理。代入得 $\bar c_t=e^{\log f_t+m_{t-1}-m_t}\bar c_{t-1}+e^{\log i_t-m_t}z_t$。取 $m_t=\max(\log f_t+m_{t-1},\log i_t)$，两个指数都不大于零，缩放后的门至多为一。分母按同样规则递推，故 $\bar c_t/\bar n_t=c_t/n_t$。这一步只针对标量记忆的归一化。
+quiz: 旧状态对应的总对数权重为一千，新输入为一千零一。新输入占两者权重的多少？
+answer: 同减一千零一，旧权重变成 $e^{-1}$，新权重为一，新输入占约 73.1%。无需显式算出一千次方量级的指数。
+experiment: 对两笔相差一的对数权重做稳定递推，比较整体平移一千前后的输出。再检查 mLSTM 中分母接近零时的下界。
+bridge: HGRN 通过保留率下界控制记忆跨度，Gated DeltaNet 依据当前预测误差修改矩阵。比较它们与 mLSTM 时，可让同一键连续收到相反值，分开记录最新值召回、相邻键干扰与状态字节数。
+related: '2412.06464'
+implementation: "from math import exp,isclose\ndef read(logits):\n    c=n=m=0\n    for a,z in zip(logits,[0,1]):\n        scale=max(m,a)\n        f,i=exp(m-scale),exp(a-scale)\n        c,n,m=f*c+i*z,f*n+i,scale\n    return c/n\np=read([1000,1001])\nassert isclose(p,read([0,1])) and isclose(p,1/(1+exp(-1)))\nassert max(abs(1e-10),1)==1\nprint(p)\n"
+focus: 为什么要带上上一步的尺度

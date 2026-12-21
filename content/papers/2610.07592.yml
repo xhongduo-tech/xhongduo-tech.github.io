@@ -1,0 +1,140 @@
+title: 'LSC-DPO: Learning-Signal-Controlled Direct Preference Optimization'
+version: 1
+sha256: b6b047642b04564e43b63cad023a072b52610ffb254a2a167253cbef441e481e
+pages: 27
+chapters:
+- '8.4'
+year: 2026
+order: 1573
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 17.4
+  - 23.5
+  - 65.2
+  - 13.0
+  ref: 式7至8
+  kind: 公式
+  heading: 学习信号量到了什么
+  text: 负对数逻辑损失对 z 的导数为 $-\sigma(-z)$。参数梯度还要乘上 z 对参数的导数，不能把斜率直接叫作梯度范数。
+- id: 2
+  page: 3
+  box:
+  - 50.5
+  - 37.3
+  - 32.1
+  - 22.2
+  ref: 图1·敏感性
+  kind: 图解
+  heading: 两条曲线峰值在哪
+  text: 曲率因子 $\sigma(z)\sigma(-z)$ 在零点最大，斜率绝对值却随 z 单调下降。较高斜率与较大曲率分别描述不同性质。
+- id: 3
+  page: 3
+  box:
+  - 17.4
+  - 78.1
+  - 65.2
+  - 14.4
+  ref: 式9·批均值
+  kind: 方法
+  heading: 顺序不能颠倒
+  text: 先求未经缩放的分差均值，再算逻辑函数。若一半题很容易、另一半题很难，单个批均值可能掩盖两端样本的不同状态。
+- id: 4
+  page: 4
+  box:
+  - 17.4
+  - 34.1
+  - 65.2
+  - 20.5
+  ref: 式10至11
+  kind: 公式
+  heading: 为什么用乘法
+  text: 观察分差高于目标时指数因子小于一，正的缩放系数下降。只要初值为正，乘法在实数计算中不会越过零。
+- id: 5
+  page: 4
+  box:
+  - 17.4
+  - 56.0
+  - 65.2
+  - 36.6
+  ref: 式12至15
+  kind: 边界
+  heading: 平衡点什么时候存在
+  text: 正目标加上正批均分差才产生正的有限平衡值。负分差批次不能套用此处局部稳定推导，复现应记录激活时机和极端批次。
+- id: 6
+  page: 5
+  box:
+  - 17.54
+  - 60.28
+  - 64.93
+  - 8.41
+  ref: §4.1·设置
+  kind: 实验
+  heading: 哪些数据负责验证机制
+  text: Llama3 与 Qwen3 两档 8B 模型先做监督训练，再使用 UltraFeedback。Anthropic-HH 两个子集另用于控制实验，不能把曲线直接当成同一批数据的轨迹。
+- id: 7
+  page: 7
+  box:
+  - 17.4
+  - 10.1
+  - 65.2
+  - 12.7
+  ref: 表2·诊断
+  kind: 实验
+  heading: 曲率较大时参数梯度反而较小
+  text: 启动控制后 LSC-DPO 的平均曲率因子为 0.24371，高于 DPO 的 0.23724。裁剪前梯度范数为 73.373 对 90.330，这说明两个量不能互相替代。
+- id: 8
+  page: 7
+  box:
+  - 17.4
+  - 24.3
+  - 65.2
+  - 12.1
+  ref: 表3·消融
+  kind: 实验
+  heading: 预排时间表够不够
+  text: 控长胜率中，固定 DPO 为 19.2，指数时间表为 20.3，反馈控制为 22.7。该比较支持当前配置下的反馈收益，尚未穷尽时间表选择。
+- id: 9
+  page: 8
+  box:
+  - 17.54
+  - 27.23
+  - 64.93
+  - 12.86
+  ref: 表4·初值
+  kind: 边界
+  heading: 自动调节仍然挑初值
+  text: 初始系数从 0.01 到 0.80 时，LSC-DPO 控长胜率从 22.7 到 15.2。后期信号接近不能补回所有早期差异。
+- id: 10
+  page: 14
+  box:
+  - 17.54
+  - 43.01
+  - 48.01
+  - 14.69
+  ref: 算法1·顺序
+  kind: 方法
+  heading: 控制器从哪一步打开
+  text: 初始关闭，信号降到阈值以下后才开启。先按当前批调系数，再用当前系数计算策略更新。断点续训要一并恢复系数和开关状态。
+sources_extra:
+- title: DPO 的逻辑损失
+  url: https://arxiv.org/abs/2305.18290
+- title: 长度控制胜率的含义
+  url: https://arxiv.org/abs/2404.04475
+name: LSC-DPO 如何让偏好训练自动调节分差
+authors: Qu、Han、Feng、Liu
+track: 对齐与推理
+question: 模型已把胜负拉得很开，损失对进一步改进越来越不敏感，能否根据当下的分差调节训练？
+intro: 从一条逻辑损失曲线读出斜率，再看作者如何调整 DPO 的缩放系数。最后检验局部稳定与实际任务提升之间还隔着什么。
+primer: 模型和参考策略比较两份回答，得到未经缩放的偏好分差 m。DPO 用 $\beta$ 把它变成 z，再把 z 送入逻辑函数。这里根据每批的 m 自动更新 $\beta$。
+diagram: 观察~求批均分差|测量~换算损失斜率|反馈~指数调节缩放系数|学习~用新系数更新策略
+derive: 将正分差 m 暂时固定，记 $x=\log\beta$。更新为 $F(x)=x-\eta(me^x-z^*)$。令 $F(x)=x$ 得 $x^*=\log(z^*/m)$，再求导得 $F'(x^*)=1-\eta z^*$。局部误差缩小要求其绝对值小于一，即 $0<\eta z^*<2$。若每批分差都在变，跟踪目标也随之移动。
+quiz: 目标分差 0.4，当前平均分差 2，平衡时的缩放系数和逻辑斜率绝对值是多少？
+answer: 缩放系数为 0.2，斜率绝对值是 $1/(1+e^{0.4})\approx0.4013$。两者数值不同。
+experiment: 固定分差迭代控制器，检验平衡值，再比较先取均值与先算逻辑函数的差异。
+bridge: 对读 DPO 时分别画逻辑斜率、缩放系数和实际参数梯度。前者稳定并不意味着每条样本获得相同更新，更不意味着偏好标签本身可靠。
+related: '2404.04475'
+implementation: "from math import exp, isclose\ndef signal(z):\n    return 1/(1+exp(z))\nbeta = 0.5\nfor _ in range(50):\n    beta *= exp(-(beta*2-0.4))\nassert isclose(beta,0.2,abs_tol=1e-8)\nassert signal(2) < (signal(0)+signal(4))/2\nprint(beta,signal(beta*2))\n"
+focus: 为什么用乘法
