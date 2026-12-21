@@ -1,0 +1,118 @@
+title: 'Mish: A Self Regularized Non-Monotonic Activation Function'
+version: 3
+sha256: 5c02e430f5e8e2ace325cf7fc487dd5c2b1596730428d2cccf0503cf77801bc7
+pages: 14
+chapters:
+- '3.4'
+year: 2019
+order: 1234
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 4.05
+  - 47.17
+  - 89.81
+  - 9.59
+  ref: 自门控
+  kind: 问题
+  heading: 谁决定通过比例
+  text: 这里没有另一个网络产生门值。即使参数量不变，指数和双曲正切仍会增加逐元素计算成本。
+- id: 2
+  page: 3
+  box:
+  - 6.14
+  - 40.45
+  - 89.81
+  - 13.45
+  ref: 候选比较
+  kind: 实验
+  heading: 筛选和确认分开
+  text: 作者在短训练中重复三次筛选候选。继续在同一任务上挑最优可能放大偶然优势，需看其他架构上的验证。
+- id: 3
+  page: 4
+  box:
+  - 4.05
+  - 36.41
+  - 89.81
+  - 1.83
+  ref: 图3
+  kind: 图解
+  heading: 输出曲面观察什么
+  text: 平滑的输出图反映相邻输入下的变化。它与权重空间的损失曲面有不同的横轴。
+- id: 4
+  page: 4
+  box:
+  - 25.94
+  - 49.66
+  - 67.92
+  - 2.2
+  ref: 式3
+  kind: 公式
+  heading: 在零点逐项求导
+  text: 零乘任何有限门值都为零，但函数值为零不代表导数也为零。求导时必须保留原输入这一支。
+- id: 5
+  page: 5
+  box:
+  - 6.14
+  - 32.41
+  - 89.81
+  - 3.77
+  ref: 图4
+  kind: 图解
+  heading: 切面不是整个空间
+  text: 图中比较了训练 200 轮后的 ResNet-20。复验时要固定方向归一化规则和纵轴范围，并多抽几个方向。
+- id: 6
+  page: 7
+  box:
+  - 26.87
+  - 7.15
+  - 48.34
+  - 23.14
+  ref: 表1
+  kind: 实验
+  heading: 均值优势有多大
+  text: 23 次运行中，Mish 的准确率均值 87.48%，Swish 为 87.32%。仅凭相差 0.16 个百分点无法判定逐次稳定获胜。
+- id: 7
+  page: 7
+  box:
+  - 22.75
+  - 65.93
+  - 56.58
+  - 23.57
+  ref: 表2
+  kind: 实验
+  heading: 换骨干看差距
+  text: ResNet-20 上 Mish 与 ReLU 相差 0.31 个百分点，WRN-10-2 相差 2.27 个百分点。激活函数与架构可能存在交互。
+- id: 8
+  page: 8
+  box:
+  - 4.05
+  - 46.23
+  - 89.81
+  - 7.64
+  ref: 表3
+  kind: 边界
+  heading: 大规模实验的条件
+  text: 读 ImageNet 结果前核对数据增强与训练配方。上线替换还需测特定设备上的融合算子和延迟。
+sources_extra:
+- title: Swish 与激活函数搜索
+  url: https://arxiv.org/abs/1710.05941
+- title: 重复实验的波动与模型比较
+  url: https://arxiv.org/abs/2103.03098
+name: Mish
+authors: Diganta Misra
+track: 基础方法
+question: 负输入保留一点信号，梯度会怎样变？
+intro: 把一个实数乘上由它自己决定的开关。很大的正数基本通过，绝对值很大的负数几乎归零，中间却有一小段向下弯。
+primer: Softplus 用平滑曲线近似正半轴直线。双曲正切把正数压到零与一之间。Mish 将二者组合成开关，再乘原输入。
+diagram: 输入~保留原值|Softplus~得到正数|双曲正切~生成门值|乘回输入~求两条路径的导数
+derive: 记 $s=\log(1+e^x),t=\tanh s$。因 $s'=\sigma(x)$，$t'=(1-t^2)\sigma(x)$，故 $f'(x)=t+x(1-t^2)\sigma(x)$。在零点第二项消失，$f'(0)=\tanh(\log 2)=(4-1)/(4+1)=0.6$。负半轴第二项为负，有机会超过第一项的绝对值。
+quiz: 开关始终为正，整个函数就一定递增吗？
+answer: 不一定。开关也随输入变动。负输入乘以开关的正导数可能让总导数变成负数。
+experiment: 用稳定形式计算 Softplus，在负三、零、正三处分别核对解析导数与中心差分。观察负三附近斜率的符号。
+bridge: 和 Swish 对照，二者都用输入调节自身。若想把性能差异归给平滑程度，必须固定模型、初始化与计算预算，并检查训练波动。
+related: '1706.02515'
+implementation: "from math import exp, log1p, tanh\ndef gate(x):\n    return tanh(max(x,0)+log1p(exp(-abs(x))))\ndef f(x):\n    return x*gate(x)\nh = 1e-5\nfor x in (-3,0,3):\n    t = gate(x)\n    d = t+x*(1-t*t)/(1+exp(-x))\n    print(x,d)\n    assert abs(d-(f(x+h)-f(x-h))/(2*h))<1e-8\n"
+focus: 在零点逐项求导

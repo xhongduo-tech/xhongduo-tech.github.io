@@ -1,0 +1,118 @@
+title: 'Samba: Simple Hybrid State Space Models for Efficient Unlimited Context Language Modeling'
+version: 3
+sha256: e2f8a2d499b98003b7ab0bf1b2cf57f366ebdccb3eb8fca36e71e7825457651d
+pages: 25
+chapters:
+- '14.2'
+year: 2024
+order: 2046
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 17.0
+  - 10.0
+  - 66.0
+  - 25.85
+  ref: 图1
+  kind: 图解
+  heading: 看清前馈层插在哪里
+  text: 从右向左，各结构依次引入额外前馈与滑窗。左端 Samba 给不同序列模块安排独立前馈，比较时层数与参数预算都要核对。
+- id: 2
+  page: 4
+  box:
+  - 17.46
+  - 12.94
+  - 65.0
+  - 15.32
+  ref: §2.1.2
+  kind: 公式
+  heading: 固定窗口省下哪些词对
+  text: 文中滑窗宽 2,048，内部用 RoPE 标记相对位置。只保留近处键值可限制缓存增长，新位置依然能读取旧词的上下文表示。
+- id: 3
+  page: 4
+  box:
+  - 17.49
+  - 32.17
+  - 64.98
+  - 5.62
+  ref: §2.1.3
+  kind: 概念
+  heading: 区分加工与传递
+  text: SwiGLU 对每个位置的通道做非线性变换。它能改变这个位置携带的信息，本身不直接建立跨词边。
+- id: 4
+  page: 6
+  box:
+  - 22.68
+  - 36.45
+  - 52.86
+  - 12.67
+  ref: 表3
+  kind: 实验
+  heading: 位置编码在长序列上更关键
+  text: 1.3B 组移除位置编码后，4,096 长度的困惑度从 7.32 变到 7.33，16,384 时却从 6.96 变到 326.17。只看训练长度容易漏掉外推失败。
+- id: 5
+  page: 7
+  box:
+  - 17.54
+  - 80.94
+  - 65.04
+  - 5.64
+  ref: 图2
+  kind: 边界
+  heading: 两条曲线各自支持什么
+  text: 百万长度对应 Proof-Pile 的预测测试。图注的 3.64 倍解码吞吐对应 64K 生成长度。把两者连成百万长度实测加速会误读实验。
+- id: 6
+  page: 8
+  box:
+  - 17.54
+  - 57.12
+  - 65.13
+  - 22.24
+  ref: 图3
+  kind: 方法
+  heading: 长距离找回经过专门训练
+  text: 1.7B 模型先用 4K 序列做五百步检索微调，再测到 256K。读图应同时记录数字出现的位置和序列长度。
+- id: 7
+  page: 8
+  box:
+  - 17.49
+  - 80.03
+  - 65.26
+  - 12.55
+  ref: 图4
+  kind: 实验
+  heading: 换成电话簿又换了条件
+  text: 电话簿里要把指定名字与多组号码配对。这里用 3.8B 模型做一百步训练，不能和上一组直接相减来估计任务难度。
+- id: 8
+  page: 9
+  box:
+  - 17.49
+  - 49.17
+  - 64.98
+  - 16.18
+  ref: 表5
+  kind: 实验
+  heading: 完整注意力放在哪也重要
+  text: 16K 处，把一个位置换为全局注意力的三组困惑度为 13.66、12.83、10.63，Samba 为 9.57。模型规模与布局也有差异，不能断言全局注意力一定更差。
+sources_extra:
+- title: Jamba 的全局注意力层
+  url: https://arxiv.org/abs/2403.19887
+- title: Hymba 的并行双分支
+  url: https://arxiv.org/abs/2411.13676
+name: Samba 的窗口之外还能读到什么
+authors: Ren 等
+track: 模型架构
+question: 每层注意力只保留 2,048 个位置，二十多万词前的数字还能影响当前答案吗？
+intro: 读长篇小说时，手边摊开最近几页，前面的情节靠记忆续上。Samba 的滑动窗口能直接比较近处的词，Mamba 状态则把较远的影响传过来。两条通路对应不同的验证题。
+primer: 滑动窗口注意力只对最近 w 个位置算权重。循环层把此前的信息逐步写入固定形状的状态。困惑度衡量平均预测难度，精确抄回某个号码还需单独测。
+diagram: 读入一段~循环状态延续前文|近处逐词比较~窗口随输入移动|前馈变换~加工合并后的特征|检验远处细节~分别测预测与号码找回
+derive: 规定窗口含当前位置。长度 $T\ge w$ 时，前 w 行分别有一到 w 个可见词，之后每行 w 个。词对数为 $w(w+1)/2+(T-w)w=Tw-w(w-1)/2$。固定 w 后随长度线性增长。只靠 L 层窗口，最远可向前跨 $L(w-1)$ 个位置。Samba 的循环通路不受这条距离上界限制，但状态压缩可能丢掉细节。
+quiz: 窗口宽四、长度八，单层有多少可见词对？两层纯滑窗能从第八个词看到第一个吗？
+answer: 单层有 26 对。两层最多回看六个位置，只能到第二个词。若增加一层，才有到第一个词的路径。
+experiment: 穷举因果遮罩，核对词对数和多层最远可达位置。实验只研究窗口路径，不模拟 Mamba 的记忆质量。
+bridge: 与 Jamba 对照，保留少数全局注意力层和全部改用局部窗口会形成不同缓存曲线。Hymba 又把两种头放到同一层。检验这些结构时应固定训练长度，逐步增加远处干扰项，分别画出吞吐和精确召回。
+related: '2405.21060'
+implementation: "T,w=8,4\nvisible=[set(range(max(0,i-w+1),i+1)) for i in range(T)]\nassert sum(map(len,visible))==T*w-w*(w-1)//2==26\nreach={T-1}\nfor layer in range(1,4):\n    reach=set.union(*(visible[i] for i in reach))\n    assert min(reach)==max(0,T-1-layer*(w-1))\n    print(layer,min(reach)+1)\n"
+focus: 固定窗口省下哪些词对

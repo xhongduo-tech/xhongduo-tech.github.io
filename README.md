@@ -115,11 +115,11 @@ subtitle: 一句话
 
 [精读顺序与分卷覆盖情况](docs/PAPER_PROGRESS.md) 由 `python tools/paper_progress.py` 更新。
 
-每份 `content/papers/<arXiv 或 ACL 编号>.yml` 固定原文版本和 SHA-256。可参照 [Transformer](content/papers/1706.03762.yml) 添加学习问题、讲解、练习和解答。每条批注的 `id` 是固定的正整数，旧链接、阅读位置与本地笔记都按它对应。插入批注时用未使用的新编号，按页码和原文阅读顺序排布，保留已有编号。每条批注的 `page` 从 PDF 物理第一页开始，`box` 依次记录左上角横坐标、纵坐标、宽和高，单位为整页百分比。更换版本后重新核对图表、实验设置和每个位置。
+每份 `content/papers/<arXiv、PMLR 或 ACL 编号>.yml` 固定原文版本和 SHA-256。可参照 [Transformer](content/papers/1706.03762.yml) 添加学习问题、讲解、练习和解答。每条批注的 `id` 是固定的正整数，旧链接、阅读位置与本地笔记都按它对应。插入批注时用未使用的新编号，按页码和原文阅读顺序排布，保留已有编号。每条批注的 `page` 从 PDF 物理第一页开始，`box` 依次记录左上角横坐标、纵坐标、宽和高，单位为整页百分比。更换版本后重新核对图表、实验设置和每个位置。
 
 每篇的 `primer` 给出前置概念，`focus` 精确对应一个批注标题。在这里用 `diagram` 写三至五步图解，格式为 `名称~说明|名称~说明|名称~说明`，用 `derive` 写可复算的推导。标出原文数据、假设与结论的适用范围。`related` 用引号包住另一篇的文件主名，`bridge` 解释两篇研究问题之间的联系。跨篇路线见 [reading-paths.yml](content/reading-paths.yml)。每条路线按文件中的顺序生成锚点，新增路线放在文件末尾。选定任一篇的「对读与自测」可回到对应路线。可交互的教学算例位于 [paper-labs.js](static/js/paper-labs.js)。
 
-构建时会校验章号、页码顺序、批注类型、固定编号、图解结构、公式定界符、关联目标和坐标。安装 `requirements-pdf.txt` 后可用 `python tools/check_papers.py` 对照本机 `.paper-cache/<编号>v<版本>.pdf` 检查文件摘要、页数和框内是否有文字。无可提取文字的图形区域会按坐标渲染并检查像素。图片和表格还要人工对照。arXiv 原文只保留在本机，不随仓库、构建或站点分发。三篇 ACL 会议原文按[各自的许可](static/acl/README.md)用于非商业教学，以会议编号为文件名，在构建时检查完整性。商业部署前须移除限制商业使用的文件及对应本地引用。网站使用本地打包的 PDF.js 加载 arXiv 来源，若加载失败可选用同一版本的本机文件。
+构建时会校验章号、页码顺序、批注类型、固定编号、图解结构、公式定界符、关联目标和坐标。安装 `requirements-pdf.txt` 后可用 `python tools/check_papers.py` 对照本机 `.paper-cache/<编号>v<版本>.pdf` 检查文件摘要、页数和框内是否有文字。无可提取文字的图形区域会按坐标渲染并检查像素。图片和表格还要人工对照。arXiv 和 PMLR 原文只保留在本机，不随仓库、构建或站点分发。PMLR 稿的 `proceedings` 使用去掉 `.html` 的论文详情页地址。ACL 出版物按[各自的许可](static/acl/README.md)用于非商业教学，以会议编号为文件名，在构建时检查完整性。商业部署前须移除限制商业使用的文件及对应本地引用。网站使用本地打包的 PDF.js 加载原文，若加载失败可选用同一版本的本机文件。
 
 [逐段精读](https://xhongduo-tech.github.io/article/?depth=full) 由 `scope` 字段标识，逐篇写明正文、附录、公式、图表和排除项。逐段稿须附 `experiment`，选段稿可独立补充此字段，说明教学对照中的控制变量、预期结果与适用范围。把可运行代码放进 `implementation`，并在注释中列出所需依赖。构建仅检查 Python 语法，发布前需在本地核对断言和输出。后续研究以 `sources_extra` 列出题名 `title` 和原文链接 `url`。
 

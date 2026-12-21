@@ -1,4 +1,4 @@
-"""固定版本的精读稿与全书中链接的论文索引。ACL 会议版按许可保留，预印本由浏览器向 arXiv 请求。"""
+"""固定版本的精读稿与全书中链接的论文索引。ACL 出版物按许可保留，浏览器从 arXiv 与 PMLR 加载其他原文。"""
 import json
 import re
 from pathlib import Path
@@ -29,7 +29,14 @@ def load_guides(chapters):
             if not ok:
                 raise ValueError(f'{path.name} {msg}')
         acl = (ROOT / "static/acl" / (key + ".pdf")).is_file()
-        require(acl or re.fullmatch(r'\d{4}\.\d{4,5}', key), '需要 arXiv 编号或已授权的 ACL 会议版')
+        proceedings = g.get("proceedings")
+        if proceedings is not None:
+            require(not acl and re.fullmatch(r'[a-z]+[0-9]{2}[a-z]+', key)
+                    and isinstance(proceedings, str)
+                    and re.fullmatch(r'https://proceedings\.mlr\.press/v[0-9]+/' + key, proceedings),
+                    'PMLR 论文编号与会议来源不符')
+        else:
+            require(acl or re.fullmatch(r'\d{4}\.\d{4,5}', key), '需要 arXiv 编号或已授权的 ACL 出版物')
         for k in 'year order pages version'.split():
             require(type(g.get(k)) is int and g[k] > 0, k)
         for k in 'title name authors question intro quiz answer primer diagram derive focus bridge related'.split():
@@ -74,6 +81,9 @@ def load_guides(chapters):
             require(sha256((ROOT/"static/acl"/(key+".pdf")).read_bytes()).hexdigest() == g["sha256"], "会议版校验失败")
             g.update(source=source, pdf=source+".pdf", source_id=source,
                      license="by/4.0" if g["year"] >= 2016 else "by-nc-sa/3.0")
+        elif proceedings:
+            g.update(source_id=proceedings, source=proceedings+".html",
+                     pdf=proceedings+"/"+key+".pdf")
         else:
             g.update(source_id=key, pdf=f"https://arxiv.org/pdf/{key}v{g['version']}",
                      source=f"https://arxiv.org/abs/{key}v{g['version']}")
@@ -118,7 +128,7 @@ def source_index(chapters, guides):
         if 'edition' in item:
             g['edition'] = item['edition']
         item['guide'] = g['name']
-        if g['acl']:
+        if g['slug'] != key:
             item['slug'] = g['slug']
         item['chapters'] = sorted(set(item['chapters'] + g['chapters']),
                                   key=lambda ch: tuple(map(int,ch.split('.'))))

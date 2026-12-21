@@ -1,0 +1,117 @@
+title: Understanding the difficulty of training deep feedforward neural networks
+version: 1
+sha256: 6730d9803b376c61f0924930f74b3c38186b2570c2f8d88a4381730a3d8bde21
+pages: 8
+chapters:
+- '3.4'
+year: 2010
+proceedings: https://proceedings.mlr.press/v9/glorot10a
+order: 1236
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 53.42
+  - 19.75
+  - 38.46
+  - 9.03
+  ref: 图2
+  kind: 图解
+  heading: 曲线和竖线要一起读
+  text: 曲线给出每层激活的均值，竖线展示分散程度。若一整层挤向 sigmoid 的饱和端，局部导数就会很小。
+- id: 2
+  page: 4
+  box:
+  - 53.42
+  - 34.43
+  - 38.46
+  - 10.53
+  ref: 图4
+  kind: 图解
+  heading: 直方图补充了什么
+  text: 相同方差可能来自中心分散，也可能来自两端堆积。看有多少单元卡在激活曲线两头，比只读一个均值更直观。
+- id: 3
+  page: 5
+  box:
+  - 12.24
+  - 57.7
+  - 38.46
+  - 10.53
+  ref: 理论假设
+  kind: 边界
+  heading: 为什么从线性区出发
+  text: 初始化时若输入已把激活推入饱和区，导数接近一的近似就失效。多层乘积会放大这种误差。
+- id: 4
+  page: 5
+  box:
+  - 59.09
+  - 88.35
+  - 32.79
+  - 4.5
+  ref: 式16
+  kind: 公式
+  heading: 六是怎样来的
+  text: 两倍来自对输入与输出宽度取算术平均，三倍来自均匀分布方差和区间半宽之间的换算。实现正态版本时应传标准差。
+- id: 5
+  page: 6
+  box:
+  - 12.24
+  - 63.97
+  - 38.46
+  - 6.01
+  ref: 图6
+  kind: 实验
+  heading: 只改变初始化
+  text: 同样使用双曲正切，先看标准初始化下深层分布是否向零聚集，再看新方案让各层尺度接近了多少。
+- id: 6
+  page: 6
+  box:
+  - 53.42
+  - 31.5
+  - 38.46
+  - 6.01
+  ref: 图7
+  kind: 实验
+  heading: 还有反向一程
+  text: 逐层检查反传信号的分布。上一幅图只能说明前向信号的变化，无法单独保证梯度传播。
+- id: 7
+  page: 6
+  box:
+  - 53.42
+  - 38.48
+  - 38.46
+  - 22.61
+  ref: 权重梯度
+  kind: 概念
+  heading: 为什么只盯权重可能漏报
+  text: 权重梯度由输入和反传信号相乘得到。一项变大、另一项变小，乘积尺度可能看上去很正常。
+- id: 8
+  page: 7
+  box:
+  - 14.65
+  - 53.65
+  - 32.67
+  - 6.35
+  ref: 表1
+  kind: 边界
+  heading: 提升能推广到哪些任务
+  text: Shapeset 上 Tanh 的测试误差从 27.15 降到 15.60。MNIST 上 Softsign 则从 1.64 升到 1.72。先固定激活再比较。
+sources_extra:
+- title: 针对整流激活的初始化推导
+  url: https://arxiv.org/abs/1502.01852
+name: Glorot初始化
+authors: Xavier Glorot、Yoshua Bengio
+track: 基础方法
+question: 为什么随机权重的范围里有输入数、输出数和六？
+intro: 让信号经过很多层，每层都把方差缩小一点，走到末端就可能辨不清输入差别。训练时还有一条反方向的路，梯度也要走得回来。
+primer: 输入数是一个神经元收到的连线数，输出数是它连向下一层的数量。先近似把激活函数当作斜率一的直线，只算初始化瞬间。
+diagram: 前向~相加输入贡献|反向~相加输出梯度|取折中~用两端的平均宽度|换成区间~均匀抽权重
+derive: 在独立同分布与零均值假设下，令单权重方差为 v，前向方差倍率约为 $n_{\rm in}v$，反向约为 $n_{\rm out}v$。令两个倍率的算术平均为一，得到 $v=2/(n_{\rm in}+n_{\rm out})$。若权重均匀分布在 $[-a,a]$，积分给出方差 $a^2/3$，解得 $a=\sqrt{6/(n_{\rm in}+n_{\rm out})}$。
+quiz: 输入两百个，输出一百个，两个方向的方差都正好保持吗？
+answer: 前向倍率为三分之四，反向为三分之二。两者平均为一。只有等宽时才同时等于一。
+experiment: 固定输入输出数量，比较折中方案与只保前向的方案。检查采样区间半宽与标准差相差根号三倍。
+bridge: ReLU 会把负半轴截断，原文的近线性近似不再合适。对读 He 初始化时，追踪正半轴留下多少二阶矩。
+related: '1502.01852'
+implementation: "from math import sqrt,isclose\nn,m = 200,100\nfor v in (1/n,2/(n+m)):\n    a = sqrt(3*v)\n    print(a, n*v,m*v)\n    assert isclose(a*a/3,v)\nassert isclose((n*v+m*v)/2,1)\n"
+focus: 六是怎样来的

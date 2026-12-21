@@ -6,7 +6,7 @@
   <header class="desk-title">
     <a href="{{ base }}/article/">‹ 论文精读</a>
     <h1>{{ guide.name }} <span>· {{ guide.question }}</span></h1>
-    <a href="{{ guide.source }}" target="_blank" rel="noopener">{% if guide.acl %}ACL {{ guide.slug }}{% else %}arXiv {{ guide.slug }}v{{ guide.version }}{% endif %} ↗</a>
+    <a href="{{ guide.source }}" target="_blank" rel="noopener">{% if guide.acl %}ACL {{ guide.slug }}{% elif guide.proceedings %}PMLR {{ guide.slug }}{% else %}arXiv {{ guide.slug }}v{{ guide.version }}{% endif %} ↗</a>
   </header>
   <div class="panes">
     <section class="original" aria-label="论文原文">
@@ -41,7 +41,7 @@
         <header class="foreword">
           <div>{{ guide.track }}　·　{{ guide.level }}　·　{{ guide.authors }}　{{ guide.year }}</div>
           <strong lang="en">{{ guide.title }}</strong>
-          {% if guide.acl %}<small><a href="{{ guide.source }}/">ACL Anthology 会议原文</a> © {{ guide.year }} ACL · <a href="https://creativecommons.org/licenses/{{ guide.license }}/">CC {{ guide.license|replace('/', ' ')|upper }}</a> · 原文件未修改</small>{% endif %}
+          {% if guide.acl %}<small><a href="{{ guide.source }}/">ACL Anthology 原文</a> © {{ guide.year }} ACL · <a href="https://creativecommons.org/licenses/{{ guide.license }}/">CC {{ guide.license|replace('/', ' ')|upper }}</a> · 原文件未修改</small>{% endif %}
           {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
           <p>{{ guide.intro }}</p>
           {% if guide.scope %}<p class="scope"><b>逐段精读</b>　{{ guide.scope }}</p>{% endif %}

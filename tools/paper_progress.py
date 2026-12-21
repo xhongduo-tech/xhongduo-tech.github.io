@@ -60,7 +60,7 @@ def report():
         lines.append(f"| [{kind}]({root}/article/?study={quote(kind)}#sources) | {count} | {len(items)} | {n} |")
     lines.extend(["", "## 阅读顺序", "", "| 专题 | 层次 | 精读与原文 | 批注数 |", "|---|---|---|---:|"])
     for g in guides.values():
-        version = "ACL" if g["acl"] else f"v{g['version']}"
+        version = "ACL" if g["acl"] else "PMLR" if g.get("proceedings") else f"v{g['version']}"
         lines.append(f"| {g['track']} | {g['level']} | [{g['name']}]({root}/article/{g['slug']}/) · "
                      f"[{version}]({g['source']}) | {len(g['notes'])} |")
     if not any(len(s['chapters']) >= 3 for s in pending):

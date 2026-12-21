@@ -1,0 +1,116 @@
+title: 'FaceNet: A Unified Embedding for Face Recognition and Clustering'
+version: 3
+sha256: aec7aebccb664dd15fa34da1d26e8fb99dcc21752179153c759c6e57025321f8
+pages: 10
+chapters:
+- '3.4'
+year: 2015
+order: 1235
+level: 拓展
+notes:
+- id: 1
+  page: 3
+  box:
+  - 8.08
+  - 15.0
+  - 38.82
+  - 5.51
+  ref: 图2
+  kind: 图解
+  heading: 网络最后还做了什么
+  text: 卷积网络先生成向量，再除以长度。三元组损失用于训练，比较两个新输入时不需要为它们另找第三个样本。
+- id: 2
+  page: 3
+  box:
+  - 8.08
+  - 28.94
+  - 38.82
+  - 5.52
+  ref: 图3
+  kind: 图解
+  heading: 哪条连线要变短
+  text: 缩短同类距离、拉开异类距离只是一种示意。实际损失约束的是两项之差，两边不必等量移动。
+- id: 3
+  page: 3
+  box:
+  - 51.78
+  - 32.82
+  - 34.99
+  - 3.55
+  ref: 式3
+  kind: 公式
+  heading: 方括号下的加号表示截断
+  text: 将括号内的结果与零取大。若误写成绝对值，已经满足条件的三元组反而会在距离差扩大时增加损失。
+- id: 4
+  page: 3
+  box:
+  - 50.36
+  - 36.71
+  - 38.82
+  - 13.55
+  ref: 组合数量
+  kind: 方法
+  heading: 大部分组合没有梯度
+  text: 所有三元组的数目随批量快速增加。计算量大只是一个困难，另一个是许多组合早就满足间隔。
+- id: 5
+  page: 4
+  box:
+  - 8.08
+  - 41.73
+  - 38.82
+  - 6.03
+  ref: 半难负例
+  kind: 概念
+  heading: 排序对了但还不够远
+  text: 负例在正例之外，却仍在间隔之内。这一范围能产生训练信号，同时避开一味选择最相似负例的风险。
+- id: 6
+  page: 5
+  box:
+  - 50.36
+  - 31.23
+  - 38.82
+  - 5.51
+  ref: 图4
+  kind: 边界
+  heading: 计算量与准确率
+  text: 浮点运算次数用于比较模型规模。真实设备上的内存访问和并行度不同，不能从横轴直接换算响应时间。
+- id: 7
+  page: 7
+  box:
+  - 13.61
+  - 9.13
+  - 27.75
+  - 10.84
+  ref: 表4
+  kind: 实验
+  heading: 两种图像退化要分开读
+  text: 左表改变 JPEG 质量，右表改变像素数。右表从 6400 到 1600 像素，验证率从 79.5% 降到 37.8%。不能用压缩质量替代空间分辨率。
+- id: 8
+  page: 8
+  box:
+  - 8.08
+  - 52.31
+  - 38.82
+  - 4.13
+  ref: 图6
+  kind: 边界
+  heading: 错误统计还要查标签
+  text: 作者指出展示的十三个误拒中有五个涉及标签问题。报告模型结果时应保留原协议成绩，另列人工复核依据，避免事后选择性删样本。
+sources_extra:
+- title: 从三元组距离到角度间隔
+  url: https://arxiv.org/abs/1801.07698
+name: FaceNet
+authors: Florian Schroff 等
+track: 多模态
+question: 把相似性学成距离，为什么要同时看三个样本？
+intro: 先用三张几何图案理解任务。给定一张圆形，另一张略有变形的圆应比三角形离它近。差距还要足够大，免得轻微变化就颠倒顺序。
+primer: 嵌入是模型输出的一串坐标。除以长度后每个向量都在单位球面上。距离衡量两个表示有多接近，与分类概率的单位不同。
+diagram: 选锚点~固定参照|找正例~测同类距离|找负例~检查距离差|截断~只更新违反间隔的组合
+derive: 设单位向量为 a、p、n。平方距离 $\|a-p\|^2=2-2a^\top p$。单个三元组损失 $[\|a-p\|^2-\|a-n\|^2+\alpha]_+$ 因而等于 $[2(a^\top n-a^\top p)+\alpha]_+$。当正例的余弦相似度至少高出 $\alpha/2$ 时，该项为零。这个换算依赖单位长度和平方距离。
+quiz: 正例平方距离为 0.4，负例为 0.5，间隔为 0.2，排序正确还会更新吗？
+answer: 会。负例虽更远，差距只有 0.1，损失仍为 0.1。负例距离达到 0.6 后才满足要求。
+experiment: 只用单位圆上的合成坐标，依次测试太近、中等和很远的负例。核对直接计算距离和余弦换算是否一致。
+bridge: ArcFace 在归一化分类器中引入角度间隔。比较时先统一测试协议和误接受率，再区分训练时的样本间隔和类别中心间隔。
+related: '1708.02002'
+implementation: "from math import cos, sin, dist, isclose\ndef unit(angle):\n    return (cos(angle),sin(angle))\na,p = unit(0),unit(.5)\nfor angle in (.2,.6,2):\n    n = unit(angle)\n    loss = max(0,dist(a,p)**2-dist(a,n)**2+.2)\n    print(angle,loss)\n    assert isclose(loss,max(0,2*(n[0]-p[0])+.2))\n"
+focus: 方括号下的加号表示截断

@@ -1,0 +1,129 @@
+title: 'DINOv2: Learning Robust Visual Features without Supervision'
+version: 2
+sha256: 3add205547f3ece5fb1ac7a91720aa9fabf02d9cde29a096643ff022449f3e91
+pages: 32
+chapters:
+- '11.1'
+year: 2023
+order: 1765
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 11.65
+  - 36.06
+  - 76.73
+  - 6.01
+  ref: 图1
+  kind: 图解
+  heading: 相似颜色不等于真实标签
+  text: 把图块特征投影到几个主成分可显示跨图对应。颜色来自降维坐标，不能直接给它取一个固定语义名称。
+- id: 2
+  page: 4
+  box:
+  - 11.65
+  - 29.72
+  - 76.73
+  - 4.5
+  ref: 图3
+  kind: 方法
+  heading: 数据如何筛选
+  text: 用已整理图片在更大的图像池中寻找相近样本。没有使用人工类别作为预测答案，仍然有数据来源和选择偏好。
+- id: 3
+  page: 5
+  box:
+  - 15.43
+  - 59.9
+  - 72.94
+  - 12.17
+  ref: 整图目标
+  kind: 概念
+  heading: 原型是谁定义的
+  text: 投影头给出一组可学习原型的分数。教师和学生看到不同裁剪，要求它们输出相近分布，不需要知道照片的人工类别。
+- id: 4
+  page: 5
+  box:
+  - 15.43
+  - 81.19
+  - 72.95
+  - 7.52
+  ref: 局部目标
+  kind: 方法
+  heading: 位置必须对上
+  text: 让学生看不到某些图块，教师保持可见。在对应坐标取两侧表示进行监督。若裁剪坐标没有对应关系，便会要求模型预测别处的内容。
+- id: 5
+  page: 6
+  box:
+  - 15.43
+  - 15.14
+  - 72.95
+  - 7.52
+  ref: 投影头
+  kind: 边界
+  heading: 参数共享结论会变
+  text: 作者观察到在此规模下分开两个头的表现更好，与文中转述的 iBOT 小规模结果方向相反。共享是否有利需要按训练条件重测。
+- id: 6
+  page: 6
+  box:
+  - 15.43
+  - 32.01
+  - 72.94
+  - 13.61
+  ref: KoLeo
+  kind: 公式
+  heading: 为什么一定排除自己
+  text: 自己到自己的距离总为零。计算批内两两距离后，先屏蔽对角线再按行取最小值。小批量时可找到的邻居也会减少。
+- id: 7
+  page: 6
+  box:
+  - 15.43
+  - 47.17
+  - 72.94
+  - 9.03
+  ref: 分辨率
+  kind: 方法
+  heading: 只在末期增加成本
+  text: 在训练末期短暂提升到 518 见方，给小物体更多图块。复现时应记录这一阶段的步数，不能假设从头到尾都用大图。
+- id: 8
+  page: 9
+  box:
+  - 12.04
+  - 26.22
+  - 37.15
+  - 5.11
+  ref: 表3a
+  kind: 实验
+  heading: 检索获益更明显
+  text: 加入 KoLeo 后 Oxford-M 检索 mAP 从 55.6 到 63.9，ADE20K 分割却从 47.2 到 47.1。两项并未一起改善。
+- id: 9
+  page: 9
+  box:
+  - 50.63
+  - 26.15
+  - 37.14
+  - 5.25
+  ref: 表3b
+  kind: 实验
+  heading: 局部遮挡更利于分割
+  text: 加入 iBOT 后分割从 44.2 到 47.1，检索从 64.3 到 63.9。这组消融训练短于最终模型，不宜直接搬到最终分数上相加。
+sources_extra:
+- title: BEiT 的离散局部目标
+  url: https://arxiv.org/abs/2106.08254
+- title: Depth Anything 的特征对齐
+  url: https://arxiv.org/abs/2401.10891
+name: DINOv2的局部特征
+authors: Maxime Oquab 等
+track: 多模态
+question: 为什么图像分类更准，未必更擅长找同一栋建筑？
+intro: 拍摄两栋外观相似的楼。分类器只要知道它们都是建筑，检索器却得把它们分开。带着这个区别看最近邻正则项，再检查它对语义分割有没有同样收益。
+primer: 教师从完整视图产生监督，学生看不同裁剪或遮挡后的图。类别位置总结整图，局部位置保留各处特征。最近邻是同一批次中离自己最近的另一份表示。
+diagram: 两种视图~教师保留局部细节|整体匹配~不同裁剪对齐|局部预测~猜被遮区域|最近邻约束~减少特征拥挤
+derive: 对单位向量 $x_i,x_j$，距离平方为 $2-2x_i^\top x_j$。去掉自身，最近距离 $d_i$ 对应最高余弦相似度。KoLeo 损失 $-\sum_i\log d_i/n$ 对单个距离的导数是 $-1/(nd_i)$，因此越靠近零，增大距离越能降损失。实际改变一个向量也会影响别人的最近邻。
+quiz: 两个位置的特征完全相同，计算这个正则项会发生什么？
+answer: 只要它们作为两个不同样本参与最近邻搜索，就会得到零距离。直接取对数没有有限值，需要明确数值保护和去重策略。
+experiment: 把四个单位向量先放在正方形四角，再把一个挪到邻居旁边。比较最近距离和损失方向，检查对角线是否被排除。
+bridge: BEiT 让学生猜固定词表中的编号，DINOv2 的局部目标来自教师特征。后续 Depth Anything 将这些特征用于几何任务，还要保留改变表示以适配深度的自由度。
+related: '2010.11929'
+implementation: "from math import cos,sin,dist,log\ndef koleo(v):\n    d = [min(dist(x,y) for j,y in enumerate(v) if i!=j)\n         for i,x in enumerate(v)]\n    return -sum(log(max(t,1e-8)) for t in d)/len(d)\nv = [(1,0),(0,1),(-1,0),(0,-1)]\nw = v.copy()\nw[1] = (cos(.01),sin(.01))\nassert koleo(w)>koleo(v)\nprint(\"均匀与拥挤\",koleo(v),koleo(w))\n"
+focus: 为什么一定排除自己

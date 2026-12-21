@@ -1,0 +1,140 @@
+title: 'Swin Transformer: Hierarchical Vision Transformer using Shifted Windows'
+version: 2
+sha256: dfdc7631fe2a35bb5892080b9c0eeadc4432d55cf1856f84bc88802efa877a7c
+pages: 14
+chapters:
+- '11.1'
+year: 2021
+order: 1762
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 50.36
+  - 47.01
+  - 38.82
+  - 13.81
+  ref: 图1
+  kind: 图解
+  heading: 先找不同尺度
+  text: 右侧普通视觉 Transformer 多层维持相同网格，左侧 Swin 逐级缩小网格，检测器可同时读取粗细不同的特征。
+- id: 2
+  page: 2
+  box:
+  - 50.36
+  - 21.03
+  - 38.82
+  - 11.06
+  ref: 图2
+  kind: 图解
+  heading: 边界在下一层换位置
+  text: 一个新窗口覆盖几个旧窗口的部分区域。旧窗内刚汇集的内容可以沿这些交叠处向邻窗传递。
+- id: 3
+  page: 3
+  box:
+  - 50.36
+  - 69.09
+  - 38.82
+  - 15.06
+  ref: §3.1
+  kind: 方法
+  heading: 四块合成一块
+  text: 相邻二乘二位置先串联为四倍宽，再线性投到两倍宽。位置数剩四分之一，特征元素总数约减半。
+- id: 4
+  page: 4
+  box:
+  - 57.58
+  - 35.65
+  - 31.6
+  - 4.07
+  ref: 式1–2
+  kind: 公式
+  heading: 线性复杂度需要固定什么
+  text: 窗口边长和通道宽度固定时，局部配对总数随图块数线性增长。若窗口也随图像一起放大，这一结论不再成立。
+- id: 5
+  page: 4
+  box:
+  - 50.36
+  - 48.86
+  - 38.82
+  - 12.06
+  ref: §3.2
+  kind: 概念
+  heading: 为什么不能一直固定分区
+  text: 若每层都使用同一批独立窗口，逐位置的前馈计算也无法让同一阶段的邻窗交换信息。
+- id: 6
+  page: 5
+  box:
+  - 8.08
+  - 41.01
+  - 38.82
+  - 25.68
+  ref: 图4·实现
+  kind: 方法
+  heading: 循环移动后再屏蔽
+  text: 把边缘的小片重排到一起便于整批计算。对原本不接壤的区域在归一化前屏蔽，完成后再移回原坐标。
+- id: 7
+  page: 5
+  box:
+  - 9.61
+  - 74.22
+  - 37.29
+  - 2.03
+  ref: 式4
+  kind: 公式
+  heading: 方向如何进入打分
+  text: 同一窗口内横纵位移各有 $2M-1$ 种，故每头可用 $(2M-1)^2$ 个相对偏置表示所有位置对，内容点积仍单独计算。
+- id: 8
+  page: 8
+  box:
+  - 8.08
+  - 9.22
+  - 38.82
+  - 22.29
+  ref: 表4
+  kind: 实验
+  heading: 对照固定窗口和移窗
+  text: Swin-T 的分类准确率从 80.2 升至 81.3，检测框 AP 从 47.7 升至 50.5。去掉内容点积仅留位置偏置时，分类降到 79.3。
+- id: 9
+  page: 8
+  box:
+  - 50.36
+  - 10.6
+  - 38.82
+  - 12.68
+  ref: 表5
+  kind: 实验
+  heading: 硬件路径决定实测差距
+  text: V100 上 Tiny 版补齐窗口吞吐为 670，循环重排为 755，不移动为 770。最后一种更快，却失去了上表的跨窗改进。
+- id: 10
+  page: 9
+  box:
+  - 8.08
+  - 9.22
+  - 38.82
+  - 9.84
+  ref: 表6
+  kind: 边界
+  heading: 换另一种局部性
+  text: 滑动窗口分类 81.4，移窗 81.3，检测框 AP 则为 50.2 和 50.5。分类微差不能单独判定何者更适合密集任务。
+sources_extra:
+- title: ViT 的全局注意力
+  url: https://arxiv.org/abs/2010.11929
+- title: NaViT 的跨图隔离掩码
+  url: https://arxiv.org/abs/2307.06304
+name: Swin的交错窗口
+authors: Ze Liu 等
+track: 多模态
+question: 图像切成互不相通的窗口，物体跨过边界怎么办？
+intro: 把八列图块分为前四列和后四列。第一层无法直接比较第四列与第五列。下一层将分界移两格，这两列就能见面。最左与最右列却不能因为内存重排突然变成邻居。
+primer: 窗口决定一次注意力能读取的图块。移窗改变的是分组。合并图块则减少位置数、增加通道宽度，产生不同尺度的特征。这两件事发生在网络的不同位置。
+diagram: 第一层~列一到四同窗|移动两列~列三到六同窗|掩码~禁止首尾误接|恢复次序~结果写回原坐标
+derive: 设 $N=hw$ 个图块，宽 C，窗口边长 M。全局比较与加权共约 $2N^2C$。局部有 $N/M^2$ 个窗口，每个成本 $2M^4C$，合计 $2NM^2C$。再算查询、键、值、输出四个投影，两者均加 $4NC^2$。取 56 乘 56、M 为 7、C 为 96，配对部分缩小 64 倍，整个注意力模块按式 1、2 估算仅缩小约 13.81 倍。
+quiz: 特征图恰为七乘七，窗口边长也是七，还能靠分窗减少多少配对？
+answer: 只剩一个窗口，四十九个位置仍两两比较。此时配对数相同，额外移动窗口也没有跨窗目标。
+experiment: 用一维编号模拟循环平移并构造边界掩码。断言中心相邻列能互看而首尾不能，再比较只数配对与含投影的理论比值。
+bridge: ViT 通过全局直接连接任意两块。Swin 用多层局部传播换取更高分辨率。NaViT 也使用掩码，目的却是隔开不同图片。评估速度需同时记录有效图块数和实际执行的稠密计算。
+related: '2010.11929'
+implementation: "n,m,s = 8,4,2\nroll = list(range(s,n))+list(range(s))\ndef same(i,j):\n    return roll.index(i)//m == roll.index(j)//m\ndef visible(i,j):\n    return same(i,j) and (i-s)//m == (j-s)//m\nassert visible(3,4)\nassert same(0,7) and not visible(0,7)\nN,M,C = 56**2,7,96\nassert N/M**2 == 64\nratio = (2*C+N)/(2*C+M*M)\nassert 13 < ratio < 14\nprint(\"配对与含投影比值\",N/M**2,ratio)\n"
+focus: 线性复杂度需要固定什么

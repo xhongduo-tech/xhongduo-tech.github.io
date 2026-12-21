@@ -243,7 +243,7 @@ class Site:
         )
         self.guides = load_guides(self.chapters)
         self.guides_by_id = {g["slug"]: g for g in self.guides}
-        self.guides_by_id.update((g["source_id"], g) for g in self.guides if g["acl"])
+        self.guides_by_id.update((g["source_id"], g) for g in self.guides if g["source_id"] != g["slug"])
         self.paths = yaml.safe_load((ROOT / "content/reading-paths.yml").read_text(encoding="utf-8"))
         self.routes_by_paper = {}
         for number, path in enumerate(self.paths, 1):
@@ -381,7 +381,7 @@ class Site:
         related = {}
         for url in re.findall(r'<a [^>]*href="(https?://[^"]+)"', html_body):
             match = ARXIV.match(url)
-            source = url.split("#")[0].rstrip("/").removesuffix(".pdf")
+            source = url.split("#")[0].rstrip("/").removesuffix(".pdf").removesuffix(".html")
             key = match[1] if match else EDITIONS.get(source, source)
             if key in self.guides_by_id:
                 related[key] = self.guides_by_id[key]

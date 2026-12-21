@@ -1,0 +1,151 @@
+title: 'PR2: Predictive Routing Replay for MoE-Based LLM Reinforcement Learning'
+version: 2
+sha256: 278733c339a62b838f420f12553b96c97246bbf4ef4df17c1834b2053a269f9a
+pages: 20
+chapters:
+- '8.5'
+year: 2026
+order: 1580
+level: 拓展
+notes:
+- id: 1
+  page: 5
+  box:
+  - 17.5
+  - 9.5
+  - 65.1
+  - 25.8
+  ref: 图2·全流程
+  kind: 图解
+  heading: 哪些内容会跨阶段保存
+  text: 左侧记录旧隐藏状态、路由分数与预测名单。右侧同一名单既维持执行路径，也让当前路由分布承担下一轮预测器的监督职责。
+- id: 2
+  page: 5
+  box:
+  - 17.49
+  - 36.19
+  - 64.98
+  - 17.38
+  ref: §3.3·过时程度
+  kind: 边界
+  heading: 为什么还要软分布
+  text: 确定名单完全相同或不同只给粗略信号，无法反映差一点进榜与远离边界的区别。梯度偏差界还依赖固定路径上的梯度有界。
+- id: 3
+  page: 5
+  box:
+  - 17.5
+  - 76.5
+  - 65.2
+  - 15.0
+  ref: §4.1·预测器
+  kind: 方法
+  heading: 第一轮没有历史怎么办
+  text: 线性预测器权重初始化为零，所以第一次加到旧路由分数上的偏移也为零。预测在生成阶段已经改变后续名单，训练时不能倒过来改写已采路径。
+- id: 4
+  page: 6
+  box:
+  - 17.5
+  - 9.2
+  - 65.2
+  - 28.2
+  ref: 式4至6
+  kind: 公式
+  heading: 预测影响哪些计算
+  text: 校正分数经 softmax 后选前 K，记录阶段用预测概率加权这些专家。缓存里要能追溯这次选择，尤其留意并列时不同设备的排序。
+- id: 5
+  page: 6
+  box:
+  - 47.7
+  - 37.9
+  - 35.0
+  - 26.0
+  ref: 算法1·重放
+  kind: 方法
+  heading: 哪一部分仍然更新
+  text: 专家编号固定，专家输出及当前门控概率仍由训练前向计算。若把旧输出一起缓存并替换前向，就切断了本来需要的参数梯度。
+- id: 6
+  page: 6
+  box:
+  - 17.49
+  - 71.52
+  - 65.26
+  - 20.24
+  ref: 式8·预测损失
+  kind: 公式
+  heading: 教师与学生各走哪条路径
+  text: 当前路由只提供停止梯度的目标。用缓存特征恢复预测分布，单独更新预测器。主模型仍由强化学习目标训练，当前批次的名单保持不变。
+- id: 7
+  page: 7
+  box:
+  - 17.5
+  - 22.01
+  - 65.17
+  - 8.83
+  ref: §4.2·时序
+  kind: 方法
+  heading: 为何要等第一次内部更新
+  text: 若当前参数与旧快照相同，预测器几乎没有演变信号可学。先让策略移动，再监督预测器，并另设学习率倍率跟踪这种移动。
+- id: 8
+  page: 7
+  box:
+  - 17.54
+  - 54.01
+  - 64.93
+  - 9.11
+  ref: §5.1·批量
+  kind: 概念
+  heading: off-8究竟指什么
+  text: 分子为一次生成批量，分母为一次训练更新批量。比值越高，一批轨迹跨越的更新越多。它并不表示每个词元都恰好落后八个版本。
+- id: 9
+  page: 8
+  box:
+  - 17.49
+  - 12.74
+  - 65.18
+  - 21.7
+  ref: 表1·主要对照
+  kind: 实验
+  heading: 和已经重放的模型比多少
+  text: Qwen3 在 off-2 下普通重放平均 37.55，预测重放为 46.80，相差 9.25 个百分点。off-8 下分别为 33.74 和 41.90，收益仍在但绝对分下降。
+- id: 10
+  page: 8
+  box:
+  - 17.49
+  - 52.6
+  - 65.03
+  - 10.37
+  ref: 表2·迁移
+  kind: 实验
+  heading: 所有底座的收益一样吗
+  text: off-8 下 Moonlight 从 50.04 到 53.48，OLMoE 从 47.41 到 47.60。后一组仅高 0.19 个百分点，需看重复实验才能判断稳定性。
+- id: 11
+  page: 10
+  box:
+  - 17.5
+  - 10.54
+  - 65.25
+  - 10.2
+  ref: §5.4·路由诊断
+  kind: 边界
+  heading: 名单一致与答题正确是两件事
+  text: 作者报告 off-8 下零错位比例 92.2%。这衡量路由追踪，无法直接换算成准确率或训练加速比，仍需对照表 1 和实际运行日志。
+sources_extra:
+- title: R³ 复用实际生成时的专家名单
+  url: https://arxiv.org/abs/2510.11370
+- title: AReaL 的跨版本策略更新
+  url: https://arxiv.org/abs/2505.24298
+name: PR² 重放专家路径之前，先预测它会怎么变
+authors: Dong、Chen、Jia 等
+track: 系统工程
+question: 同一批回答要训练多次，第一步选出的专家到了最后一步还合适吗？
+intro: 比较重新选、照旧选和提前预测三条路径。再沿算法 1 追踪哪部分固定、哪部分求导、哪部分要等下一批才能生效。
+primer: 每层路由器给不同专家打分，前 K 名接收这个词元。多次复用同一批回答时，模型参数持续变化，按旧模型保存的专家名单可能逐渐偏离当前选择。
+diagram: 记录~取得旧隐藏表示与路由分数|预测~加偏移后选专家|重放~固定名单训练策略|监督~当前路由指导预测器|生效~下一批使用更新后的预测器
+derive: 设旧分数为 a，隐藏表示 h，预测器参数 W。预测分布 $q=\mathrm{softmax}(a+W^\top h)$，当前路由分布 p 停止求导。$D_{\rm KL}(p\Vert q)=\sum_i p_i\log p_i-\sum_i p_i\log q_i$。对校正后的分数求导为 $q-p$，故 $\nabla_W D=h(q-p)^\top$。每列根据当前与预测质量差调整，梯度无需穿过离散排名。
+quiz: 两个专家的当前概率为 0.49 和 0.51，预测概率恰好反过来。分布距离很小，第一名会相同吗？
+answer: 两者第一名完全不同。只有边界附近的分数间隔足够大，软分布接近才更有把握保住名单，所以还要测实际入选集合重合程度。
+experiment: 用双专家模型核对 KL 梯度与一次预测更新，展示近似并列时名单翻转。
+bridge: R³ 重点处理同一策略跨引擎的路由不一致，PR² 还考虑策略更新带来的漂移。额外保存旧隐藏表示和分数需要内存，比较系统吞吐时应连同复制与预测开销一起计入。
+related: '2401.06066'
+implementation: "from math import log,exp,isclose\np,q = [0.49,0.51],[0.51,0.49]\na = [log(x) for x in q]\ndef predict(w):\n    v = [exp(x+y) for x,y in zip(a,w)]\n    return [x/sum(v) for x in v]\ndef loss(w):\n    return sum(x*log(x/y) for x,y in zip(p,predict(w)))\neps = 1e-5\ngrad = (loss([eps,0])-loss([-eps,0]))/(2*eps)\nassert isclose(grad,q[0]-p[0],abs_tol=1e-9)\nw = [1.5*(x-y) for x,y in zip(p,q)]\nassert predict(w)[1]>0.5 and loss(w)<loss([0,0])\nprint(grad,predict(w))\n"
+focus: 教师与学生各走哪条路径
