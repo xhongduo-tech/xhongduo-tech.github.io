@@ -67,7 +67,7 @@
   <h2>论文来源索引</h2>
   <div id="study-group" hidden><a href="?study=all#sources">查看全部对读任务 →</a></div>
   <div id="source-intro">
-  <p><a href="?queue=priority#sources">查看优先论文与批注 →</a>　<a href="?status=no#sources">仅看未配精读的来源 →</a>　“优先”涵盖关键方法和理解主线所需的前置论文。“进阶”侧重替代方案、复核和重要变体。“专题”便于按任务查阅。阅读顺序由本站编排，与论文引用次数无关。</p>
+  <p><a href="?queue=priority#sources">查看优先论文与批注 →</a>　<a href="?status=no#sources">仅看未配精读的自读页 →</a>　“优先”涵盖关键方法和理解主线所需的前置论文。“进阶”侧重替代方案、复核和重要变体。“专题”便于按任务查阅。阅读顺序由本站编排，与论文引用次数无关。</p>
   <p>收录各章资料中的 arXiv、ACL Anthology、PMLR 链接和本站精读，按来源标识合并。可按题名、作者、书中简称或章号查找，同一研究的不同出版版本可能分别列出。</p>
   <p><a href="?study=all#sources">按阅读任务对读 {{ studies|length }} 条来源 →</a>　共 {{ studies|map(attribute='group')|unique|list|length }} 组。先读组内的前置精读，再用同一个问题比较原文。导读问题不计入精读批注。　<a href="?study=all&amp;status=yes#sources">查看已配精读的对读来源 →</a></p>
   </div>
@@ -75,7 +75,7 @@
     <select id="study" aria-label="阅读任务"><option value="">不限任务</option><option value="all">所有对读任务</option>{% for kind in studies|map(attribute='kind')|unique %}<option>{{ kind }}</option>{% endfor %}</select>
     <select id="priority" aria-label="阅读优先级"><option value="">全部优先级</option><option>优先</option><option>进阶</option><option>专题</option></select>
     <select id="topic" aria-label="来源主题"><option value="">全部主题</option></select>
-    <select id="guide-status" aria-label="批注状态"><option value="">全部来源</option><option value="yes">已有精读</option><option value="逐段">逐段精读</option><option value="选段">选段精读</option><option value="no">仅原文</option></select></div>
+    <select id="guide-status" aria-label="批注状态"><option value="">全部来源</option><option value="yes">已有精读</option><option value="逐段">逐段精读</option><option value="选段">选段精读</option><option value="no">仅自读</option><option value="withdrawn">已撤回</option></select></div>
   <p id="reading-question" hidden></p>
   <div id="source-list"></div>
   <div class="source-nav"><button id="s-prev">上一页</button><span id="source-count" role="status"></span><button id="s-next">下一页</button></div>

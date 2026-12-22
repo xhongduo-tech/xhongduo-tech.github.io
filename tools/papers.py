@@ -28,6 +28,7 @@ def load_guides(chapters):
         def require(ok, msg):
             if not ok:
                 raise ValueError(f'{path.name} {msg}')
+        require(all(isinstance(k, str) and k.isidentifier() for k in g), '请检查字段名是否含多余的标点或空格')
         acl = (ROOT / "static/acl" / (key + ".pdf")).is_file()
         proceedings = g.get("proceedings")
         if proceedings is not None:

@@ -177,7 +177,7 @@
     $('reading-question').hidden = !question;
     $('reading-question').textContent = question || '';
     const found = all.filter(item => (!status || item.depth === status ||
-        (status === 'yes' && item.guide) || (status === 'no' && !item.guide))
+        (status === 'yes' && item.guide) || (status === 'no' && !item.guide && item.reading) || (status === 'withdrawn' && item.withdrawal))
       && (!topic || topic === item.topic) && (!tier || tier === item.priority)
       && (!group || item.study?.group === group)
       && (!study || (study === 'all' ? item.study : item.study?.kind === study))
