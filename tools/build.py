@@ -480,6 +480,18 @@ class Site:
         self.page("article/index.html", "articles.html", title="论文精读", items=self.articles,
                   guides=self.guides, source_count=len(self.paper_sources), paths=self.paths, path="/article/",
                   studies=[p['study'] for p in self.paper_sources if p.get('study')])
+        for source in self.paper_sources:
+            if 'reading' not in source:
+                continue
+            reading = source['reading']
+            labels = {1: ['首页']}
+            for label, number in reading['marks'].items():
+                labels.setdefault(number, []).append(label)
+            self.page(f"article/source/{reading['slug']}/index.html", "source.html",
+                      title=source['title'] + " · 原文自读", source=source, noindex=True,
+                      guide=dict(reading, acl=source['id'].startswith('https://aclanthology.org/')),
+                      self_read=True, jumps=sorted(labels.items()),
+                      related=[c for c in self.chapters if c.id in source['chapters']])
         for i, g in enumerate(self.guides):
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True,

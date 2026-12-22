@@ -196,7 +196,10 @@
       if (item.edition && item.edition!==item.url) row.append(link(item.edition,'会议版'));
       if (item.guide) row.append(link(base+'/article/'+(item.slug || item.id)+'/', item.depth+'精读'));
       for (const key of item.chapters) row.append(link(base+'/book/'+key.replace('.','-')+'/', '§ '+key));
-      if (item.reading) row.append(originalPages(item.reading));
+      if (item.reading) row.append(
+        link(base+'/article/source/'+item.reading.slug+'/', '原文自读与笔记'),
+        originalPages(item.reading)
+      );
       if (item.withdrawal) {
         const notice = document.createElement('p');
         notice.className = 'study-task';

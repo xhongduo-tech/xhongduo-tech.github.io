@@ -1,20 +1,22 @@
 # 论文精读覆盖情况
 
-[进入精读目录](https://xhongduo-tech.github.io/article/)　核心 48 篇，拓展 257 篇，共 39111 条原文批注和 305 组自测。
+[进入精读目录](https://xhongduo-tech.github.io/article/)　核心 48 篇，拓展 441 篇，共 62392 条原文批注和 489 组自测。
 
-全书各章的资料区有 1,249 条可按来源标识合并的 arXiv、ACL Anthology 和 PMLR 记录。加入精读稿后共 1,249 条，仍有 944 条未关联精读。不同出版版本可能分别计数，其他来源和只在正文出现的链接未计入。引用章数只能说明在本书中的复用程度。
+全书各章的资料区有 1,249 条可按来源标识合并的 arXiv、ACL Anthology 和 PMLR 记录。加入精读稿后共 1,249 条，其中 759 条可读来源尚未关联精读，1 条已撤回。不同出版版本可能分别计数，其他来源和只在正文出现的链接未计入。引用章数只能说明在本书中的复用程度。
+
+[逐段精读](https://xhongduo-tech.github.io/article/?depth=full) 305 篇，选段精读 184 篇。另有 943 个原文自读页，包含已配精读的对读来源。自读页和精读稿有重叠，逐页笔记不计入批注数。
 
 ## 各卷引用
 
 一篇论文在同一卷内只计一次，跨卷引用分别计入各卷。按原始引用统计，精读稿另列的推荐章节不参与计数。
 
-| 卷 | 来源记录 | 有精读 | 未关联 |
+| 卷 | 来源记录 | 有精读 | 未关联（含撤回） |
 |---|---:|---:|---:|
-| Vol. I 数学与编程 | 48 | 22 | 26 |
-| Vol. II 语言与模型 | 327 | 111 | 216 |
-| Vol. III 训练与对齐 | 323 | 126 | 197 |
-| Vol. IV 推理与应用 | 390 | 105 | 285 |
-| Vol. V 评测与实践 | 413 | 122 | 291 |
+| Vol. I 数学与编程 | 48 | 48 | 0 |
+| Vol. II 语言与模型 | 327 | 144 | 183 |
+| Vol. III 训练与对齐 | 323 | 191 | 132 |
+| Vol. IV 推理与应用 | 390 | 130 | 260 |
+| Vol. V 评测与实践 | 413 | 169 | 244 |
 
 ## 逐段稿与选段稿
 
@@ -24,52 +26,146 @@
 |---|---:|---|
 | [word2vec](https://xhongduo-tech.github.io/article/1301.3781/) | 68 | 按第 3 版从摘要读到第 7 节，逐段讲解正文、五个编号公式、图 1、表 1 至 8。保留链接和致谢的用途说明，文献表不逐条注释。 |
 | [BPE](https://xhongduo-tech.github.io/article/1508.07909/) | 98 | 按第五版第 1 至 9 页逐段覆盖摘要、正文、算法 1、三幅图、五张表、方法脚注和致谢，略去署名、资助脚注与参考文献逐条解读。 |
+| [Seq2Seq](https://xhongduo-tech.github.io/article/1409.3215/) | 78 | 对照 v3 逐段精读第 1 至 8 页摘要及第 1 至 5 节，含式 1、式 2、三图三表、计分脚注和三组长译文。略去署名、致谢与文献表。 |
 | [神经机器翻译与对齐](https://xhongduo-tech.github.io/article/1409.0473/) | 117 | 按第七版逐段覆盖第 1 至 9 页正文、第 10 页致谢和第 12 至 15 页附录 A 至 C，含 3 幅图、3 张表、全部编号公式和方法脚注，略去署名、作者身份脚注及参考文献逐条解读。 |
+| [ResNet](https://xhongduo-tech.github.io/article/1512.03385/) | 165 | 依据 v1 逐段讲解第 1 至 8 页正文和第 10 至 12 页附录 A 至 C，覆盖 7 图、14 表、两条编号公式及脚注。单独复核 VOC 三组系统各二十类分数。略去署名与参考文献列表。 |
 | [LayerNorm](https://xhongduo-tech.github.io/article/1607.06450/) | 106 | 按第一版第 1 至 10 页和第 13 至 14 页逐段解读摘要、正文、图 1 至 6、表 1 至 3、式 1 至 35、实验脚注、致谢与补充材料，略去署名和参考文献逐条解说。 |
+| [RMSNorm](https://xhongduo-tech.github.io/article/1910.07467/) | 99 | 对照 v1 第 1–9、13–14 页逐段读摘要、§1–7、式 1–10、七幅图、表 1–10 和附录 A.1–A.4，单列原文的交叉引用和百分比差异。略去致谢和书目。 |
+| [Adam](https://xhongduo-tech.github.io/article/1412.6980/) | 120 | 按 v9 第 1–10 页逐段读正文、两段算法、式 1–12、四组图，第 12–15 页逐步查附录证明。第 10–11 页致谢与书目略。特别标出原文有效步长、引理和遗憾界中不能直接沿用的步骤，附数值反例。 |
+| [AdamW](https://xhongduo-tech.github.io/article/1711.05101/) | 136 | 逐段读正文、三项命题及附录 A 至 D，逐行推导两套优化器与式 1 至 15，分面核读四幅主图及六幅补图。含实现线索，略过经费、致谢名单细节和参考文献条目。 |
 | [Transformer](https://xhongduo-tech.github.io/article/1706.03762/) | 106 | 按 arXiv 第七版逐段覆盖摘要、第 1 至 7 节、致谢、四张表与五幅图，含附录三幅注意力图和方法脚注，略去署名单位、出版声明与参考文献逐条解读。 |
 | [GLU 与 SwiGLU](https://xhongduo-tech.github.io/article/2002.05202/) | 30 | 精读摘要、正文第 1 至 4 节、公式 1 至 6、四张实验表与三条脚注。第 4、5 页的文献清单供查阅。 |
+| [QKNorm](https://xhongduo-tech.github.io/article/2010.04245/) | 68 | 按 v1 逐段核读第 1–5 页摘要与正文、第 7–8 页附录 A–C，覆盖式 1–5、两幅热图、六张表和技术脚注。略过署名、致谢和参考文献逐项释读。 |
 | [RoPE](https://xhongduo-tech.github.io/article/2104.09864/) | 103 | 第五版第 1 至 12 页，从摘要至结论逐段解读，覆盖式 1 至 37、3 幅图、5 张表和两条方法脚注，略去作者信息、页眉与参考文献逐条解说。 |
+| [ULMFiT](https://xhongduo-tech.github.io/article/1801.06146/) | 91 | 依 v5 第 1–9 页逐段读摘要和 §1–7，细分图 1–4、式 1–4、表 1–7，核对学习率取整、消融与集成口径。略去致谢及第 10–12 页书目。 |
+| [ELMo](https://xhongduo-tech.github.io/article/1802.05365/) | 133 | 逐段读摘要至结论及附录 A.1 至 A.8，逐表核算 13 张表，分开阅读两幅图的输入、输出与任务面板。略去署名和参考文献列表。 |
 | [BERT](https://xhongduo-tech.github.io/article/1810.04805/) | 161 | 按第二版逐段覆盖第 1 至 9 页和第 12 至 16 页的摘要、正文、15 条脚注与附录 A 至 C，含 5 幅图和 8 张表，略去署名及第 10 至 12 页参考文献逐条解说。 |
+| [T5](https://xhongduo-tech.github.io/article/1910.10683/) | 297 | 逐段复核首版的任务转换、语料筛选、架构与掩码、去噪、微调和扩展实验。另读附录的输入输出样例和全量分项表，贡献与文献页按对读主题选取。区分作者的文字说明、表中数值与独立核算。 |
 | [GPT-3](https://xhongduo-tech.github.io/article/2005.14165/) | 482 | 第四版摘要、正文第 1 至 8 节、图表脚注与附录 A 至 H 按原文逐段核读，含 51 幅任务格式与全部规模曲线。长表、样文和贡献说明按内容分组，略去作者署名与第 68 至 75 页参考文献。 |
 | [Scaling Laws](https://xhongduo-tech.github.io/article/2001.08361/) | 244 | 第一版逐段覆盖第 1 页摘要与贡献说明、第 2 至 19 页正文与脚注、附录 A 至 D 和第 27 页图 24，含全部 24 幅图与 6 张表，略去署名、目录、图表索引和参考文献。 |
 | [Chinchilla](https://xhongduo-tech.github.io/article/2203.15556/) | 250 | 第一版第 1 至 16 页及第 22 至 36 页逐段覆盖摘要至致谢与附录 A 至 J，含正文图 1 至 7 与表 1 至 10、附录图 A1 至 A7 与表 A1 至 A9、脚注和模型卡。长表按任务或配置分组，略去署名与逐条参考文献。 |
+| [μP 与 μTransfer](https://xhongduo-tech.github.io/article/2203.03466/) | 351 | 逐段精读 v2 第 1–13、22–48 页，覆盖正文、算法 1、图 1–21、表 1–14 和附录 A–J，含层尺度推导、搜索成本、精度混杂与后续研究，略去署名、目录和参考文献。 |
+| [Switch Transformer](https://xhongduo-tech.github.io/article/2101.03961/) | 230 | 从摘要读至附录 F 的分布式实现，覆盖正文、九张主表、两张补充表及图 1 至图 16。参考文献按研究线索选读。区分训练步数、机器耗时和迁移效果，另核算蒸馏收益与均衡目标。 |
 | [LLaMA](https://xhongduo-tech.github.io/article/2302.13971/) | 207 | 第一版第 1 至 12 页逐段解读摘要至致谢，第 17 至 27 页覆盖附录 A 至 D、所有示例与追问，包含图 1 至 3、表 1 至 16 和方法脚注，表 16 按学科行分组，略去作者信息和逐条参考文献。 |
 | [GPT-4](https://xhongduo-tech.github.io/article/2303.08774/) | 422 | 逐段研读技术报告正文、方法附录 A 至 G，共计 9 张图与 19 张表，以及系统卡正文、图表与附录 A 至 C 的评估方法。页码按合订 PDF 计算。致谢名录、参考文献与逐字示范不逐条注解，敏感区域仅解释防护和证据边界，系统卡附录 D 至 F 按案例标注审读要点，另解读第 98 页图 11 和末尾记录的证据层级，不展开风险操作。 |
 | [Qwen2](https://xhongduo-tech.github.io/article/2407.10671/) | 125 | 覆盖 Qwen2 报告 v1 摘要到结论逐段正文、两道公式、图 1、表 1 至 14 与四处资料和评测脚注，略去作者信息、目录及参考文献。 |
+| [Gemma 2](https://xhongduo-tech.github.io/article/2408.00118/) | 144 | 对照 v1 第 1–14 页，从摘要读到结论，含蒸馏目标、图 1、表 1–25 及评测脚注。风险评测聚焦研究设计、统计单位和防护边界。略去贡献名单和文献目录。 |
+| [Phi-1](https://xhongduo-tech.github.io/article/2306.11644/) | 148 | 按 v1 第 1–14 页、19–26 页逐段读完正文和附录 A–C。逐栏检查三个模型的代码片段，复核两幅图、三张表及脚注。书目略读。代码示例按功能块对照。 |
+| [Mistral 7B](https://xhongduo-tech.github.io/article/2310.06825/) | 68 | 逐段核对 v1 第 1 至 7 页正文、脚注、六幅图、五张表与人工评审案例。略去署名和第 8 至 9 页文献表逐项讲解。 |
+| [Kimi K2](https://xhongduo-tech.github.io/article/2507.20534/) | 247 | 逐段精读 v1 第 1–20、26–32 页，覆盖算法 1、图 1–13、表 1–6、附录 B–G 的协议、消融和推导。略去署名、致谢、文献表与贡献者名单。 |
 | [知识蒸馏](https://xhongduo-tech.github.io/article/1503.02531/) | 64 | 按首版第 1 至 9 页逐段精读摘要、引言、方法、实验、讨论与致谢，覆盖五个编号公式和五张表，略去作者单位脚注与逐条参考文献。 |
+| [多词元预测](https://xhongduo-tech.github.io/article/2404.19737/) | 178 | 逐段精读 v1 第 1–9、13–29 页，含图 1–9、表 1、附录 A–M 的各图表与推导，略去署名、致谢及文献表。 |
 | [Olmo 3](https://xhongduo-tech.github.io/article/2512.13961/) | 768 | 以 Olmo 团队（2025）的第一版为准，逐段覆盖摘要、公开资源、正文第 1 至 6 节、技术附录 A.1 至 A.8、图 1 至 43 和表 1 至 55，略去目录、署名与贡献名单、致谢和参考文献。 |
 | [gpt-oss](https://xhongduo-tech.github.io/article/2508.10925/) | 212 | 逐段覆盖 OpenAI（2025）模型卡第 1 至 7 节、十八图、十三表及脚注，风险评估聚焦统计口径与证据边界，略去扉页目录、贡献者和参考文献。 |
 | [LoRA](https://xhongduo-tech.github.io/article/2106.09685/) | 210 | 第二版第 1 至 13 页正文和第 16 至 26 页附录 A 至 H 逐段解读，含式 1 至 4、图 1 至 8、表 1 至 18、方法及版本脚注，略去作者信息与逐条参考文献。附录 G 的等式按前页定义另行验算。 |
+| [QLoRA](https://xhongduo-tech.github.io/article/2305.14314/) | 214 | 逐段读 v1 摘要、正文、定性案例与附录 A 至 G，覆盖式 1 至 6、六幅图、十三张表。第 17 至 21 页参考文献不逐条释读。核对 NF4 码表、反向传播、表 4 和表 11 的汇总口径，并区分小模型全量对照与大模型 LoRA 对照。 |
 | [PPO](https://xhongduo-tech.github.io/article/1707.06347/) | 113 | 按 arXiv 第 2 版逐段读摘要、第 1 至 7 节及附录 A、B，覆盖式 1 至 12、算法 1、六幅图和六张表，并按显示精度复算 49 款游戏的末段胜负，略去致谢和参考文献。 |
 | [InstructGPT](https://xhongduo-tech.github.io/article/2203.02155/) | 399 | 逐段覆盖摘要、正文与附录 A 至 F，含全部 50 幅图、14 张表、评审规则与样例核读，参考文献不逐项注释，长表与样例按任务和证据成组讲解。 |
 | [Llama 2](https://xhongduo-tech.github.io/article/2307.09288/) | 377 | 按论文第二版从摘要读至模型卡。正文依段落与公式定位，附录覆盖训练配置、消融、标注流程、偏差和污染审计，长表与对话逐组讲解。参考文献和贡献名单留在原页，风险样例按研究设计与判定边界解读。区分原文实验、教学复算和后来方案。 |
+| [Llama 3](https://xhongduo-tech.github.io/article/2407.21783/) | 738 | 逐段读 arXiv v3 第 1 至 71 页的语言训练、集群、评测、安全、推理、视觉与语音正文，并定位 30 幅图和 35 张表。安全章节侧重防护与评估边界。第 72 至 92 页为贡献者、致谢和参考资料，不逐名批注。 |
 | [DPO](https://xhongduo-tech.github.io/article/2305.18290/) | 208 | 按 arXiv 第 2 版逐段读摘要、正文第 1 至 7 节和附录 A 至 D，覆盖式 1 至 22、图 1 至 5、表 1 至 10 及问卷计数，略去逐条书目、人名和样例全文翻译。 |
+| [SPIN](https://xhongduo-tech.github.io/article/2401.01335/) | 135 | 逐段精读 v1 第 1–19、27–28 页，覆盖正文、图 1–6、表 1–6、算法与附录 A、B。略去署名和参考文献，保留两张样例表的原始错位。 |
+| [TRACE](https://xhongduo-tech.github.io/article/2607.13988/) | 177 | 逐段精读 v1 第 1–13、19–26 页，覆盖式 (1)–(12)、算法 1、图 1–5、表 1–8、附录 A.1–A.5 及十条正反轨迹。略去署名、致谢与文献表。 |
+| [Constitutional AI](https://xhongduo-tech.github.io/article/2212.08073/) | 284 | 逐段读第 1–16 页正文、图 1–10 与注释，接读第 18 页附录起至第 34 页。逐轮比较四次修订，拆读图 11–12、两组各 16 条原则、三组对话、五个改稿示范和六个评审示范。略去作者名录与参考文献表。附录含危险或失实的模型输出，按历史评测样本阅读。 |
 | [思维链提示](https://xhongduo-tech.github.io/article/2201.11903/) | 235 | 按第 6 版逐段解读摘要、正文第 1 至 8 节、核查清单和附录 A 至 H，覆盖 11 幅图和 30 张表，长题单按相邻实例成组核查，略去致谢和参考文献。 |
 | [自一致性](https://xhongduo-tech.github.io/article/2203.11171/) | 85 | 按 2022 年第 1 版逐段解读摘要、正文第 1 至 5 节、两条解析脚注和附录 A.1，覆盖 6 幅图、9 张表及全部示范组，参考文献从略。 |
+| [思维树](https://xhongduo-tech.github.io/article/2305.10601/) | 97 | 按 v1 第 1 至 9 页逐段读摘要、正文、图 1 至 6、表 1 至 3、两段算法与脚注，略去署名和文献表。另对照作者仓库固定提交的 100 题复跑记录。 |
+| [逐步验证](https://xhongduo-tech.github.io/article/2305.20050/) | 138 | 按 v1 第 1–13、16–29 页逐段精读，涵盖图 1–6、表 1–4、附录 A–I 与全部十二道图示解答。示例按关键推理步骤分块复核，略过书目和致谢。 |
+| [DeepSeekMath](https://xhongduo-tech.github.io/article/2402.03300/) | 187 | 逐段精读 v2 第 1–22 和 28–30 页，含图 1–7、表 1–10、算法 1、式 1–21 与附录 A.1。略去署名和参考文献。 |
 | [DeepSeek-R1](https://xhongduo-tech.github.io/article/2501.12948/) | 87 | 逐段阅读第 1 版摘要及正文第 1 至 5 节，含三幅图、六张表、三个编号公式、评测估计量和局限。第 17 至 22 页书目与贡献者名单不逐条批注。 |
+| [验证器的系统性误判](https://xhongduo-tech.github.io/article/2605.02909/) | 174 | 按 v3 逐段读摘要、正文、复现声明、附录 A.1 至 B.9、16 幅图和两张表。第 11 至 13 页参考文献不逐条释读。另核对作者仓库 913e3bf 下的判卷、优势统计和调度配置。 |
+| [s1](https://xhongduo-tech.github.io/article/2501.19393/) | 295 | 依照首版的实验和附录，逐段核对数据筛选、预算控制、三类评估量与消融，逐页验算三道训练例题和两份几何答卷。参考文献按方法选读，省略号内未展示的解题过程不作推断。 |
 | [Megatron-LM](https://xhongduo-tech.github.io/article/1909.08053/) | 153 | 逐段对照第 1 版的摘要、第 1 至 7 节及附录 A 五组提示与续文，解读全部四条编号公式、七幅图、五张表、代码和技术脚注，略去署名、致谢和参考文献表。 |
 | [ZeRO](https://xhongduo-tech.github.io/article/1910.02054/) | 162 | 逐段对照第 3 版摘要、第 1 至 11 节、技术脚注及第 23 至 24 页的实验配置，覆盖全部八幅图和十张表，区分容量推算、实测配置与完整训练，并校对附表图号和批量，略去署名、致谢及参考文献。 |
 | [GPipe](https://xhongduo-tech.github.io/article/1811.06965/) | 95 | 对照第 1 版逐段读第 1 至 9 页的摘要、引言、相关工作、方法、实验、讨论与结论，含全部四幅图、三张表及实验脚注，略去作者信息、致谢和参考文献。 |
 | [GPTQ](https://xhongduo-tech.github.io/article/2210.17323/) | 111 | 逐段核读第 1 版摘要、第 1 至 5 节与附录 A.1 至 A.4，覆盖五条编号公式、算法 1、四幅图、二十三张表及技术脚注，对照作者代码注明更新符号和表间冲突，略去署名、致谢和参考文献表。 |
+| [LLM.int8()](https://xhongduo-tech.github.io/article/2208.07339/) | 139 | 按 v1 第 1–11、17–20 页逐段讲解正文、图 1–4、式 1–8、表 1–9 和附录 A–E。核查零点表达、异常特征的筛选口径、矩阵内核与整机计时、训练及微调消融。略去书目和致谢。 |
+| [AWQ](https://xhongduo-tech.github.io/article/2306.00978/) | 102 | 按 v1 第 1–10、14–15 页逐段阅读摘要、§1–5、式 1–2、图 1–7、表 1–9 与附录 A–D。含量化反例、视觉问答案例和计时口径，略去致谢和文献。后续版本的部署结果不混入本版表格。 |
+| [NVFP4 预训练](https://xhongduo-tech.github.io/article/2610.24343/) | 93 | 逐段读 v1 第 1–7 页摘要、正文和局限，第 9–10 页附录 A，覆盖全部四幅图、四张表及波动判据。略过作者信息和参考文献逐条释读。算例复核公开数字与矩阵恒等式，未重跑万亿词元训练。 |
+| [MQA](https://xhongduo-tech.github.io/article/1911.02150/) | 61 | 按 v1 第 1–8 页逐段核读摘要、§1–5、六段伪代码、三表与速度脚注。将可执行修正与原式分列说明。略去署名和文献条目。 |
+| [GQA](https://xhongduo-tech.github.io/article/2305.13245/) | 50 | 逐段核读第 1 至 4 页正文、全部六幅图和表 1、第 7 页附录 A，略去署名、致谢与参考文献逐条介绍。 |
 | [FlashAttention](https://xhongduo-tech.github.io/article/2205.14135/) | 221 | 对照第 1 版逐段读摘要、正文及附录 A 至 E，覆盖式 1 至 6、算法 0 至 5、全部证明、4 幅图、20 张表、4 条脚注和实现致谢，略去署名、资助声明及参考文献表。 |
+| [FlashAttention-2](https://xhongduo-tech.github.io/article/2307.08691/) | 131 | 从摘要逐段读至讨论，逐行核对两套算法，分面读完图 1 至图 7 和表 1。按固定的 v1 原稿标出乘法顺序、缩放和指标差异。略去致谢与文献清单。 |
+| [Ring Attention](https://xhongduo-tech.github.io/article/2310.01889/) | 126 | 逐段读摘要至结论及附录 A 至 D，分读五张表、五幅图、算法 1 和图 4 的前后向代码。标出 v1 中的块数、字节单位、下标与扫描状态问题，略去致谢和参考文献列表。 |
 | [PagedAttention](https://xhongduo-tech.github.io/article/2309.06180/) | 174 | 逐段对照第 1 版摘要、正文第 1 至 10 节、技术脚注、四条公式、十九幅图和配置表，按物理页追踪块分配、共享、抢占与实验对照，略去署名、版权、致谢和参考文献。 |
 | [投机解码](https://xhongduo-tech.github.io/article/2211.17192/) | 137 | 逐段核读第 1 版摘要、正文第 1 至 6 节和附录 A.1 至 A.4，覆盖算法 1、五幅图、四张表及采样证明，略去致谢与参考文献。 |
+| [SGLang](https://xhongduo-tech.github.io/article/2312.07104/) | 173 | 按 2023 年 v1 逐段阅读摘要至结论，跟踪图 6 九个时刻，拆解算法 1、表 1 与图 1 至 12。略去署名与参考文献列表。另列 2024 年修订版以区分后来增加的结构化解码内容。 |
+| [StreamingLLM](https://xhongduo-tech.github.io/article/2309.17453/) | 91 | 核读 v1 第 1 至 9 页摘要与正文、式 1 至 2、图 1 至 10 和表 1 至 6，略去署名与参考文献逐条解释。 |
+| [DeepSeek-V2](https://xhongduo-tech.github.io/article/2405.04434/) | 276 | 按 v1 从架构读到预训练、对齐与局限，重算 MLA、三类均衡项、卡时和缓存。附录 B 至 F 包括消融、数据偏差与逐套评测格式，贡献与参考文献按复核任务选读。 |
+| [DeepSeek-V3](https://xhongduo-tech.github.io/article/2412.19437/) | 336 | 逐段读第 1 至 36 页正文、式 1 至 28、系统图、评测与消融表，并逐层复核第 47 至 53 页附录 B、C 的损失与负载图。略去文献表和贡献者名单。第 47、53 页同用图 10，批注按所在页消歧。热图小数由固定 PDF 的颜色近似反读。 |
+| [DeepSeek-V3.2](https://xhongduo-tech.github.io/article/2512.02556/) | 147 | 逐段精读 v1 第 1–18、20–22 页，覆盖正文、式 (1)–(9)、图 1–7、表 1–9 与附录 A–D。略去文献表与署名。 |
+| [DeepSeek-V4](https://xhongduo-tech.github.io/article/2606.19348/) | 411 | 固定 arXiv 2606.19348v1 的 58 页预览报告，逐段读第 1 页与第 4 至 45 页正文、式 1 至 29、算法 1、图 1 至 15、表 1 至 14 和第 55 至 58 页附录 B。略过目录、参考文献、署名和致谢。第 56 页两幅成品只按可见布局分析。区分生产路径和公开示例代码，复算表 1、7 的逐行变化以及附录票数，保留图 9 与表 7 统计口径、表 13 九条计数差异等未解之处。 |
 | [DPR](https://xhongduo-tech.github.io/article/2004.04906/) | 99 | 逐段对照第 3 版摘要、第 1 至 8 节与附录 A 至 D，覆盖图 1、表 1 至 7、式 1 至 5、实验脚注和跨页示例。署名、致谢及参考文献不逐条展开。 |
 | [RAG](https://xhongduo-tech.github.io/article/2005.11401/) | 85 | 逐段核读第 4 版摘要、第 1 至 6 节、社会影响、技术脚注与附录 A 至 I。覆盖两种边缘化公式、全部 4 图 7 表及四组生成样例，略去署名、致谢和逐条书目。 |
+| [Self-RAG](https://xhongduo-tech.github.io/article/2310.11511/) | 243 | 对照 arXiv v1 正文第 1 至 11 页与附录第 16 至 30 页，逐段覆盖算法 1 至 3、式 1 至 4、图 1 至 5、表 1 至 12，略去致谢与文献表。核查官方代码提交 1fcdc42，以模拟模型输出分别调用短答阈值分支和长答静态评分函数，区分论文公式、脚本行为与本页教学实现，未重训或重跑六任务榜单。 |
+| [Toolformer](https://xhongduo-tech.github.io/article/2302.04761/) | 197 | 按 v1 第 1–11、15–17 页逐段读摘要、§1–8、图 1–4、表 1–11、脚注及附录 A–D。对照候选生成、损失筛选和上线解码的可见信息，复算四处容易误读的示例与分组统计。略去书目。 |
+| [LLMLingua](https://xhongduo-tech.github.io/article/2310.05736/) | 181 | 按 v1 第 1–9、12–19 页逐段核读摘要、正文、局限、两段算法、式 1–9、表 1–7、图 1–10 和附录 A–E。案例按原题、压缩、重建与判分对照，核查单位、数值和遗漏条件。略去文献表，不将示例中的技术参数作为操作依据。 |
 | [ReAct](https://xhongduo-tech.github.io/article/2210.03629/) | 161 | 沿摘要、正文自然段、五幅图和十张表读到附录 E。拆开提示、行动和环境返回，按阶段核对病例和轨迹。连续同类动作合读，略去致谢、书目和重复的格式说明。 |
+| [Reflexion](https://xhongduo-tech.github.io/article/2303.11366/) | 135 | 逐段读 v1 第 1–11 页与第 14–17 页附录，覆盖图 1–6、触发与反思公式、两次完整案例及五份失败示范。按任务编号核对作者仓库 ALFWorld 和 WebShop 日志，区分 v1、后续代码及 v4。略去署名、致谢和参考文献表。 |
+| [τ-bench](https://xhongduo-tech.github.io/article/2406.12045/) | 328 | 逐段读 v1 正文、复现核对表与附录 A–D，覆盖图 1–7、表 1–4、六份数据示例、换货接口及造数程序、两域政策、三条零售失败轨迹和一条航空成功轨迹。书目择读，略去致谢及排版符号。对照作者 2024 年 6 月发布的代码和任务数据。 |
 | [ViT](https://xhongduo-tech.github.io/article/2010.11929/) | 133 | 第二版第 1 至 9 页及第 13 至 22 页逐段覆盖摘要至致谢、方法脚注和附录 A 至 D，包含式 1 至 8、图 1 至 14、表 1 至 9，略去署名和参考文献逐条解读，图 14 按两组讨论。 |
 | [CLIP](https://xhongduo-tech.github.io/article/2103.00020/) | 270 | 逐段读摘要、正文和技术附录 A 至末页，图表按整幅或面板组讲解，跨栏段落分开定位。文献表、署名与长清单保留在左页。重点复算双向对比损失、模板消融、少样本与跨分布比较，并核对偏差评测的条件。 |
+| [BLIP-2](https://xhongduo-tech.github.io/article/2301.12597/) | 118 | 逐段读 v1 第 1–9 页的摘要、正文、结论与第 12–13 页附录。覆盖图 1–7、表 1–9，含图 4 全部十二例，核对公开实现与失败案例的交叉引用。略过署名和参考文献表。 |
+| [LLaVA](https://xhongduo-tech.github.io/article/2304.08485/) | 135 | 逐段精读 v1 第 1–9、14–19 页，覆盖三条公式、五幅图、十二张表、数据筛选和两组完整造题示范。略去署名、致谢及文献表。 |
+| [Qwen2-VL](https://xhongduo-tech.github.io/article/2409.12191/) | 214 | 逐段精读 v1 第 1–16、24–51 页，覆盖正文、图表、消融与附录全部案例，略去署名和参考文献表。 |
+| [Gemini 1.0](https://xhongduo-tech.github.io/article/2312.11805/) | 290 | 逐段核对第一代报告的模型、训练、实测与部署章节，逐表拆解评价口径。复算附录的选择策略、图表、物理与数学案例。文献和贡献名单用作查证索引，不逐人注释。涉及未公开训练配方的部分仅说明可验证边界。 |
+| [ColPali](https://xhongduo-tech.github.io/article/2407.01449/) | 175 | 按 arXiv 初版逐段读正文与附录 A 至 E，核对八幅图、五张表、两条公式与十五组页级实例。略去参考文献列表。涉及后续 ViDoRe 版本的讨论单列为扩展。 |
+| [潜空间扩散 LDM](https://xhongduo-tech.github.io/article/2112.10752/) | 367 | 按 arXiv v1 第 1 至 41 页逐段对照正文与附录 A 至 G，覆盖图 1 至 35、表 1 至 17 和式 1 至 25 所在各处，标出空式号与表间差异。略去文献表。核对 CompVis 源码与 OpenAI 的引导实现，运行一维扩散与预算验算，未重新训练或生成图库。 |
+| [Whisper](https://xhongduo-tech.github.io/article/2212.04356/) | 206 | 按论文 v1 第 1–14、19–28 页逐段讲解，含图 1–11、表 1–19、脚注及附录 A–F。多语大表按原文分块核对代表列。略过致谢和书目。 |
 | [MMLU](https://xhongduo-tech.github.io/article/2009.03300/) | 136 | 逐段核对摘要到结论和附录 A、B，覆盖两个表格、图 1 至 70，其中 57 道例题逐题检查题意或计分边界。略去致谢和书目。 |
 | [TruthfulQA](https://xhongduo-tech.github.io/article/2109.07958/) | 185 | 从摘要逐段读到附录 G，核对 23 幅图、11 张表、两套评分标签与分歧复核。例题和提示按组解释，略去致谢和书目。原页中刻意展示的错误回答不构成事实依据。 |
+| [FActScore](https://xhongduo-tech.github.io/article/2305.14251/) | 237 | 逐段精读 v1 第 1–12、16–23 页，覆盖 7 幅图、16 张表、定义、人工标注、自动核查与附录 A–C 编辑实验。略去署名、致谢和文献表。 |
+| [大模型做裁判](https://xhongduo-tech.github.io/article/2306.05685/) | 230 | 对照 arXiv v4 第 1 至 10 页正文与第 14 至 29 页附录 A 至 F，逐段覆盖图 1 至 20、表 1 至 15、评委提示和失败样例。略去致谢和文献目录。独立读取 LMSYS 固定快照的 3355 张人工票和 2400 条 GPT-4 成对判断，复算表 5 与表 13 部分单元格。重抽样和其他对照建议均另标，不冒充原论文实验。 |
 | [Codex 与 HumanEval](https://xhongduo-tech.github.io/article/2107.03374/) | 333 | 覆盖摘要、正文及附录 A 至 H，逐段讲解估计式、图表与实验条件，随机答卷按题与典型错误分组，风险附录只讨论评测局限和防护，不展开不当操作，略去署名、致谢和书目。 |
 | [SWE-bench](https://xhongduo-tech.github.io/article/2310.06770/) | 286 | 逐段覆盖摘要、正文、伦理与复现说明和附录 A 至 F，核读九幅图、二十五张表及十个跨页案例。补丁、日志与模板按行为和证据分组，不逐行抄录，略去致谢与文献目录。 |
+| [SWE-agent](https://xhongduo-tech.github.io/article/2405.15793/) | 168 | 逐段精读 v1 第 1–9、15–25 页，覆盖 17 幅图、9 张表、接口消融、轨迹统计与附录 A–C。略去署名和文献表，并对照官方 Lite 的两份逐题记录。 |
+| [Lost in the Middle](https://xhongduo-tech.github.io/article/2307.03172/) | 151 | 逐段研读 v1 第 1–11 页正文、脚注及第 14–15 页附录 A–D，覆盖图 1–17 和表 1。核对作者公开代码与三份二十篇条件的输入文件，略过署名、致谢及参考文献表。未重新调用原模型。 |
+| [RULER](https://xhongduo-tech.github.io/article/2404.06654/) | 167 | 逐段精读初版正文和附录 A 至 F，逐项拆解十三种配置、五幅图、十六张表，追溯公开实现的生成与评分规则，略过第 10 至 13 页参考文献。 |
+| [Mamba](https://xhongduo-tech.github.io/article/2312.00752/) | 347 | 对照 arXiv v1 第 1 至 18 页正文与第 24 至 37 页附录 A 至 E，逐段覆盖式 1 至 5、定理 1、算法 1 至 2、图 1 至 10 和表 1 至 15。略去致谢和文献表，跨域案例聚焦读图、统计口径与适用边界。核对第一代官方实现 e9594ce，复算表 3 全部 24 行均值，运行标量递推、扫描、梯度与预算算例，未重训模型或实测 GPU。 |
+| [Gated DeltaNet](https://xhongduo-tech.github.io/article/2412.06464/) | 144 | 按初版逐段读正文、三幅图、五张主表、式 1 至 12、附录 A 的证明和两张消融表、附录 B 的任务设置。略去致谢与文献列表。对照 ICLR 版核实三角求解符号和第三组检索任务定义。 |
+| [LLaDA](https://xhongduo-tech.github.io/article/2502.09992/) | 262 | 对照 arXiv v1 第 1 至 9 页正文与影响声明、第 14 至 24 页技术附录，逐段覆盖式 1 至 16、五幅图、十四张表和五个算法。跳过致谢与文献表。附录另核查式 9 的有限步独立性与算法 5 的数量矛盾，并与公开实现对照。 |
+| [概率流与得分模型](https://xhongduo-tech.github.io/article/2011.13456/) | 306 | 逐段读第 1–10 页正文和致谢、第 13–36 页附录 A–I，覆盖式（1）至（50）、5 张表、5 段算法和 17 幅图。单独核对式（19）的雅可比、式（47）前的符号、表 2 与 H.2 的行名差异、算法与作者代码的时序。略去作者信息与参考文献表。 |
+| [大批量训练与预热](https://xhongduo-tech.github.io/article/1706.02677/) | 147 | 按 v2 核读第 1–11 页摘要、正文、式 1–10、四条实现提醒、八幅图、三张表及脚注，略过署名、致谢和文献表。重点拆解预热、动量、归约、测时与统计口径。 |
+| [Muon矩阵更新](https://xhongduo-tech.github.io/article/2502.16982/) | 155 | 逐段精读 v1 第 1–11、14–19 页，覆盖正文、脚注、算法 1、表 1–10、图 1–10 及附录 A–F。略去署名与文献表。 |
+| [WSD学习率](https://xhongduo-tech.github.io/article/2410.05192/) | 299 | 逐段精读 v3 第 1–16、23–45 页，覆盖正文、图 1–13、表 1–3、附录 A 全部证明与 B 实验配置。标出系数、有限步误差、数据梯度与预算的复算差异，略去署名、致谢和文献表。 |
+| [梯度噪声尺度](https://xhongduo-tech.github.io/article/1812.06162/) | 249 | 逐段精读 v1 第 1–31 页，含图 1–19、表 1、主体推导与附录 A–E。略去署名、目录条目、致谢及末尾文献表。 |
+| [联邦平均](https://xhongduo-tech.github.io/article/1602.05629/) | 121 | 对照 v4 逐段读第 1 至 8 页摘要和正文、第 11 页附录 A，覆盖式 1、算法 1 勘误、全部 8 条脚注、10 图与 4 表。略去作者信息和参考文献表。 |
+| [SVD-LLM](https://xhongduo-tech.github.io/article/2403.07378/) | 203 | 逐段精读 arXiv v5 第 1–10 页正文与第 14–21 页附录 A.1–A.11，含图 1–6、表 1–15、算法 1–3 和式 1–7，复算误差、缓存比例、FP32 容量与数表差异。署名、致谢及第 11–13 页参考文献不逐条展开。原文白化与教学算例中的正则化变体分开叙述。 |
+| [输入输出共享嵌入](https://xhongduo-tech.github.io/article/1608.05859/) | 64 | 按 v3 第 1–6 页逐段读摘要、引言、相关研究、单步梯度、翻译模型和实验，涵盖表 1–8 与数据、代码脚注。第 6–7 页文献表不逐条释读。 |
+| [模型汤与参数平均](https://xhongduo-tech.github.io/article/2203.05482/) | 282 | 对照 v3 第 1–9、15–34 页逐段阅读正文与附录 A–L，覆盖贪心算法、公式证明、全部图表与实验设置。略过致谢、书目。复算表 4 的不同平均口径和表 5 与 J.1 的差值。 |
+| [Pre-LN与Post-LN](https://xhongduo-tech.github.io/article/2002.04745/) | 199 | 逐段核对 v2 第 1–8 页及第 11–17 页附录 A–H，覆盖图 1–6、表 1 和式 1–66。区分原文的末层上界、跨层近似和补足条件后的推导，复核中心化分母、单侧集中性与图 5 步数错序。略去署名、致谢和文献表。 |
+| [Mamba-2与状态空间对偶](https://xhongduo-tech.github.io/article/2405.21060/) | 526 | 对照 arXiv v1 第 1 至 36 页、第 42 至 52 页附录 A 至 D，逐段覆盖式 1 至 23、图 1 至 10、表 1 至 10 和清单 1。略去致谢与参考文献。核对官方实现 e9594ce 的分块扫描和网络结构。复算表 1、3、10 全部七项均值，核验小尺寸递推、区间乘积、边界状态和反向梯度，未重训模型或实测 GPU。 |
+| [弹性权重巩固 EWC](https://xhongduo-tech.github.io/article/1612.00796/) | 92 | 对照 v2 第 1–7 页逐段读摘要、§1–3、式 1–3、三幅主图，第 10–13 页核对附录 §4.1–4.3、两张参数表、任务识别、逐游戏曲线和重叠度。略去书目。区分原式、条件假设和教学修正。 |
 | [EnCodec 神经音频压缩](https://xhongduo-tech.github.io/article/2210.13438/) | 102 | 逐段覆盖 v1 摘要至结论及附录 A.1 至 A.4，包含全部三幅图、九张表、式 1 至 8 和技术脚注，略去署名、贡献标记和参考文献表。 |
+| [ROME 事实关联编辑](https://xhongduo-tech.github.io/article/2202.05262/) | 322 | 逐段对照 arXiv v5 第 1 至 10 页与第 14 至 35 页附录 A 至 J，覆盖式 1 至 17、图 1 至 30、表 1 至 6。第 11 至 13 页选注关键文献，略去署名与致谢。核对官方仓库提交 0874014 的窗口、键、优化和评测实现。用二维问题验证闭式更新，复算表内分数与人工评价票数，未重训或运行完整 GPT 实验。 |
 | [DeltaNet 的差值更新](https://xhongduo-tech.github.io/article/2406.06484/) | 162 | 逐段核对第 6 版摘要、正文第 1 至 7 节及附录 A 至 D，覆盖十二条编号公式、八幅图含伪代码、两张表及技术脚注，辨析转置、递推和表间口径，略去作者、会议信息及参考文献。 |
 | [Qwen2.5 技术报告](https://xhongduo-tech.github.io/article/2412.15115/) | 145 | 按 v2 逐段覆盖摘要至第六节结论、三幅图、十七张表与两条技术脚注，略去署名、贡献者名单与参考文献。 |
 | [OLMo 与可复现训练](https://xhongduo-tech.github.io/article/2402.00838/) | 152 | 逐段覆盖 v4 的摘要、正文、局限、伦理声明、附录 A 至 E、四幅图和八张表，含技术脚注，略去署名、致谢与参考文献。 |
 | [重复语料的价值](https://xhongduo-tech.github.io/article/2610.05591/) | 191 | 覆盖 Chai 与 Xiong（2026）v1 摘要至结论、技术脚注、附录 A 至 L、式 1 至 6、十二表与二十四图，略去署名和参考文献表。 |
+| [MoE 稀疏度与调参](https://xhongduo-tech.github.io/article/2609.08690/) | 179 | 逐段精读 v1 第 1–15、17–22 页，覆盖 17 条公式、11 幅图、9 张表和附录 A–C。第 15 页保留结论续句，略去署名及文献表。 |
 | [在策略蒸馏 GKD](https://xhongduo-tech.github.io/article/2306.13649/) | 129 | 逐段核对 ICLR 2024 第 3 版摘要、正文第 1 至 6 节和附录 A.1 至 A.7，覆盖算法 1、五个编号公式、16 幅图、4 张参数表及四题示范，略去参考文献。 |
 | [BitNet b1.58](https://xhongduo-tech.github.io/article/2402.17764/) | 64 | 按第 1 版逐段读第 1 至 6 页的摘要、正文和未来方向，含三幅图、四张表、三条编号公式及技术链接脚注，略去作者信息和参考文献表。 |
+| [任务算术](https://xhongduo-tech.github.io/article/2212.04089/) | 208 | 对照 v3 第 1–9、18–31 页逐段精读正文、附录 A–E、图 1–20 和表 1–12。跳过致谢与参考文献，另核算表 5 舍入、表 12 分组变化及附录 E.3 网格端点。 |
+| [TIES 模型合并](https://xhongduo-tech.github.io/article/2306.01708/) | 193 | 按 arXiv v2 第 1 至 10 页正文及第 17 至 23 页附录 A 至 C 逐段阅读，覆盖算法 1、图 1 至 13 和表 1 至 14。略去第 11 至 16 页致谢与参考书目。表格复算基于印出的单项分数，代码边界行为核对作者仓库提交 44e7891。 |
+| [长度控制胜率](https://xhongduo-tech.github.io/article/2404.04475/) | 92 | 按 v2 第 1–10 页逐段核对摘要、正文与结论，含式 1–2、图 1–5、表 1–2。对照公开实现的长度方向、正则项和分组交叉验证。略过署名、致谢和参考文献逐条释读。 |
+| [Dr. GRPO](https://xhongduo-tech.github.io/article/2503.20783/) | 203 | 对照 arXiv v2 的第 1–10 页及第 13–20 页附录 A–H，覆盖式 1–6、代码 1、图 1–15、表 1–6 及两套裁判规则。第 10–12 页书目不逐条展开。保留原版分数，另列均值复算差异与组均值的有限样本修正。 |
+| [MiniMax-M1 与 CISPO](https://xhongduo-tech.github.io/article/2506.13585/) | 133 | 按 arXiv v1 第 1 至 15 页从摘要读到结论，逐段覆盖方法、数据和评测，核对式 1 至 7、四幅图、两张表与评测脚注。第 15 页起的书目、署名与联系方式不作技术批注。衰减递推为结合先行工作给出的单头教学简式。 |
+| [合成数据的替换与累积](https://xhongduo-tech.github.io/article/2404.01413/) | 182 | 逐段读第 1 至 11 页正文及第 15 至 29 页附录 A 至 F。逐图核查图 1 至 16 和两张表，重推最小二乘证明并标出第 19 页的系数问题。署名、致谢和参考文献目录不逐行批注。 |
+| [τ²-bench](https://xhongduo-tech.github.io/article/2506.07982/) | 368 | 逐段读 v1 第 1–11 页正文与社会影响、附录 A–E 的任务、两条完整示例轨迹、提示、三域策略、错误案例及十幅图和四张表。两份重复的技术手册与作者发布的实际策略对读，书目择读，略去作者信息和致谢。 |
+| [ALCE 引用评测](https://xhongduo-tech.github.io/article/2305.14627/) | 216 | 对照 v2 的第 1–10、14–24 页逐段讲解，含三种任务、图 1–4、表 1–31，覆盖附录 A–I 的标注、提示、消融与完整结果。略去致谢与书目。 |
+| [WebArena](https://xhongduo-tech.github.io/article/2307.13854/) | 139 | 逐段对应 v4 第 1–9 页和第 15–22 页，含图 1–11、表 1–6、环境定义、两种验收方法、全部附录与失败案例。省略参考文献。提示示例按观察、动作、终止三部分讲解。 |
+| [Chameleon](https://xhongduo-tech.github.io/article/2405.09818/) | 172 | 逐段对读 v2 第 1–18、23–27 页，覆盖图 1–10、表 1–14、公式、脚注与附录 A、B。示例按图文功能分块，略过书目、致谢和贡献名单。 |
+| [ChartQA](https://xhongduo-tech.github.io/article/2203.10244/) | 197 | 按 arXiv v1 逐段读第 1–10 页正文与伦理说明、第 12–17 页附录 A.1–A.7，含图 1–10、表 1–12、抽表距离与线性指派。核对图 2 中间表、图 4 左题、表 6 合计及九个测试例，略去致谢和文献表。 |
+| [DocVQA](https://xhongduo-tech.github.io/article/2007.00398/) | 149 | 以 v3 第 1–8、11–23 页为准，逐段读数据采集、三阶段复核、九类问题、表 1–3、图 1–8 及附录 A–C 的界面与逐例错误分析。略去致谢与书目。ANLS 的截断规则另据 ST-VQA 补讲。 |
+| [Video-MME](https://xhongduo-tech.github.io/article/2405.21075/) | 116 | 逐段对读 arXiv v3 第 1–8 页及第 12–13 页补充实验，覆盖图 1–4、表 1–5，逐行解读图 4 的三十个子类，复核均长、跨月日期和多语言增幅。第 9–11 页为致谢续文与参考文献，不逐条注释。 |
+| [VBench](https://xhongduo-tech.github.io/article/2311.17982/) | 316 | 按 arXiv v1 第 1 至 9 页和第 14 至 28 页逐段精读，覆盖正文图 1 至 7、表 1、附录图 A8 至 A28、表 A2 至 A8 与式 1 至 4。略过致谢与参考文献。示例依据 PDF 中展示的帧条，未重新生成视频。实现核对固定在官方仓库 fd18b3d，不能据此断定 2023 年实际跑表的版本。 |
+| [V-JEPA 2](https://xhongduo-tech.github.io/article/2506.09985/) | 374 | 按 arXiv v1 第 1 至 23 页正文和第 33 至 48 页附录 A 至 E 逐段阅读，覆盖式 1 至 5、图 1 至 19、表 1 至 22。略去致谢和文献表。核对官方仓库 204698b 的单帧编码、动作差分、多步损失及配置。运行标量递推、候选搜索、机位偏差和表格算例，未训练视觉骨干或操作实体机械臂。 |
+| [Qwen2.5-Omni](https://xhongduo-tech.github.io/article/2503.20215/) | 117 | 逐段精读 v1 第 1–13 页，覆盖图 1–4、式（1）、ChatML 示例、表 1–10 与结论。略去作者页及文献表。 |
+| [Qwen3-Omni](https://xhongduo-tech.github.io/article/2509.17765/) | 196 | 对照 arXiv v1 第 1 至 20 页逐段阅读，覆盖三幅图、十八张表、训练与流式实现、署名脚注及附录三篇音频描述，略去第 21 至 25 页参考文献。附录辨析输出文本中可检验的断言，未把示例描述当成音频实测。分项合计和模型选列有出入时并列原值与复算值。 |
+| [Voyager](https://xhongduo-tech.github.io/article/2305.16291/) | 334 | 逐段读第 1–11 页正文、第 19–42 页附录 A、B，含主文 10 图 2 表、附录伪代码、6 套提示、5 项技能案例、4 图 4 表和逐次物品与地形清单。对照作者源码和三份程序库快照，区分简化提示、实际执行与评审误差。略去作者名录与文献表。 |
+| [LongBench v2](https://xhongduo-tech.github.io/article/2412.15204/) | 212 | 逐段对照 arXiv v2 正文第 1 至 9 页与附录 A 至 E 第 14 至 26 页，覆盖二十个子任务、十三幅图、五张表及标注手册，略去致谢和文献表。另核查官方数据 503 个唯一题号及其分布、预测与计分脚本，区分文档长度、有效输入和实际计分条数。不转载测试材料或标准答案清单。 |
+| [训练集成员判断的局限](https://xhongduo-tech.github.io/article/2402.07841/) | 294 | 对照 COLM 2024 论文 arXiv v2 第 1 至 10 页与第 17 至 33 页，逐段讲解正文、附录 A 至 E、15 幅图和 12 张表，略去致谢及文献表。以分布偏差、低误报评测和可复核的来源记录为主线。独立抽取表 1、5、6、7、8、11、12 的数字核算范围与方向，算例只用虚构样本和论文公开汇总，不认定单份真实材料的训练归属。 |
+| [评测情境与模型表现](https://xhongduo-tech.github.io/article/2603.03824/) | 169 | 逐段审读 23 页 v2 稿的正文、七幅图、五张表和附录 A 至 C.6.4，略去文献目录。逐组区分模拟材料、筛选结果和正式测量，核对标题、文字标签、配对分母与干预解释。 |
 | [GELU](https://xhongduo-tech.github.io/article/1606.08415/) | 74 | 逐段核读第五版摘要、正文、七幅图、脚注和致谢，拆读附录 A 的结构表与附录 B 的历史回顾，区分数学等式、实验观察和作者判断。略去署名、参考文献逐项和外部讨论帖。 |
 | [Swish](https://xhongduo-tech.github.io/article/1710.05941/) | 85 | 按第 2 版覆盖摘要、全部七节、候选运算与基线清单、导数各步、图 1 至 8、表 1 至 11 及技术脚注 1 至 4，略去作者信息、致谢及文献表。 |
 | [门控卷积与 GLU](https://xhongduo-tech.github.io/article/1612.08083/) | 90 | 按第 3 版覆盖摘要和第 1 至 6 节全部技术段落，含式 1 至 4、图 1 至 6、表 1 至 4 和技术脚注，略去作者信息、致谢与文献表。 |
@@ -217,16 +313,32 @@
 | [差分注意力](https://xhongduo-tech.github.io/article/2410.05258/) | 141 | 按第 2 版逐段覆盖摘要、第 1 至 4 节、附录 A 至 G、式 1 至 9、图 1 至 11、表 1 至 10、伪代码和实现脚注，略去作者信息、致谢与参考文献表。 |
 | [RETRO 的分块检索](https://xhongduo-tech.github.io/article/2112.04426/) | 287 | 逐段读第 1–18 页正文与生成样例及文献后的方法与实验附录，拆读算法 1、图 1–12、表 1–21。生成例按前缀、召回、续写与失败模式对照，不复述长样本。略去署名、致谢、参考文献及逐条篇名。 |
 | [TinyStories 的小模型实验](https://xhongduo-tech.github.io/article/2305.07759/) | 256 | 按固定版 v2 读摘要及第 1 至 8 节、10 处脚注和 24 幅图，分组核对故事、分数与图 9 至 11 的全部 24 道题。作者信息、联系方式和参考文献表不逐条注。 |
+| [Gumbel-Softmax](https://xhongduo-tech.github.io/article/1611.01144/) | 117 | 以 arXiv v5 为准，覆盖第 1–8 页摘要与正文、第 10–13 页附录 A、B，逐项读图 1–7、表 1–2 和式 1–28。沿原版核对式 8、9、15 的简写与排印疑点，给出可复算的推导。略去页眉、致谢及参考书目。 |
+| [BPE-Dropout](https://xhongduo-tech.github.io/article/1910.13267/) | 102 | 按 v2 第 1–9、11 页逐段读摘要、§1–8、算法、七图、八表、技术脚注和附录 A、B。第 10 页及其他页的书目不逐条标注。 |
+| [注意力头剪枝](https://xhongduo-tech.github.io/article/1905.10650/) | 94 | 逐段读摘要至结论、附录 A 与 B，拆解六幅图、六张表和推导脚注。略过致谢、参考文献条目与作者信息。 |
+| [SimCSE 句向量](https://xhongduo-tech.github.io/article/2104.08821/) | 194 | 对照 arXiv v4 逐段读第 1–9 页与第 13–17 页附录 A–G，覆盖式 1–8、图 1–3 与 F.1、G.1、主表 1–8 和附录八张表，含训练、评估和谱界的复核。略去署名、致谢与参考书目。 |
+| [ReMax 贪心基线](https://xhongduo-tech.github.io/article/2310.10505/) | 247 | 逐段精读 v4 第 1–10、15–36 页，覆盖正文、影响讨论、图 1–21、表 1–5、附录 A–G、推导勘误和七组回答，略去署名、致谢及文献表。 |
+| [KIVI 缓存量化](https://xhongduo-tech.github.io/article/2402.02750/) | 159 | 对照 arXiv v2 第 1–9 页正文、第 10 页影响声明及第 12–15 页附录 A–D，含式 1–3、图 1–5、表 1–10 和算法 1。复核表 1 与表 3 的不同读数、压缩前段组数和短提示边界。略去署名、致谢与书目。 |
+| [套娃表示 MRL](https://xhongduo-tech.github.io/article/2205.13147/) | 253 | 以 v4 第 1–10、18–35 页为准，精读正文、附录 A–K、两段算法、图 1–12 与表 1–31。略过致谢与书目。对照作者实现，分开复算分类开销、候选覆盖和检索秒数。 |
+| [POPE 物体幻觉评测](https://xhongduo-tech.github.io/article/2305.10355/) | 146 | 固定 arXiv v3，逐段对读第 1–9 页与第 12–14 页附录 A–F，含图 1–3、表 1–12、式 1–5，核对表 3 的四格计数、表 4 的标准差与表 5 随机组的数值疑点。略去致谢及文献表。 |
+| [MMMU-Pro 的视觉依赖性](https://xhongduo-tech.github.io/article/2409.02813/) | 279 | 逐段精读 v3 第 1–10、14–53 页，覆盖论文正文、表格、提示、公式、人类基线及 30 个学科案例，略去参考文献表和署名。 |
+| [ChartQAPro 的图表判分](https://xhongduo-tech.github.io/article/2504.05506/) | 244 | 按左侧 arXiv v2 逐段阅读正文及附录 A.1 至 A.9，逐格检查 13 幅图和 10 张表。参考文献不逐条释读。另核对 ACL Findings 正式版来源数与空白图对照，并用作者仓库 f0c861b 和 anls 0.0.2 检验评分分支。标答疑点保留原数与复核条件。 |
+| [DeepSpeed-FastGen 的分块调度](https://xhongduo-tech.github.io/article/2401.08671/) | 98 | 逐段精读 v1 第 1–12 页并追至第 13 页内核说明，覆盖全部十一幅图及子图、凹性推理、服务接口与路线图。核对错位图号及硬件配置歧义，略去署名、推广语和参考文献表。 |
+| [Draft & Verify 的自投机解码](https://xhongduo-tech.github.io/article/2309.08168/) | 222 | 逐段精读 arXiv v2 第 1–9 页正文与第 12–19 页附录 A–K，覆盖图 1–10、表 1–16、算法 1–4 及式 1–4。第 9–12 页参考书目不逐条展开。子层计数按图中色格独立复核，算法的边界修订与教学算例另作说明。 |
+| [LongRAG 的长检索单元](https://xhongduo-tech.github.io/article/2406.15319/) | 116 | 逐段读摘要与第 1 至 5 节，拆读四幅图、九张表和附录 A.1 至 A.4 的提示、修订评分及分组算法。略去第 12 至 15 页参考文献条目。 |
+| [LongWriter 的长输出训练](https://xhongduo-tech.github.io/article/2408.07055/) | 130 | 按 v1 第 1–11、15–17 页逐段讲解摘要、正文、两段提示、式 1、图 1–9、表 1–8 和附录 A–D。复核公开测试集全部 120 个长度标签与评分代码，区分单次生成和多轮合稿。略去署名及文献表。 |
+| [LongBench Pro 的双语长文评测](https://xhongduo-tech.github.io/article/2601.02872/) | 259 | 逐段读第 1 至 13 页的制题、评分与实验，再核查第 16 至 28 页的二十五项题型、提示、审题规则、标注者统计与推理配置。图 1 至 11 和表 1 至 5 随文拆解，参考文献、署名和重复格式行不逐项批注。 |
+| [MemoryArena 的跨会话记忆](https://xhongduo-tech.github.io/article/2602.16313/) | 284 | 逐段解读第 1 至 10 页正文与影响说明，第 12 至 31 页覆盖附录 A 至 C 的题例、提示、消融和八组案例。核算图 1 至 19、表 1 至 8 中的关键条件与指标，署名、参考文献目录及重复的页面标记不逐行解释。 |
 
 ## 来源阅读优先级
 
 优先指主线方法、基础文献和关键验证，进阶指重要变体或对照，专题供具体任务查阅。按书内学习依赖划分，不代表论文引用排名。
 
-| 阅读次序 | 逐段精读 | 选段精读 | 仅原文 |
+| 阅读次序 | 逐段精读 | 选段精读 | 未关联（含撤回） |
 |---|---:|---:|---:|
 | 优先 | 195 | 0 | 0 |
-| 进阶 | 0 | 102 | 368 |
-| 专题 | 0 | 8 | 576 |
+| 进阶 | 102 | 80 | 288 |
+| 专题 | 8 | 104 | 472 |
 
 ## 按问题对读
 
@@ -235,12 +347,12 @@
 
 | 对读任务 | 组数 | 来源 | 已配精读 |
 |---|---:|---:|---:|
-| [数学推导](https://xhongduo-tech.github.io/article/?study=%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC#sources) | 40 | 155 | 3 |
-| [复核对照](https://xhongduo-tech.github.io/article/?study=%E5%A4%8D%E6%A0%B8%E5%AF%B9%E7%85%A7#sources) | 56 | 220 | 5 |
-| [工程实现](https://xhongduo-tech.github.io/article/?study=%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0#sources) | 46 | 190 | 4 |
-| [评测设计](https://xhongduo-tech.github.io/article/?study=%E8%AF%84%E6%B5%8B%E8%AE%BE%E8%AE%A1#sources) | 41 | 189 | 4 |
-| [方法演进](https://xhongduo-tech.github.io/article/?study=%E6%96%B9%E6%B3%95%E6%BC%94%E8%BF%9B#sources) | 22 | 112 | 0 |
-| [证据边界](https://xhongduo-tech.github.io/article/?study=%E8%AF%81%E6%8D%AE%E8%BE%B9%E7%95%8C#sources) | 18 | 94 | 0 |
+| [数学推导](https://xhongduo-tech.github.io/article/?study=%E6%95%B0%E5%AD%A6%E6%8E%A8%E5%AF%BC#sources) | 40 | 155 | 47 |
+| [复核对照](https://xhongduo-tech.github.io/article/?study=%E5%A4%8D%E6%A0%B8%E5%AF%B9%E7%85%A7#sources) | 56 | 220 | 56 |
+| [工程实现](https://xhongduo-tech.github.io/article/?study=%E5%B7%A5%E7%A8%8B%E5%AE%9E%E7%8E%B0#sources) | 46 | 190 | 54 |
+| [评测设计](https://xhongduo-tech.github.io/article/?study=%E8%AF%84%E6%B5%8B%E8%AE%BE%E8%AE%A1#sources) | 41 | 189 | 23 |
+| [方法演进](https://xhongduo-tech.github.io/article/?study=%E6%96%B9%E6%B3%95%E6%BC%94%E8%BF%9B#sources) | 22 | 112 | 19 |
+| [证据边界](https://xhongduo-tech.github.io/article/?study=%E8%AF%81%E6%8D%AE%E8%BE%B9%E7%95%8C#sources) | 18 | 94 | 1 |
 
 ## 阅读顺序
 
@@ -248,146 +360,146 @@
 |---|---|---|---:|
 | 基础方法 | 核心 | [word2vec](https://xhongduo-tech.github.io/article/1301.3781/) · [v3](https://arxiv.org/abs/1301.3781v3) | 68 |
 | 基础方法 | 核心 | [BPE](https://xhongduo-tech.github.io/article/1508.07909/) · [v5](https://arxiv.org/abs/1508.07909v5) | 98 |
-| 基础方法 | 拓展 | [Seq2Seq](https://xhongduo-tech.github.io/article/1409.3215/) · [v3](https://arxiv.org/abs/1409.3215v3) | 9 |
+| 基础方法 | 拓展 | [Seq2Seq](https://xhongduo-tech.github.io/article/1409.3215/) · [v3](https://arxiv.org/abs/1409.3215v3) | 78 |
 | 模型架构 | 核心 | [神经机器翻译与对齐](https://xhongduo-tech.github.io/article/1409.0473/) · [v7](https://arxiv.org/abs/1409.0473v7) | 117 |
-| 模型架构 | 拓展 | [ResNet](https://xhongduo-tech.github.io/article/1512.03385/) · [v1](https://arxiv.org/abs/1512.03385v1) | 11 |
+| 模型架构 | 拓展 | [ResNet](https://xhongduo-tech.github.io/article/1512.03385/) · [v1](https://arxiv.org/abs/1512.03385v1) | 165 |
 | 基础方法 | 核心 | [LayerNorm](https://xhongduo-tech.github.io/article/1607.06450/) · [v1](https://arxiv.org/abs/1607.06450v1) | 106 |
-| 模型架构 | 拓展 | [RMSNorm](https://xhongduo-tech.github.io/article/1910.07467/) · [v1](https://arxiv.org/abs/1910.07467v1) | 9 |
-| 基础方法 | 拓展 | [Adam](https://xhongduo-tech.github.io/article/1412.6980/) · [v9](https://arxiv.org/abs/1412.6980v9) | 11 |
-| 基础方法 | 拓展 | [AdamW](https://xhongduo-tech.github.io/article/1711.05101/) · [v3](https://arxiv.org/abs/1711.05101v3) | 9 |
+| 模型架构 | 拓展 | [RMSNorm](https://xhongduo-tech.github.io/article/1910.07467/) · [v1](https://arxiv.org/abs/1910.07467v1) | 99 |
+| 基础方法 | 拓展 | [Adam](https://xhongduo-tech.github.io/article/1412.6980/) · [v9](https://arxiv.org/abs/1412.6980v9) | 120 |
+| 基础方法 | 拓展 | [AdamW](https://xhongduo-tech.github.io/article/1711.05101/) · [v3](https://arxiv.org/abs/1711.05101v3) | 136 |
 | 模型架构 | 核心 | [Transformer](https://xhongduo-tech.github.io/article/1706.03762/) · [v7](https://arxiv.org/abs/1706.03762v7) | 106 |
 | 模型架构 | 核心 | [GLU 与 SwiGLU](https://xhongduo-tech.github.io/article/2002.05202/) · [v1](https://arxiv.org/abs/2002.05202v1) | 30 |
-| 模型架构 | 拓展 | [QKNorm](https://xhongduo-tech.github.io/article/2010.04245/) · [v1](https://arxiv.org/abs/2010.04245v1) | 9 |
+| 模型架构 | 拓展 | [QKNorm](https://xhongduo-tech.github.io/article/2010.04245/) · [v1](https://arxiv.org/abs/2010.04245v1) | 68 |
 | 模型架构 | 核心 | [RoPE](https://xhongduo-tech.github.io/article/2104.09864/) · [v5](https://arxiv.org/abs/2104.09864v5) | 103 |
-| 基础方法 | 拓展 | [ULMFiT](https://xhongduo-tech.github.io/article/1801.06146/) · [v5](https://arxiv.org/abs/1801.06146v5) | 9 |
-| 基础方法 | 拓展 | [ELMo](https://xhongduo-tech.github.io/article/1802.05365/) · [v2](https://arxiv.org/abs/1802.05365v2) | 10 |
+| 基础方法 | 拓展 | [ULMFiT](https://xhongduo-tech.github.io/article/1801.06146/) · [v5](https://arxiv.org/abs/1801.06146v5) | 91 |
+| 基础方法 | 拓展 | [ELMo](https://xhongduo-tech.github.io/article/1802.05365/) · [v2](https://arxiv.org/abs/1802.05365v2) | 133 |
 | 预训练 | 核心 | [BERT](https://xhongduo-tech.github.io/article/1810.04805/) · [v2](https://arxiv.org/abs/1810.04805v2) | 161 |
-| 预训练 | 拓展 | [T5](https://xhongduo-tech.github.io/article/1910.10683/) · [v1](https://arxiv.org/abs/1910.10683v1) | 11 |
+| 预训练 | 拓展 | [T5](https://xhongduo-tech.github.io/article/1910.10683/) · [v1](https://arxiv.org/abs/1910.10683v1) | 297 |
 | 预训练 | 核心 | [GPT-3](https://xhongduo-tech.github.io/article/2005.14165/) · [v4](https://arxiv.org/abs/2005.14165v4) | 482 |
 | 预训练 | 核心 | [Scaling Laws](https://xhongduo-tech.github.io/article/2001.08361/) · [v1](https://arxiv.org/abs/2001.08361v1) | 244 |
 | 预训练 | 核心 | [Chinchilla](https://xhongduo-tech.github.io/article/2203.15556/) · [v1](https://arxiv.org/abs/2203.15556v1) | 250 |
-| 预训练 | 拓展 | [μP 与 μTransfer](https://xhongduo-tech.github.io/article/2203.03466/) · [v2](https://arxiv.org/abs/2203.03466v2) | 11 |
-| 模型架构 | 拓展 | [Switch Transformer](https://xhongduo-tech.github.io/article/2101.03961/) · [v3](https://arxiv.org/abs/2101.03961v3) | 12 |
+| 预训练 | 拓展 | [μP 与 μTransfer](https://xhongduo-tech.github.io/article/2203.03466/) · [v2](https://arxiv.org/abs/2203.03466v2) | 351 |
+| 模型架构 | 拓展 | [Switch Transformer](https://xhongduo-tech.github.io/article/2101.03961/) · [v3](https://arxiv.org/abs/2101.03961v3) | 230 |
 | 预训练 | 核心 | [LLaMA](https://xhongduo-tech.github.io/article/2302.13971/) · [v1](https://arxiv.org/abs/2302.13971v1) | 207 |
 | 预训练 | 核心 | [GPT-4](https://xhongduo-tech.github.io/article/2303.08774/) · [v6](https://arxiv.org/abs/2303.08774v6) | 422 |
 | 预训练 | 核心 | [Qwen2](https://xhongduo-tech.github.io/article/2407.10671/) · [v1](https://arxiv.org/abs/2407.10671v1) | 125 |
-| 预训练 | 拓展 | [Gemma 2](https://xhongduo-tech.github.io/article/2408.00118/) · [v1](https://arxiv.org/abs/2408.00118v1) | 9 |
-| 预训练 | 拓展 | [Phi-1](https://xhongduo-tech.github.io/article/2306.11644/) · [v1](https://arxiv.org/abs/2306.11644v1) | 9 |
-| 模型架构 | 拓展 | [Mistral 7B](https://xhongduo-tech.github.io/article/2310.06825/) · [v1](https://arxiv.org/abs/2310.06825v1) | 9 |
-| 预训练 | 拓展 | [Kimi K2](https://xhongduo-tech.github.io/article/2507.20534/) · [v1](https://arxiv.org/abs/2507.20534v1) | 11 |
+| 预训练 | 拓展 | [Gemma 2](https://xhongduo-tech.github.io/article/2408.00118/) · [v1](https://arxiv.org/abs/2408.00118v1) | 144 |
+| 预训练 | 拓展 | [Phi-1](https://xhongduo-tech.github.io/article/2306.11644/) · [v1](https://arxiv.org/abs/2306.11644v1) | 148 |
+| 模型架构 | 拓展 | [Mistral 7B](https://xhongduo-tech.github.io/article/2310.06825/) · [v1](https://arxiv.org/abs/2310.06825v1) | 68 |
+| 预训练 | 拓展 | [Kimi K2](https://xhongduo-tech.github.io/article/2507.20534/) · [v1](https://arxiv.org/abs/2507.20534v1) | 247 |
 | 基础方法 | 核心 | [知识蒸馏](https://xhongduo-tech.github.io/article/1503.02531/) · [v1](https://arxiv.org/abs/1503.02531v1) | 64 |
-| 预训练 | 拓展 | [多词元预测](https://xhongduo-tech.github.io/article/2404.19737/) · [v1](https://arxiv.org/abs/2404.19737v1) | 10 |
+| 预训练 | 拓展 | [多词元预测](https://xhongduo-tech.github.io/article/2404.19737/) · [v1](https://arxiv.org/abs/2404.19737v1) | 178 |
 | 预训练 | 核心 | [Olmo 3](https://xhongduo-tech.github.io/article/2512.13961/) · [v1](https://arxiv.org/abs/2512.13961v1) | 768 |
 | 预训练 | 核心 | [gpt-oss](https://xhongduo-tech.github.io/article/2508.10925/) · [v1](https://arxiv.org/abs/2508.10925v1) | 212 |
 | 对齐与推理 | 核心 | [LoRA](https://xhongduo-tech.github.io/article/2106.09685/) · [v2](https://arxiv.org/abs/2106.09685v2) | 210 |
-| 对齐与推理 | 拓展 | [QLoRA](https://xhongduo-tech.github.io/article/2305.14314/) · [v1](https://arxiv.org/abs/2305.14314v1) | 10 |
+| 对齐与推理 | 拓展 | [QLoRA](https://xhongduo-tech.github.io/article/2305.14314/) · [v1](https://arxiv.org/abs/2305.14314v1) | 214 |
 | 对齐与推理 | 核心 | [PPO](https://xhongduo-tech.github.io/article/1707.06347/) · [v2](https://arxiv.org/abs/1707.06347v2) | 113 |
 | 对齐与推理 | 核心 | [InstructGPT](https://xhongduo-tech.github.io/article/2203.02155/) · [v1](https://arxiv.org/abs/2203.02155v1) | 399 |
 | 对齐与推理 | 核心 | [Llama 2](https://xhongduo-tech.github.io/article/2307.09288/) · [v2](https://arxiv.org/abs/2307.09288v2) | 377 |
-| 预训练 | 拓展 | [Llama 3](https://xhongduo-tech.github.io/article/2407.21783/) · [v3](https://arxiv.org/abs/2407.21783v3) | 11 |
+| 预训练 | 拓展 | [Llama 3](https://xhongduo-tech.github.io/article/2407.21783/) · [v3](https://arxiv.org/abs/2407.21783v3) | 738 |
 | 对齐与推理 | 核心 | [DPO](https://xhongduo-tech.github.io/article/2305.18290/) · [v2](https://arxiv.org/abs/2305.18290v2) | 208 |
-| 对齐与推理 | 拓展 | [SPIN](https://xhongduo-tech.github.io/article/2401.01335/) · [v1](https://arxiv.org/abs/2401.01335v1) | 9 |
-| 对齐与推理 | 拓展 | [TRACE](https://xhongduo-tech.github.io/article/2607.13988/) · [v1](https://arxiv.org/abs/2607.13988v1) | 10 |
-| 评测与安全 | 拓展 | [Constitutional AI](https://xhongduo-tech.github.io/article/2212.08073/) · [v1](https://arxiv.org/abs/2212.08073v1) | 10 |
+| 对齐与推理 | 拓展 | [SPIN](https://xhongduo-tech.github.io/article/2401.01335/) · [v1](https://arxiv.org/abs/2401.01335v1) | 135 |
+| 对齐与推理 | 拓展 | [TRACE](https://xhongduo-tech.github.io/article/2607.13988/) · [v1](https://arxiv.org/abs/2607.13988v1) | 177 |
+| 评测与安全 | 拓展 | [Constitutional AI](https://xhongduo-tech.github.io/article/2212.08073/) · [v1](https://arxiv.org/abs/2212.08073v1) | 284 |
 | 对齐与推理 | 核心 | [思维链提示](https://xhongduo-tech.github.io/article/2201.11903/) · [v6](https://arxiv.org/abs/2201.11903v6) | 235 |
 | 对齐与推理 | 核心 | [自一致性](https://xhongduo-tech.github.io/article/2203.11171/) · [v1](https://arxiv.org/abs/2203.11171v1) | 85 |
-| 检索与应用 | 拓展 | [思维树](https://xhongduo-tech.github.io/article/2305.10601/) · [v1](https://arxiv.org/abs/2305.10601v1) | 9 |
-| 对齐与推理 | 拓展 | [逐步验证](https://xhongduo-tech.github.io/article/2305.20050/) · [v1](https://arxiv.org/abs/2305.20050v1) | 11 |
-| 对齐与推理 | 拓展 | [DeepSeekMath](https://xhongduo-tech.github.io/article/2402.03300/) · [v2](https://arxiv.org/abs/2402.03300v2) | 22 |
+| 检索与应用 | 拓展 | [思维树](https://xhongduo-tech.github.io/article/2305.10601/) · [v1](https://arxiv.org/abs/2305.10601v1) | 97 |
+| 对齐与推理 | 拓展 | [逐步验证](https://xhongduo-tech.github.io/article/2305.20050/) · [v1](https://arxiv.org/abs/2305.20050v1) | 138 |
+| 对齐与推理 | 拓展 | [DeepSeekMath](https://xhongduo-tech.github.io/article/2402.03300/) · [v2](https://arxiv.org/abs/2402.03300v2) | 187 |
 | 对齐与推理 | 核心 | [DeepSeek-R1](https://xhongduo-tech.github.io/article/2501.12948/) · [v1](https://arxiv.org/abs/2501.12948v1) | 87 |
-| 对齐与推理 | 拓展 | [验证器的系统性误判](https://xhongduo-tech.github.io/article/2605.02909/) · [v3](https://arxiv.org/abs/2605.02909v3) | 12 |
-| 对齐与推理 | 拓展 | [s1](https://xhongduo-tech.github.io/article/2501.19393/) · [v1](https://arxiv.org/abs/2501.19393v1) | 12 |
+| 对齐与推理 | 拓展 | [验证器的系统性误判](https://xhongduo-tech.github.io/article/2605.02909/) · [v3](https://arxiv.org/abs/2605.02909v3) | 174 |
+| 对齐与推理 | 拓展 | [s1](https://xhongduo-tech.github.io/article/2501.19393/) · [v1](https://arxiv.org/abs/2501.19393v1) | 295 |
 | 系统工程 | 核心 | [Megatron-LM](https://xhongduo-tech.github.io/article/1909.08053/) · [v1](https://arxiv.org/abs/1909.08053v1) | 153 |
 | 系统工程 | 核心 | [ZeRO](https://xhongduo-tech.github.io/article/1910.02054/) · [v3](https://arxiv.org/abs/1910.02054v3) | 162 |
 | 系统工程 | 核心 | [GPipe](https://xhongduo-tech.github.io/article/1811.06965/) · [v1](https://arxiv.org/abs/1811.06965v1) | 95 |
 | 系统工程 | 核心 | [GPTQ](https://xhongduo-tech.github.io/article/2210.17323/) · [v1](https://arxiv.org/abs/2210.17323v1) | 111 |
-| 系统工程 | 拓展 | [LLM.int8()](https://xhongduo-tech.github.io/article/2208.07339/) · [v1](https://arxiv.org/abs/2208.07339v1) | 9 |
-| 系统工程 | 拓展 | [AWQ](https://xhongduo-tech.github.io/article/2306.00978/) · [v1](https://arxiv.org/abs/2306.00978v1) | 9 |
-| 系统工程 | 拓展 | [NVFP4 预训练](https://xhongduo-tech.github.io/article/2610.24343/) · [v1](https://arxiv.org/abs/2610.24343v1) | 12 |
-| 系统工程 | 拓展 | [MQA](https://xhongduo-tech.github.io/article/1911.02150/) · [v1](https://arxiv.org/abs/1911.02150v1) | 12 |
-| 系统工程 | 拓展 | [GQA](https://xhongduo-tech.github.io/article/2305.13245/) · [v1](https://arxiv.org/abs/2305.13245v1) | 11 |
+| 系统工程 | 拓展 | [LLM.int8()](https://xhongduo-tech.github.io/article/2208.07339/) · [v1](https://arxiv.org/abs/2208.07339v1) | 139 |
+| 系统工程 | 拓展 | [AWQ](https://xhongduo-tech.github.io/article/2306.00978/) · [v1](https://arxiv.org/abs/2306.00978v1) | 102 |
+| 系统工程 | 拓展 | [NVFP4 预训练](https://xhongduo-tech.github.io/article/2610.24343/) · [v1](https://arxiv.org/abs/2610.24343v1) | 93 |
+| 系统工程 | 拓展 | [MQA](https://xhongduo-tech.github.io/article/1911.02150/) · [v1](https://arxiv.org/abs/1911.02150v1) | 61 |
+| 系统工程 | 拓展 | [GQA](https://xhongduo-tech.github.io/article/2305.13245/) · [v1](https://arxiv.org/abs/2305.13245v1) | 50 |
 | 系统工程 | 核心 | [FlashAttention](https://xhongduo-tech.github.io/article/2205.14135/) · [v1](https://arxiv.org/abs/2205.14135v1) | 221 |
-| 系统工程 | 拓展 | [FlashAttention-2](https://xhongduo-tech.github.io/article/2307.08691/) · [v1](https://arxiv.org/abs/2307.08691v1) | 9 |
-| 系统工程 | 拓展 | [Ring Attention](https://xhongduo-tech.github.io/article/2310.01889/) · [v1](https://arxiv.org/abs/2310.01889v1) | 9 |
+| 系统工程 | 拓展 | [FlashAttention-2](https://xhongduo-tech.github.io/article/2307.08691/) · [v1](https://arxiv.org/abs/2307.08691v1) | 131 |
+| 系统工程 | 拓展 | [Ring Attention](https://xhongduo-tech.github.io/article/2310.01889/) · [v1](https://arxiv.org/abs/2310.01889v1) | 126 |
 | 系统工程 | 核心 | [PagedAttention](https://xhongduo-tech.github.io/article/2309.06180/) · [v1](https://arxiv.org/abs/2309.06180v1) | 174 |
 | 系统工程 | 核心 | [投机解码](https://xhongduo-tech.github.io/article/2211.17192/) · [v1](https://arxiv.org/abs/2211.17192v1) | 137 |
-| 系统工程 | 拓展 | [SGLang](https://xhongduo-tech.github.io/article/2312.07104/) · [v1](https://arxiv.org/abs/2312.07104v1) | 11 |
-| 系统工程 | 拓展 | [StreamingLLM](https://xhongduo-tech.github.io/article/2309.17453/) · [v1](https://arxiv.org/abs/2309.17453v1) | 10 |
-| 模型架构 | 拓展 | [DeepSeek-V2](https://xhongduo-tech.github.io/article/2405.04434/) · [v1](https://arxiv.org/abs/2405.04434v1) | 9 |
-| 系统工程 | 拓展 | [DeepSeek-V3](https://xhongduo-tech.github.io/article/2412.19437/) · [v1](https://arxiv.org/abs/2412.19437v1) | 19 |
-| 系统工程 | 拓展 | [DeepSeek-V3.2](https://xhongduo-tech.github.io/article/2512.02556/) · [v1](https://arxiv.org/abs/2512.02556v1) | 10 |
-| 系统工程 | 拓展 | [DeepSeek-V4](https://xhongduo-tech.github.io/article/2606.19348/) · [v1](https://arxiv.org/abs/2606.19348v1) | 13 |
+| 系统工程 | 拓展 | [SGLang](https://xhongduo-tech.github.io/article/2312.07104/) · [v1](https://arxiv.org/abs/2312.07104v1) | 173 |
+| 系统工程 | 拓展 | [StreamingLLM](https://xhongduo-tech.github.io/article/2309.17453/) · [v1](https://arxiv.org/abs/2309.17453v1) | 91 |
+| 模型架构 | 拓展 | [DeepSeek-V2](https://xhongduo-tech.github.io/article/2405.04434/) · [v1](https://arxiv.org/abs/2405.04434v1) | 276 |
+| 系统工程 | 拓展 | [DeepSeek-V3](https://xhongduo-tech.github.io/article/2412.19437/) · [v1](https://arxiv.org/abs/2412.19437v1) | 336 |
+| 系统工程 | 拓展 | [DeepSeek-V3.2](https://xhongduo-tech.github.io/article/2512.02556/) · [v1](https://arxiv.org/abs/2512.02556v1) | 147 |
+| 系统工程 | 拓展 | [DeepSeek-V4](https://xhongduo-tech.github.io/article/2606.19348/) · [v1](https://arxiv.org/abs/2606.19348v1) | 411 |
 | 检索与应用 | 核心 | [DPR](https://xhongduo-tech.github.io/article/2004.04906/) · [v3](https://arxiv.org/abs/2004.04906v3) | 99 |
 | 检索与应用 | 核心 | [RAG](https://xhongduo-tech.github.io/article/2005.11401/) · [v4](https://arxiv.org/abs/2005.11401v4) | 85 |
-| 检索与应用 | 拓展 | [Self-RAG](https://xhongduo-tech.github.io/article/2310.11511/) · [v1](https://arxiv.org/abs/2310.11511v1) | 9 |
-| 检索与应用 | 拓展 | [Toolformer](https://xhongduo-tech.github.io/article/2302.04761/) · [v1](https://arxiv.org/abs/2302.04761v1) | 9 |
-| 检索与应用 | 拓展 | [LLMLingua](https://xhongduo-tech.github.io/article/2310.05736/) · [v1](https://arxiv.org/abs/2310.05736v1) | 9 |
+| 检索与应用 | 拓展 | [Self-RAG](https://xhongduo-tech.github.io/article/2310.11511/) · [v1](https://arxiv.org/abs/2310.11511v1) | 243 |
+| 检索与应用 | 拓展 | [Toolformer](https://xhongduo-tech.github.io/article/2302.04761/) · [v1](https://arxiv.org/abs/2302.04761v1) | 197 |
+| 检索与应用 | 拓展 | [LLMLingua](https://xhongduo-tech.github.io/article/2310.05736/) · [v1](https://arxiv.org/abs/2310.05736v1) | 181 |
 | 检索与应用 | 核心 | [ReAct](https://xhongduo-tech.github.io/article/2210.03629/) · [v3](https://arxiv.org/abs/2210.03629v3) | 161 |
-| 检索与应用 | 拓展 | [Reflexion](https://xhongduo-tech.github.io/article/2303.11366/) · [v1](https://arxiv.org/abs/2303.11366v1) | 10 |
-| 评测与安全 | 拓展 | [τ-bench](https://xhongduo-tech.github.io/article/2406.12045/) · [v1](https://arxiv.org/abs/2406.12045v1) | 11 |
+| 检索与应用 | 拓展 | [Reflexion](https://xhongduo-tech.github.io/article/2303.11366/) · [v1](https://arxiv.org/abs/2303.11366v1) | 135 |
+| 评测与安全 | 拓展 | [τ-bench](https://xhongduo-tech.github.io/article/2406.12045/) · [v1](https://arxiv.org/abs/2406.12045v1) | 328 |
 | 多模态 | 核心 | [ViT](https://xhongduo-tech.github.io/article/2010.11929/) · [v2](https://arxiv.org/abs/2010.11929v2) | 133 |
 | 多模态 | 核心 | [CLIP](https://xhongduo-tech.github.io/article/2103.00020/) · [v1](https://arxiv.org/abs/2103.00020v1) | 270 |
-| 多模态 | 拓展 | [BLIP-2](https://xhongduo-tech.github.io/article/2301.12597/) · [v1](https://arxiv.org/abs/2301.12597v1) | 9 |
-| 多模态 | 拓展 | [LLaVA](https://xhongduo-tech.github.io/article/2304.08485/) · [v1](https://arxiv.org/abs/2304.08485v1) | 9 |
-| 多模态 | 拓展 | [Qwen2-VL](https://xhongduo-tech.github.io/article/2409.12191/) · [v1](https://arxiv.org/abs/2409.12191v1) | 9 |
-| 多模态 | 拓展 | [Gemini 1.0](https://xhongduo-tech.github.io/article/2312.11805/) · [v1](https://arxiv.org/abs/2312.11805v1) | 9 |
-| 多模态 | 拓展 | [ColPali](https://xhongduo-tech.github.io/article/2407.01449/) · [v1](https://arxiv.org/abs/2407.01449v1) | 10 |
-| 多模态 | 拓展 | [潜空间扩散 LDM](https://xhongduo-tech.github.io/article/2112.10752/) · [v1](https://arxiv.org/abs/2112.10752v1) | 10 |
-| 多模态 | 拓展 | [Whisper](https://xhongduo-tech.github.io/article/2212.04356/) · [v1](https://arxiv.org/abs/2212.04356v1) | 9 |
+| 多模态 | 拓展 | [BLIP-2](https://xhongduo-tech.github.io/article/2301.12597/) · [v1](https://arxiv.org/abs/2301.12597v1) | 118 |
+| 多模态 | 拓展 | [LLaVA](https://xhongduo-tech.github.io/article/2304.08485/) · [v1](https://arxiv.org/abs/2304.08485v1) | 135 |
+| 多模态 | 拓展 | [Qwen2-VL](https://xhongduo-tech.github.io/article/2409.12191/) · [v1](https://arxiv.org/abs/2409.12191v1) | 214 |
+| 多模态 | 拓展 | [Gemini 1.0](https://xhongduo-tech.github.io/article/2312.11805/) · [v1](https://arxiv.org/abs/2312.11805v1) | 290 |
+| 多模态 | 拓展 | [ColPali](https://xhongduo-tech.github.io/article/2407.01449/) · [v1](https://arxiv.org/abs/2407.01449v1) | 175 |
+| 多模态 | 拓展 | [潜空间扩散 LDM](https://xhongduo-tech.github.io/article/2112.10752/) · [v1](https://arxiv.org/abs/2112.10752v1) | 367 |
+| 多模态 | 拓展 | [Whisper](https://xhongduo-tech.github.io/article/2212.04356/) · [v1](https://arxiv.org/abs/2212.04356v1) | 206 |
 | 评测与安全 | 核心 | [MMLU](https://xhongduo-tech.github.io/article/2009.03300/) · [v3](https://arxiv.org/abs/2009.03300v3) | 136 |
 | 评测与安全 | 核心 | [TruthfulQA](https://xhongduo-tech.github.io/article/2109.07958/) · [v1](https://arxiv.org/abs/2109.07958v1) | 185 |
-| 评测与安全 | 拓展 | [FActScore](https://xhongduo-tech.github.io/article/2305.14251/) · [v1](https://arxiv.org/abs/2305.14251v1) | 9 |
-| 评测与安全 | 拓展 | [大模型做裁判](https://xhongduo-tech.github.io/article/2306.05685/) · [v4](https://arxiv.org/abs/2306.05685v4) | 9 |
+| 评测与安全 | 拓展 | [FActScore](https://xhongduo-tech.github.io/article/2305.14251/) · [v1](https://arxiv.org/abs/2305.14251v1) | 237 |
+| 评测与安全 | 拓展 | [大模型做裁判](https://xhongduo-tech.github.io/article/2306.05685/) · [v4](https://arxiv.org/abs/2306.05685v4) | 230 |
 | 评测与安全 | 核心 | [Codex 与 HumanEval](https://xhongduo-tech.github.io/article/2107.03374/) · [v1](https://arxiv.org/abs/2107.03374v1) | 333 |
 | 评测与安全 | 核心 | [SWE-bench](https://xhongduo-tech.github.io/article/2310.06770/) · [v1](https://arxiv.org/abs/2310.06770v1) | 286 |
-| 检索与应用 | 拓展 | [SWE-agent](https://xhongduo-tech.github.io/article/2405.15793/) · [v1](https://arxiv.org/abs/2405.15793v1) | 10 |
-| 评测与安全 | 拓展 | [Lost in the Middle](https://xhongduo-tech.github.io/article/2307.03172/) · [v1](https://arxiv.org/abs/2307.03172v1) | 10 |
-| 评测与安全 | 拓展 | [RULER](https://xhongduo-tech.github.io/article/2404.06654/) · [v1](https://arxiv.org/abs/2404.06654v1) | 10 |
-| 模型架构 | 拓展 | [Mamba](https://xhongduo-tech.github.io/article/2312.00752/) · [v1](https://arxiv.org/abs/2312.00752v1) | 38 |
-| 模型架构 | 拓展 | [Gated DeltaNet](https://xhongduo-tech.github.io/article/2412.06464/) · [v1](https://arxiv.org/abs/2412.06464v1) | 9 |
-| 模型架构 | 拓展 | [LLaDA](https://xhongduo-tech.github.io/article/2502.09992/) · [v1](https://arxiv.org/abs/2502.09992v1) | 10 |
-| 多模态 | 拓展 | [概率流与得分模型](https://xhongduo-tech.github.io/article/2011.13456/) · [v2](https://arxiv.org/abs/2011.13456v2) | 8 |
-| 系统工程 | 拓展 | [大批量训练与预热](https://xhongduo-tech.github.io/article/1706.02677/) · [v2](https://arxiv.org/abs/1706.02677v2) | 8 |
-| 基础方法 | 拓展 | [Muon矩阵更新](https://xhongduo-tech.github.io/article/2502.16982/) · [v1](https://arxiv.org/abs/2502.16982v1) | 8 |
-| 预训练 | 拓展 | [WSD学习率](https://xhongduo-tech.github.io/article/2410.05192/) · [v3](https://arxiv.org/abs/2410.05192v3) | 8 |
-| 基础方法 | 拓展 | [梯度噪声尺度](https://xhongduo-tech.github.io/article/1812.06162/) · [v1](https://arxiv.org/abs/1812.06162v1) | 7 |
-| 系统工程 | 拓展 | [联邦平均](https://xhongduo-tech.github.io/article/1602.05629/) · [v4](https://arxiv.org/abs/1602.05629v4) | 7 |
-| 模型架构 | 拓展 | [SVD-LLM](https://xhongduo-tech.github.io/article/2403.07378/) · [v5](https://arxiv.org/abs/2403.07378v5) | 8 |
-| 模型架构 | 拓展 | [输入输出共享嵌入](https://xhongduo-tech.github.io/article/1608.05859/) · [v3](https://arxiv.org/abs/1608.05859v3) | 7 |
-| 基础方法 | 拓展 | [模型汤与参数平均](https://xhongduo-tech.github.io/article/2203.05482/) · [v3](https://arxiv.org/abs/2203.05482v3) | 8 |
-| 模型架构 | 拓展 | [Pre-LN与Post-LN](https://xhongduo-tech.github.io/article/2002.04745/) · [v2](https://arxiv.org/abs/2002.04745v2) | 8 |
-| 模型架构 | 拓展 | [Mamba-2与状态空间对偶](https://xhongduo-tech.github.io/article/2405.21060/) · [v1](https://arxiv.org/abs/2405.21060v1) | 9 |
-| 基础方法 | 拓展 | [弹性权重巩固 EWC](https://xhongduo-tech.github.io/article/1612.00796/) · [v2](https://arxiv.org/abs/1612.00796v2) | 8 |
+| 检索与应用 | 拓展 | [SWE-agent](https://xhongduo-tech.github.io/article/2405.15793/) · [v1](https://arxiv.org/abs/2405.15793v1) | 168 |
+| 评测与安全 | 拓展 | [Lost in the Middle](https://xhongduo-tech.github.io/article/2307.03172/) · [v1](https://arxiv.org/abs/2307.03172v1) | 151 |
+| 评测与安全 | 拓展 | [RULER](https://xhongduo-tech.github.io/article/2404.06654/) · [v1](https://arxiv.org/abs/2404.06654v1) | 167 |
+| 模型架构 | 拓展 | [Mamba](https://xhongduo-tech.github.io/article/2312.00752/) · [v1](https://arxiv.org/abs/2312.00752v1) | 347 |
+| 模型架构 | 拓展 | [Gated DeltaNet](https://xhongduo-tech.github.io/article/2412.06464/) · [v1](https://arxiv.org/abs/2412.06464v1) | 144 |
+| 模型架构 | 拓展 | [LLaDA](https://xhongduo-tech.github.io/article/2502.09992/) · [v1](https://arxiv.org/abs/2502.09992v1) | 262 |
+| 多模态 | 拓展 | [概率流与得分模型](https://xhongduo-tech.github.io/article/2011.13456/) · [v2](https://arxiv.org/abs/2011.13456v2) | 306 |
+| 系统工程 | 拓展 | [大批量训练与预热](https://xhongduo-tech.github.io/article/1706.02677/) · [v2](https://arxiv.org/abs/1706.02677v2) | 147 |
+| 基础方法 | 拓展 | [Muon矩阵更新](https://xhongduo-tech.github.io/article/2502.16982/) · [v1](https://arxiv.org/abs/2502.16982v1) | 155 |
+| 预训练 | 拓展 | [WSD学习率](https://xhongduo-tech.github.io/article/2410.05192/) · [v3](https://arxiv.org/abs/2410.05192v3) | 299 |
+| 基础方法 | 拓展 | [梯度噪声尺度](https://xhongduo-tech.github.io/article/1812.06162/) · [v1](https://arxiv.org/abs/1812.06162v1) | 249 |
+| 系统工程 | 拓展 | [联邦平均](https://xhongduo-tech.github.io/article/1602.05629/) · [v4](https://arxiv.org/abs/1602.05629v4) | 121 |
+| 模型架构 | 拓展 | [SVD-LLM](https://xhongduo-tech.github.io/article/2403.07378/) · [v5](https://arxiv.org/abs/2403.07378v5) | 203 |
+| 模型架构 | 拓展 | [输入输出共享嵌入](https://xhongduo-tech.github.io/article/1608.05859/) · [v3](https://arxiv.org/abs/1608.05859v3) | 64 |
+| 基础方法 | 拓展 | [模型汤与参数平均](https://xhongduo-tech.github.io/article/2203.05482/) · [v3](https://arxiv.org/abs/2203.05482v3) | 282 |
+| 模型架构 | 拓展 | [Pre-LN与Post-LN](https://xhongduo-tech.github.io/article/2002.04745/) · [v2](https://arxiv.org/abs/2002.04745v2) | 199 |
+| 模型架构 | 拓展 | [Mamba-2与状态空间对偶](https://xhongduo-tech.github.io/article/2405.21060/) · [v1](https://arxiv.org/abs/2405.21060v1) | 526 |
+| 基础方法 | 拓展 | [弹性权重巩固 EWC](https://xhongduo-tech.github.io/article/1612.00796/) · [v2](https://arxiv.org/abs/1612.00796v2) | 92 |
 | 多模态 | 核心 | [EnCodec 神经音频压缩](https://xhongduo-tech.github.io/article/2210.13438/) · [v1](https://arxiv.org/abs/2210.13438v1) | 102 |
-| 基础方法 | 拓展 | [ROME 事实关联编辑](https://xhongduo-tech.github.io/article/2202.05262/) · [v5](https://arxiv.org/abs/2202.05262v5) | 8 |
+| 基础方法 | 拓展 | [ROME 事实关联编辑](https://xhongduo-tech.github.io/article/2202.05262/) · [v5](https://arxiv.org/abs/2202.05262v5) | 322 |
 | 模型架构 | 核心 | [DeltaNet 的差值更新](https://xhongduo-tech.github.io/article/2406.06484/) · [v6](https://arxiv.org/abs/2406.06484v6) | 162 |
 | 预训练 | 核心 | [Qwen2.5 技术报告](https://xhongduo-tech.github.io/article/2412.15115/) · [v2](https://arxiv.org/abs/2412.15115v2) | 145 |
 | 预训练 | 核心 | [OLMo 与可复现训练](https://xhongduo-tech.github.io/article/2402.00838/) · [v4](https://arxiv.org/abs/2402.00838v4) | 152 |
 | 预训练 | 核心 | [重复语料的价值](https://xhongduo-tech.github.io/article/2610.05591/) · [v1](https://arxiv.org/abs/2610.05591v1) | 191 |
-| 预训练 | 拓展 | [MoE 稀疏度与调参](https://xhongduo-tech.github.io/article/2609.08690/) · [v1](https://arxiv.org/abs/2609.08690v1) | 9 |
+| 预训练 | 拓展 | [MoE 稀疏度与调参](https://xhongduo-tech.github.io/article/2609.08690/) · [v1](https://arxiv.org/abs/2609.08690v1) | 179 |
 | 对齐与推理 | 核心 | [在策略蒸馏 GKD](https://xhongduo-tech.github.io/article/2306.13649/) · [v3](https://arxiv.org/abs/2306.13649v3) | 129 |
 | 系统工程 | 核心 | [BitNet b1.58](https://xhongduo-tech.github.io/article/2402.17764/) · [v1](https://arxiv.org/abs/2402.17764v1) | 64 |
-| 基础方法 | 拓展 | [任务算术](https://xhongduo-tech.github.io/article/2212.04089/) · [v3](https://arxiv.org/abs/2212.04089v3) | 8 |
-| 对齐与推理 | 拓展 | [TIES 模型合并](https://xhongduo-tech.github.io/article/2306.01708/) · [v2](https://arxiv.org/abs/2306.01708v2) | 8 |
-| 评测与安全 | 拓展 | [长度控制胜率](https://xhongduo-tech.github.io/article/2404.04475/) · [v2](https://arxiv.org/abs/2404.04475v2) | 8 |
-| 对齐与推理 | 拓展 | [Dr. GRPO](https://xhongduo-tech.github.io/article/2503.20783/) · [v2](https://arxiv.org/abs/2503.20783v2) | 8 |
-| 对齐与推理 | 拓展 | [MiniMax-M1 与 CISPO](https://xhongduo-tech.github.io/article/2506.13585/) · [v1](https://arxiv.org/abs/2506.13585v1) | 8 |
-| 预训练 | 拓展 | [合成数据的替换与累积](https://xhongduo-tech.github.io/article/2404.01413/) · [v2](https://arxiv.org/abs/2404.01413v2) | 9 |
-| 评测与安全 | 拓展 | [τ²-bench](https://xhongduo-tech.github.io/article/2506.07982/) · [v1](https://arxiv.org/abs/2506.07982v1) | 8 |
-| 检索与应用 | 拓展 | [ALCE 引用评测](https://xhongduo-tech.github.io/article/2305.14627/) · [v2](https://arxiv.org/abs/2305.14627v2) | 7 |
-| 检索与应用 | 拓展 | [WebArena](https://xhongduo-tech.github.io/article/2307.13854/) · [v4](https://arxiv.org/abs/2307.13854v4) | 8 |
-| 多模态 | 拓展 | [Chameleon](https://xhongduo-tech.github.io/article/2405.09818/) · [v2](https://arxiv.org/abs/2405.09818v2) | 8 |
-| 多模态 | 拓展 | [ChartQA](https://xhongduo-tech.github.io/article/2203.10244/) · [v1](https://arxiv.org/abs/2203.10244v1) | 8 |
-| 多模态 | 拓展 | [DocVQA](https://xhongduo-tech.github.io/article/2007.00398/) · [v3](https://arxiv.org/abs/2007.00398v3) | 8 |
-| 多模态 | 拓展 | [Video-MME](https://xhongduo-tech.github.io/article/2405.21075/) · [v3](https://arxiv.org/abs/2405.21075v3) | 9 |
-| 多模态 | 拓展 | [VBench](https://xhongduo-tech.github.io/article/2311.17982/) · [v1](https://arxiv.org/abs/2311.17982v1) | 9 |
-| 多模态 | 拓展 | [V-JEPA 2](https://xhongduo-tech.github.io/article/2506.09985/) · [v1](https://arxiv.org/abs/2506.09985v1) | 9 |
-| 多模态 | 拓展 | [Qwen2.5-Omni](https://xhongduo-tech.github.io/article/2503.20215/) · [v1](https://arxiv.org/abs/2503.20215v1) | 8 |
-| 多模态 | 拓展 | [Qwen3-Omni](https://xhongduo-tech.github.io/article/2509.17765/) · [v1](https://arxiv.org/abs/2509.17765v1) | 8 |
-| 检索与应用 | 拓展 | [Voyager](https://xhongduo-tech.github.io/article/2305.16291/) · [v2](https://arxiv.org/abs/2305.16291v2) | 10 |
-| 评测与安全 | 拓展 | [LongBench v2](https://xhongduo-tech.github.io/article/2412.15204/) · [v2](https://arxiv.org/abs/2412.15204v2) | 8 |
-| 评测与安全 | 拓展 | [训练集成员判断的局限](https://xhongduo-tech.github.io/article/2402.07841/) · [v2](https://arxiv.org/abs/2402.07841v2) | 9 |
-| 评测与安全 | 拓展 | [评测情境与模型表现](https://xhongduo-tech.github.io/article/2603.03824/) · [v2](https://arxiv.org/abs/2603.03824v2) | 9 |
+| 基础方法 | 拓展 | [任务算术](https://xhongduo-tech.github.io/article/2212.04089/) · [v3](https://arxiv.org/abs/2212.04089v3) | 208 |
+| 对齐与推理 | 拓展 | [TIES 模型合并](https://xhongduo-tech.github.io/article/2306.01708/) · [v2](https://arxiv.org/abs/2306.01708v2) | 193 |
+| 评测与安全 | 拓展 | [长度控制胜率](https://xhongduo-tech.github.io/article/2404.04475/) · [v2](https://arxiv.org/abs/2404.04475v2) | 92 |
+| 对齐与推理 | 拓展 | [Dr. GRPO](https://xhongduo-tech.github.io/article/2503.20783/) · [v2](https://arxiv.org/abs/2503.20783v2) | 203 |
+| 对齐与推理 | 拓展 | [MiniMax-M1 与 CISPO](https://xhongduo-tech.github.io/article/2506.13585/) · [v1](https://arxiv.org/abs/2506.13585v1) | 133 |
+| 预训练 | 拓展 | [合成数据的替换与累积](https://xhongduo-tech.github.io/article/2404.01413/) · [v2](https://arxiv.org/abs/2404.01413v2) | 182 |
+| 评测与安全 | 拓展 | [τ²-bench](https://xhongduo-tech.github.io/article/2506.07982/) · [v1](https://arxiv.org/abs/2506.07982v1) | 368 |
+| 检索与应用 | 拓展 | [ALCE 引用评测](https://xhongduo-tech.github.io/article/2305.14627/) · [v2](https://arxiv.org/abs/2305.14627v2) | 216 |
+| 检索与应用 | 拓展 | [WebArena](https://xhongduo-tech.github.io/article/2307.13854/) · [v4](https://arxiv.org/abs/2307.13854v4) | 139 |
+| 多模态 | 拓展 | [Chameleon](https://xhongduo-tech.github.io/article/2405.09818/) · [v2](https://arxiv.org/abs/2405.09818v2) | 172 |
+| 多模态 | 拓展 | [ChartQA](https://xhongduo-tech.github.io/article/2203.10244/) · [v1](https://arxiv.org/abs/2203.10244v1) | 197 |
+| 多模态 | 拓展 | [DocVQA](https://xhongduo-tech.github.io/article/2007.00398/) · [v3](https://arxiv.org/abs/2007.00398v3) | 149 |
+| 多模态 | 拓展 | [Video-MME](https://xhongduo-tech.github.io/article/2405.21075/) · [v3](https://arxiv.org/abs/2405.21075v3) | 116 |
+| 多模态 | 拓展 | [VBench](https://xhongduo-tech.github.io/article/2311.17982/) · [v1](https://arxiv.org/abs/2311.17982v1) | 316 |
+| 多模态 | 拓展 | [V-JEPA 2](https://xhongduo-tech.github.io/article/2506.09985/) · [v1](https://arxiv.org/abs/2506.09985v1) | 374 |
+| 多模态 | 拓展 | [Qwen2.5-Omni](https://xhongduo-tech.github.io/article/2503.20215/) · [v1](https://arxiv.org/abs/2503.20215v1) | 117 |
+| 多模态 | 拓展 | [Qwen3-Omni](https://xhongduo-tech.github.io/article/2509.17765/) · [v1](https://arxiv.org/abs/2509.17765v1) | 196 |
+| 检索与应用 | 拓展 | [Voyager](https://xhongduo-tech.github.io/article/2305.16291/) · [v2](https://arxiv.org/abs/2305.16291v2) | 334 |
+| 评测与安全 | 拓展 | [LongBench v2](https://xhongduo-tech.github.io/article/2412.15204/) · [v2](https://arxiv.org/abs/2412.15204v2) | 212 |
+| 评测与安全 | 拓展 | [训练集成员判断的局限](https://xhongduo-tech.github.io/article/2402.07841/) · [v2](https://arxiv.org/abs/2402.07841v2) | 294 |
+| 评测与安全 | 拓展 | [评测情境与模型表现](https://xhongduo-tech.github.io/article/2603.03824/) · [v2](https://arxiv.org/abs/2603.03824v2) | 169 |
 | 基础方法 | 拓展 | [GELU](https://xhongduo-tech.github.io/article/1606.08415/) · [v5](https://arxiv.org/abs/1606.08415v5) | 74 |
 | 基础方法 | 拓展 | [Swish](https://xhongduo-tech.github.io/article/1710.05941/) · [v2](https://arxiv.org/abs/1710.05941v2) | 85 |
 | 模型架构 | 拓展 | [门控卷积与 GLU](https://xhongduo-tech.github.io/article/1612.08083/) · [v3](https://arxiv.org/abs/1612.08083v3) | 90 |
@@ -535,22 +647,206 @@
 | 模型架构 | 拓展 | [差分注意力](https://xhongduo-tech.github.io/article/2410.05258/) · [v2](https://arxiv.org/abs/2410.05258v2) | 141 |
 | 检索与应用 | 拓展 | [RETRO 的分块检索](https://xhongduo-tech.github.io/article/2112.04426/) · [v3](https://arxiv.org/abs/2112.04426v3) | 287 |
 | 预训练 | 拓展 | [TinyStories 的小模型实验](https://xhongduo-tech.github.io/article/2305.07759/) · [v2](https://arxiv.org/abs/2305.07759v2) | 256 |
-| 基础方法 | 拓展 | [Gumbel-Softmax](https://xhongduo-tech.github.io/article/1611.01144/) · [v5](https://arxiv.org/abs/1611.01144v5) | 10 |
-| 预训练 | 拓展 | [BPE-Dropout](https://xhongduo-tech.github.io/article/1910.13267/) · [v2](https://arxiv.org/abs/1910.13267v2) | 9 |
-| 模型架构 | 拓展 | [注意力头剪枝](https://xhongduo-tech.github.io/article/1905.10650/) · [v3](https://arxiv.org/abs/1905.10650v3) | 11 |
-| 检索与应用 | 拓展 | [SimCSE 句向量](https://xhongduo-tech.github.io/article/2104.08821/) · [v4](https://arxiv.org/abs/2104.08821v4) | 9 |
-| 对齐与推理 | 拓展 | [ReMax 贪心基线](https://xhongduo-tech.github.io/article/2310.10505/) · [v4](https://arxiv.org/abs/2310.10505v4) | 12 |
-| 系统工程 | 拓展 | [KIVI 缓存量化](https://xhongduo-tech.github.io/article/2402.02750/) · [v2](https://arxiv.org/abs/2402.02750v2) | 11 |
-| 检索与应用 | 拓展 | [套娃表示 MRL](https://xhongduo-tech.github.io/article/2205.13147/) · [v4](https://arxiv.org/abs/2205.13147v4) | 10 |
-| 评测与安全 | 拓展 | [POPE 物体幻觉评测](https://xhongduo-tech.github.io/article/2305.10355/) · [v3](https://arxiv.org/abs/2305.10355v3) | 12 |
-| 多模态 | 拓展 | [MMMU-Pro 的视觉依赖性](https://xhongduo-tech.github.io/article/2409.02813/) · [v3](https://arxiv.org/abs/2409.02813v3) | 17 |
-| 评测与安全 | 拓展 | [ChartQAPro 的图表判分](https://xhongduo-tech.github.io/article/2504.05506/) · [v2](https://arxiv.org/abs/2504.05506v2) | 15 |
-| 系统工程 | 拓展 | [DeepSpeed-FastGen 的分块调度](https://xhongduo-tech.github.io/article/2401.08671/) · [v1](https://arxiv.org/abs/2401.08671v1) | 17 |
-| 系统工程 | 拓展 | [Draft & Verify 的自投机解码](https://xhongduo-tech.github.io/article/2309.08168/) · [v2](https://arxiv.org/abs/2309.08168v2) | 18 |
-| 检索与应用 | 拓展 | [LongRAG 的长检索单元](https://xhongduo-tech.github.io/article/2406.15319/) · [v3](https://arxiv.org/abs/2406.15319v3) | 17 |
-| 预训练 | 拓展 | [LongWriter 的长输出训练](https://xhongduo-tech.github.io/article/2408.07055/) · [v1](https://arxiv.org/abs/2408.07055v1) | 16 |
-| 评测与安全 | 拓展 | [LongBench Pro 的双语长文评测](https://xhongduo-tech.github.io/article/2601.02872/) · [v1](https://arxiv.org/abs/2601.02872v1) | 17 |
-| 检索与应用 | 拓展 | [MemoryArena 的跨会话记忆](https://xhongduo-tech.github.io/article/2602.16313/) · [v2](https://arxiv.org/abs/2602.16313v2) | 20 |
+| 基础方法 | 拓展 | [Gumbel-Softmax](https://xhongduo-tech.github.io/article/1611.01144/) · [v5](https://arxiv.org/abs/1611.01144v5) | 117 |
+| 预训练 | 拓展 | [BPE-Dropout](https://xhongduo-tech.github.io/article/1910.13267/) · [v2](https://arxiv.org/abs/1910.13267v2) | 102 |
+| 模型架构 | 拓展 | [注意力头剪枝](https://xhongduo-tech.github.io/article/1905.10650/) · [v3](https://arxiv.org/abs/1905.10650v3) | 94 |
+| 检索与应用 | 拓展 | [SimCSE 句向量](https://xhongduo-tech.github.io/article/2104.08821/) · [v4](https://arxiv.org/abs/2104.08821v4) | 194 |
+| 对齐与推理 | 拓展 | [ReMax 贪心基线](https://xhongduo-tech.github.io/article/2310.10505/) · [v4](https://arxiv.org/abs/2310.10505v4) | 247 |
+| 系统工程 | 拓展 | [KIVI 缓存量化](https://xhongduo-tech.github.io/article/2402.02750/) · [v2](https://arxiv.org/abs/2402.02750v2) | 159 |
+| 检索与应用 | 拓展 | [套娃表示 MRL](https://xhongduo-tech.github.io/article/2205.13147/) · [v4](https://arxiv.org/abs/2205.13147v4) | 253 |
+| 评测与安全 | 拓展 | [POPE 物体幻觉评测](https://xhongduo-tech.github.io/article/2305.10355/) · [v3](https://arxiv.org/abs/2305.10355v3) | 146 |
+| 多模态 | 拓展 | [MMMU-Pro 的视觉依赖性](https://xhongduo-tech.github.io/article/2409.02813/) · [v3](https://arxiv.org/abs/2409.02813v3) | 279 |
+| 评测与安全 | 拓展 | [ChartQAPro 的图表判分](https://xhongduo-tech.github.io/article/2504.05506/) · [v2](https://arxiv.org/abs/2504.05506v2) | 244 |
+| 系统工程 | 拓展 | [DeepSpeed-FastGen 的分块调度](https://xhongduo-tech.github.io/article/2401.08671/) · [v1](https://arxiv.org/abs/2401.08671v1) | 98 |
+| 系统工程 | 拓展 | [Draft & Verify 的自投机解码](https://xhongduo-tech.github.io/article/2309.08168/) · [v2](https://arxiv.org/abs/2309.08168v2) | 222 |
+| 检索与应用 | 拓展 | [LongRAG 的长检索单元](https://xhongduo-tech.github.io/article/2406.15319/) · [v3](https://arxiv.org/abs/2406.15319v3) | 116 |
+| 预训练 | 拓展 | [LongWriter 的长输出训练](https://xhongduo-tech.github.io/article/2408.07055/) · [v1](https://arxiv.org/abs/2408.07055v1) | 130 |
+| 评测与安全 | 拓展 | [LongBench Pro 的双语长文评测](https://xhongduo-tech.github.io/article/2601.02872/) · [v1](https://arxiv.org/abs/2601.02872v1) | 259 |
+| 检索与应用 | 拓展 | [MemoryArena 的跨会话记忆](https://xhongduo-tech.github.io/article/2602.16313/) · [v2](https://arxiv.org/abs/2602.16313v2) | 284 |
+| 基础方法 | 拓展 | [K-FAC](https://xhongduo-tech.github.io/article/1503.05671/) · [v7](https://arxiv.org/abs/1503.05671v7) | 9 |
+| 基础方法 | 拓展 | [Neural-ODE](https://xhongduo-tech.github.io/article/1806.07366/) · [v6](https://arxiv.org/abs/1806.07366v6) | 10 |
+| 基础方法 | 拓展 | [Gumbel-max](https://xhongduo-tech.github.io/article/2110.01515/) · [v2](https://arxiv.org/abs/2110.01515v2) | 8 |
+| 基础方法 | 拓展 | [变分推断](https://xhongduo-tech.github.io/article/1601.00670/) · [v9](https://arxiv.org/abs/1601.00670v9) | 9 |
+| 基础方法 | 拓展 | [双下降](https://xhongduo-tech.github.io/article/1812.11118/) · [v2](https://arxiv.org/abs/1812.11118v2) | 8 |
+| 基础方法 | 拓展 | [梯度下降的隐式偏好](https://xhongduo-tech.github.io/article/1710.10345/) · [v7](https://arxiv.org/abs/1710.10345v7) | 8 |
+| 基础方法 | 拓展 | [随机标签实验](https://xhongduo-tech.github.io/article/1611.03530/) · [v2](https://arxiv.org/abs/1611.03530v2) | 8 |
+| 基础方法 | 拓展 | [熵正则最优传输](https://xhongduo-tech.github.io/article/1803.00567/) · [v4](https://arxiv.org/abs/1803.00567v4) | 8 |
+| 基础方法 | 拓展 | [语言模型与压缩](https://xhongduo-tech.github.io/article/2309.10668/) · [v2](https://arxiv.org/abs/2309.10668v2) | 8 |
+| 基础方法 | 拓展 | [互信息估计的上下界](https://xhongduo-tech.github.io/article/1905.06922/) · [v1](https://arxiv.org/abs/1905.06922v1) | 9 |
+| 基础方法 | 拓展 | [Lion](https://xhongduo-tech.github.io/article/2302.06675/) · [v4](https://arxiv.org/abs/2302.06675v4) | 9 |
+| 基础方法 | 拓展 | [Sophia](https://xhongduo-tech.github.io/article/2305.14342/) · [v4](https://arxiv.org/abs/2305.14342v4) | 9 |
+| 基础方法 | 拓展 | [Shampoo](https://xhongduo-tech.github.io/article/1802.09568/) · [v2](https://arxiv.org/abs/1802.09568v2) | 8 |
+| 基础方法 | 拓展 | [Muon预算对照](https://xhongduo-tech.github.io/article/2610.21555/) · [v1](https://arxiv.org/abs/2610.21555v1) | 9 |
+| 基础方法 | 拓展 | [鞍点与牛顿步](https://xhongduo-tech.github.io/article/1406.2572/) · [v1](https://arxiv.org/abs/1406.2572v1) | 8 |
+| 基础方法 | 拓展 | [损失曲面可视化](https://xhongduo-tech.github.io/article/1712.09913/) · [v3](https://arxiv.org/abs/1712.09913v3) | 9 |
+| 基础方法 | 拓展 | [模式连通性](https://xhongduo-tech.github.io/article/1802.10026/) · [v4](https://arxiv.org/abs/1802.10026v4) | 8 |
+| 基础方法 | 拓展 | [尖锐极小值](https://xhongduo-tech.github.io/article/1703.04933/) · [v2](https://arxiv.org/abs/1703.04933v2) | 8 |
+| 基础方法 | 拓展 | [SAM](https://xhongduo-tech.github.io/article/2010.01412/) · [v3](https://arxiv.org/abs/2010.01412v3) | 8 |
+| 基础方法 | 拓展 | [神经切线核](https://xhongduo-tech.github.io/article/1806.07572/) · [v4](https://arxiv.org/abs/1806.07572v4) | 9 |
+| 基础方法 | 拓展 | [LARS](https://xhongduo-tech.github.io/article/1708.03888/) · [v3](https://arxiv.org/abs/1708.03888v3) | 9 |
+| 基础方法 | 拓展 | [LAMB](https://xhongduo-tech.github.io/article/1904.00962/) · [v5](https://arxiv.org/abs/1904.00962v5) | 8 |
+| 系统工程 | 拓展 | [误差反馈](https://xhongduo-tech.github.io/article/1901.09847/) · [v2](https://arxiv.org/abs/1901.09847v2) | 8 |
+| 系统工程 | 拓展 | [MX微缩放](https://xhongduo-tech.github.io/article/2310.10537/) · [v3](https://arxiv.org/abs/2310.10537v3) | 8 |
+| 基础方法 | 拓展 | [随机低秩分解](https://xhongduo-tech.github.io/article/0909.4061/) · [v2](https://arxiv.org/abs/0909.4061v2) | 8 |
+| 基础方法 | 拓展 | [Nyström近似](https://xhongduo-tech.github.io/article/1303.1849/) · [v2](https://arxiv.org/abs/1303.1849v2) | 8 |
+| 基础方法 | 拓展 | [焦点损失](https://xhongduo-tech.github.io/article/1708.02002/) · [v2](https://arxiv.org/abs/1708.02002v2) | 8 |
+| 基础方法 | 拓展 | [CatBoost](https://xhongduo-tech.github.io/article/1706.09516/) · [v5](https://arxiv.org/abs/1706.09516v5) | 8 |
+| 评测与安全 | 拓展 | [TabArena](https://xhongduo-tech.github.io/article/2506.16791/) · [v4](https://arxiv.org/abs/2506.16791v4) | 8 |
+| 评测与安全 | 拓展 | [TabPFN-3.5](https://xhongduo-tech.github.io/article/2609.17895/) · [v4](https://arxiv.org/abs/2609.17895v4) | 9 |
+| 基础方法 | 拓展 | [条件随机场](https://xhongduo-tech.github.io/article/1011.4088/) · [v1](https://arxiv.org/abs/1011.4088v1) | 9 |
+| 评测与安全 | 拓展 | [基准中的方差](https://xhongduo-tech.github.io/article/2103.03098/) · [v1](https://arxiv.org/abs/2103.03098v1) | 8 |
+| 评测与安全 | 拓展 | [等效检验](https://xhongduo-tech.github.io/article/2610.23700/) · [v1](https://arxiv.org/abs/2610.23700v1) | 8 |
+| 基础方法 | 拓展 | [自归一化网络](https://xhongduo-tech.github.io/article/1706.02515/) · [v5](https://arxiv.org/abs/1706.02515v5) | 8 |
+| 基础方法 | 拓展 | [Mish](https://xhongduo-tech.github.io/article/1908.08681/) · [v3](https://arxiv.org/abs/1908.08681v3) | 8 |
+| 多模态 | 拓展 | [FaceNet](https://xhongduo-tech.github.io/article/1503.03832/) · [v3](https://arxiv.org/abs/1503.03832v3) | 8 |
+| 基础方法 | 拓展 | [Glorot初始化](https://xhongduo-tech.github.io/article/glorot10a/) · [PMLR](https://proceedings.mlr.press/v9/glorot10a.html) | 8 |
+| 基础方法 | 拓展 | [Fixup](https://xhongduo-tech.github.io/article/1901.09321/) · [v2](https://arxiv.org/abs/1901.09321v2) | 8 |
+| 基础方法 | 拓展 | [深层线性网络](https://xhongduo-tech.github.io/article/1312.6120/) · [v3](https://arxiv.org/abs/1312.6120v3) | 8 |
+| 模型架构 | 拓展 | [宽深联合缩放](https://xhongduo-tech.github.io/article/2603.00541/) · [v3](https://arxiv.org/abs/2603.00541v3) | 8 |
+| 基础方法 | 拓展 | [周期学习率](https://xhongduo-tech.github.io/article/1506.01186/) · [v6](https://arxiv.org/abs/1506.01186v6) | 8 |
+| 基础方法 | 拓展 | [SGDR](https://xhongduo-tech.github.io/article/1608.03983/) · [v5](https://arxiv.org/abs/1608.03983v5) | 8 |
+| 基础方法 | 拓展 | [随机权重平均](https://xhongduo-tech.github.io/article/1803.05407/) · [v3](https://arxiv.org/abs/1803.05407v3) | 8 |
+| 系统工程 | 拓展 | [整数量化推理](https://xhongduo-tech.github.io/article/1712.05877/) · [v1](https://arxiv.org/abs/1712.05877v1) | 8 |
+| 模型架构 | 拓展 | [随机深度](https://xhongduo-tech.github.io/article/1603.09382/) · [v3](https://arxiv.org/abs/1603.09382v3) | 8 |
+| 基础方法 | 拓展 | [mixup](https://xhongduo-tech.github.io/article/1710.09412/) · [v2](https://arxiv.org/abs/1710.09412v2) | 8 |
+| 基础方法 | 拓展 | [CutMix](https://xhongduo-tech.github.io/article/1905.04899/) · [v2](https://arxiv.org/abs/1905.04899v2) | 8 |
+| 基础方法 | 拓展 | [RandAugment](https://xhongduo-tech.github.io/article/1909.13719/) · [v2](https://arxiv.org/abs/1909.13719v2) | 8 |
+| 基础方法 | 拓展 | [谱归一化与 SN-GAN](https://xhongduo-tech.github.io/article/1802.05957/) · [v1](https://arxiv.org/abs/1802.05957v1) | 26 |
+| 基础方法 | 拓展 | [NFNet 与自适应梯度裁剪](https://xhongduo-tech.github.io/article/2102.06171/) · [v1](https://arxiv.org/abs/2102.06171v1) | 25 |
+| 模型架构 | 拓展 | [DyT 动态双曲正切](https://xhongduo-tech.github.io/article/2503.10622/) · [v2](https://arxiv.org/abs/2503.10622v2) | 24 |
+| 模型架构 | 拓展 | [TaperNorm 渐进移除归一化](https://xhongduo-tech.github.io/article/2602.10408/) · [v2](https://arxiv.org/abs/2602.10408v2) | 28 |
+| 系统工程 | 拓展 | [Cut Cross-Entropy 的分块交叉熵](https://xhongduo-tech.github.io/article/2411.09009/) · [v2](https://arxiv.org/abs/2411.09009v2) | 28 |
+| 基础方法 | 拓展 | [罕见词的方向与表示退化](https://xhongduo-tech.github.io/article/1907.12009/) · [v1](https://arxiv.org/abs/1907.12009v1) | 27 |
+| 系统工程 | 拓展 | [GQLA 与硬件自适应解码](https://xhongduo-tech.github.io/article/2605.15250/) · [v4](https://arxiv.org/abs/2605.15250v4) | 25 |
+| 系统工程 | 拓展 | [CLA 跨层注意力](https://xhongduo-tech.github.io/article/2405.12981/) · [v1](https://arxiv.org/abs/2405.12981v1) | 25 |
+| 系统工程 | 拓展 | [NSA 原生稀疏注意力](https://xhongduo-tech.github.io/article/2502.11089/) · [v2](https://arxiv.org/abs/2502.11089v2) | 22 |
+| 系统工程 | 拓展 | [MoBA 分块路由](https://xhongduo-tech.github.io/article/2502.13189/) · [v1](https://arxiv.org/abs/2502.13189v1) | 23 |
+| 模型架构 | 拓展 | [给拥挤的专家减一点分](https://xhongduo-tech.github.io/article/2408.15664/) · [v1](https://arxiv.org/abs/2408.15664v1) | 33 |
+| 模型架构 | 拓展 | [GLaM 的万亿参数每次用了多少](https://xhongduo-tech.github.io/article/2112.06905/) · [v2](https://arxiv.org/abs/2112.06905v2) | 38 |
+| 模型架构 | 拓展 | [Expert Choice 让专家挑词](https://xhongduo-tech.github.io/article/2202.09368/) · [v2](https://arxiv.org/abs/2202.09368v2) | 35 |
+| 模型架构 | 拓展 | [ST-MoE 怎样让路由器稳定训练](https://xhongduo-tech.github.io/article/2202.08906/) · [v2](https://arxiv.org/abs/2202.08906v2) | 37 |
+| 模型架构 | 拓展 | [Sparse Upcycling 怎样把已训练的模型扩成专家网络](https://xhongduo-tech.github.io/article/2212.05055/) · [v2](https://arxiv.org/abs/2212.05055v2) | 39 |
+| 系统工程 | 拓展 | [ZeRO-Offload 把训练的哪一步交给 CPU](https://xhongduo-tech.github.io/article/2101.06840/) · [v1](https://arxiv.org/abs/2101.06840v1) | 32 |
+| 系统工程 | 拓展 | [ZeRO-Infinity 怎样让显卡、内存与固态盘接力](https://xhongduo-tech.github.io/article/2104.07857/) · [v1](https://arxiv.org/abs/2104.07857v1) | 34 |
+| 系统工程 | 拓展 | [ZeRO++ 怎样把三次跨节点通信压到原来的四分之一](https://xhongduo-tech.github.io/article/2306.10209/) · [v1](https://arxiv.org/abs/2306.10209v1) | 33 |
+| 系统工程 | 拓展 | [Zero Bubble 怎样让前一段早点拿到梯度](https://xhongduo-tech.github.io/article/2401.10241/) · [v1](https://arxiv.org/abs/2401.10241v1) | 38 |
+| 系统工程 | 拓展 | [PipeDream 怎样同时训练流水线里的多个批次](https://xhongduo-tech.github.io/article/1806.03377/) · [v1](https://arxiv.org/abs/1806.03377v1) | 32 |
+| 系统工程 | 拓展 | [PipeDream-2BW 为什么两版权重就够用](https://xhongduo-tech.github.io/article/2006.09503/) · [v3](https://arxiv.org/abs/2006.09503v3) | 35 |
+| 系统工程 | 拓展 | [QSGD 怎样少发梯度又保住平均方向](https://xhongduo-tech.github.io/article/1610.02132/) · [v4](https://arxiv.org/abs/1610.02132v4) | 33 |
+| 系统工程 | 拓展 | [PowerSGD 怎样把大梯度变成两次小矩阵归约](https://xhongduo-tech.github.io/article/1905.13727/) · [v3](https://arxiv.org/abs/1905.13727v3) | 36 |
+| 系统工程 | 拓展 | [DiLoCo 五百步才交换一次参数，模型还能一起学吗](https://xhongduo-tech.github.io/article/2311.08105/) · [v3](https://arxiv.org/abs/2311.08105v3) | 39 |
+| 系统工程 | 拓展 | [S-LoRA 一份基座怎样同时服务许多适配器](https://xhongduo-tech.github.io/article/2311.03285/) · [v3](https://arxiv.org/abs/2311.03285v3) | 30 |
+| 预训练 | 拓展 | [LoRA+ 为什么两块低秩矩阵要用不同学习率](https://xhongduo-tech.github.io/article/2402.12354/) · [v2](https://arxiv.org/abs/2402.12354v2) | 29 |
+| 预训练 | 拓展 | [rsLoRA 增大秩时怎样稳住更新幅度](https://xhongduo-tech.github.io/article/2312.03732/) · [v1](https://arxiv.org/abs/2312.03732v1) | 30 |
+| 预训练 | 拓展 | [PiSSA 怎样把预训练权重的主要方向交给适配器](https://xhongduo-tech.github.io/article/2404.02948/) · [v4](https://arxiv.org/abs/2404.02948v4) | 31 |
+| 预训练 | 拓展 | [LoRA-GA 怎样用一批样本选出接近全参微调的起步方向](https://xhongduo-tech.github.io/article/2407.05000/) · [v2](https://arxiv.org/abs/2407.05000v2) | 29 |
+| 预训练 | 拓展 | [AdaLoRA 哪一层值得多给几个方向](https://xhongduo-tech.github.io/article/2303.10512/) · [v2](https://arxiv.org/abs/2303.10512v2) | 30 |
+| 预训练 | 拓展 | [LoRA 学得少也忘得少，应该怎样比较](https://xhongduo-tech.github.io/article/2405.09673/) · [v2](https://arxiv.org/abs/2405.09673v2) | 34 |
+| 预训练 | 拓展 | [Prompt Tuning 冻结模型后，输入前面的向量怎么学](https://xhongduo-tech.github.io/article/2104.08691/) · [v2](https://arxiv.org/abs/2104.08691v2) | 28 |
+| 预训练 | 拓展 | [Prefix-Tuning 每一层都能查阅的任务提示](https://xhongduo-tech.github.io/article/2101.00190/) · [v1](https://arxiv.org/abs/2101.00190v1) | 29 |
+| 预训练 | 拓展 | [BitFit 只移动偏置，模型怎么改变判断](https://xhongduo-tech.github.io/article/2106.10199/) · [v5](https://arxiv.org/abs/2106.10199v5) | 29 |
+| 预训练 | 拓展 | [IA³ 与 T-Few 少样本学习的成本怎么算](https://xhongduo-tech.github.io/article/2205.05638/) · [v2](https://arxiv.org/abs/2205.05638v2) | 29 |
+| 预训练 | 拓展 | [ReFT 在隐藏表示中只改几个方向](https://xhongduo-tech.github.io/article/2404.03592/) · [v3](https://arxiv.org/abs/2404.03592v3) | 32 |
+| 对齐与推理 | 拓展 | [KTO 一条好评也能训练模型吗](https://xhongduo-tech.github.io/article/2402.01306/) · [v5](https://arxiv.org/abs/2402.01306v5) | 10 |
+| 对齐与推理 | 拓展 | [ORPO 同时学会模仿和区分](https://xhongduo-tech.github.io/article/2403.07691/) · [v2](https://arxiv.org/abs/2403.07691v2) | 10 |
+| 对齐与推理 | 拓展 | [CPO 翻译模型怎样向更好的候选学习](https://xhongduo-tech.github.io/article/2401.08417/) · [v4](https://arxiv.org/abs/2401.08417v4) | 9 |
+| 对齐与推理 | 拓展 | [RRHF 把一组候选的顺序教给生成模型](https://xhongduo-tech.github.io/article/2304.05302/) · [v3](https://arxiv.org/abs/2304.05302v3) | 10 |
+| 对齐与推理 | 拓展 | [SLiC-HF 摘要比另一份好，模型要多相信它多少](https://xhongduo-tech.github.io/article/2305.10425/) · [v1](https://arxiv.org/abs/2305.10425v1) | 11 |
+| 对齐与推理 | 拓展 | [rDPO 当偏好标签偶尔写反](https://xhongduo-tech.github.io/article/2403.00409/) · [v2](https://arxiv.org/abs/2403.00409v2) | 10 |
+| 对齐与推理 | 拓展 | [自奖励语言模型 怎样检验自己给自己打分](https://xhongduo-tech.github.io/article/2401.10020/) · [v3](https://arxiv.org/abs/2401.10020v3) | 11 |
+| 对齐与推理 | 拓展 | [RPO 为什么偏好训练还要模仿好回答](https://xhongduo-tech.github.io/article/2405.16436/) · [v3](https://arxiv.org/abs/2405.16436v3) | 10 |
+| 对齐与推理 | 拓展 | [DPO-Positive 为什么只错一个数字的负例反而危险](https://xhongduo-tech.github.io/article/2402.13228/) · [v2](https://arxiv.org/abs/2402.13228v2) | 11 |
+| 对齐与推理 | 拓展 | [HyPO 偏好训练为什么还要看看模型自己写的回答](https://xhongduo-tech.github.io/article/2406.01462/) · [v2](https://arxiv.org/abs/2406.01462v2) | 11 |
+| 对齐与推理 | 拓展 | [UltraFeedback 百万条评分如何变成偏好信号](https://xhongduo-tech.github.io/article/2310.01377/) · [v2](https://arxiv.org/abs/2310.01377v2) | 9 |
+| 对齐与推理 | 拓展 | [HelpSteer 有帮助、正确和详细是同一件事吗](https://xhongduo-tech.github.io/article/2311.09528/) · [v1](https://arxiv.org/abs/2311.09528v1) | 9 |
+| 对齐与推理 | 拓展 | [LSC-DPO 如何让偏好训练自动调节分差](https://xhongduo-tech.github.io/article/2610.07592/) · [v1](https://arxiv.org/abs/2610.07592v1) | 10 |
+| 对齐与推理 | 拓展 | [N-DPO 两个候选都掉分，概率去了哪里](https://xhongduo-tech.github.io/article/2607.16240/) · [v1](https://arxiv.org/abs/2607.16240v1) | 9 |
+| 对齐与推理 | 拓展 | [REINFORCE++ 一题只答一次，也能估计优势吗](https://xhongduo-tech.github.io/article/2501.03262/) · [v9](https://arxiv.org/abs/2501.03262v9) | 10 |
+| 对齐与推理 | 拓展 | [VAPO 最后一分怎样传回长推理的开头](https://xhongduo-tech.github.io/article/2504.05118/) · [v3](https://arxiv.org/abs/2504.05118v3) | 10 |
+| 系统工程 | 拓展 | [AReaL 长答案还没写完，下一轮训练能否先开工](https://xhongduo-tech.github.io/article/2505.24298/) · [v5](https://arxiv.org/abs/2505.24298v5) | 10 |
+| 对齐与推理 | 拓展 | [Aperture 先小练一轮，找出能提供反馈的题](https://xhongduo-tech.github.io/article/2610.25325/) · [v1](https://arxiv.org/abs/2610.25325v1) | 9 |
+| 系统工程 | 拓展 | [R³ 生成时选了谁，训练时就让谁学习](https://xhongduo-tech.github.io/article/2510.11370/) · [v3](https://arxiv.org/abs/2510.11370v3) | 10 |
+| 系统工程 | 拓展 | [PR² 重放专家路径之前，先预测它会怎么变](https://xhongduo-tech.github.io/article/2606.00395/) · [v2](https://arxiv.org/abs/2606.00395v2) | 11 |
+| 对齐与推理 | 拓展 | [Team-GRPO 当一个回答能改变同组其他回答的得分](https://xhongduo-tech.github.io/article/2611.02404/) · [v1](https://arxiv.org/abs/2611.02404v1) | 9 |
+| 对齐与推理 | 拓展 | [Pass@k 反转 一次答对更多，反复尝试却少解了题](https://xhongduo-tech.github.io/article/2607.20543/) · [v1](https://arxiv.org/abs/2607.20543v1) | 10 |
+| 对齐与推理 | 拓展 | [课程强化学习 如何把原先几乎答不出的题变成训练材料](https://xhongduo-tech.github.io/article/2606.22317/) · [v1](https://arxiv.org/abs/2606.22317v1) | 10 |
+| 对齐与推理 | 拓展 | [Kimi k1.5 先学会长推理，再把解法压短](https://xhongduo-tech.github.io/article/2501.12599/) · [v4](https://arxiv.org/abs/2501.12599v4) | 11 |
+| 对齐与推理 | 拓展 | [START 一份更高的问答评分，改进来自哪里](https://xhongduo-tech.github.io/article/2603.20799/) · [v1](https://arxiv.org/abs/2603.20799v1) | 8 |
+| 对齐与推理 | 拓展 | [验证器也会判错时，怎样修正强化学习奖励](https://xhongduo-tech.github.io/article/2510.00915/) · [v5](https://arxiv.org/abs/2510.00915v5) | 8 |
+| 对齐与推理 | 拓展 | [ArmoRM 一份奖励里有多少分来自冗长](https://xhongduo-tech.github.io/article/2406.12845/) · [v1](https://arxiv.org/abs/2406.12845v1) | 9 |
+| 对齐与推理 | 拓展 | [奖励模型集成 多请几位裁判，还会一起打高分吗](https://xhongduo-tech.github.io/article/2312.09244/) · [v3](https://arxiv.org/abs/2312.09244v3) | 9 |
+| 评测与安全 | 拓展 | [RewardBench 2 裁判能从四份答案里找对一份吗](https://xhongduo-tech.github.io/article/2506.01937/) · [v2](https://arxiv.org/abs/2506.01937v2) | 9 |
+| 对齐与推理 | 拓展 | [GenRM 让语言模型用下一个词给解答打分](https://xhongduo-tech.github.io/article/2408.15240/) · [v3](https://arxiv.org/abs/2408.15240v3) | 10 |
+| 对齐与推理 | 拓展 | [Math-Shepherd 从这一步还能算到正确答案吗](https://xhongduo-tech.github.io/article/2312.08935/) · [v3](https://arxiv.org/abs/2312.08935v3) | 9 |
+| 对齐与推理 | 拓展 | [隐式过程奖励 只知道结局，怎样为中间步骤算分](https://xhongduo-tech.github.io/article/2412.01981/) · [v1](https://arxiv.org/abs/2412.01981v1) | 9 |
+| 对齐与推理 | 拓展 | [GenPRM 怎样多花一些计算查出第一处错误](https://xhongduo-tech.github.io/article/2504.00891/) · [v2](https://arxiv.org/abs/2504.00891v2) | 10 |
+| 对齐与推理 | 拓展 | [ThinkPRM 怎样筛出值得学的验算过程](https://xhongduo-tech.github.io/article/2504.16828/) · [v5](https://arxiv.org/abs/2504.16828v5) | 10 |
+| 对齐与推理 | 拓展 | [Qwen 过程奖励模型的两种考试](https://xhongduo-tech.github.io/article/2501.07301/) · [v2](https://arxiv.org/abs/2501.07301v2) | 26 |
+| 对齐与推理 | 拓展 | [Self-Refine 同一模型能当好自己的编辑吗](https://xhongduo-tech.github.io/article/2303.17651/) · [v2](https://arxiv.org/abs/2303.17651v2) | 11 |
+| 对齐与推理 | 拓展 | [TTRL 用自己的多数票更新模型](https://xhongduo-tech.github.io/article/2504.16084/) · [v3](https://arxiv.org/abs/2504.16084v3) | 10 |
+| 对齐与推理 | 拓展 | [双奖励训练怎样延缓无标签强化学习的崩溃](https://xhongduo-tech.github.io/article/2605.22620/) · [v2](https://arxiv.org/abs/2605.22620v2) | 11 |
+| 预训练 | 拓展 | [MiniLLM 的在线蒸馏](https://xhongduo-tech.github.io/article/2306.08543/) · [v6](https://arxiv.org/abs/2306.08543v6) | 26 |
+| 系统工程 | 拓展 | [LLMLingua-2 的逐词保留决策](https://xhongduo-tech.github.io/article/2403.12968/) · [v2](https://arxiv.org/abs/2403.12968v2) | 26 |
+| 多模态 | 拓展 | [DeiT的双重监督](https://xhongduo-tech.github.io/article/2012.12877/) · [v2](https://arxiv.org/abs/2012.12877v2) | 10 |
+| 多模态 | 拓展 | [Swin的交错窗口](https://xhongduo-tech.github.io/article/2103.14030/) · [v2](https://arxiv.org/abs/2103.14030v2) | 10 |
+| 多模态 | 拓展 | [NaViT的多图打包](https://xhongduo-tech.github.io/article/2307.06304/) · [v1](https://arxiv.org/abs/2307.06304v1) | 10 |
+| 多模态 | 拓展 | [BEiT的遮挡预测](https://xhongduo-tech.github.io/article/2106.08254/) · [v2](https://arxiv.org/abs/2106.08254v2) | 9 |
+| 多模态 | 拓展 | [DINOv2的局部特征](https://xhongduo-tech.github.io/article/2304.07193/) · [v2](https://arxiv.org/abs/2304.07193v2) | 9 |
+| 多模态 | 拓展 | [SAM的多解分割](https://xhongduo-tech.github.io/article/2304.02643/) · [v1](https://arxiv.org/abs/2304.02643v1) | 10 |
+| 多模态 | 拓展 | [SAM3的概念分割](https://xhongduo-tech.github.io/article/2511.16719/) · [v2](https://arxiv.org/abs/2511.16719v2) | 10 |
+| 多模态 | 拓展 | [DepthAnything的伪深度](https://xhongduo-tech.github.io/article/2401.10891/) · [v2](https://arxiv.org/abs/2401.10891v2) | 9 |
+| 多模态 | 拓展 | [深度估计的第二代训练方案](https://xhongduo-tech.github.io/article/2406.09414/) · [v2](https://arxiv.org/abs/2406.09414v2) | 11 |
+| 多模态 | 拓展 | [深度与相机射线](https://xhongduo-tech.github.io/article/2511.10647/) · [v1](https://arxiv.org/abs/2511.10647v1) | 10 |
+| 多模态 | 拓展 | [VQGAN的视觉词表](https://xhongduo-tech.github.io/article/2012.09841/) · [v3](https://arxiv.org/abs/2012.09841v3) | 8 |
+| 多模态 | 拓展 | [MAGVIT的视频条件](https://xhongduo-tech.github.io/article/2212.05199/) · [v2](https://arxiv.org/abs/2212.05199v2) | 9 |
+| 多模态 | 拓展 | [MAGVIT第二代的符号位词表](https://xhongduo-tech.github.io/article/2310.05737/) · [v3](https://arxiv.org/abs/2310.05737v3) | 8 |
+| 多模态 | 拓展 | [CountBench的数字反例](https://xhongduo-tech.github.io/article/2302.12066/) · [v1](https://arxiv.org/abs/2302.12066v1) | 8 |
+| 多模态 | 拓展 | [NegBench的否定测试](https://xhongduo-tech.github.io/article/2501.09425/) · [v2](https://arxiv.org/abs/2501.09425v2) | 9 |
+| 多模态 | 拓展 | [ARO的组合理解测试](https://xhongduo-tech.github.io/article/2210.01936/) · [v3](https://arxiv.org/abs/2210.01936v3) | 9 |
+| 多模态 | 拓展 | [EVA-CLIP的训练成本](https://xhongduo-tech.github.io/article/2303.15389/) · [v1](https://arxiv.org/abs/2303.15389v1) | 9 |
+| 多模态 | 拓展 | [SigLIP第二代的局部监督](https://xhongduo-tech.github.io/article/2502.14786/) · [v1](https://arxiv.org/abs/2502.14786v1) | 12 |
+| 多模态 | 拓展 | [AltCLIP的多语对齐](https://xhongduo-tech.github.io/article/2211.06679/) · [v2](https://arxiv.org/abs/2211.06679v2) | 10 |
+| 多模态 | 拓展 | [MultiInpaintCOCO的双向检验](https://xhongduo-tech.github.io/article/2611.03309/) · [v1](https://arxiv.org/abs/2611.03309v1) | 12 |
+| 多模态 | 拓展 | [CLAP的声音与文字](https://xhongduo-tech.github.io/article/2206.04769/) · [v1](https://arxiv.org/abs/2206.04769v1) | 11 |
+| 评测与安全 | 拓展 | [AgentDyn 中的误拦与越权](https://xhongduo-tech.github.io/article/2602.03117/) · [v3](https://arxiv.org/abs/2602.03117v3) | 9 |
+| 评测与安全 | 拓展 | [同一网页的四种读法](https://xhongduo-tech.github.io/article/2610.17457/) · [v1](https://arxiv.org/abs/2610.17457v1) | 10 |
+| 评测与安全 | 拓展 | [MCP 工具审计的三层证据](https://xhongduo-tech.github.io/article/2611.03555/) · [v2](https://arxiv.org/abs/2611.03555v2) | 9 |
+| 模型架构 | 拓展 | [LongLoRA 怎样跨过分组边界](https://xhongduo-tech.github.io/article/2309.12307/) · [v3](https://arxiv.org/abs/2309.12307v3) | 10 |
+| 系统工程 | 拓展 | [InfiniGen 如何预取下一层的缓存](https://xhongduo-tech.github.io/article/2406.19707/) · [v1](https://arxiv.org/abs/2406.19707v1) | 10 |
+| 系统工程 | 拓展 | [RetrievalAttention 的两份注意力怎样合并](https://xhongduo-tech.github.io/article/2409.10516/) · [v3](https://arxiv.org/abs/2409.10516v3) | 10 |
+| 模型架构 | 拓展 | [Memorizing Transformers 的随读随存](https://xhongduo-tech.github.io/article/2203.08913/) · [v1](https://arxiv.org/abs/2203.08913v1) | 9 |
+| 模型架构 | 拓展 | [Infini-attention 如何把历史压进矩阵](https://xhongduo-tech.github.io/article/2404.07143/) · [v2](https://arxiv.org/abs/2404.07143v2) | 9 |
+| 检索与应用 | 拓展 | [Gist 词元怎样代替整段指令](https://xhongduo-tech.github.io/article/2304.08467/) · [v3](https://arxiv.org/abs/2304.08467v3) | 9 |
+| 检索与应用 | 拓展 | [AutoCompressors 的逐段笔记](https://xhongduo-tech.github.io/article/2305.14788/) · [v2](https://arxiv.org/abs/2305.14788v2) | 9 |
+| 检索与应用 | 拓展 | [Activation Beacon 的分散式摘要位置](https://xhongduo-tech.github.io/article/2401.03462/) · [v3](https://arxiv.org/abs/2401.03462v3) | 8 |
+| 系统工程 | 拓展 | [百万词元推理中传查询还是传缓存](https://xhongduo-tech.github.io/article/2411.01783/) · [v3](https://arxiv.org/abs/2411.01783v3) | 10 |
+| 系统工程 | 拓展 | [LiquidCP 如何减少等待](https://xhongduo-tech.github.io/article/2611.04401/) · [v1](https://arxiv.org/abs/2611.04401v1) | 10 |
+| 评测与安全 | 拓展 | [HANDBOOK.md 怎样验收一份委托](https://xhongduo-tech.github.io/article/2607.25398/) · [v3](https://arxiv.org/abs/2607.25398v3) | 9 |
+| 模型架构 | 拓展 | [HGRN 给记忆保留率设下界](https://xhongduo-tech.github.io/article/2311.04823/) · [v1](https://arxiv.org/abs/2311.04823v1) | 9 |
+| 模型架构 | 拓展 | [BASED 如何兼顾近处细节与远处回忆](https://xhongduo-tech.github.io/article/2402.18668/) · [v2](https://arxiv.org/abs/2402.18668v2) | 10 |
+| 模型架构 | 拓展 | [TTT 把循环状态变成一个小模型](https://xhongduo-tech.github.io/article/2407.04620/) · [v4](https://arxiv.org/abs/2407.04620v4) | 9 |
+| 模型架构 | 拓展 | [Titans 为什么要记住上次更新的方向](https://xhongduo-tech.github.io/article/2501.00663/) · [v1](https://arxiv.org/abs/2501.00663v1) | 9 |
+| 模型架构 | 拓展 | [ATLAS 每次写入前回看一段](https://xhongduo-tech.github.io/article/2505.23735/) · [v1](https://arxiv.org/abs/2505.23735v1) | 9 |
+| 模型架构 | 拓展 | [xLSTM 如何稳住指数门](https://xhongduo-tech.github.io/article/2405.04517/) · [v2](https://arxiv.org/abs/2405.04517v2) | 9 |
+| 模型架构 | 拓展 | [Jamba 如何拆开长文与专家的成本](https://xhongduo-tech.github.io/article/2403.19887/) · [v2](https://arxiv.org/abs/2403.19887v2) | 9 |
+| 模型架构 | 拓展 | [Zamba 怎样让同一块注意力反复上场](https://xhongduo-tech.github.io/article/2405.16712/) · [v1](https://arxiv.org/abs/2405.16712v1) | 9 |
+| 模型架构 | 拓展 | [Samba 的窗口之外还能读到什么](https://xhongduo-tech.github.io/article/2406.07522/) · [v3](https://arxiv.org/abs/2406.07522v3) | 8 |
+| 模型架构 | 拓展 | [Hymba 同一层里的两种记忆](https://xhongduo-tech.github.io/article/2411.13676/) · [v1](https://arxiv.org/abs/2411.13676v1) | 9 |
+| 系统工程 | 拓展 | [Nemotron-H 怎样为长输入分配算力](https://xhongduo-tech.github.io/article/2504.03624/) · [v4](https://arxiv.org/abs/2504.03624v4) | 9 |
+| 评测与安全 | 拓展 | [Zoology 追查藏在重复词里的性能差距](https://xhongduo-tech.github.io/article/2312.04927/) · [v1](https://arxiv.org/abs/2312.04927v1) | 9 |
+| 模型架构 | 拓展 | [线性注意力里写入和读出的区别](https://xhongduo-tech.github.io/article/2609.33093/) · [v1](https://arxiv.org/abs/2609.33093v1) | 9 |
+| 模型架构 | 拓展 | [混合模型怎样给答案配上线索](https://xhongduo-tech.github.io/article/2612.01267/) · [v2](https://arxiv.org/abs/2612.01267v2) | 8 |
+| 评测与安全 | 拓展 | [遮住注意力前缀后谁还能回答](https://xhongduo-tech.github.io/article/2612.20573/) · [v1](https://arxiv.org/abs/2612.20573v1) | 9 |
+| 系统工程 | 拓展 | [StateTier 为什么只压缩暂停中的记忆](https://xhongduo-tech.github.io/article/2612.07603/) · [v2](https://arxiv.org/abs/2612.07603v2) | 10 |
+| 模型架构 | 拓展 | [LoLCATs 怎样把旧模型改成线性注意力](https://xhongduo-tech.github.io/article/2410.10254/) · [v3](https://arxiv.org/abs/2410.10254v3) | 8 |
+| 模型架构 | 拓展 | [把 Llama 的注意力改造成 Mamba](https://xhongduo-tech.github.io/article/2408.15237/) · [v4](https://arxiv.org/abs/2408.15237v4) | 8 |
+| 模型架构 | 拓展 | [HedgeMamba 的两阶段迁移](https://xhongduo-tech.github.io/article/2604.14191/) · [v2](https://arxiv.org/abs/2604.14191v2) | 8 |
+| 对齐与推理 | 拓展 | [Parallel-R1 怎样决定何时分头解题](https://xhongduo-tech.github.io/article/2509.07980/) · [v2](https://arxiv.org/abs/2509.07980v2) | 10 |
+| 对齐与推理 | 拓展 | [不多写一个词，模型怎样多算几轮](https://xhongduo-tech.github.io/article/2502.05171/) · [v2](https://arxiv.org/abs/2502.05171v2) | 12 |
+| 对齐与推理 | 拓展 | [反复算同一组层，能多走几步推理](https://xhongduo-tech.github.io/article/2604.07822/) · [v2](https://arxiv.org/abs/2604.07822v2) | 12 |
+| 对齐与推理 | 拓展 | [解出 2+3 之后还需要想多久](https://xhongduo-tech.github.io/article/2412.21187/) · [v2](https://arxiv.org/abs/2412.21187v2) | 12 |
+| 评测与安全 | 拓展 | [MonitorBench 如何检验解释里漏掉了什么](https://xhongduo-tech.github.io/article/2603.28590/) · [v5](https://arxiv.org/abs/2603.28590v5) | 12 |
+| 对齐与推理 | 拓展 | [OmegaPRM 怎样用续写寻找第一处错误](https://xhongduo-tech.github.io/article/2406.06592/) · [v2](https://arxiv.org/abs/2406.06592v2) | 28 |
 
 ## 跨章引用
 

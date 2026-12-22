@@ -113,6 +113,8 @@ subtitle: 一句话
 
 ## 维护论文精读
 
+[原文自读与笔记](https://xhongduo-tech.github.io/article/?study=all#sources)支持按页跳转、逐页保存笔记和导出带原文页码的 Markdown 文件。笔记只保存在当前浏览器，按文献和版本隔离。自读页的教学算例用于练习读表、推导和对照方法，不计入独立精读稿。固定版本、页数、文件摘要与定位见 [source-pages.json](content/source-pages.json)。
+
 [精读顺序与分卷覆盖情况](docs/PAPER_PROGRESS.md) 由 `python tools/paper_progress.py` 更新。
 
 每份 `content/papers/<arXiv、PMLR 或 ACL 编号>.yml` 固定原文版本和 SHA-256。可参照 [Transformer](content/papers/1706.03762.yml) 添加学习问题、讲解、练习和解答。每条批注的 `id` 是固定的正整数，旧链接、阅读位置与本地笔记都按它对应。插入批注时用未使用的新编号，按页码和原文阅读顺序排布，保留已有编号。每条批注的 `page` 从 PDF 物理第一页开始，`box` 依次记录左上角横坐标、纵坐标、宽和高，单位为整页百分比。更换版本后重新核对图表、实验设置和每个位置。

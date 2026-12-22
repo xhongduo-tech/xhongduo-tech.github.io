@@ -185,3 +185,8 @@ body[data-page=paper]>.footer { display:none }
 .source-pages div { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; margin-block: .35rem }
 #source-list .source-pages a { flex: 0 1 auto; margin: 0; line-height: 1.7; color: var(--acc); overflow-wrap: anywhere }
 .source-pages p { margin: .35rem 0 .6rem; line-height: 1.65 }
+.source-reader :is(.foreword,section,details) { padding:.8rem .4rem; border-bottom:1px solid var(--line) }
+.source-reader .source-example summary { cursor:pointer; color:var(--acc) }
+.source-reader .jump button[aria-current=true] { background:var(--acc-bg); border-color:var(--acc); color:var(--acc) }
+.source-reader #page-memo { width:100%; resize:vertical; line-height:1.7; box-sizing:border-box }
+#source-position { margin-right:auto; font-family:var(--mono) }

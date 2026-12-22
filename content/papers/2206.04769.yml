@@ -1,0 +1,152 @@
+title: 'CLAP: Learning Audio Concepts From Natural Language Supervision'
+version: 1
+sha256: 4850b5a6e5c00187b38e914513136c5277e9480f31e946e9a79def48ed606416
+pages: 9
+chapters:
+- '11.2'
+year: 2022
+order: 1781
+level: 拓展
+notes:
+- id: 1
+  page: 1
+  box:
+  - 51.4
+  - 38.4
+  - 40.05
+  - 21.1
+  ref: 引言
+  kind: 问题
+  heading: 为什么让录音配自然语言
+  text: 单一类别很难同时表达声源和环境。文本描述可以保留两方面，但若描述只提到主声源，背景声音也可能得不到有效监督。
+- id: 2
+  page: 2
+  box:
+  - 8.78
+  - 34.02
+  - 82.67
+  - 6.02
+  ref: 图1
+  kind: 图解
+  heading: 训练与测试换了哪一路
+  text: 训练要求某段录音找回自己的说明。测试可以提前把类别名称写成句子并编码，再把每段新录音与这些固定候选比较。
+- id: 3
+  page: 2
+  box:
+  - 8.78
+  - 47.35
+  - 40.05
+  - 10.99
+  ref: §2.1
+  kind: 概念
+  heading: 频带数和片段数不要混淆
+  text: 一段音频先得到频带乘时间的二维输入。批量 N 代表成对样本的数量，决定随后匹配矩阵的边长。
+- id: 4
+  page: 2
+  box:
+  - 8.78
+  - 73.16
+  - 40.05
+  - 12.25
+  ref: 式2
+  kind: 方法
+  heading: 投影的输入应有多宽
+  text: 结合式 1 和上方文字，线性层应接收编码后的特征。此式用不带帽的符号，照写时需核对形状，避免直接将原始频谱送到句向量投影层。
+- id: 5
+  page: 2
+  box:
+  - 22.45
+  - 89.72
+  - 26.38
+  - 2.02
+  ref: 式3
+  kind: 公式
+  heading: 温度写在乘号一侧
+  text: 此版将缩放系数乘在点积前。若代码采用除以温度的约定，数值应取倒数才能得到同一组分数。
+- id: 6
+  page: 2
+  box:
+  - 51.4
+  - 47.42
+  - 40.05
+  - 10.29
+  ref: 式4
+  kind: 公式
+  heading: 对数前的符号需要核对
+  text: 印出的定义直接求正确项对数的均值，却称为交叉熵。若以梯度下降最小化，应取负号，并对 N 个索引求和。正号的平均对数应最大化。
+- id: 7
+  page: 2
+  box:
+  - 51.4
+  - 60.99
+  - 40.05
+  - 16.57
+  ref: §2.2
+  kind: 方法
+  heading: 单选和多选分开实现
+  text: 单标签类别之间相互竞争，多个独立事件可并存。文中前者用 softmax，后者对每项分别用 sigmoid。
+- id: 8
+  page: 3
+  box:
+  - 8.78
+  - 55.26
+  - 40.05
+  - 36.21
+  ref: §3.2
+  kind: 边界
+  heading: 时间单位疑点
+  text: 本版把步长 320 和窗长 1024 写作秒，与五秒片段不相容。若按采样点理解，44.1 kHz 下分别约 7.26 和 23.22 毫秒。这是单位核算，复现前仍需确认实现。
+- id: 9
+  page: 4
+  box:
+  - 51.4
+  - 25.54
+  - 40.05
+  - 12.58
+  ref: 表2
+  kind: 实验
+  heading: 勾号表示冻结
+  text: 只更新文字编码器时 ESC50 为 0.7631，只更新音频编码器为 0.6415。两者都更新达到 0.826。此处讨论预训练冻结策略，评测仍是零样本。
+- id: 10
+  page: 4
+  box:
+  - 53.74
+  - 59.05
+  - 34.95
+  - 11.07
+  ref: 表3
+  kind: 实验
+  heading: 模板本身会改变准确率
+  text: 同一 ESC50 设置下，直接用类别名为 0.812，带声音说明的最佳模板为 0.826。若在测试集挑选模板再报告最高分，会高估对新任务的迁移效果。
+- id: 11
+  page: 7
+  box:
+  - 14.35
+  - 46.38
+  - 26.0
+  - 13.39
+  ref: 附录表4
+  kind: 边界
+  heading: 配对数不是不同录音数
+  text: 四个来源共 128010 对，表中不同音频数合计 90947。ClothoV2 的 5929 段音频对应 29646 份配对，批内可能出现同一录音的多条正确说明。
+sources_extra:
+- title: CLIP 的对称交叉熵
+  url: https://arxiv.org/abs/2103.00020
+- title: ImageBind 中图像与音频等模态的对齐
+  url: https://arxiv.org/abs/2305.05665
+name: CLAP的声音与文字
+authors: Benjamin Elizalde 等
+track: 多模态
+question: 怎样让一段录音从文字选项里挑出雨声和脚步声？
+intro: 先听一段雨中行走的录音。它既可以配一句描述整段场景的话，也可以同时属于雨声和脚步声两类。CLAP 把声音和说明放进共享空间，测试时还得明确是否允许多个标签同时成立。
+primer: 声音先转成频谱，横向记录时间，纵向记录频带。音频编码器和文字编码器各自提取特征，用两个投影层把维度变成相同，再用内积比较匹配程度。
+diagram: 成对输入~录音与说明|分别编码~投影到等宽向量|双向匹配~按行和按列找回原配|新类别~用文字构造候选
+derive: 令 $C_{ij}=\tau\,t_i^\top a_j$，行表示文字，列表示录音。若按最小化交叉熵实现，行损失为 $\sum_i(\log\sum_j e^{C_{ij}}-C_{ii})/N$，列损失对转置矩阵同算。两者取均值后，对每格导数为 $(p^{row}_{ij}+p^{col}_{ij}-2\mathbf1_{i=j})/(2N)$。由此看出，当两句话都能合理描述同一段录音，非对角项也会被向下压，单一正确配对的假设可能过强。
+quiz: 录音同时有雨声和脚步声，两个类别得分都是 2。用 softmax 和逐类 sigmoid 会有什么不同？
+answer: 只有这两个候选时，softmax 各给 0.5。逐类 sigmoid 各约为 0.881，容许同时超过 0.8 门槛。实际阈值需在独立验证集上选择，未经校准的分数不保证是真实概率。
+experiment: 对一张不对称的两行两列打分表，分别算文字检索录音与录音检索文字的损失。用有限差分检查四格梯度，并核对附录中不同录音和音文配对的计数。
+bridge: CLIP 用图文对齐，CLAP 将视觉侧换成声音。ImageBind 又探索用图像作为连接多种模态的中介。比较直接和间接对齐时，要确认同一声音的多条说明有没有被误当作互斥负例。
+related: '2103.00020'
+implementation: "from math import log,exp,isclose\nc = [[2.,1.],[-1.,1.]]\ndef transpose(m):\n    return list(zip(*m))\ndef ce(m):\n    return sum(log(sum(map(exp,row)))-row[i] for i,row in enumerate(m))/len(m)\ndef loss(m):\n    return (ce(m)+ce(transpose(m)))/2\ndef prob(row,i):\n    return exp(row[i])/sum(map(exp,row))\nassert not isclose(ce(c),ce(transpose(c)))\neps = 1e-5\nfor i in range(2):\n    for j in range(2):\n        a,b = [r[:] for r in c],[r[:] for r in c]\n        a[i][j] += eps\n \
+  \       b[i][j] -= eps\n        grad = (prob(c[i],j)+prob(transpose(c)[j],i)-2*(i==j))/4\n        assert isclose((loss(a)-loss(b))/(2*eps),grad,abs_tol=1e-8)\nassert sum([36796,29646,44292,17276])==128010\nassert sum([36796,5929,44292,3930])==90947\nprint(\"文字查录音与录音查文字\",ce(c),ce(transpose(c)))\n"
+focus: 对数前的符号需要核对

@@ -169,6 +169,7 @@ def add_source_pages(seen, guides):
     """页码取自固定 PDF 的物理页序，独立于精读稿和人工批注统计。"""
     records = json.loads((ROOT / 'content/source-pages.json').read_text(encoding='utf-8'))
     originals = {g['source_id']: g for g in guides}
+    slugs = set()
     for key, record in records.items():
         if key not in seen:
             raise ValueError(f'原文页码找不到来源 {key}')
@@ -190,7 +191,16 @@ def add_source_pages(seen, guides):
         guide = originals.get(key)
         if guide and (guide['sha256'] != record['sha256'] or guide['pages'] != pages):
             raise ValueError(f'精读与页码索引需使用同一原文 {key}')
-        seen[key]['reading'] = record
+        slug = key.rsplit('/', 1)[-1]
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]*', slug) or slug in slugs:
+            raise ValueError(f'原文自读地址无效或重复 {key}')
+        slugs.add(slug)
+        if key.startswith('https://aclanthology.org/'):
+            from hashlib import sha256
+            data = (ROOT / 'static/acl' / (slug + '.pdf')).read_bytes()
+            if sha256(data).hexdigest() != record['sha256']:
+                raise ValueError(f'ACL 自读原文摘要不匹配 {key}')
+        seen[key]['reading'] = dict(record, slug=slug)
 
 
 def add_reading_tasks(seen, guides):

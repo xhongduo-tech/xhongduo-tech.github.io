@@ -1,0 +1,85 @@
+import {createViewer} from './paper-viewer.js';
+
+const $ = id => document.getElementById(id);
+const {doc, hash, pages} = $('main').dataset;
+const key = 'xhd.source.'+doc+'.'+hash;
+const field = $('page-memo');
+const jumps = document.querySelector('.source-jumps nav');
+let current = 1, initial = 1;
+const notes = new Map();
+try {
+  initial = Number(localStorage.getItem(key+'.page')) || 1;
+  for (let p = 1; p <= Number(pages); p++) {
+    const text = localStorage.getItem(key+'.note.'+p);
+    if (text) notes.set(p, text);
+  }
+} catch {
+  $('saved').textContent = '浏览器存储不可用，离开前请导出笔记。';
+}
+
+const sorted = () => [...notes.keys()].sort((a,b) => a-b);
+function noteLinks() {
+  $('export').disabled = !notes.size;
+  $('memo-pages').replaceChildren(...sorted().map(p => {
+    const b = document.createElement('button');
+    b.dataset.page = p;
+    b.textContent = '笔记 · P.'+p;
+    b.setAttribute('aria-current', String(p===current));
+    return b;
+  }));
+}
+function onPage(p) {
+  current = p;
+  field.value = notes.get(p) || '';
+  $('page-title').textContent = '第 '+p+' 页笔记';
+  $('source-position').textContent = 'P.'+p+' / '+pages;
+  for (const b of jumps.querySelectorAll('button')) {
+    b.setAttribute('aria-current',String(Number(b.dataset.page)===p));
+  }
+  noteLinks();
+  try { localStorage.setItem(key+'.page',p); } catch {}
+  history.replaceState(null,'','#page='+p);
+}
+field.oninput = () => {
+  const text = field.value;
+  const exists = notes.has(current);
+  if (text) notes.set(current,text);
+  else notes.delete(current);
+  if (notes.has(current)!==exists) noteLinks();
+  try {
+    const id = key+'.note.'+current;
+    if (text) localStorage.setItem(id,text);
+    else localStorage.removeItem(id);
+    $('saved').textContent = '第 '+current+' 页'+(text ? '已保存在此浏览器。' : '笔记已清空。');
+  } catch {
+    $('saved').textContent = '无法保存到浏览器，请在离开前导出笔记。';
+  }
+};
+$('export').onclick = () => {
+  const title = document.querySelector('.foreword strong').textContent;
+  const url = $('pdf-link').href.split('#')[0];
+  const chapters = sorted().map(p => '## [第 '+p+' 页]('+url+'#page='+p+')\n\n'+notes.get(p));
+  const blob = new Blob([['# '+title, 'SHA-256  '+hash, ...chapters].join('\n\n')+'\n'],{type:'text/markdown;charset=utf-8'});
+  const link = document.createElement('a');
+  link.download = doc+'-notes.md';
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+$('write-memo').onclick = () => {
+  field.focus({preventScroll:true});
+  field.scrollIntoView({block:'center'});
+};
+const turn = createViewer({
+  onPage, onBrowse:p => turn(p), markPage:()=>{},
+  focusArea:()=> $('viewer').scrollTo(0,0)
+});
+for (const menu of [jumps,$('memo-pages')]) menu.onclick = e => {
+  const target = e.target.closest('button[data-page]');
+  if (target) turn(Number(target.dataset.page));
+};
+function hashPage() {
+  return Number(/^#page=(\d+)$/.exec(location.hash)?.[1]);
+}
+window.addEventListener('hashchange',()=>turn(hashPage() || 1));
+turn(hashPage() || initial);

@@ -13,7 +13,10 @@ def report():
     chapters = {ch.id: ch for ch in site.chapters}
     notes = sum(len(g["notes"]) for g in guides.values())
     core = sum(g["level"] == "核心" for g in guides.values())
-    pending = [s for s in sources if s['id'] not in guides]
+    withdrawn = {s['id'] for s in site.paper_sources if s.get('withdrawal')}
+    full_count = sum(bool(g.get('scope')) for g in guides.values())
+    self_count = sum(bool(s.get('reading')) for s in site.paper_sources)
+    pending = [s for s in sources if s['id'] not in guides and s['id'] not in withdrawn]
     pending.sort(key=lambda s: -len(s['chapters']))
     root = site.cfg['url'] + site.base
     lines = [
@@ -21,11 +24,13 @@ def report():
         f"[进入精读目录]({root}/article/)　核心 {core} 篇，拓展 {len(guides)-core} 篇，共 {notes} 条原文批注和 {len(guides)} 组自测。",
         "",
         f"全书各章的资料区有 {len(sources):,} 条可按来源标识合并的 arXiv、ACL Anthology 和 PMLR 记录。"
-        f"加入精读稿后共 {len(site.paper_sources):,} 条，仍有 {len(pending):,} 条未关联精读。"
+        f"加入精读稿后共 {len(site.paper_sources):,} 条，其中 {len(pending):,} 条可读来源尚未关联精读，{len(withdrawn)} 条已撤回。"
         "不同出版版本可能分别计数，其他来源和只在正文出现的链接未计入。引用章数只能说明在本书中的复用程度。",
+        "", f"[逐段精读]({root}/article/?depth=full) {full_count} 篇，选段精读 {len(guides)-full_count} 篇。"
+        f"另有 {self_count} 个原文自读页，包含已配精读的对读来源。自读页和精读稿有重叠，逐页笔记不计入批注数。",
         "", "## 各卷引用", "",
         "一篇论文在同一卷内只计一次，跨卷引用分别计入各卷。按原始引用统计，精读稿另列的推荐章节不参与计数。",
-        "", "| 卷 | 来源记录 | 有精读 | 未关联 |", "|---|---:|---:|---:|",
+        "", "| 卷 | 来源记录 | 有精读 | 未关联（含撤回） |", "|---|---:|---:|---:|",
     ]
     for vol in site.volumes:
         cited = [s for s in sources if any(chapters[c].part.volume['id']==vol['id'] for c in s['chapters'])]
@@ -39,7 +44,7 @@ def report():
             lines.append(f"| [{g['name']}]({root}/article/{g['slug']}/) | {len(g['notes'])} | {g['scope']} |")
     lines.extend(["", "## 来源阅读优先级", "",
                   "优先指主线方法、基础文献和关键验证，进阶指重要变体或对照，专题供具体任务查阅。按书内学习依赖划分，不代表论文引用排名。",
-                  "", "| 阅读次序 | 逐段精读 | 选段精读 | 仅原文 |", "|---|---:|---:|---:|"])
+                  "", "| 阅读次序 | 逐段精读 | 选段精读 | 未关联（含撤回） |", "|---|---:|---:|---:|"])
     for level in ('优先', '进阶', '专题'):
         items = [s for s in site.paper_sources if s['priority']==level]
         full = sum(s.get('depth') == '逐段' for s in items)

@@ -1,0 +1,140 @@
+title: 'AltCLIP: Altering the Language Encoder in CLIP for Extended Language Capabilities'
+version: 2
+sha256: e77a7e8269c75f339c09b07811457f4858504bcee75fd846acf1470bb155e5da
+pages: 12
+chapters:
+- '11.2'
+year: 2022
+order: 1779
+level: 拓展
+notes:
+- id: 1
+  page: 2
+  box:
+  - 36.46
+  - 25.0
+  - 27.45
+  - 1.4
+  ref: 图1
+  kind: 图解
+  heading: 先读文字，再看图片
+  text: 第一段用配对句子产生教师目标。第二段接上视觉编码器，用图片判断文字能否真正指向正确内容。推理时不必同时运行英文教师。
+- id: 2
+  page: 3
+  box:
+  - 11.99
+  - 31.29
+  - 36.89
+  - 11.17
+  ref: §3.1
+  kind: 概念
+  heading: 维度相等还不够
+  text: 给 XLM-R 加投影层，先把输出宽度变得与教师相同。这只保证可以做减法，坐标含义是否接近还要靠训练获得。
+- id: 3
+  page: 3
+  box:
+  - 11.99
+  - 42.58
+  - 36.89
+  - 20.86
+  ref: §3.1
+  kind: 公式
+  heading: 对齐的是句向量
+  text: 两边分别取规定的特殊位置表示，最小化均方误差。无需逐词对齐英文和中文，因此两句可以有不同的分词长度。
+- id: 4
+  page: 3
+  box:
+  - 11.99
+  - 63.58
+  - 36.89
+  - 14.39
+  ref: §3.1
+  kind: 边界
+  heading: 九种语言是训练范围
+  text: 多语版本中英语作为共同参照。对于文化专名、方言或没有直接英语对应的短语，平行数据覆盖程度会直接影响可迁移的语义。
+- id: 5
+  page: 3
+  box:
+  - 51.51
+  - 34.51
+  - 36.89
+  - 16.0
+  ref: §3.2
+  kind: 方法
+  heading: 哪一端接收更新
+  text: 对比阶段固定 CLIP 的图像编码器，只调整文字侧。若图像预处理、权重与最终投影保持不变，原有图库向量就有机会直接复用。
+- id: 6
+  page: 5
+  box:
+  - 11.99
+  - 53.21
+  - 76.41
+  - 5.66
+  ref: 表2
+  kind: 方法
+  heading: 先分清两个模型后缀
+  text: 带 T 标记的是教师学习结束时的模型，完整模型又接受了图文对比训练。对照时要固定语言、检索方向和前几名召回的口径。
+- id: 7
+  page: 6
+  box:
+  - 11.99
+  - 44.1
+  - 76.41
+  - 17.19
+  ref: 表3
+  kind: 边界
+  heading: 为什么表头只有八栏
+  text: 这一表给出八个语言列的图搜文前十召回，未列第 3 页提到的阿拉伯语。模型名称中的九无法替代缺失的逐语种测量。
+- id: 8
+  page: 7
+  box:
+  - 16.67
+  - 7.84
+  - 66.86
+  - 9.04
+  ref: 表4
+  kind: 实验
+  heading: 哪项改进来自第二阶段
+  text: 保留三类平行文本时，加上图文对比后中文 Flickr30K 从 87.2 到 89.2，中文 ImageNet 从 58.2 到 59.6。英文 ImageNet 从 74.7 微降到 74.5。
+- id: 9
+  page: 7
+  box:
+  - 11.99
+  - 18.36
+  - 76.41
+  - 7.08
+  ref: 表4·表注
+  kind: 方法
+  heading: 分清两类中英文本
+  text: MT 表示机器翻译，HT 表示人工翻译。比较第三与第二行可单看增加人工翻译数据的效果，仍然同时增加了数据量。
+- id: 10
+  page: 7
+  box:
+  - 11.99
+  - 73.44
+  - 36.89
+  - 17.61
+  ref: §5.3
+  kind: 边界
+  heading: 正文行号有疑点
+  text: 正文把英文 ImageNet 的 53.8 和 15.47 所在行称为第三、五行。表中显示 53.8 在第四行，第三行实际为 51.6。若只删英语对，应比较第三、五行的 51.6 和 15.5。
+sources_extra:
+- title: CLIP 的图文联合空间
+  url: https://arxiv.org/abs/2103.00020
+- title: SigLIP 2 的多语图文训练
+  url: https://arxiv.org/abs/2502.14786
+name: AltCLIP的多语对齐
+authors: Zhongzhi Chen 等
+track: 多模态
+question: 不更新图像编码器，怎样让它听懂中文搜索词？
+intro: 同一幅雪山照片已经能匹配英文说明。先让新的文字模型把中文翻译映射到英文教师熟悉的位置，再让它直接面对图像做检索练习。两轮训练用到的数据和反馈不同。
+primer: 平行文本指表达同一意思的不同语言句子。蒸馏阶段让学生向量逼近教师向量，图文对比阶段要求匹配图片排在其他图片之前。前一步无需每句都配图。
+diagram: 英文教师~输出参考向量|多语学生~投影到同一维度|文本蒸馏~缩小向量差|冻结图像侧~再用图文对校正
+derive: 设教师向量 t，学生向量 s，维度 d。每维均方误差为 $L=\|s-t\|^2/d$。对单位图像向量 v，分数变化满足 $|v^\top s-v^\top t|\le\|s-t\|=\sqrt{dL}$。两张图的分差最多变化 $2\sqrt{dL}$。若原先领先幅度大于这个上界，前后次序一定保持。推导要求损失与打分使用同一表示，另做归一化时要重新计算误差。
+quiz: 若学生向量误差的长度只有 0.02，能保证教师分差为 0.01 的两张图不交换次序吗？
+answer: 不能。上界是 0.04，原分差落在可能改变的区间。两个候选极为接近时，小的向量误差也能改变首位结果。
+experiment: 给定两个正交图片向量，构造教师与学生对相近候选排序相反的例子，再验证大间隔候选的次序受到误差界保护。
+bridge: 原始 CLIP 共同学习图像与文本。AltCLIP 先迁移语言表示再固定视觉侧训练，SigLIP 2 则直接安排多语言图文混合。要比较这些路线，需控制图像骨干、平行翻译质量、图文数量与目标语种。
+related: '2303.15343'
+implementation: "from math import dist\ndef check(t,s):\n    # 以两个单位坐标轴作为候选图像向量\n    before,after = t[0]-t[1],s[0]-s[1]\n    bound = 2*dist(t,s)\n    assert abs(before-after)<=bound+1e-12\n    if abs(before)>bound:\n        assert before*after>0\n    return before,after,bound\nclose = check([.51,.50],[.50,.51])\nfar = check([.9,.1],[.89,.11])\nassert close[0]*close[1]<0 and far[0]>far[2]\nprint(\"分差与变化上界\",close,far)\n"
+focus: 对齐的是句向量

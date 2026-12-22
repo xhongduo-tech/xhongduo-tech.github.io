@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set page_kind = "paper" %}
+{% set description = source.study.question %}
+{% block body %}
+<main id="main" class="desk" data-doc="{{ guide.slug }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
+  <header class="desk-title">
+    <a href="{{ base }}/article/?source-q={{ guide.slug|urlencode }}#sources">‹ 来源索引</a>
+    <h1>原文自读 <span>· {{ source.topic }}</span></h1>
+    <a href="{{ source.url }}" target="_blank" rel="noopener">出版信息 ↗</a>
+  </header>
+  <div class="panes">
+    {% include "pdf_panel.html" %}
+    <section aria-label="自读问题与逐页笔记">
+      <div class="desk-tools">
+        <span id="source-position"></span>
+        <button id="write-memo">记一笔</button>
+        <button id="export" disabled>导出笔记</button>
+      </div>
+      <div class="annotation-scroll prose source-reader">
+        <header class="foreword">
+          <div>{{ source.priority }}　·　{{ source.study.kind }}　·　{{ source.first_author }}</div>
+          <strong lang="en">{{ source.title }}</strong>
+          {% if guide.acl %}<small>原件未修改 · <a href="{{ source.url }}">ACL Anthology</a> · <a href="{{ base }}/static/acl/README.md">署名与许可</a></small>{% endif %}
+          {% if source.guide %}<p><a class="companion" href="{{ base }}/article/{{ guide.slug }}/">阅读本站{{ source.depth }}精读与批注 →</a></p>{% endif %}
+          <h2>{{ source.prompt }}</h2>
+          <p>{{ source.study.question }}</p>
+          <a href="{{ base }}/article/{{ source.study.primer }}/">前置精读　{{ source.study.name }} →</a>
+        </header>
+        <section class="source-jumps">
+          <h2>原文定位</h2>
+          <p class="small muted">以下位置由章节和图表标记自动识别。页码从 PDF 首页起算。</p>
+          <nav class="jump" aria-label="定位原文">
+            {% for page, labels in jumps %}<button data-page="{{ page }}">{{ labels|join(' / ') }} · P.{{ page }}</button>{% endfor %}
+          </nav>
+        </section>
+        <details open class="source-example">
+          <summary>怎样核对这类研究</summary>
+          {% include "study_example.html" %}
+        </details>
+        <section>
+          <h2><label for="page-memo" id="page-title">逐页笔记</label></h2>
+          <textarea id="page-memo" rows="6" placeholder="这一页的证据支持什么结论？还缺哪项对照？"></textarea>
+          <small role="status" id="saved">笔记仅保存在此浏览器，可导出 Markdown 文件。</small>
+          <nav class="jump" id="memo-pages" aria-label="写过笔记的页"></nav>
+        </section>
+        <section class="afterword">
+          <h2>继续对读</h2>
+          <a href="{{ base }}/article/?group={{ source.study.group|urlencode }}#sources">查看同组 {{ source.study.size }} 条来源 →</a>
+          {% for c in related %}<a href="{{ base }}/book/{{ c.slug }}/">{{ c.id }}　{{ c.title }}</a>{% endfor %}
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ base }}/static/js/source.js"></script>{% endblock %}
