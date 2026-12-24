@@ -10,10 +10,6 @@
   {% include "_sidebar.html" %}
 
   <main id="main" class="chapter">
-    <div class="runhead" aria-hidden="true">
-      <span>{{ book.title }}</span>
-      <span>第 {{ chapter.part.no|roman }} 部分 · {{ chapter.part.title }}</span>
-    </div>
     <article class="page chapter-page">
       <div class="crumbrow">
         <nav class="crumbs" aria-label="面包屑">
@@ -105,7 +101,7 @@
 
   <aside class="rail" aria-label="本章小节">
     <div class="rail-in">
-      <div class="rail-title">本章</div>
+      <div class="rail-title">本章小节<span class="read-percent"></span></div>
       <ul>
         {% for sec in chapter.sections %}
         <li><a href="{{ base }}/book/{{ sec.slug }}/">{{ sec.label }} {{ sec.title }}</a></li>

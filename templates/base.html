@@ -32,10 +32,11 @@
 <link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
 {% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
 {% if page_kind in ("research", "research-page", "project") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
-{% if page_kind in ("article", "project") %}
+{% if page_kind in ("article", "project", "book") %}
 <link rel="stylesheet" href="{{ base }}/static/css/atlas.css">
 <script src="{{ base }}/static/js/atlas.js" defer></script>
 {% endif %}
+{% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reading.css" media="screen">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
@@ -90,6 +91,7 @@
 {% endif %}
 <script src="{{ base }}/static/js/app.js" defer></script>
 {% if page_kind in ("book", "chapter") %}
+{% include "_reader_ui.html" %}
 <script src="{{ base }}/static/js/reader.js" defer></script>
 <script src="{{ base }}/static/js/annotations.js" defer></script>
 {% endif %}

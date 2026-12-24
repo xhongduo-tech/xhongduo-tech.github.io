@@ -43,7 +43,7 @@
       const last = JSON.parse(localStorage.getItem('xhd.last'));
       const a = $('#continue');
       if (!last || !/^[1-9]\d*-\d+(?:\/s\d+)?$/.test(last.slug)) return;
-      start.href = `${BASE}/book/${last.slug}/`;
+      start.href = `${BASE}/book/${last.slug}/?resume=1`;
       $('span', start).textContent = '继续阅读';
       start.title = last.t;
       if (a) { a.href = start.href; a.textContent = `上次读到　${last.t}`; a.hidden = false; }
@@ -174,6 +174,7 @@
     } else if (e.key === 'Enter' && results[sel]) { closeSearch(); location.href = results[sel].u; }
   });
   document.addEventListener('keydown', e => {
+    if ($('.reading-dialog[open]')) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
     else if (e.key === 'Escape' && !overlay.hidden) closeSearch();

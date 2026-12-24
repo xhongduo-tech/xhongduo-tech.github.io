@@ -5,10 +5,6 @@
   {% include "_sidebar.html" %}
 
   <main id="main" class="chapter">
-    <div class="runhead" aria-hidden="true">
-      <span>{{ book.title }}</span>
-      <span>第 {{ chapter.part.no|roman }} 部分 · {{ chapter.part.title }} · {{ chapter.id }} {{ chapter.title }}</span>
-    </div>
     <article class="page sec-page">
       <div class="crumbrow">
         <nav class="crumbs" aria-label="面包屑">
@@ -17,7 +13,7 @@
         {% set read_path = "/book/" ~ sec.slug ~ "/" %}{% include "_readtools.html" %}
       </div>
       <header class="ch-open book-open">
-        <div class="ch-label">第 {{ sec.label }} 节{% if not note %}<span class="stamp todo">待撰写</span>{% endif %}</div>
+        <div class="ch-label">第 {{ sec.label }} 节{% if note %}<span class="folio read-meta">约 {{ note.minutes }} 分钟　·　{{ sec.points|length }} 个知识点</span>{% else %}<span class="stamp todo">待撰写</span>{% endif %}</div>
         <h1>{{ sec.title }}</h1>
         {% if note %}<p class="read-before"><b>读前准备</b>{{ note.prereq|safe }}</p>{% endif %}
         {% if not note %}<ul class="facts"><li>{{ sec.points|length }} 个知识点</li></ul>{% endif %}
@@ -60,7 +56,7 @@
 
   <aside class="rail" aria-label="本节目录">
     <div class="rail-in">
-      <div class="rail-title">本节</div>
+      <div class="rail-title">本节目录<span class="read-percent"></span></div>
       <ul>
         {% if note %}
         {% for t in note.toc %}

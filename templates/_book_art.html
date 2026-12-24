@@ -1,0 +1,46 @@
+<svg class="schematic" viewBox="0 0 520 270" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <linearGradient id="leaf" x1="0" y1="0" x2=".94" y2=".3">
+      <stop stop-color="var(--ice)"/><stop offset=".52" stop-color="var(--bg)"/><stop offset=".91" stop-color="var(--ice)"/><stop offset="1" stop-color="var(--acc-dim)"/>
+    </linearGradient>
+    <linearGradient id="binding" x2="1" y2=".1">
+      <stop stop-color="#133fb4"/><stop offset=".44" stop-color="#5086ff"/><stop offset=".5" stop-color="#193ea6"/><stop offset=".58" stop-color="#548aff"/><stop offset="1" stop-color="#2055db"/>
+    </linearGradient>
+    <path id="leaf-left" d="M241 205Q198 139 62 148L118 42Q257 38 294 100Z"/>
+    <path id="leaf-right" d="M241 205Q312 147 438 154L488 49Q356 37 294 100Z"/>
+    <g id="tack"><circle r="4" fill="var(--bg)"/><circle r="1.6" fill="currentColor"/></g>
+  </defs>
+  <g opacity=".36" stroke-width=".8" stroke-dasharray="3 4">
+    <path d="M15 148H510M39 205H494M59 42H510M14 100H505M325 14 201 258M135 10 24 219M505 17 392 254M0 238H460"/>
+  </g>
+  <path d="M5 123H48L88 82H112M385 212H455L502 164M297 95l43-76h86"/>
+  <use href="#tack" x="48" y="123"/><use href="#tack" x="455" y="212"/>
+  <g font-size="10" font-family="var(--mono)" fill="currentColor" stroke="none" letter-spacing="1"><text x="347" y="13">VOLUME I – V</text><text x="44" y="228">FIG. 01</text></g>
+  <g transform="translate(2 8)">
+    <path d="M48 170L110 61Q255 50 292 112Q351 62 492 64L439 179Q310 171 253 228Q239 242 223 229Q185 160 48 176Z" fill="url(#binding)" stroke-width="2"/>
+    <path d="M48 170Q187 154 225 222Q239 237 254 221Q316 166 439 173L492 64" stroke="#91baff" stroke-width="2"/>
+    {% for y in [17,13,10,7,4,2,0] %}
+    <g transform="translate({{ -y*0.39 }} {{ y }})" fill="{{ 'var(--ice)' if y else 'url(#leaf)' }}" stroke-width="{{ 0.7 if y else 1.4 }}">
+      <use href="#leaf-left"/><use href="#leaf-right"/>
+    </g>
+    {% endfor %}
+    <path d="M273 143Q297 117 352 106L313 194l-10 -13-22 19 39-85" fill="currentColor" opacity=".11" stroke="none"/>
+    <path d="M286 178l-28 55 15 -5 8 13 36-73Z" fill="url(#binding)"/>
+    <path d="M271 234l7 13M230 200l-10 18" opacity=".4"/>
+    <g stroke-width="1.5">
+      {% for y in [0,6] %}<path d="M{{ 132-y/2 }} {{ 60+y }}q52 -3 89 7" stroke-width="3"/>{% endfor %}
+      {% for i in range(9) %}<path d="M{{ 122-i*3.6 }} {{ 80+i*6.7 }}q{{ 75 if i!=4 else 42 }} -3 {{ 126 if i!=4 else 80 }} {{ 20 if i!=4 else 6 }}" opacity="{{ 0.45 if i!=6 else 1 }}"/>{% endfor %}
+    </g>
+    <g transform="matrix(1 -.06 -.46 .8 328 94)" stroke-width=".95">
+      {% for i in range(19) %}
+      <path d="M{{ -5+i*1.5 }} {{ 70-i*2 }}C{{ 35+i*1.5 }} {{ 65-i*2 }} {{ 41+i*1.5 }} {{ 1-i*2 }} {{ 72+i*1.5 }} {{ 6-i*2 }}S{{ 105+i*1.5 }} {{ 66-i*2 }} {{ 132+i*1.5 }} {{ 59-i*2 }}" />
+      {% endfor %}
+      {% for x,y in [(0,69),(18,61),(34,44),(50,23),(64,10),(78,8),(92,18),(108,40),(122,56)] %}
+      <path d="M{{ x }} {{ y }}l27-36" opacity=".65"/>
+      {% endfor %}
+    </g>
+    <path d="M311 151q44-20 103-17M314 142q55-19 104-16" opacity=".55"/>
+    <circle cx="397" cy="94" r="4.6" fill="#f58143" stroke="var(--bg)" stroke-width="1.8"/>
+    <circle cx="349" cy="116" r="3.2" fill="#f58143" stroke="var(--bg)"/>
+  </g>
+</svg>

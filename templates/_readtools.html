@@ -1,8 +1,10 @@
-{# 书页右上角：全屏阅读 + 下载 PDF。reader.js 取正文时会去掉 .crumbrow #}
+{% from "_icons.html" import icon %}
+<button type="button" id="reading-menu" aria-label="阅读目录" title="阅读目录" hidden>{{ icon('menu') }}</button>
 <div class="rd-tools">
-  <button type="button" class="rd-open" data-rd-open="{{ read_path }}" title="全屏阅读：左右翻页，或上下滚动（快捷键 F 全屏、M 切换方式）">⛶ 全屏阅读</button>
+  <button type="button" data-a="options" aria-label="阅读设置" title="字号、字体、行距与配色">Aa</button>
+  <button type="button" class="rd-open" data-rd-open="{{ read_path }}" title="全屏阅读" aria-label="全屏阅读">{{ icon('expand',16) }}<span>全屏阅读</span></button>
   <details class="pdfm">
-    <summary title="把书导出成 PDF">↓ PDF</summary>
+    <summary title="下载 PDF" aria-label="下载 PDF">{{ icon('down',16) }}<span>PDF</span></summary>
     <div class="pdfm-menu">
       {% if sec is defined %}<a href="{{ base }}/book/pdf/?s={{ sec.slug }}" target="_blank" rel="noopener">本节</a>{% endif %}
       <a href="{{ base }}/book/pdf/?c={{ chapter.slug }}" target="_blank" rel="noopener">本章</a>
@@ -10,3 +12,4 @@
     </div>
   </details>
 </div>
+<div class="reading-meter" aria-hidden="true"></div>
