@@ -28,7 +28,7 @@ from study import annotate as add_studies
 from papers import ARXIV, EDITIONS, load_guides, source_index
 from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
-from research import build_research  # noqa: E402
+from research import load_topics, build_research, search_rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
@@ -426,11 +426,12 @@ class Site:
         self.env.globals["stats"] = st
         self.env.globals["sec_url"] = self.sec_url
 
+        self.topics = load_topics(self.base, render_markdown, annotate_code)
         written = [s for s in self.sections if s.note]
         first = written[0] if written else self.sections[0]
         self.env.globals["first_read"] = self.sec_url(first)
         self.page("index.html", "home.html", path="/",
-                  title="大模型学习手记", entries=self.recommendations(written))
+                  title="大模型学习手记", guide_count=len(self.guides), topics=self.topics, entries=self.recommendations(written))
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
         self.page("book/index.html", "book_index.html", title=self.bk["title"], path="/book/")
@@ -512,7 +513,8 @@ class Site:
             )
 
         # 做项目：我的项目 + 毕业项目（取自书中 15.4/15.5）+ 章末实验
-        self.page("project/index.html", "projects.html", title="项目实验", items=self.projects,
+        build_research(self, self.topics)
+        self.page("project/index.html", "projects.html", title="项目实验", items=self.projects, topics=self.topics,
                   capstones=self.capstones(), labs=self.labs_by_part(), path="/project/")
         for p in self.projects:
             self.page(
@@ -538,8 +540,6 @@ class Site:
         self.write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {self.cfg['url']}/sitemap.xml\n")
         self.write(".nojekyll", "")
 
-        # 做项目 · 专题研究（tools/research.py）：新增专题页面，并扩展搜索索引与 sitemap
-        build_research(self, render_markdown, annotate_code)
         print(f"built → {DIST}  | {st} | articles={len(self.articles)} projects={len(self.projects)} written={st['written']}/{st['sections']} sections")
 
     def syntax_css(self) -> str:
@@ -597,6 +597,8 @@ class Site:
         for p in self.projects:
             idx.append({"t": p["title"], "u": self.url(f"/project/{p['slug']}/"), "k": "项目",
                         "s": " ".join(p["tags"] + p["stack"]), "x": p["summary"]})
+        for topic in self.topics:
+            idx.extend(search_rows(topic, self.base))
         return idx
 
     def feed(self) -> str:
@@ -623,6 +625,9 @@ class Site:
         urls += [f"/article/{p['slug']}/" for p in self.articles + self.guides]
         urls += [f"/project/{p['slug']}/" for p in self.projects]
         urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md") if p.stem != "home"]
+        for topic in self.topics:
+            urls.append(topic["url"])
+            urls.extend(p["url"] for p in topic["pages"] if p["written"])
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
         return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
 

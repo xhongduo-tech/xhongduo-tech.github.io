@@ -1,45 +1,84 @@
 {% extends "base.html" %}
 {% set page_kind = "project" %}
+{% from "_icons.html" import icon %}
+{% from "_atlas.html" import mast, navigation %}
 {% block main %}
-<header class="sect-head">
-  <div class="eyebrow">Experiments</div>
-  <h1>项目实验</h1>
-  <p class="lead">先用小实验验证直觉，再挑一个章末练习或毕业项目。练习进度保存在本机浏览器。</p>
-</header>
+{% set nlab = labs|map(attribute='labs')|map('length')|sum %}
+{% set npages = topics|sum(attribute='written') %}
+{{ mast('项目实验','Engineering Lab','从硬件到推理引擎，动手部署大模型。',
+    [(topics|length,'个专题'),(npages,'篇研究'),(nlab,'个章末实验')], 'lab') }}
+{{ navigation([('topics','layers','工程专题',topics|length),('mine','lab','动手实验',items|length),
+               ('labs','checklist','章末实验',nlab),('capstones','box','毕业项目',capstones|length)], '实验分区') }}
 
-{% if topics %}{% for t in topics %}
-<section class="panel rs-group" id="t-{{ t.slug }}">
-  <h2><a href="{{ base }}{{ t.url }}">{{ t.title }}</a> <span class="muted">/ {{ t.written }} 页 · {{ t.minutes }} 分钟</span></h2>
-  <ol class="rs-pages">
-    {% for p in t.pages if p.written %}
-    <li class="written">
-      <a class="rs-row" href="{{ base }}{{ p.url }}">
-        <span class="rs-no">{{ p.no }}</span>
-        <span class="rs-t">{{ p.title }}</span>
-        <span class="rs-m">{{ p.minutes }} 分钟</span>
-      </a>
-    </li>
+<section class="atlas-view" id="topics">
+  <div class="atlas-row">
+    <h2>专题研究</h2>
+    <label class="atlas-query">{{ icon('search') }}<input id="topic-q" type="search" aria-label="搜索专题内容" placeholder="搜索 {{ npages }} 篇研究，如 KV cache、昇腾"></label>
+  </div>
+  <div class="topic-grid">
+    {% for t in topics %}
+    <a class="topic-card" href="{{ base }}{{ t.url }}" id="t-{{ t.slug }}">
+      <div class="topic-art">
+        <small>{{ '%02d'|format(loop.index) }} / {{ {'ai-servers':'Hardware','llm-inference':'Inference','inference-deployment':'Deployment'}.get(t.slug,t.slug) }}</small>
+        {% include "_topic_art.html" %}
+      </div>
+      <div class="topic-copy">
+        <h3>{{ t.title }}</h3>
+        <p>{{ t.subtitle }}</p>
+        <footer><span>{{ t.written }} 篇</span><span>{{ icon('clock',14) }}{{ t.minutes }} 分钟</span>{{ icon('arrow') }}</footer>
+      </div>
+    </a>
     {% endfor %}
-  </ol>
+  </div>
+  <div class="atlas-row">
+    <h2>研究目录</h2>
+    <span id="topic-result" role="status"></span>
+  </div>
+  {% for t in topics %}
+  <details class="topic-index">
+    <summary><span class="serial">{{ '%02d'|format(loop.index) }}</span>{{ t.title }} <small>{{ t.written }} 篇</small></summary>
+    {% for group in t.groups %}
+    <section>
+      <h3>{{ group.title }}</h3>
+      <ol class="rs-pages">
+      {% for p in group.pages if p.written %}
+        <li data-terms="{{ t.title }} {{ group.title }} {{ p.title }} {{ p.summary }} {{ p.tags|join(' ') }} {{ p.id }}">
+          <a class="rs-row" href="{{ base }}{{ p.url }}" data-read-id="{{ t.slug }}/{{ p.id }}">
+            <span class="rs-no">{{ p.no }}</span><span class="rs-t">{{ p.title }}</span><span class="rs-m">{{ p.minutes }} 分钟</span>
+          </a>
+        </li>
+      {% endfor %}
+      </ol>
+    </section>
+    {% endfor %}
+  </details>
+  {% endfor %}
 </section>
-{% endfor %}{% endif %}
 
-{% if items %}<section class="panel" id="mine">
+<section class="atlas-view" id="mine">
   <h2>动手实验</h2>
-  <ul class="pcards">
-    {% for p in items %}
-    <li class="pcard">
-      <a href="{{ base }}/project/{{ p.slug }}/"><b>{{ p.title }}</b></a>
-      <span class="status s-{{ p.status }}">{{ {'idea': '想法', 'doing': '进行中', 'done': '已完成'}.get(p.status, p.status) }}</span>
-      <p class="small">{{ p.summary }}</p>
-      <div class="stack">{% for t in p.stack %}<span class="tg">{{ t }}</span>{% endfor %}</div>
-    </li>
-    {% endfor %}
-  </ul>
-</section>{% endif %}
+  {% for p in items %}
+  <a class="hands-on" href="{{ base }}/project/{{ p.slug }}/">
+    <div>
+      <small>{{ p.stack|join(' · ') }}　/　{{ p.minutes }} 分钟</small>
+      <h3>{{ p.title }}</h3>
+      <p>{{ p.summary }}</p>
+      <strong>进入实验 {{ icon('arrow') }}</strong>
+    </div>
+    {% if p.slug == "attention-lab" %}
+    <svg viewBox="0 0 160 160" aria-hidden="true">
+      {% for i in range(4) %}{% for j in range(4) %}
+      <rect x="{{ j*40 }}" y="{{ i*40 }}" width="35" height="35" rx="4" fill="{{ 'currentColor' if j<=i else 'var(--line)' }}" opacity="{{ 1 if i<=j else 0.28 }}"/>
+      {% endfor %}{% endfor %}
+    </svg>
+    {% endif %}
+  </a>
+  {% endfor %}
+</section>
 
-<section class="panel" id="capstones">
-  <h2>毕业项目 <span class="muted">/ 来自书中第 15.4、15.5 章 · <span id="cap-count">0</span>/{{ capstones|length }} 已完成</span></h2>
+<section class="atlas-view" id="capstones">
+  <div class="atlas-row"><h2>毕业项目</h2><span><span id="cap-count">0</span>/{{ capstones|length }} 已完成</span></div>
+  <p class="muted small">点击状态切换进度。进度保存在本机浏览器。</p>
   <ul class="pcards" id="cap-list">
     {% for c in capstones %}
     <li class="pcard" data-cap="{{ c.key }}">
@@ -53,8 +92,9 @@
   </ul>
 </section>
 
-<section class="panel" id="labs">
-  <h2>章末实验 <span class="muted">/ 每章一个，约 60 分钟 · <span id="lab-count">0</span>/{{ labs|map(attribute='labs')|map('length')|sum }} 已完成</span></h2>
+<section class="atlas-view" id="labs">
+  <div class="atlas-row"><h2>章末实验</h2><span><span id="lab-count">0</span>/{{ nlab }} 已完成</span></div>
+  <p class="muted small">每章一个实验，约 60 分钟。勾选完成后，进度保存在本机浏览器。</p>
   {% for g in labs %}
   {% if g.labs %}
   <details class="labgroup" {% if loop.first %}open{% endif %}>

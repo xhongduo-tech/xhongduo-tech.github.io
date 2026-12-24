@@ -1,0 +1,20 @@
+{% from "_icons.html" import icon %}
+{% macro mast(title, en, description, stats, mode) %}
+<header class="atlas-head">
+  <div>
+    <div class="eyebrow">{{ en }}</div>
+    <h1>{{ title }}<span>.</span></h1>
+    <p>{{ description }}</p>
+    <ul>{% for value,label in stats %}<li><strong>{{ "{:,}".format(value) }}</strong>{{ label }}</li>{% endfor %}</ul>
+  </div>
+  {% include "_schematic.html" %}
+</header>
+{% endmacro %}
+
+{% macro navigation(items, name) %}
+<nav class="atlas-nav" aria-label="{{ name }}">
+  {% for id, symbol, label, count in items %}
+  <a href="#{{ id }}">{{ icon(symbol,17) }}{{ label }}<small>{{ count }}</small></a>
+  {% endfor %}
+</nav>
+{% endmacro %}

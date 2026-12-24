@@ -32,6 +32,10 @@
 <link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
 {% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
 {% if page_kind in ("research", "research-page", "project") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
+{% if page_kind in ("article", "project") %}
+<link rel="stylesheet" href="{{ base }}/static/css/atlas.css">
+<script src="{{ base }}/static/js/atlas.js" defer></script>
+{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">

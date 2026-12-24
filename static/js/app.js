@@ -76,7 +76,7 @@
       tag = b.dataset.tag; $$('.tag', bar).forEach(x => x.classList.toggle('on', x === b)); apply();
     });
     document.addEventListener('keydown', e => {
-      if (e.metaKey || e.ctrlKey || e.altKey || !overlay.hidden) return;
+      if (list.closest("[hidden]") || e.metaKey || e.ctrlKey || e.altKey || !overlay.hidden) return;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
       if (typing && document.activeElement !== q) return;
       if (typing) { if (e.key === 'Escape') { q.value = ''; apply(); q.blur(); } if (e.key === 'Enter' && document.activeElement === q) $('.sel a', list)?.click(); return; }

@@ -1,27 +1,22 @@
 {% extends "base.html" %}
 {% set page_kind = "article" %}
+{% from "_icons.html" import icon %}
+{% from "_atlas.html" import mast, navigation %}
 {% block main %}
 {% set tags = {} %}
 {% for p in items %}{% for t in p.tags %}{% if tags.update({t: tags.get(t, 0) + 1}) %}{% endif %}{% endfor %}{% endfor %}
-<header class="sect-head library">
-  <div class="eyebrow">Paper reading</div>
-  <h1>论文精读</h1>
-  <p class="lead">选一个想弄懂的问题，先读前置知识。点选中文批注，查看原文中高亮的段落，跟着图解推一遍公式。最后合上论文，试着解一道题。</p>
-  <nav class="study-path" aria-label="从一个问题开始">
-    {% for label,slug in [('词是怎样变成向量的','1301.3781'), ('注意力怎样计算','1706.03762'), ('人类怎样教模型回答','2203.02155'), ('如何查证回答','2005.11401')] %}
-    <a href="{{ base }}/article/{{ slug }}/">{{ label }} →</a>
-    {% endfor %}
-  </nav>
-  <div class="paper-totals"><a href="?depth=full">{{ guides|selectattr('scope', 'defined')|list|length }} 篇逐段精读</a><a href="?level=priority">{{ guides|selectattr("level", "equalto", "拓展")|selectattr("priority", "equalto", "优先")|list|length }} 篇优先拓展</a><span>共 <b>{{ guides|length }}</b> 篇精读</span><span><b>{{ guides|map(attribute='notes')|map('length')|sum }}</b> 处批注</span><a href="#sources">{{ source_count }} 条来源索引 ↓</a></div>
-</header>
-<details class="reading-paths" id="paths">
-  <summary>按技术演进读　·　{{ paths|length }} 条路线</summary>
+{{ mast('论文精读','Paper Library','对照原文读批注，跟着图解推公式，做一道自测题。',
+    [(guides|length,'篇精读'), (guides|map(attribute='notes')|map('length')|sum,'处批注'), (paths|length,'条路线')], 'papers') }}
+{{ navigation([('guides','book','论文库',guides|length),('paths','branch','阅读路线',paths|length),
+    ('sources','layers','来源索引',source_count), ('notes','code','推导笔记',items|length)], '论文分区') }}
+<section id="paths" class="reading-paths atlas-view">
+  <h2>按技术演进读</h2>
   <p class="small muted">按问题安排阅读顺序，每篇的「对读与自测」里可以接着读下一步。</p>
   <input type="search" id="route-q" placeholder="搜索路线、论文或问题" aria-label="搜索阅读路线">
   <p id="route-empty" class="small muted" role="status" hidden>没有匹配的路线，试试简称或论文编号。</p>
   {% for route in paths %}
   <details name="path" id="{{ route.anchor }}">
-    <summary>{{ route.title }}</summary>
+    <summary><span class="serial">{{ '%02d'|format(loop.index) }}</span>{{ route.title }} <small>{{ route.sequence|length }} 篇</small></summary>
     <ol>
     {% for paper, why in route.sequence %}
       <li data-key="{{ paper.slug }} {{ paper.title }}"><a href="{{ base }}/article/{{ paper.slug }}/"><small>{{ paper.year }}</small> {{ paper.name }}</a><span>{{ why }}</span></li>
@@ -29,29 +24,49 @@
     </ol>
   </details>
   {% endfor %}
-</details>
-<section aria-label="精读顺序">
+</section>
+<section id="guides" class="atlas-view library-grid" aria-label="论文库">
+  <aside>
+    {% set symbols = {'基础方法':'layers','模型架构':'box','预训练':'branch','对齐与推理':'map','检索与应用':'search','系统工程':'processor','多模态':'grid','评测与安全':'shield'} %}
+    <div class="tracks">
+      <h2>研究方向</h2>
+      <button type="button" data-track-filter="">{{ icon('grid',16) }}全部专题 <small>{{ guides|length }}</small></button>
+      {% for t in guides|map(attribute='track')|unique %}
+      <button type="button" data-track-filter="{{ t }}">{{ icon(symbols.get(t,'file'),16) }}{{ t }} <small>{{ guides|selectattr('track','eq',t)|list|length }}</small></button>
+      {% endfor %}
+    </div>
+    <nav class="starters" aria-label="从一个问题开始">
+      <h2>从这里开始</h2>
+      {% for label,slug in [('词怎样变成向量','1301.3781'), ('注意力怎样计算','1706.03762'), ('人类怎样教模型回答','2203.02155'), ('如何查证回答','2005.11401')] %}
+      <a href="{{ base }}/article/{{ slug }}/">{{ label }}{{ icon('arrow',15) }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="library-results">
   <div class="guide-search">
-    <input type="search" placeholder="搜索篇名、作者、问题或编号" aria-label="搜索精读" id="guide-q">
+    <label class="atlas-query">{{ icon('search') }}<input type="search" placeholder="搜索论文、作者、问题或编号" aria-label="搜索精读" id="guide-q"></label>
     <select aria-label="专题" id="track"><option value="">全部专题</option>{% for t in guides|map(attribute='track')|unique %}<option>{{ t }}</option>{% endfor %}</select>
-    <select aria-label="批注范围" id="depth"><option value="">全部精读</option><option>逐段</option><option>选段</option></select>
+    <select aria-label="批注范围" id="depth"><option value="">批注范围</option><option>逐段</option><option>选段</option></select>
     <select aria-label="阅读层次" id="level"><option value="">全部层次</option><option>核心</option><option value="priority">优先拓展</option><option value="拓展">全部拓展</option></select>
   </div>
-  <p class="small muted" id="guide-count" role="status" tabindex="-1"></p>
+  <div class="guide-summary"><p class="small muted" id="guide-count" role="status" tabindex="-1"></p><button id="clear-guide" type="button" hidden>清除筛选</button>
   <nav class="source-nav guide-nav" aria-label="精读列表分页" hidden>
     <button data-step="-1">上一页</button>
     <select aria-label="跳到精读列表页" id="guide-page"></select>
     <button data-step="1">下一页</button>
   </nav>
+  </div>
   <ol class="guide-list">
     {% for g in guides %}
     <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-depth="{{ '逐段' if g.scope else '选段' }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-priority="{{ g.priority }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
       <a href="{{ base }}/article/{{ g.slug }}/">
-        <span class="guide-id">{{ '%02d'|format(loop.index) }}</span>
-        <div><small>{% if g.scope %}<b>逐段精读</b>　{% endif %}{{ g.track }}　·　{{ g.level }}　/　{{ g.year }}　{{ g.authors }}</small>
-        <h2>{{ g.name }}　{{ g.question }}</h2>
-        <span lang="en">{{ g.title }}</span></div>
-        <small data-count="{{ g.notes|length }}">{{ g.notes|length }} 处批注　→</small>
+        <span class="guide-id">{{ '%03d'|format(loop.index) }}</span>
+        <div class="guide-body">
+          <div class="guide-meta"><b>{{ '逐段精读' if g.scope else '选段精读' }}</b><span>{{ g.track }}</span><span>{{ g.level }}</span><span>{{ g.year }}</span><span>{{ g.authors }}</span></div>
+          <h2><strong>{{ g.name }}</strong> {{ g.question }}</h2>
+          <span lang="en">{{ g.title }}</span>
+        </div>
+        <small data-count="{{ g.notes|length }}">{{ g.notes|length }} 处批注</small>{{ icon('arrow',16) }}
       </a>
     </li>
     {% endfor %}
@@ -61,15 +76,22 @@
     <span id="guide-range"></span>
     <button data-step="1">下一页</button>
   </nav>
-  <p id="guide-empty" hidden>没有符合条件的精读。可在下方索引里继续查原文。</p>
+  <p id="guide-empty" hidden>没有符合条件的精读。试试清除筛选，或前往<a href="#sources">来源索引</a>查找原文。</p>
+  </div>
 </section>
-<section id="sources">
+<section id="sources" class="atlas-view">
   <h2>论文来源索引</h2>
   <div id="study-group" hidden><a href="?study=all#sources">查看全部对读任务 →</a></div>
   <div id="source-intro">
-  <p><a href="?queue=priority#sources">查看优先论文与批注 →</a>　<a href="?status=no#sources">仅看未配精读的自读页 →</a>　“优先”涵盖关键方法和理解主线所需的前置论文。“进阶”侧重替代方案、复核和重要变体。“专题”便于按任务查阅。阅读顺序由本站编排，与论文引用次数无关。</p>
-  <p>收录各章资料中的 arXiv、ACL Anthology、PMLR 链接和本站精读，按来源标识合并。可按题名、作者、书中简称或章号查找，同一研究的不同出版版本可能分别列出。</p>
-  <p><a href="?study=all#sources">按阅读任务对读 {{ studies|length }} 条来源 →</a>　共 {{ studies|map(attribute='group')|unique|list|length }} 组。先读组内的前置精读，再用同一个问题比较原文。导读问题不计入精读批注。　<a href="?study=all&amp;status=yes#sources">查看已配精读的对读来源 →</a></p>
+    <div class="source-links">
+      <a href="?queue=priority#sources">优先论文</a><a href="?status=no#sources">仅自读</a>
+      <a href="?study=all#sources">对读任务 · {{ studies|map(attribute='group')|unique|list|length }} 组</a>
+      <a href="?study=all&amp;status=yes#sources">有精读的对读来源</a>
+    </div>
+    <details><summary>收录范围与阅读顺序</summary>
+      <p>按来源标识合并 arXiv、ACL Anthology、PMLR 链接和本站精读，同一研究的不同出版版本可能分别列出。“优先”涵盖关键方法和前置论文，“进阶”侧重替代方案、复核和重要变体，“专题”便于按任务查阅。阅读顺序由本站编排，与引用次数无关。</p>
+      <p>对读任务覆盖 {{ studies|length }} 条来源。先读组内的前置精读，再用同一个问题比较原文。导读问题不计入批注。</p>
+    </details>
   </div>
   <div class="guide-search"><input id="source-q" type="search" placeholder="搜题名、问题、作者、章号或编号" aria-label="查来源">
     <select id="study" aria-label="阅读任务"><option value="">不限任务</option><option value="all">所有对读任务</option>{% for kind in studies|map(attribute='kind')|unique %}<option>{{ kind }}</option>{% endfor %}</select>
@@ -80,8 +102,8 @@
   <div id="source-list"></div>
   <div class="source-nav"><button id="s-prev">上一页</button><span id="source-count" role="status"></span><button id="s-next">下一页</button></div>
 </section>
+<section class="atlas-view" id="notes" aria-label="论文笔记列表">
 <h2>公式与代码笔记</h2>
-<section aria-label="论文笔记列表">
   <div class="paper-filters">
     <input id="post-q" type="search" placeholder="按标题、摘要或标签筛选" autocomplete="off" aria-label="过滤论文笔记">
     <div class="tags" id="tag-filter" aria-label="按标签过滤">

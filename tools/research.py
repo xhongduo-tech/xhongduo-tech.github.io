@@ -12,7 +12,6 @@ topic.yml 里列出、但还没有 .md 的页面会生成「大纲占位页」�
 from __future__ import annotations
 
 import html
-import json
 import re
 from pathlib import Path
 
@@ -172,14 +171,12 @@ def search_rows(topic: dict, base: str) -> list[dict]:
     return rows
 
 
-def build_research(site, render_markdown, annotate_code) -> None:
-    """由 tools/build.py 在构建末尾调用：写专题页面，并把专题并入项目总览、搜索索引与 sitemap。"""
+def load_topics(base, render_markdown, annotate_code) -> list[dict]:
+    """解析专题、前置关系与跨专题链接，供全站构建复用。"""
     if not TOPICS.exists():
-        return
-    topics = [load_topic(d, site.base, render_markdown, annotate_code)
+        return []
+    topics = [load_topic(d, base, render_markdown, annotate_code)
               for d in sorted(TOPICS.iterdir()) if d.is_dir() and (d / "topic.yml").exists()]
-    if not topics:
-        return
 
     topics.sort(key=lambda t: (t["order"], t["slug"]))
     by_slug = {t["slug"]: t for t in topics}
@@ -199,6 +196,10 @@ def build_research(site, render_markdown, annotate_code) -> None:
         t["prereq_topics"] = [{"slug": s, "title": by_slug[s]["title"], "url": by_slug[s]["url"]}
                               for s in t["prereq"] if s in by_slug]
 
+    return topics
+
+
+def build_research(site, topics) -> None:
     for t in topics:
         site.page(f"project/{t['slug']}/index.html", "research.html",
                   title=t["title"], topic=t, path=t["url"])
@@ -208,21 +209,5 @@ def build_research(site, render_markdown, annotate_code) -> None:
                       prev=t["pages"][i - 1] if i else None,
                       next=t["pages"][i + 1] if i + 1 < len(t["pages"]) else None,
                       path=p["url"], noindex=not p["written"])
-
-    # 项目总览：只列实际写成的内容——各专题的页面清单，加 content/projects 下的动手实验
-    site.page("project/index.html", "projects.html", title="项目实验", items=site.projects,
-              topics=topics, capstones=site.capstones(), labs=site.labs_by_part(), path="/project/")
-
-    search = DIST / "search.json"
-    rows = json.loads(search.read_text(encoding="utf-8"))
-    for t in topics:
-        rows += search_rows(t, site.base)
-    search.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-
-    sitemap = DIST / "sitemap.xml"
-    extra = "".join(f"<url><loc>{site.cfg['url']}{u}</loc></url>"
-                    for t in topics for u in [t["url"]] + [p["url"] for p in t["pages"] if p["written"]])
-    sitemap.write_text(sitemap.read_text(encoding="utf-8").replace("</urlset>", extra + "</urlset>"),
-                       encoding="utf-8")
 
     print("专题研究：" + "，".join(f"{t['title']} {t['written']}/{t['total']} 页" for t in topics))

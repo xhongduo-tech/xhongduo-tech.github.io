@@ -41,21 +41,21 @@
     if (!selected) return;
     $('route-q').value = '';
     filterRoutes();
-    $('paths').open = selected.node.open = true;
+    selected.node.open = true;
     requestAnimationFrame(() => selected.node.scrollIntoView({block:'start'}));
   }
   window.addEventListener('hashchange', openRoute);
   openRoute();
   const guides = Array.from(document.querySelectorAll('.guide-list li'));
-  for (const item of guides) {
+  function refreshPosition(item) {
     try {
       const key = 'xhd.paper.'+item.dataset.id+'.cursor';
       const label = item.querySelector('[data-count]');
       const saved = localStorage.getItem(key);
       const cursor = saved === null ? -1 : item.dataset.pins.split(',').indexOf(String(Number(saved)+1));
-      if (cursor > 0 && cursor < Number(label.dataset.count)) {
-        label.textContent = '上次读到 '+(cursor+1)+' / '+label.dataset.count+'　→';
-      }
+      label.textContent = cursor > 0 && cursor < Number(label.dataset.count)
+        ? '上次读到 '+(cursor+1)+' / '+label.dataset.count
+        : label.dataset.count+' 处批注';
     } catch {}
   }
   const entries = guides.map(item => ({
@@ -70,6 +70,7 @@
     const start = (page-1)*pageSize;
     const shown = new Set(matches.slice(start,start+pageSize));
     for (const item of guides) item.hidden = !shown.has(item);
+    shown.forEach(refreshPosition);
     for (const nav of navs) {
       nav.hidden = total === 1;
       nav.querySelector('[data-step="-1"]').disabled = page === 1;
@@ -98,7 +99,22 @@
     url.hash = '';
     history.replaceState(null,'',url);
   }
+  const tracks = document.querySelectorAll('[data-track-filter]');
+  for (const button of tracks) button.onclick = () => {
+    $('track').value = button.dataset.trackFilter;
+    filter(1);
+    rememberGuides();
+    if ($('guides').getBoundingClientRect().top < 0) $('guides').scrollIntoView();
+  };
+  $('clear-guide').onclick = () => {
+    for (const id of guideFilters) $(id).value = '';
+    filter(1);
+    rememberGuides();
+    $('guide-q').focus();
+  };
   function filter(requested) {
+    tracks.forEach(b => b.setAttribute('aria-pressed', b.dataset.trackFilter === $('track').value));
+    $('clear-guide').hidden = !guideFilters.some(id => $(id).value);
     const query = $('guide-q').value.trim().toLowerCase();
     const level = $('level').value;
     matches = entries.filter(({item, search}) => {
@@ -110,8 +126,8 @@
     }).map(({item}) => item);
     const core = matches.filter(g => g.dataset.level==='核心').length;
     const summary = level === 'priority' ? '优先拓展' : level;
-    $('guide-count').textContent = summary ? summary+' '+matches.length+' 篇'
-      : '核心 '+core+' 篇　·　拓展 '+(matches.length-core)+' 篇';
+    $('guide-count').textContent = '共 '+matches.length+' 篇' +
+      (summary ? ' · '+summary : '　核心 '+core+' · 拓展 '+(matches.length-core));
     $('guide-empty').hidden = matches.length > 0;
     renderPage(requested);
   }
@@ -125,6 +141,9 @@
     button.onclick = () => changePage(page+Number(button.dataset.step));
   }
   filter(url.searchParams.get('page'));
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) renderPage(page);
+  });
   const results = $('source-list');
   let all = [], offset = 0;
   const size = 6;

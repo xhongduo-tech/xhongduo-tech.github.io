@@ -7,7 +7,8 @@
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout rs-page" data-rs-topic="{{ topic.slug }}" data-rs-page="{{ page.id }}">
   <aside class="sidebar" aria-label="专题目录">
-    <div class="sidebar-in">
+    <button type="button" id="rs-toggle" aria-expanded="false" aria-controls="rs-toc" hidden>专题目录 <span>＋</span></button>
+    <div class="sidebar-in" id="rs-toc">
       <a class="rs-back" href="{{ base }}/project/{{ topic.slug }}/">← {{ topic.title }}</a>
       {% for g in topic.groups %}
       <details {% if g.id == page.group.id %}open{% endif %}>
@@ -27,7 +28,7 @@
     <header class="rs-pagehead">
       <div class="eyebrow">{{ page.group.title }}</div>
       <h1 class="post-title"><span class="cid big">{{ page.no }}</span> {{ page.title }}</h1>
-      {% if page.summary %}<p class="tldr"><b>一句话</b>{{ page.summary }}</p>{% endif %}
+      {% if page.summary %}<p class="tldr">{{ page.summary }}</p>{% endif %}
       <ul class="facts">
         {% if page.written %}<li><b>{{ page.minutes }}</b> 分钟 · {{ page.words }} 字</li>{% else %}<li><b>待撰写</b> · 目前只有大纲</li>{% endif %}
         {% if page.verified %}<li>核对 <b>{{ page.verified }}</b></li>{% endif %}

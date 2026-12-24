@@ -1,34 +1,39 @@
 {% extends "base.html" %}
 {% set page_kind = "research" %}
 {% set description = topic.summary %}
+{% from "_icons.html" import icon %}
 {% block body %}
-<div class="layout no-sidebar rs-topic">
+<div class="layout no-sidebar rs-topic" data-rs-topic="{{ topic.slug }}">
   <main id="main" class="article">
-    <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <span>{{ topic.slug }}</span></nav>
+    <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <span>{{ topic.title }}</span></nav>
     <header class="rs-head">
       <div class="eyebrow">专题研究 · {{ topic.status_label }}</div>
       <h1 class="post-title">{{ topic.title }}</h1>
-      {% if topic.subtitle %}<p class="rs-sub">{{ topic.subtitle }}</p>{% endif %}
-      {% if topic.summary %}<p class="tldr"><b>一句话</b>{{ topic.summary }}</p>{% endif %}
+      <p class="rs-sub">{{ topic.summary or topic.subtitle }}</p>
       <ul class="facts">
-        {% if topic.started %}<li>开题 <b>{{ topic.started }}</b></li>{% endif %}
-        {% if topic.updated %}<li>更新 <b>{{ topic.updated }}</b></li>{% endif %}
-        <li>已成文 <b>{{ topic.written }}/{{ topic.total }}</b> 页</li>
-        {% if topic.minutes %}<li>已写约 <b>{{ topic.minutes }}</b> 分钟</li>{% endif %}
-        {% if topic.plan_minutes %}<li>计划约 <b>{{ topic.plan_minutes }}</b> 分钟</li>{% endif %}
+        <li>{{ topic.groups|length }} 组 · {{ topic.written }} 篇</li>
+        <li>阅读约 {{ topic.minutes }} 分钟</li>
+        {% if topic.updated %}<li>更新于 {{ topic.updated }}</li>{% endif %}
       </ul>
-      <div class="progress"><i style="width: {{ topic.pct }}%"></i></div>
-      {% if topic.tags %}<div class="stack">{% for t in topic.tags %}<span class="tg">{{ t }}</span>{% endfor %}</div>{% endif %}
+      {% if topic.pages %}
+      <div class="cta">
+        <a class="btn" id="rs-start" href="{{ base }}{{ topic.pages[0].url }}"><span>开始阅读</span> {{ icon('arrow',16) }}</a>
+        <a class="btn btn-alt" href="#g-{{ topic.groups[0].id }}">{{ icon('layers',16) }}专题目录</a>
+        <span id="rs-progress" class="muted small" role="status"></span>
+      </div>
+      {% endif %}
     </header>
-
-    {% if topic.hero %}<figure class="fig rs-hero">{{ topic.hero|safe }}<figcaption>{{ topic.hero_caption }}</figcaption></figure>{% endif %}
-
     {% if topic.prereq_topics %}
     <section class="panel rs-prereq">
       <h2>前置专题</h2>
-      <ul>{% for p in topic.prereq_topics %}<li><a href="{{ base }}{{ p.url }}">{{ p.title }}</a>　<span class="muted small">先读这个，再回来</span></li>{% endfor %}</ul>
+      <ul>{% for p in topic.prereq_topics %}<li><a href="{{ base }}{{ p.url }}">{{ p.title }}</a></li>{% endfor %}</ul>
     </section>
     {% endif %}
+
+    <details class="rs-about">
+      <summary>研究问题、范围与路线图</summary>
+      {% if topic.tags %}<div class="stack">{% for t in topic.tags %}<span class="tg">{{ t }}</span>{% endfor %}</div>{% endif %}
+    {% if topic.hero %}<figure class="fig rs-hero">{{ topic.hero|safe }}<figcaption>{{ topic.hero_caption }}</figcaption></figure>{% endif %}
 
     {% if topic.questions %}
     <section class="panel rs-questions">
@@ -44,6 +49,7 @@
     </section>
     {% endif %}
 
+    </details>
     {% for g in topic.groups %}
     <section class="panel rs-group" id="g-{{ g.id }}">
       <h2><span class="idx">{{ g.index }}</span> {{ g.title }}</h2>
@@ -51,7 +57,7 @@
       <ol class="rs-pages">
         {% for p in g.pages %}
         <li class="{% if p.written %}written{% else %}todo{% endif %}">
-          <a class="rs-row" href="{{ base }}{{ p.url }}">
+          <a class="rs-row"{% if p.written %} data-rs-link="{{ p.id }}"{% endif %} href="{{ base }}{{ p.url }}">
             <span class="rs-no">{{ p.no }}</span>
             <span class="rs-t">{{ p.title }}</span>
             <span class="rs-m">{% if p.written %}{{ p.minutes }} 分钟{% else %}大纲{% endif %}</span>
@@ -75,7 +81,7 @@
   </main>
   <aside class="rail" aria-label="分组">
     <div class="rail-in">
-      <div class="rail-title">研究地图</div>
+      <div class="rail-title">专题目录</div>
       <ul>{% for g in topic.groups %}<li><a href="#g-{{ g.id }}">{{ g.index }} {{ g.title }}</a></li>{% endfor %}</ul>
     </div>
   </aside>

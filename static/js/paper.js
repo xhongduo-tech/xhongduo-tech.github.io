@@ -123,6 +123,7 @@ function choose(i, scroll=true) {
   current = i;
   notes[i].setAttribute('aria-current','true');
   $('note-num').value = i;
+  $('note-num').parentElement.style.setProperty('--position', (i + 1) / notes.length * 100 + '%');
   $('note-back').disabled = !i;
   $('note-next').disabled = i===notes.length-1;
   if (scroll) pane.scrollTop += notes[i].getBoundingClientRect().top-pane.getBoundingClientRect().top-10;

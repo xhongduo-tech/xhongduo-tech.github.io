@@ -1,0 +1,79 @@
+{# Axonometric plates. The same grid projects the paper and processor layers. #}
+<svg class="schematic" viewBox="0 0 520 260" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="glass" x2=".85" y2="1">
+      <stop stop-color="var(--bg)"/><stop offset=".46" stop-color="var(--ice)"/><stop offset="1" stop-color="var(--acc)" stop-opacity=".58"/>
+    </linearGradient>
+    <linearGradient id="die" x2=".85" y2="1">
+      <stop stop-color="#729cff"/><stop offset=".5" stop-color="#2f6bff"/><stop offset="1" stop-color="#1639bd"/>
+    </linearGradient>
+    <pattern id="mesh" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M12 0H0V12" stroke-width=".65" opacity=".5"/>
+    </pattern>
+    <path id="plate" d="M0 -63 140 0 0 63 -140 0Z"/>
+    <g id="via">
+      <circle r="5" fill="var(--bg)"/><circle r="2.3" fill="currentColor" stroke="none"/>
+    </g>
+  </defs>
+  <g transform="translate(265 150)">
+    <g opacity=".25" stroke-width=".8">
+      {% for i in [-60,-30,0,30,60] %}
+      <path d="M-185 {{ i*0.45-83 }}l370 166M-185 {{ i*0.45+83 }}l370 -166" stroke-dasharray="3 5"/>
+      {% endfor %}
+      <path d="M-190 -99V61M190 -99V61M0 -125V105"/>
+    </g>
+    {% for side in [-1,1] %}
+    <g transform="scale({{ side }} 1)">
+      <path d="M5 46l164 -74h37l26 -12M105 14l50 22h53M-16 -93l189 85h49" stroke-opacity=".58"/>
+      <use href="#via" x="206" y="-28"/><use href="#via" x="208" y="36"/>
+      <path d="M-40 -75l168 76h34l36 16h42" opacity=".65" stroke-dasharray="4 3"/>
+      <circle cx="198" cy="17" r="3.5" fill="currentColor"/>
+    </g>
+    {% endfor %}
+    {% for y in [26,0,-26] %}
+    <g transform="translate(0 {{ y }})">
+      <path d="M-140 0V5L0 68 140 5V0" fill="url(#die)" opacity=".85"/>
+      <use href="#plate" fill="url(#glass)" stroke-width="1.3"/>
+      <path d="M0 63V68M-130 5l130 58 130 -58" stroke="white" stroke-opacity=".7"/>
+      {% for i in range(8) %}<path d="M{{ 12+i*6 }} {{ 62-i*2.7 }}v-3" stroke="white"/>{% endfor %}
+    </g>
+    {% endfor %}
+    <path d="M-140 -25V27M140 -25V27M0 38V89M0 -119V-85" stroke-dasharray="2 4"/>
+    {% if mode == "papers" %}
+    <g transform="matrix(1 .45 -1 .45 0 -89)">
+      <rect width="140" height="140" fill="var(--bg)" fill-opacity=".75" stroke-width="1.5"/>
+      <path d="M12 13H87" stroke-width="7"/><path d="M12 24H70" stroke-width="3"/>
+      {% for y in range(38,127,8) %}<path d="M12 {{ y }}h{{ [43,38,46,45,31][loop.index0%5] }}" stroke-width="2.1" opacity=".54"/>{% endfor %}
+      <rect x="65" y="36" width="62" height="60" fill="url(#mesh)"/>
+      <path d="M66 87 78 70 88 74 103 50 118 54 127 39" stroke-width="2.6"/>
+      {% for x,y in [(78,70),(88,74),(103,50),(118,54)] %}<circle cx="{{ x }}" cy="{{ y }}" r="3.7" fill="currentColor" stroke="var(--bg)"/>{% endfor %}
+      <path d="M65 106h62m-62 8h58m-58 8h44" opacity=".62" stroke-width="2"/>
+    </g>
+    <g transform="translate(0 -52)">
+      <use href="#plate" stroke-dasharray="4 5" opacity=".75"/>
+      {% for x,y in [(-140,0),(140,0),(0,-63),(0,63)] %}<circle cx="{{ x }}" cy="{{ y }}" r="3" fill="currentColor"/>{% endfor %}
+    </g>
+    {% else %}
+    <g transform="translate(0 -26)">
+      {% for side in [1,-1] %}<g transform="scale({{ side }},1)">
+        {% for i in range(-5,6) %}<path d="M{{ 65-i*6 }} {{ i*2.7-5 }}l23 10.35v5l12 5.4" stroke-width="1.6"/>{% endfor %}
+      </g>{% endfor %}
+      <path d="M-92 -26v19L0 35 92 -7v-19" fill="#1f45b4"/>
+      {% for i in range(16) %}<path d="M{{ 7+i*5.2 }} {{ 29-i*2.36 }}v-10m-{{ 14+i*10.4 }} 0v10" stroke="#99daff" stroke-width="2.6"/>{% endfor %}
+      <g transform="matrix(1 .45 -1 .45 0 -67.4)">
+        <rect width="92" height="92" fill="url(#die)" stroke-width="2"/>
+        <rect x="5" y="5" width="82" height="82" stroke="white" opacity=".85"/>
+        {% for i in range(4) %}{% for j in range(4) %}
+        <rect x="{{ 10+18*i }}" y="{{ 10+18*j }}" width="17" height="17" fill="#a5e2ff" fill-opacity="{{ [0.18,0.42,0.72][(i+j*2)%3] }}" stroke="#d2ecff"/>
+        {% endfor %}{% endfor %}
+      </g>
+    </g>
+    {% endif %}
+    <path d="M61 -84l33 -29h76M-82 63l-25 20h-90" stroke-width=".8"/>
+    <circle cx="61" cy="-84" r="3" fill="currentColor"/><circle cx="-82" cy="63" r="3" fill="currentColor"/>
+    <g fill="currentColor" stroke="none" font-family="var(--mono)" font-size="10" letter-spacing="1">
+      <text x="101" y="-119">{{ 'ANNOTATION' if mode=='papers' else 'COMPUTE' }}</text>
+      <text x="-196" y="77">{{ 'SOURCE' if mode=='papers' else 'INTERCONNECT' }}</text>
+    </g>
+  </g>
+</svg>

@@ -26,3 +26,44 @@
   }));
   paint();
 })();
+
+// Search all chapters across topics. Keep the reader's expanded groups on reset.
+(() => {
+  const input = document.querySelector('#topic-q');
+  const groups = [...document.querySelectorAll('.topic-index')];
+  const cards = document.querySelector('.topic-grid');
+  let beforeSearch;
+  function filter() {
+    const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (terms.length && !beforeSearch) beforeSearch = groups.map(group => group.open);
+    let results = 0;
+    cards.hidden = !!terms.length;
+    groups.forEach((group, i) => {
+      let count = 0;
+      for (const section of group.querySelectorAll('section')) {
+        let visible = 0;
+        for (const row of section.querySelectorAll('[data-terms]')) {
+          row.hidden = !terms.every(term => row.dataset.terms.toLowerCase().includes(term));
+          if (!row.hidden) visible++;
+        }
+        section.hidden = !visible;
+        count += visible;
+      }
+      group.hidden = !count;
+      group.open = terms.length ? !!count : beforeSearch?.[i] ?? group.open;
+      group.querySelector('summary small').textContent = count + ' 篇';
+      results += count;
+    });
+    if (!terms.length) beforeSearch = null;
+    document.getElementById('topic-result').textContent = results ? '共 ' + results + ' 篇' : '没有匹配的内容，试试其他关键词';
+  }
+  input.addEventListener('input', filter);
+  window.addEventListener('pageshow', () => {
+    filter();
+    let read = {};
+    try { read = JSON.parse(localStorage.getItem('xhd.rs.v1')) || {}; } catch {}
+    for (const a of document.querySelectorAll('[data-read-id]')) {
+      a.classList.toggle('read', !!read[a.dataset.readId]);
+    }
+  });
+})();

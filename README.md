@@ -14,11 +14,11 @@
 - **自动排期**：按章节 `pace`（分钟/点）与单点 `~N` 覆盖，把知识点顺序装入「天」（每天 4h 学 + 1h 动手），每 5 天一周。
 - **全屏阅读**：书的封面、章首页、小节页都有「⛶ 全屏阅读」（点封面也行，首次打开默认进入第一个已成文的小节）。阅读器是一本摊开的书：宽屏左右两页、窄屏单页，正文被排成一页一页，**← → / 空格 / 点页边 / 触摸滑动**翻页，带 3D 翻页动画；也可切到「滚动」模式上下滑动，读完一节自动接下一节。字号 A−/A+、明暗主题、目录抽屉、浏览器全屏（F）、记住读到哪一节。快捷键：`← →` 翻页，`Home/End` 本节首尾，`M` 切换翻页/滚动，`T` 目录，`F` 全屏，`+/-` 字号，`Esc` 退出。网址带 `?read=1` 会直接进入阅读器（刷新不丢）。
 - **下载 PDF**　[下载全书](https://xhongduo-tech.github.io/llm-book.pdf) 或[选择卷、章](https://xhongduo-tech.github.io/book/pdf/?choose=1)。小节页面也可单独导出。打印版使用 A4 纸张，展开深入讲解和练习答案，互动组件显示为静态示例。部署时由 `python tools/make_pdf.py` 使用无头 Chrome 生成全书。
-- **首页**　展示选书案例、分类精选与分卷入口。旧开篇材料在 `content/drafts/opening/`，原章、节地址自动跳到第一课。
+- **首页**　展示全书、精读与工程专题概览，提供分类精选与分卷入口。旧开篇材料在 `content/drafts/opening/`，原章、节地址自动跳到第一课。
 - **全站搜索**：`/` 或 `Ctrl/⌘+K`，客户端检索全部知识点、章节、论文笔记与项目。
 - **三个入口**：`book`（读书）、`article`（读论文）、`project`（做项目），首页 `/` 交错展示各类内容。
-- **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 按学习顺序列出核心与拓展篇。桌面左侧读原文，右侧点批注跳到对应区域。手机上下对读。个人笔记保存在浏览器，可按篇导出 JSON。下方的来源索引保留未批注的论文入口和章号。原有公式与代码笔记仍支持标签筛选与键盘导航。
-- **做项目**：`/project/` 汇总三类东西——你自己的项目记录（`content/projects/*.md`，带状态/技术栈/仓库）、书中 15.4/15.5 的毕业项目（可标记 未开始/进行中/已完成）、章末实验（可勾选）。这些状态存在本机浏览器。
+- **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 分为论文库、阅读路线、来源索引和推导笔记。可按研究方向、批注范围和阅读层次筛选，分页与筛选条件保存在网址中。桌面左右对照原文和批注，手机上下对读。个人笔记保存在浏览器，可按篇导出 JSON。
+- **做项目**　[项目实验](https://xhongduo-tech.github.io/project/) 支持跨专题搜索标题、分组和摘要。专题首页可继续阅读第一篇未标记已读的文章。动手实验、章末实验与毕业项目各有独立入口，已读标记与练习状态保存在本机浏览器。
 - **一套内容**：大纲里的每一小节就是书里的一篇文章，写在 `content/book/<章>/<序号>.md`；目录、章节页里的知识点都是链接，直达文章对应位置。文章支持 KaTeX 公式、内联 SVG 图（可逐步动画）、可拖动的小实验、公式分步高亮、可折叠的「深入」块，代码由 `tools/verify_notes.py` 实跑校验。写作规范见 `docs/WRITING_STANDARD.md`。
 - **静态部署**：无框架、无打包器、无第三方统计；明暗主题；RSS、sitemap、404。数学排版通过 CDN 加载 KaTeX。
 - **构建与发布**：Python 静态生成器 + GitHub Actions → GitHub Pages。
@@ -31,7 +31,7 @@
 │   ├── curriculum/    # 全书大纲（00-meta.md … 15b-projects-2026.md）
 │   ├── book/          # 书的正文：<章 slug>/<小节序号>.md + figs/*.svg（1-1/1.md = 1.1.1）
 │   ├── articles/      # 读论文：论文笔记 YYYY-MM-DD-slug.md
-│   ├── projects/      # 做项目：项目记录 <slug>.md
+│   ├── projects/      # 做项目：项目记录 <slug>.md 与专题 topics/<slug>/
 │   ├── drafts/        # 暂不发布的草稿
 │   └── pages/         # 其他独立页面（可选）
 ├── templates/         # Jinja2 模板
@@ -56,6 +56,7 @@ python -m pip install -r requirements.txt
 python -m pip install numpy==2.3.5 "pydantic>=2,<3"  # Python 3.12 示例，10.2 用 Pydantic 2
 # 如需一并运行使用 PyTorch 的可选对照，另装 torch。大型实验按各章说明单独配置。
 
+python tools/check_research.py --quiet  # 核对专题资料、插图和链接
 python tools/build.py --check   # 校验大纲并打印统计
 python tools/audit_manuscript.py # 检查节间链接、来源、环境、输出与练习
 python tools/verify_notes.py     # 仅对可信的本地稿件运行，会执行带 ran 的 Python 示例
@@ -103,6 +104,7 @@ subtitle: 一句话
 ## 写作
 
 - 论文笔记：`content/articles/2026-01-01-title.md`，front matter 含 `title / date / tags / summary / papers`（`title / authors / venue / url`），需要公式加 `math: true`，需要流程图加 `mermaid: true`，`chapters: ["5.10"]` 关联书中章节。
+- 工程专题放在 `content/projects/topics/<slug>/`。用 `topic.yml` 定义分组与顺序，`<页面 id>.md` 编写正文，`figs/` 存放插图。页面会自动加入研究目录、站内搜索和站点地图。
 - 项目记录：`content/projects/<slug>.md`，front matter 含 `title / date / status（idea|doing|done）/ summary / stack / repo / chapters`。
 - 书的正文：`content/book/<章 id 用 - 连接>/<小节序号>.md`，例如 1.1.1 → `content/book/1-1/1.md`；每个知识点对应一个 `## 标题 {#nNN}`，写完后运行 `python tools/verify_notes.py --write` 填充真实输出。
 - 节奏参数在 `site.yml` 的 `book:` 下修改，重新构建后计划自动重排。

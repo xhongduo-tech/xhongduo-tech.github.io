@@ -25,9 +25,19 @@
     while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
     return (i === 0 || v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u[i];
   };
-  const slider = (min, max, step, val, on) => { const e = h('input', { type: 'range', min, max, step, value: val }); e.addEventListener('input', () => on(+e.value)); return e; };
+  function slider(min, max, step, value, on, format = String) {
+    const input = h('input', {type: 'range', min, max, step, value});
+    const output = h('output');
+    function sync() {
+      output.value = format(Number(input.value));
+      input.setAttribute('aria-valuetext', output.value);
+    }
+    input.addEventListener('input', () => { sync(); on(Number(input.value)); });
+    sync();
+    return [input, output];
+  }
   const select = (opts, val, on) => { const e = h('select'); opts.forEach(([v, t]) => e.append(h('option', { value: v }, t))); e.value = val; e.addEventListener('change', () => on(e.value)); return e; };
-  const row = (lab, ...ctrl) => h('label', { class: 'w-row' }, h('span', { class: 'w-lab' }, lab), ...ctrl);
+  const row = (lab, ...ctrl) => h('label', { class: 'w-row' }, h('span', { class: 'w-lab' }, lab), ...ctrl.flat());
   const kv = (k, v) => h('div', { class: 'w-kv' }, h('span', {}, k), h('b', {}, v));
   const bar = (frac, hot) => h('div', { class: 'bar' + (hot ? ' hot' : '') }, h('i', { style: 'width:' + (clamp(frac, 0, 1) * 100) + '%' }));
 
@@ -44,11 +54,11 @@
         row('KV 头数', slider(1, 64, 1, st.H, v => { st.H = v; render(); })),
         row('头维 d', slider(64, 256, 64, st.d, v => { st.d = v; render(); })),
         row('压缩维 c', slider(128, 1024, 64, st.c, v => { st.c = v; render(); })),
-        row('序列长度', slider(7, 17, 1, 12, v => { st.S = Math.pow(2, v); render(); })),
+        row('序列长度', slider(7, 17, 1, 12, v => { st.S = Math.pow(2, v); render(); }, v => String(2 ** v))),
         row('并发请求', slider(1, 512, 1, st.B, v => { st.B = v; render(); })),
         row('缓存精度', select([['2', 'fp16 / bf16（2 字节）'], ['1', 'fp8 / int8（1 字节）'], ['0.5', 'int4（0.5 字节）']], '2', v => { st.bytes = +v; render(); })),
         row('参数量 (B)', slider(1, 70, 1, st.P, v => { st.P = v; render(); })),
-        row('显存上限 GB', slider(8, 192, 8, st.cap, v => { st.cap = v; render(); }))),
+        row('显存上限 GiB', slider(8, 192, 8, st.cap, v => { st.cap = v; render(); }))),
       side);
     const render = () => {
       const perTok = st.kind === 'mla' ? st.L * (st.c + st.rope) * st.bytes : 2 * st.L * st.H * st.d * st.bytes;
@@ -61,7 +71,7 @@
       side.append(
         h('div', { class: 'w-grid' },
           kv('每 token', human(perTok)), kv('每请求', human(perReq)), kv('KV 总量', human(total)),
-          kv('权重 fp16', human(weights)), kv('权重 + KV', human(used)), kv('剩余', human(capB - used))),
+          kv('权重 fp16', human(weights)), kv('权重 + KV', human(used)), kv(used > capB ? '超出' : '剩余', human(Math.abs(capB - used)))),
         h('div', { class: 'w-read' },
           h('b', {}, '账本'), why,
           h('div', { class: 'rs-fig-note' }, 'KV 占显存上限的 ' + fmt(total / capB * 100, 1) + '%'),
@@ -85,24 +95,28 @@
       const ridge = peak / bw, ai = flops / bytes;
       const tc = flops / peak, tm = bytes / bw, t = Math.max(tc, tm);
       const bound = ai < ridge ? '访存受限（等带宽）' : '算力受限（等算力）';
-      const Wd = 420, Hd = 250, ox = 46, oy = 214, sx = 78, sy = 40;
-      const X = (v) => ox + Math.log10(v) * sx, Y = (v) => oy - Math.log10(v) * sy;
-      const aiMax = 1e4, yMin = bw * 1e-1;
-      const svg = s('svg', { viewBox: '0 0 ' + Wd + ' ' + Hd, class: 'wsvg', role: 'img' });
-      svg.append(s('line', { x1: ox, y1: oy, x2: Wd - 8, y2: oy, class: 'axis' }), s('line', { x1: ox, y1: oy, x2: ox, y2: 10, class: 'axis' }));
-      [1e-1, 1, 10, 100, 1e3].forEach(p => svg.append(s('text', { x: X(p), y: oy + 15, class: 'ts tc' }, String(p))));
-      [1e11, 1e13, 1e15].forEach(p => {
-        if (p < yMin || p > peak * 10) return;
-        svg.append(s('text', { x: ox - 5, y: Y(p) + 4, class: 'ts te' }, p >= 1e15 ? (p / 1e15) + 'P' : p >= 1e13 ? (p / 1e13) + 'T' : (p / 1e12) + 'T'));
-      });
-      const xa = Math.min(aiMax, ridge);
-      svg.append(s('path', { d: 'M' + X(1e-1) + ' ' + Y(bw * 1e-1) + ' L' + X(xa) + ' ' + Y(peak) + ' L' + X(aiMax) + ' ' + Y(peak), class: 'ln' }));
-      svg.append(s('line', { x1: X(ridge), y1: oy, x2: X(ridge), y2: Y(peak), class: 'lnd' }));
-      svg.append(s('text', { x: X(ridge) + 4, y: Y(peak) - 6, class: 'ts' }, '拐点 ' + fmt(ridge, 0) + ' FLOP/字节'));
-      const px = X(clamp(ai, 1e-1, aiMax)), py = Y(clamp(flops / t, yMin, peak * 10));
-      svg.append(s('circle', { cx: px, cy: py, r: 5, class: 'dotc' }));
-      svg.append(s('text', { x: px + 8, y: py + 4, class: 'ts ta' }, '当前点'));
-      svg.append(s('text', { x: ox + 6, y: 22, class: 'ts td' }, '纵轴：每秒浮点运算（对数）　横轴：每字节做多少次运算（对数）'));
+      // Fixed log scales cover all slider settings, including the 20,000 FLOP/B ridge.
+      const X = v => 46 + Math.log10(v) * 72;
+      const Y = v => 211 - (Math.log10(v) - 11) * 36;
+      const svg = s('svg', { viewBox: '0 0 424 250', class: 'wsvg', role: 'img',
+        'aria-label': 'Roofline：拐点 ' + fmt(ridge, 1) + ' FLOP/字节，当前' + bound });
+      for (let i = 0; i <= 5; i++) {
+        const x = X(10 ** i), y = Y(10 ** (11 + i));
+        svg.append(
+          s('path', { d: 'M46 ' + y + 'H406 M' + x + ' 31V211', class: 'gl' }),
+          s('text', { x, y: 228, class: 'ts tc' }, ['1','10','100','1K','10K','100K'][i]),
+          s('text', { x: 39, y: y + 4, class: 'ts te' }, ['0.1','1','10','100','1K','10K'][i]));
+      }
+      const rx = X(ridge), ry = Y(peak), px = X(ai), py = Y(flops / t);
+      svg.append(
+        s('path', { d: 'M46 31V211H406', class: 'axis' }),
+        s('text', { x: 46, y: 16, class: 'ts td' }, '算力（TFLOP/s）'),
+        s('text', { x: 407, y: 246, class: 'ts te td' }, '计算强度（FLOP/字节）'),
+        s('path', { d: 'M46 ' + Y(bw) + 'L' + rx + ' ' + ry + 'H406', class: 'va' }),
+        s('line', { x1: rx, y1: 211, x2: rx, y2: ry, class: 'lnd' }),
+        s('text', { x: rx, y: ry - 13, class: 'ts tc' }, '拐点 ' + fmt(ridge, 1)),
+        s('circle', { cx: px, cy: py, r: 5.5, class: 'mk-w' }),
+        s('text', { x: px + 10, y: py + 13, class: 'ts tw' }, '当前点'));
       plot.innerHTML = '';
       plot.append(svg);
       side.innerHTML = '';
@@ -194,6 +208,21 @@
     const topic = root.dataset.rsTopic;
     const paint = () => $$('[data-rs-link]').forEach(a => a.classList.toggle('read', !!st[topic + '/' + a.dataset.rsLink]));
     paint();
+    const start = $('#rs-start');
+    if (start) {
+      const pages = $$('[data-rs-link]');
+      const next = pages.find(a => !a.classList.contains('read'));
+      const count = pages.filter(a => a.classList.contains('read')).length;
+      if (!count && pages.length) {
+        $('#rs-progress').textContent = '';
+        start.href = pages[0].href;
+        $('span', start).textContent = '开始阅读';
+      } else if (count) {
+        $('#rs-progress').textContent = '已读 ' + count + ' / ' + pages.length;
+        start.href = (next || pages[0]).href;
+        $('span', start).textContent = next ? '继续阅读' : '重新阅读';
+      }
+    }
     if (!btn) return;
     const k = btn.dataset.rsKey;
     const paintBtn = () => { const on = !!st[k]; btn.classList.toggle('on', on); btn.textContent = on ? '✓ 已读（点击取消）' : '标记已读'; };
@@ -201,6 +230,21 @@
     paintBtn();
   }
 
+  const toggle = $('#rs-toggle');
+  if (toggle) {
+    toggle.hidden = false;
+    toggle.onclick = () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', open);
+      $('span', toggle).textContent = open ? '−' : '＋';
+    };
+  }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && $('#rs-start')) {
+      try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+      initRead();
+    }
+  });
   const boot = () => { initAnim(); initWidgets(); initRead(); if (window.xhdFigures) window.xhdFigures(document); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();

@@ -190,3 +190,21 @@ body[data-page=paper]>.footer { display:none }
 .source-reader .jump button[aria-current=true] { background:var(--acc-bg); border-color:var(--acc); color:var(--acc) }
 .source-reader #page-memo { width:100%; resize:vertical; line-height:1.7; box-sizing:border-box }
 #source-position { margin-right:auto; font-family:var(--mono) }
+
+/* Side-by-side reader */
+.desk-title h1 { font-family:var(--sans); letter-spacing:-.02em; }
+.desk-title h1 span { color:var(--dim); font-size:.88em; font-weight:500; }
+.desk-title>a:first-child { background:var(--acc-bg); padding:.26rem .64rem; border-radius:6px; font-weight:550; }
+.desk .foreword strong { font:680 1.28em/1.35 var(--sans); letter-spacing:-.025em; }
+.desk .foreword>div { font-weight:550; }
+.desk .foreword .scope { border-left:2px solid var(--acc); padding-left:.85rem; }
+.desk .annotation h2 { font-weight:600; }
+.desk .annotation .pin b { font-size:.86rem; }
+.margins .desk-tools { background:linear-gradient(to right,var(--acc) var(--position,0%),transparent 0) left bottom / 100% 2px no-repeat,var(--bg-2); }
+.desk .jump button:hover { background:var(--acc-bg); }
+.desk-tools :is(input,select) { font-variant-numeric:tabular-nums; }
+@media(max-width:600px) {
+  .desk .desk-tools :is(select,input,button) { min-height:2rem; }
+  .desk .foreword { padding:.85rem .2rem; }
+  .desk .annotation { padding:.85rem .5rem; }
+}
