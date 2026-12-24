@@ -1,0 +1,206 @@
+/* 专题研究（做项目模块）前端：SVG 动画、交互组件、已读标记。
+ *   {{fig:名字|图注}}       → 内联 SVG；带 data-anim 时进入视口依次出现，可重播
+ *   {{rwidget:名字|图注}}   → W[名字]（本文件下方注册）
+ * 零依赖；颜色全部走 CSS 变量，明暗主题自动适配。 */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (ns) => (tag, attrs = {}, ...kids) => {
+    const e = ns ? document.createElementNS(NS, tag) : document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'html') e.innerHTML = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    }
+    kids.flat().forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
+    return e;
+  };
+  const h = mk(false), s = mk(true);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const fmt = (n, d = 1) => { const t = (+n).toFixed(d); return /^-0(\.0+)?$/.test(t) ? t.slice(1) : t; };
+  const human = (b) => {
+    const u = ['B', 'KiB', 'MiB', 'GiB', 'TiB']; let i = 0, v = Math.abs(b);
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return (i === 0 || v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' ' + u[i];
+  };
+  const slider = (min, max, step, val, on) => { const e = h('input', { type: 'range', min, max, step, value: val }); e.addEventListener('input', () => on(+e.value)); return e; };
+  const select = (opts, val, on) => { const e = h('select'); opts.forEach(([v, t]) => e.append(h('option', { value: v }, t))); e.value = val; e.addEventListener('change', () => on(e.value)); return e; };
+  const row = (lab, ...ctrl) => h('label', { class: 'w-row' }, h('span', { class: 'w-lab' }, lab), ...ctrl);
+  const kv = (k, v) => h('div', { class: 'w-kv' }, h('span', {}, k), h('b', {}, v));
+  const bar = (frac, hot) => h('div', { class: 'bar' + (hot ? ' hot' : '') }, h('i', { style: 'width:' + (clamp(frac, 0, 1) * 100) + '%' }));
+
+  const W = {};
+
+  /* ───────── KV cache 显存账本 ───────── */
+  W.kvcache = (m) => {
+    const st = { kind: 'gqa', L: 32, H: 8, d: 128, S: 4096, B: 8, bytes: 2, P: 8, cap: 80, c: 512, rope: 64 };
+    const side = h('div', { class: 'w-side wide' });
+    const body = h('div', { class: 'w-body' },
+      h('div', { class: 'w-side' },
+        row('注意力', select([['gqa', 'GQA（分组查询）'], ['mha', 'MHA（多头）'], ['mla', 'MLA（压缩潜变量）']], st.kind, v => { st.kind = v; render(); })),
+        row('层数 L', slider(1, 120, 1, st.L, v => { st.L = v; render(); })),
+        row('KV 头数', slider(1, 64, 1, st.H, v => { st.H = v; render(); })),
+        row('头维 d', slider(64, 256, 64, st.d, v => { st.d = v; render(); })),
+        row('压缩维 c', slider(128, 1024, 64, st.c, v => { st.c = v; render(); })),
+        row('序列长度', slider(7, 17, 1, 12, v => { st.S = Math.pow(2, v); render(); })),
+        row('并发请求', slider(1, 512, 1, st.B, v => { st.B = v; render(); })),
+        row('缓存精度', select([['2', 'fp16 / bf16（2 字节）'], ['1', 'fp8 / int8（1 字节）'], ['0.5', 'int4（0.5 字节）']], '2', v => { st.bytes = +v; render(); })),
+        row('参数量 (B)', slider(1, 70, 1, st.P, v => { st.P = v; render(); })),
+        row('显存上限 GB', slider(8, 192, 8, st.cap, v => { st.cap = v; render(); }))),
+      side);
+    const render = () => {
+      const perTok = st.kind === 'mla' ? st.L * (st.c + st.rope) * st.bytes : 2 * st.L * st.H * st.d * st.bytes;
+      const perReq = perTok * st.S, total = perReq * st.B, weights = st.P * 1e9 * 2;
+      const capB = st.cap * 1024 * 1024 * 1024, used = total + weights;
+      const why = st.kind === 'mla'
+        ? 'MLA：每层每 token 只存 ' + st.c + ' 维潜变量 + ' + st.rope + ' 维位置分量 = ' + ((st.c + st.rope) * st.bytes) + ' 字节，与头数无关。'
+        : (st.kind === 'mha' ? 'MHA' : 'GQA') + '：每层每 token 存 2（K 和 V）× ' + st.H + ' 头 × ' + st.d + ' 维 × ' + st.bytes + ' 字节 = ' + human(2 * st.H * st.d * st.bytes) + '。';
+      side.innerHTML = '';
+      side.append(
+        h('div', { class: 'w-grid' },
+          kv('每 token', human(perTok)), kv('每请求', human(perReq)), kv('KV 总量', human(total)),
+          kv('权重 fp16', human(weights)), kv('权重 + KV', human(used)), kv('剩余', human(capB - used))),
+        h('div', { class: 'w-read' },
+          h('b', {}, '账本'), why,
+          h('div', { class: 'rs-fig-note' }, 'KV 占显存上限的 ' + fmt(total / capB * 100, 1) + '%'),
+          bar(total / capB, total / capB > .6),
+          h('div', { class: 'rs-fig-note' }, '权重占 ' + fmt(weights / capB * 100, 1) + '%'),
+          bar(weights / capB),
+          used > capB ? h('div', { class: 'rs-fig-note' }, '⚠ 权重 + KV 已超过显存上限：减并发、量化缓存，或换更小的模型。') : null));
+    };
+    render();
+    m.append(body);
+  };
+
+  /* ───────── Roofline：这一步是访存受限还是算力受限 ───────── */
+  W.roofline = (m) => {
+    const st = { flops: 312, bw: 2039, B: 1, P: 8, wbytes: 2 };
+    const plot = h('div', { class: 'w-plot' });
+    const side = h('div', { class: 'w-side' });
+    const render = () => {
+      const P = st.P * 1e9, flops = 2 * P * st.B, bytes = P * st.wbytes;
+      const peak = st.flops * 1e12, bw = st.bw * 1e9;
+      const ridge = peak / bw, ai = flops / bytes;
+      const tc = flops / peak, tm = bytes / bw, t = Math.max(tc, tm);
+      const bound = ai < ridge ? '访存受限（等带宽）' : '算力受限（等算力）';
+      const Wd = 420, Hd = 250, ox = 46, oy = 214, sx = 78, sy = 40;
+      const X = (v) => ox + Math.log10(v) * sx, Y = (v) => oy - Math.log10(v) * sy;
+      const aiMax = 1e4, yMin = bw * 1e-1;
+      const svg = s('svg', { viewBox: '0 0 ' + Wd + ' ' + Hd, class: 'wsvg', role: 'img' });
+      svg.append(s('line', { x1: ox, y1: oy, x2: Wd - 8, y2: oy, class: 'axis' }), s('line', { x1: ox, y1: oy, x2: ox, y2: 10, class: 'axis' }));
+      [1e-1, 1, 10, 100, 1e3].forEach(p => svg.append(s('text', { x: X(p), y: oy + 15, class: 'ts tc' }, String(p))));
+      [1e11, 1e13, 1e15].forEach(p => {
+        if (p < yMin || p > peak * 10) return;
+        svg.append(s('text', { x: ox - 5, y: Y(p) + 4, class: 'ts te' }, p >= 1e15 ? (p / 1e15) + 'P' : p >= 1e13 ? (p / 1e13) + 'T' : (p / 1e12) + 'T'));
+      });
+      const xa = Math.min(aiMax, ridge);
+      svg.append(s('path', { d: 'M' + X(1e-1) + ' ' + Y(bw * 1e-1) + ' L' + X(xa) + ' ' + Y(peak) + ' L' + X(aiMax) + ' ' + Y(peak), class: 'ln' }));
+      svg.append(s('line', { x1: X(ridge), y1: oy, x2: X(ridge), y2: Y(peak), class: 'lnd' }));
+      svg.append(s('text', { x: X(ridge) + 4, y: Y(peak) - 6, class: 'ts' }, '拐点 ' + fmt(ridge, 0) + ' FLOP/字节'));
+      const px = X(clamp(ai, 1e-1, aiMax)), py = Y(clamp(flops / t, yMin, peak * 10));
+      svg.append(s('circle', { cx: px, cy: py, r: 5, class: 'dotc' }));
+      svg.append(s('text', { x: px + 8, y: py + 4, class: 'ts ta' }, '当前点'));
+      svg.append(s('text', { x: ox + 6, y: 22, class: 'ts td' }, '纵轴：每秒浮点运算（对数）　横轴：每字节做多少次运算（对数）'));
+      plot.innerHTML = '';
+      plot.append(svg);
+      side.innerHTML = '';
+      side.append(
+        h('div', { class: 'w-read' },
+          h('b', {}, '这一步'),
+          '批大小 ' + st.B + '：读 ' + human(bytes) + ' 权重，做 ' + (flops / 1e12).toFixed(2) + ' TFLOP。',
+          h('br'),
+          '访存要 ' + fmt(tm * 1e3, 2) + ' ms，算力要 ' + fmt(tc * 1e3, 2) + ' ms → 实际 ' + fmt(t * 1e3, 2) + ' ms，',
+          h('em', {}, bound),
+          h('br'),
+          '吞吐 ≈ ' + fmt(st.B / t, 1) + ' token/s（每步 ' + st.B + ' 个 token）'),
+        h('div', { class: 'rs-fig-note' }, '访存时间'), bar(tm / t),
+        h('div', { class: 'rs-fig-note' }, '计算时间'), bar(tc / t));
+    };
+    m.append(h('div', { class: 'w-body' }, plot, h('div', { class: 'w-side' },
+      row('算力 TFLOPS', slider(20, 2000, 1, st.flops, v => { st.flops = v; render(); })),
+      row('带宽 GB/s', slider(100, 4000, 1, st.bw, v => { st.bw = v; render(); })),
+      row('批大小', slider(1, 512, 1, st.B, v => { st.B = v; render(); })),
+      row('参数量 (B)', slider(1, 70, 1, st.P, v => { st.P = v; render(); })),
+      row('权重精度', select([['2', 'fp16（2 字节）'], ['1', 'fp8（1 字节）'], ['0.5', 'int4（0.5 字节）']], '2', v => { st.wbytes = +v; render(); })),
+      h('div', { class: 'rs-fig-note' }, '参数是示例值：把算力和带宽换成你的卡，再拖批大小，看当前点什么时候越过拐点。')),
+      side));
+    render();
+  };
+
+  /* ───────── 投机解码：接受率、草稿长度与加速比 ───────── */
+  W.specdec = (m) => {
+    const st = { p: .8, g: 5, c: .15 };
+    const side = h('div', { class: 'w-side wide' });
+    const render = () => {
+      const tau = (1 - Math.pow(st.p, st.g + 1)) / (1 - st.p);
+      const round = 1 + st.g * st.c, perTok = round / tau, speed = 1 / perTok;
+      const ps = [];
+      for (let i = 1; i <= st.g; i++) ps.push('位置 ' + i + '：' + fmt(Math.pow(st.p, i) * 100, 0) + '%');
+      const tau2 = (1 - Math.pow(st.p, st.g + 4)) / (1 - st.p), round2 = 1 + (st.g + 3) * st.c;
+      side.innerHTML = '';
+      side.append(
+        h('div', { class: 'w-grid' },
+          kv('平均接受长度 τ', fmt(tau, 2) + ' token'),
+          kv('每轮耗时', fmt(round, 2) + ' 步'),
+          kv('每 token 耗时', fmt(perTok, 3) + ' 步'),
+          kv('加速比', fmt(speed, 2) + '×')),
+        h('div', { class: 'w-read' },
+          h('b', {}, '怎么读'),
+          '草稿模型一次提 ' + st.g + ' 个 token，目标模型一次前向验证。位置 k 的草稿被接受的概率约 p^k：',
+          h('div', { class: 'rs-fig-note' }, ps.join('　')),
+          h('div', { class: 'rs-fig-note' }, '加速比 = τ /（1 + γ·c）。c 是草稿一步相对目标一步的耗时；c 越大、γ 越长，越容易白算。'),
+          h('div', { class: 'rs-fig-note' }, '把 γ 拉到 ' + (st.g + 3) + '：τ 涨到 ' + fmt(tau2, 2) + '，每轮耗时涨到 ' + fmt(round2, 2) + ' 步，加速比变成 ' + fmt(tau2 / round2, 2) + '×。')));
+    };
+    m.append(h('div', { class: 'w-body' }, h('div', { class: 'w-side' },
+      row('草稿接受率 p', slider(.3, .99, .01, st.p, v => { st.p = v; render(); })),
+      row('草稿长度 γ', slider(1, 12, 1, st.g, v => { st.g = v; render(); })),
+      row('草稿相对耗时 c', slider(.02, .6, .01, st.c, v => { st.c = v; render(); }))), side));
+    render();
+  };
+
+  /* ───────── SVG 动画：进入视口时依次出现，可重播 ───────── */
+  function initAnim(root = document) {
+    const figs = $$('.fig[data-anim]', root).filter(f => !f.classList.contains('armed'));
+    if (!figs.length) return;
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('playing'); io.unobserve(e.target); } }), { threshold: .3 });
+    figs.forEach(f => {
+      f.classList.add('armed');
+      f.append(h('button', { type: 'button', class: 'replay', onclick: () => { f.classList.remove('playing'); void f.offsetWidth; f.classList.add('playing'); } }, '↻ 重播'));
+      io.observe(f);
+    });
+  }
+
+  function initWidgets(root = document) {
+    $$('[data-rwidget]', root).forEach(f => {
+      if (f.dataset.mounted) return;
+      f.dataset.mounted = '1';
+      const mount = f.querySelector('.w-mount'), fn = W[f.dataset.rwidget];
+      if (!fn) { mount.textContent = '未知组件：' + f.dataset.rwidget; return; }
+      mount.textContent = '';
+      try { fn(mount); } catch (e) { mount.textContent = '组件加载失败：' + e.message; console.error(e); }
+    });
+  }
+
+  /* ───────── 已读标记（保存在本机浏览器） ───────── */
+  const KEY = 'xhd.rs.v1';
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* 本次访问内保留 */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* ignore */ } };
+  function initRead() {
+    const root = $('[data-rs-topic]'), btn = $('#rs-read');
+    if (!root) return;
+    const topic = root.dataset.rsTopic;
+    const paint = () => $$('[data-rs-link]').forEach(a => a.classList.toggle('read', !!st[topic + '/' + a.dataset.rsLink]));
+    paint();
+    if (!btn) return;
+    const k = btn.dataset.rsKey;
+    const paintBtn = () => { const on = !!st[k]; btn.classList.toggle('on', on); btn.textContent = on ? '✓ 已读（点击取消）' : '标记已读'; };
+    btn.addEventListener('click', () => { if (st[k]) delete st[k]; else st[k] = 1; save(); paintBtn(); paint(); });
+    paintBtn();
+  }
+
+  const boot = () => { initAnim(); initWidgets(); initRead(); if (window.xhdFigures) window.xhdFigures(document); };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
+})();

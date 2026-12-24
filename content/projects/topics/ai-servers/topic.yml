@@ -1,0 +1,218 @@
+slug: ai-servers
+title: 算力服务器
+subtitle: 买卡之前先看懂一台智算服务器：加速卡、互联、内存存储、供电散热，以及它们怎样决定推理的快慢
+status: done
+order: 1
+started: 2026-12-23
+updated: 2026-12-23
+summary: 推理算法要落在机器上，而机器的形态决定了哪些优化做得成。这个专题把一台智算服务器从芯片到机房拆开讲清楚，是「推理部署实战」的前置。
+tags: [GPU, 昇腾, NVLink, InfiniBand, HBM, 机房, 容量规划]
+questions:
+  - 一台智算服务器由哪些部件组成？每个部件在推理时做什么？
+  - 显存、内存、存储三级存储各装什么？带宽差多少？
+  - 机内与机间互联有哪些技术？通信代价差多少？
+  - NVIDIA 与昇腾的整机形态有什么不同？超节点又是什么？
+  - 供电与散热为什么会限制单柜算力？
+  - 硬件参数怎样换算成推理指标？多少卡能扛多少并发？
+scope:
+  - 讲硬件是为了讲推理：每个部件都落到「它怎样影响延迟、吞吐、显存和可运维性」。
+  - 以 2026 年 12 月的公开资料为准；具体型号参数标注出处，不确定的数字不写成定论。
+  - 不替代厂商手册：选型与采购前请回到官方规格书核对。
+src: "[NVIDIA 数据中心产品页](https://www.nvidia.com/en-us/data-center/) · [华为昇腾官网](https://www.hiascend.com/) · [NVLink 与 NVSwitch 文档](https://developer.nvidia.com/nvlink) · [InfiniBand 贸易协会](https://www.infinibandta.org/)"
+hero: topic-map
+hero_caption: 六组内容的顺序与篇幅：从一台服务器里有什么，到互联、机型、存储与集群运维，最后落到「硬件怎样决定推理」。
+
+groups:
+  - id: anatomy
+    title: 一台服务器里有什么
+    blurb: 从机箱往里看：主板、CPU、内存、加速卡、网卡、存储、电源与散热，各自在推理里承担什么角色。
+    pages:
+      - id: server-anatomy
+        title: 整机解剖：机箱、主板、CPU、内存与加速卡
+        minutes: 35
+        points:
+          - 机箱形态与主板布局
+          - 宿主 CPU 在推理里做什么
+          - 内存、显存与存储的三级分工
+          - 一条请求的数据怎样在部件之间流动
+      - id: accelerator-card
+        title: 加速卡解剖：芯片、HBM 与板卡形态
+        minutes: 40
+        points:
+          - GPU 与 NPU 的芯片结构差别
+          - HBM 为什么又快又贵
+          - SXM、PCIe、OAM 三种形态
+          - 板卡功耗与散热上限
+      - id: host-cpu-mem
+        title: 宿主 CPU 与主机内存：为什么显存不够要借内存
+        minutes: 30
+        points:
+          - 权重加载、预处理与采样在 CPU 上的位置
+          - 主机内存带宽与容量
+          - 显存不足时的卸载路径
+      - id: power-cooling
+        title: 供电与散热：功率、液冷与机柜
+        minutes: 35
+        points:
+          - 单卡、单柜功率的量级
+          - 风冷与液冷的分界
+          - 供电与散热怎样限制算力密度
+
+  - id: interconnect
+    title: 互联：机内与机间
+    blurb: 并行推理的效率由互联决定。这一组把 NVLink、NVSwitch、InfiniBand、RoCE、PCIe、CXL 与昇腾互联放在一张图上。
+    pages:
+      - id: nvlink-nvswitch
+        title: NVLink 与 NVSwitch：机内 GPU 怎么连
+        minutes: 35
+        points:
+          - NVLink 的带宽与代际
+          - NVSwitch 解决什么问题
+          - 全互联拓扑对张量并行的意义
+      - id: infiniband-roce
+        title: InfiniBand 与 RoCE：机间怎么连
+        minutes: 35
+        points:
+          - 两种方案的差别与取舍
+          - 交换机、网卡与线缆
+          - 延迟与带宽的量级
+      - id: pcie-cxl
+        title: PCIe 与 CXL：CPU 与加速卡之间
+        minutes: 30
+        points:
+          - PCIe 代际与带宽
+          - CXL 能带来什么
+          - KV 卸载与权重加载走哪条路
+      - id: ascend-interconnect
+        title: 昇腾互联：HCCS、参数面网络与超节点
+        minutes: 35
+        points:
+          - 昇腾卡间互联与机间网络
+          - 超节点形态解决什么
+          - 与 NVLink 体系的对照
+      - id: topology-cost
+        title: 拓扑与通信代价：为什么跨机通信贵
+        minutes: 35
+        points:
+          - 通信代价的简单模型
+          - 拓扑感知：哪些通信要避免
+          - 并行策略怎样跟着拓扑选
+
+  - id: platforms
+    title: 主流机型与形态
+    blurb: NVIDIA、昇腾与其他加速卡的整机形态，以及工作站与端侧设备。
+    pages:
+      - id: nvidia-servers
+        title: NVIDIA 服务器形态：HGX、DGX 与整机柜方案
+        minutes: 40
+        points:
+          - HGX 与 DGX 的定位差别
+          - 整机柜方案的形态与互联
+          - 常见配置与适用场景
+      - id: ascend-servers
+        title: 昇腾服务器形态：推理卡、训练卡与超节点
+        minutes: 40
+        points:
+          - 昇腾产品线的分工
+          - 推理场景常用形态
+          - 与 NVIDIA 方案的对照
+      - id: other-accelerators
+        title: 其他加速卡：AMD、国产与专用芯片
+        minutes: 35
+        points:
+          - 主要玩家与生态成熟度
+          - 软件栈兼容的代价
+          - 什么场景值得考虑
+      - id: edge-workstations
+        title: 工作站与端侧：单卡、Mac 与迷你主机
+        minutes: 30
+        points:
+          - 统一内存与独显的差别
+          - 端侧设备的算力与内存边界
+          - 什么模型能在上面跑
+
+  - id: storage
+    title: 存储与数据通路
+    blurb: 模型文件从哪来、怎么进显存、KV 卸载往哪去。
+    pages:
+      - id: storage-io
+        title: 模型文件怎么加载：本地盘、并行文件系统与对象存储
+        minutes: 30
+        points:
+          - 三类存储的带宽与延迟
+          - 多机同时加载的放大效应
+          - 缓存与预热策略
+      - id: checkpoint-loading
+        title: 权重加载路径与首字节延迟
+        minutes: 30
+        points:
+          - 加载过程分哪几步
+          - 内存映射与格式的影响
+          - 冷启动时间怎么压
+      - id: kv-offload-path
+        title: KV cache 卸载走哪条路
+        minutes: 30
+        points:
+          - 主机内存、SSD 与远端存储
+          - 带宽瓶颈在哪里
+          - 什么场景值得卸载
+
+  - id: cluster
+    title: 集群与运维
+    blurb: 单台机器之上：调度、监控、故障域与采购。
+    pages:
+      - id: cluster-scheduling
+        title: 集群调度：Slurm、K8s、容器与设备插件
+        minutes: 35
+        points:
+          - 两种调度方式的差别
+          - 容器与设备插件
+          - 推理服务的资源申请方式
+      - id: monitoring
+        title: 监控与告警：利用率、显存、温度与链路
+        minutes: 30
+        points:
+          - 必看的硬件指标
+          - 怎样把硬件指标对上服务指标
+          - 常见误报
+      - id: failure-domain
+        title: 故障域与冗余：掉卡、掉链路、掉节点
+        minutes: 30
+        points:
+          - 推理服务的故障模式
+          - 冗余与降级策略
+          - 故障演练
+      - id: procurement
+        title: 选型与采购：算力账、性价比与折旧
+        minutes: 35
+        points:
+          - 怎样把需求换算成卡数
+          - 租与买的取舍
+          - 折旧与换代风险
+
+  - id: hw-inference
+    title: 硬件如何决定推理
+    blurb: 把硬件参数换算成推理指标，收尾并接回推理算法与部署实战。
+    pages:
+      - id: hw-to-inference
+        title: 硬件参数怎样映射到推理指标
+        minutes: 35
+        points:
+          - 显存容量与并发上限
+          - 带宽与解码速度
+          - 算力与预填充速度
+          - 互联与并行效率
+      - id: sizing
+        title: 容量规划：多少卡能扛多少并发
+        minutes: 40
+        points:
+          - 从目标 QPS 反推资源
+          - 留多少余量
+          - 一个完整的算例
+      - id: hw-roadmap
+        title: 2026 年的硬件格局与路线图
+        minutes: 30
+        points:
+          - 各家的下一代方向
+          - 国产算力的进展
+          - 对推理软件栈的影响

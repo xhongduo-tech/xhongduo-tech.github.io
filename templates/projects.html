@@ -7,6 +7,23 @@
   <p class="lead">先用小实验验证直觉，再挑一个章末练习或毕业项目。练习进度保存在本机浏览器。</p>
 </header>
 
+{% if topics %}{% for t in topics %}
+<section class="panel rs-group" id="t-{{ t.slug }}">
+  <h2><a href="{{ base }}{{ t.url }}">{{ t.title }}</a> <span class="muted">/ {{ t.written }} 页 · {{ t.minutes }} 分钟</span></h2>
+  <ol class="rs-pages">
+    {% for p in t.pages if p.written %}
+    <li class="written">
+      <a class="rs-row" href="{{ base }}{{ p.url }}">
+        <span class="rs-no">{{ p.no }}</span>
+        <span class="rs-t">{{ p.title }}</span>
+        <span class="rs-m">{{ p.minutes }} 分钟</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}{% endif %}
+
 {% if items %}<section class="panel" id="mine">
   <h2>动手实验</h2>
   <ul class="pcards">

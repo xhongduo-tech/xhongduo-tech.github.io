@@ -28,6 +28,7 @@ from study import annotate as add_studies
 from papers import ARXIV, EDITIONS, load_guides, source_index
 from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
+from research import build_research  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
@@ -536,6 +537,9 @@ class Site:
         self.write("sitemap.xml", self.sitemap())
         self.write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {self.cfg['url']}/sitemap.xml\n")
         self.write(".nojekyll", "")
+
+        # 做项目 · 专题研究（tools/research.py）：新增专题页面，并扩展搜索索引与 sitemap
+        build_research(self, render_markdown, annotate_code)
         print(f"built → {DIST}  | {st} | articles={len(self.articles)} projects={len(self.projects)} written={st['written']}/{st['sections']} sections")
 
     def syntax_css(self) -> str:

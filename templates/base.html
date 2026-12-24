@@ -31,6 +31,7 @@
 {% if page_kind in ("book", "chapter", "pdf") %}<link rel="stylesheet" href="{{ base }}/static/css/annotations.css">
 <link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
 {% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
+{% if page_kind in ("research", "research-page", "project") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">

@@ -1,0 +1,590 @@
+slug: llm-inference
+title: 大模型推理部署算法
+subtitle: 从一次请求的完整生命周期，到 vLLM、vLLM-Ascend、llama.cpp、DeepInfer 的实现细节
+status: done
+order: 2
+started: 2026-12-23
+updated: 2026-12-24
+summary: 把「让大模型跑得快、跑得省、跑得稳」拆开讲透：先算清显存和时间的账，再钻进四个主流推理引擎的实现，最后把 MTP、DSpark、DFlash、PD 分离这些关键技术一个个展开。
+tags: [推理引擎, vLLM, vLLM-Ascend, llama.cpp, DeepInfer, 投机解码, PD 分离, KV cache]
+hero: topic-landscape
+hero_caption: 三个专题的依赖关系，以及贯穿它们的四本账：显存、时间、互联、成本。
+questions:
+  - 一次请求从文本进来到 token 流出去，中间到底发生哪几步？每一步卡在哪里？
+  - 显存里装了什么？为什么 KV cache 常常比权重还大？
+  - vLLM 凭什么比朴素实现快几倍？PagedAttention、连续批处理、分块预填充各自解决什么问题？
+  - 昇腾上的 vLLM 和 GPU 上的有什么不同？哪些优化是硬件决定的？
+  - llama.cpp 为什么能在笔记本上跑大模型？它的量化和计算图是怎么设计的？
+  - MTP、DSpark、DFlash 都是「一次多出几个 token」，它们的差别到底在哪？
+  - PD 分离为什么会出现？Splitwise、DistServe、Mooncake 各自的做法有什么不同？
+  - DeepInfer 作为 DeepSeek 的生产栈，和 vLLM 是什么关系？
+  - 给我一堆卡和一个模型，我该怎么选引擎、怎么调参、怎么验收？
+scope:
+  - 讲实现思路与迭代改进点，不只罗列参数；关键结论给出源码位置、论文出处，或可复算的数字。
+  - 以 2026 年 12 月的公开版本为准；涉及版本差异的地方单独标注，不把旧版本行为写成现状。
+  - 图优先：能用一张图说清的结构，不写三段话；公式只保留推导结论必须的部分。
+  - 每个数字都要能复算，能用代码算的放进可运行代码块。
+src: "[vLLM 官方文档](https://docs.vllm.ai/) · [vLLM 源码](https://github.com/vllm-project/vllm) · [vLLM-Ascend 源码](https://github.com/vllm-project/vllm-ascend) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [Mooncake 论文与代码](https://github.com/kvcache-ai/Mooncake) · [DSpark 论文](https://arxiv.org/abs/2607.05147) · [DeepInfer](https://openlm.ai/deepinfer/)"
+
+groups:
+  - id: map
+    title: 先把账算清楚
+    blurb: 不管用哪个引擎，底层都是同一本账：显存里装什么，一步花多少时间。这一组把这本账算清楚，后面所有优化都挂在这本账上。
+    pages:
+      - id: map
+        title: 专题地图与读法
+        minutes: 15
+        points:
+          - 这本「书」怎么读：分组、页面与符号约定
+          - 一条请求会经过哪些部件，各自在哪一组展开
+          - 版本与硬件基线：本文以什么版本、什么卡为准
+          - 怎样把结论用到你自己的机器上
+      - id: lifecycle
+        title: 一次请求的完整生命周期
+        minutes: 35
+        points:
+          - 分词与提示词模板：文本怎样变成 token id
+          - 预填充阶段：一次前向算完所有提示词的 KV
+          - 解码阶段：每步一个 token，为什么这一步最贵
+          - 采样、停止条件与流式返回
+          - 排队、批处理与请求结束后的显存回收
+      - id: metrics
+        title: 指标与 SLA：TTFT、TPOT、ITL、吞吐与成本
+        minutes: 30
+        points:
+          - 首字延迟、每 token 延迟、token 间间隔分别量的是什么
+          - 吞吐、并发与成本：为什么不能只看每秒 token 数
+          - P50/P95/P99：尾延迟从哪里来
+          - 用一张图把四个指标放在同一条时间线上
+      - id: memory-ledger
+        title: 显存账本：权重、KV cache、激活与碎片
+        minutes: 35
+        points:
+          - 权重、KV cache、激活、临时缓冲各占多少
+          - KV cache 的字节数怎么算：层数、头数、头维、精度、序列长度
+          - MHA、GQA、MQA、MLA 对账本的影响
+          - 显存碎片：预留、分配与浪费
+          - 拿一个真实模型把账算一遍
+      - id: roofline
+        title: Roofline：带宽受限还是算力受限
+        minutes: 35
+        points:
+          - 算术强度：每读一个字节做多少次运算
+          - 预填充与解码的强度差多少
+          - 拐点在哪里：为什么批大小是解码阶段的第一杠杆
+          - 量化与投机解码在这个模型里各自改变什么
+      - id: history
+        title: 推理引擎的演进：从逐 token 循环到连续批处理
+        minutes: 30
+        points:
+          - 朴素实现：一次请求一个循环，GPU 大半时间在等
+          - 静态批处理：把请求拼成批，为什么还是浪费
+          - Orca 与连续批处理：迭代级调度
+          - PagedAttention 与 vLLM：把显存管起来
+          - 之后的主线：分块预填充、前缀缓存、分离部署、投机解码
+
+  - id: vllm
+    title: vLLM 深入
+    blurb: 用得最广的开源推理引擎。这一组按「架构 → 显存 → 调度 → 内核 → 分布式 → 新架构」顺序拆开，每页都能对回源码。
+    pages:
+      - id: vllm-arch
+        title: 架构总览：进程、引擎、Worker 与 ModelRunner
+        minutes: 40
+        points:
+          - 进程模型：API 进程与引擎核心进程为什么要分开
+          - 引擎、调度器、KV cache 管理器、Worker、ModelRunner 的职责
+          - 一次请求在各个部件之间怎样流转
+          - 配置项从哪里读、哪些是启动期决定的
+      - id: paged-attention
+        title: PagedAttention：把 KV cache 当成虚拟内存
+        minutes: 45
+        points:
+          - 连续显存分配的浪费从哪来
+          - 逻辑块与物理块、块表、按块寻址
+          - 非连续 KV 上的注意力内核怎么写
+          - 写时复制：共享前缀时什么时候才真拷贝
+          - 换出与换入：显存不够时的两条退路
+      - id: prefix-caching
+        title: 前缀缓存：块哈希、复用与淘汰
+        minutes: 35
+        points:
+          - 前缀相同为什么能省：KV 可以直接复用
+          - 块哈希怎么算，为什么要用链式哈希
+          - 命中判定、部分命中与边界
+          - 淘汰策略与显存水线
+          - 多轮对话与系统提示词的实际收益
+      - id: scheduler
+        title: 调度器：连续批处理、分块预填充与抢占
+        minutes: 45
+        points:
+          - 迭代级调度：每一步重新组批
+          - 分块预填充：把长提示词切开，混进解码批
+          - 预算怎么算：token 预算与显存预算
+          - 抢占：重算还是换出
+          - 调度策略对 TTFT 与 TPOT 的取舍
+      - id: sampling
+        title: 采样与 logits 处理
+        minutes: 30
+        points:
+          - 温度、top-k、top-p、min-p 各自在做什么
+          - 惩罚项：重复、频率、存在
+          - logprobs 与结构化输出的约束解码
+          - 随机数与可复现性：种子在批里怎么用
+      - id: attention-backends
+        title: Attention 后端全家桶
+        minutes: 40
+        points:
+          - FlashAttention、FlashInfer、Triton、xFormers 各自的定位
+          - 变长批与分页 KV 的接口差异
+          - MLA 与普通注意力的后端差别
+          - 选错后端会慢多少，怎么选
+      - id: parallelism
+        title: 分布式并行：TP、PP、DP、EP
+        minutes: 45
+        points:
+          - 张量并行怎么切矩阵，通信在哪里
+          - 流水线并行的气泡与微批
+          - 数据并行与多副本，EP 在 MoE 里的角色
+          - 自定义 all-reduce 与通信重叠
+          - 什么时候该加卡，什么时候加副本
+      - id: vllm-v1
+        title: V1 架构重构：引擎核心、KV 管理与调度
+        minutes: 40
+        points:
+          - V1 相对 V0 改了什么，为什么重写
+          - 引擎核心进程与前端进程怎样通信
+          - 新的 KV cache 管理器与前缀缓存
+          - 调度器的新接口与多进程下的确定性
+          - 迁移时要注意的差异
+      - id: quantization
+        title: 量化：FP8、AWQ、GPTQ 与 KV cache 量化
+        minutes: 40
+        points:
+          - 权重量化、激活量化、KV 量化的目标各自不同
+          - vLLM 支持的量化格式与加载路径
+          - 量化内核怎么算，为什么常常反而更快
+          - 精度损失怎么测，什么时候不能省
+      - id: lora-multimodal
+        title: LoRA、多模态与结构化输出
+        minutes: 35
+        points:
+          - 多 LoRA 服务：权重怎么组织、怎么切换
+          - 多模态输入怎样进同一条流水线
+          - 结构化输出：语法约束与解码开销
+      - id: vllm-perf
+        title: 性能调优与基准测试
+        minutes: 40
+        points:
+          - 关键启动参数速查与含义
+          - benchmark 工具怎么用，指标怎么读
+          - 常见瓶颈的定位顺序
+          - 调参前后对比的一个完整例子
+      - id: vllm-codewalk
+        title: 源码走读：一次 generate 的调用链
+        minutes: 45
+        points:
+          - 从 OpenAI 兼容接口进来到引擎核心
+          - 调度、组批、前向、采样、回收的函数级路径
+          - 关键数据结构：请求、块表、批信息
+          - 断点打在哪里最省事
+
+  - id: ascend
+    title: vLLM-Ascend：昇腾上的推理
+    blurb: 同一套引擎，换一套硬件。哪些是通用逻辑，哪些是达芬奇架构与 CANN 决定的，这一组讲清楚。
+    pages:
+      - id: ascend-stack
+        title: 昇腾软硬件栈：达芬奇、CANN 与 torch_npu
+        minutes: 35
+        points:
+          - 达芬奇架构：cube、vector 与内存层次
+          - CANN、算子库与图编译在推理里的角色
+          - torch_npu：PyTorch 怎样落到昇腾上
+          - 与 GPU 栈的对应关系和差异
+      - id: vllm-ascend-arch
+        title: vllm-ascend 架构：插件注册与适配层
+        minutes: 40
+        points:
+          - 平台插件机制：昇腾怎样被识别为一种平台
+          - 适配层替换了哪些组件
+          - 哪些代码与上游 vLLM 共用，哪些是昇腾独有
+          - 版本跟随策略与兼容矩阵
+      - id: ascend-attention
+        title: 昇腾上的注意力与融合算子
+        minutes: 40
+        points:
+          - 昇腾注意力实现与分页 KV 的对接
+          - MLA 在昇腾上的做法
+          - MoE 与常见融合算子
+          - 算子不支持时的回退路径
+      - id: ascend-graph
+        title: 图模式与显存管理
+        minutes: 35
+        points:
+          - 图模式解决什么：消除逐算子下发开销
+          - 动态形状与分桶
+          - 显存池与碎片控制
+      - id: ascend-quant
+        title: 昇腾量化路径：W8A8、W4A8 与精度
+        minutes: 35
+        points:
+          - 昇腾友好的量化组合
+          - 量化算子怎么落到达芬奇单元上
+          - 精度对齐与常见偏差
+      - id: ascend-pd
+        title: 昇腾上的 PD 分离与 KV 传输
+        minutes: 40
+        points:
+          - 昇腾集群里的 KV 传输通道
+          - 与 Mooncake 传输引擎的配合
+          - 分离部署的拓扑与配置
+      - id: ascend-tuning
+        title: 踩坑、迁移清单与性能对比
+        minutes: 35
+        points:
+          - 常见报错与根因
+          - 从 GPU 迁移到昇腾的检查清单
+          - 性能对比该怎么读
+
+  - id: llamacpp
+    title: llama.cpp：端侧与 CPU 推理
+    blurb: 另一条路线：不追求多并发，追求「任何机器都能跑」。ggml、GGUF、量化家族和它的多后端是这一组的主线。
+    pages:
+      - id: ggml
+        title: ggml 与计算图
+        minutes: 40
+        points:
+          - ggml 的张量与算子设计
+          - 计算图怎样构建与执行
+          - 后端抽象：同一份图跑在不同设备上
+          - 与 PyTorch 路线的取舍
+      - id: gguf
+        title: GGUF 格式与模型转换
+        minutes: 30
+        points:
+          - GGUF 的结构：键值元数据与张量区
+          - 从 safetensors 转 GGUF 的流程
+          - 为什么要把分词器一起放进文件
+      - id: quantization-families
+        title: 量化家族：Q4_0、K 量化、IQ 量化与 imatrix
+        minutes: 45
+        points:
+          - 块量化：一次量化一小块，共享缩放
+          - Q4_0、Q4_K、Q6_K 的差别
+          - IQ 系列：用码本换更低比特
+          - 重要性矩阵 imatrix 怎样改善低比特质量
+          - 质量与速度的取舍表
+      - id: cpu-path
+        title: CPU 推理路径：SIMD、线程与内存映射
+        minutes: 40
+        points:
+          - 算子怎样用 SIMD 指令集加速
+          - 线程数与内存带宽的关系
+          - 内存映射加载与首次加载延迟
+          - KV cache 量化与提示词缓存
+      - id: gpu-backends
+        title: GPU 后端：CUDA、Metal、Vulkan、SYCL
+        minutes: 35
+        points:
+          - 各后端覆盖的设备与成熟度
+          - 卸载层数怎么选，为什么不是越多越好
+          - 混合卸载与统一内存
+      - id: llama-server
+        title: llama-server、批量推理与提示词缓存
+        minutes: 35
+        points:
+          - 服务端接口与并发模型
+          - 批量推理怎样组织
+          - 提示词缓存与多轮对话
+      - id: llama-spec
+        title: llama.cpp 里的投机解码
+        minutes: 30
+        points:
+          - 草稿模型与分词一致性要求
+          - DSpark 草稿在 llama.cpp 里的接入方式
+          - 接受率与线程开销的取舍
+      - id: llama-vs-vllm
+        title: 选型：什么时候用 llama.cpp
+        minutes: 30
+        points:
+          - 单用户低并发与多用户高并发的分界
+          - 显存、延迟、吞吐三者的实际对比
+          - 混合部署：端侧加服务侧
+
+  - id: deepinfer
+    title: DeepInfer：DeepSeek 的生产推理栈
+    blurb: 2026 年 10 月开源的框架，来自 DeepSeek 线上服务。它是引擎，不是完整服务，这一组讲清它的边界与内核选择。
+    pages:
+      - id: deepinfer-overview
+        title: DeepInfer 是什么：定位、边界与它不做什么
+        minutes: 30
+        points:
+          - 发布背景与许可
+          - 离线引擎的边界：没有 KV 缓存服务、没有 PD 分离、没有负载均衡
+          - 与 vLLM 的关系：基于什么、替换了什么
+          - 适合谁用、不适合谁用
+      - id: deepinfer-model
+        title: V4.1-Flash 的模型结构与推理要点
+        minutes: 35
+        points:
+          - 模型结构里影响推理的部分
+          - 稀疏激活与 KV 的形态
+          - 上下文长度与显存代价
+      - id: deepinfer-hardware
+        title: 两条硬件路径：SM100 与昇腾 950
+        minutes: 35
+        points:
+          - 两条路径各自依赖的硬件特性
+          - 同一份代码怎样落到两种设备
+          - 性能与精度的对齐方式
+      - id: deepinfer-runtime
+        title: 内核、运行时与确定性模式
+        minutes: 35
+        points:
+          - 优化内核覆盖了哪些算子
+          - 运行时与采样器
+          - 确定性模式解决什么问题
+      - id: deepinfer-recipe
+        title: deepseek-recipe 与 token 编解码对齐
+        minutes: 25
+        points:
+          - 为什么分词与模板必须与官方 API 对齐
+          - 编解码对齐怎么做，怎么验证
+      - id: deepinfer-vs-vllm
+        title: DeepInfer 与 vLLM：关系、取舍与迁移
+        minutes: 30
+        points:
+          - 能力对照表
+          - 什么时候直接用 vLLM
+          - 迁移时要注意什么
+
+  - id: spec
+    title: 投机解码与多 token 预测
+    blurb: 解码阶段受带宽限制，那就让一次前向多出几个 token。这一组把 MTP、Medusa、EAGLE、DFlash、DSpark 放在同一条演进线上讲。
+    pages:
+      - id: spec-basics
+        title: 投机解码基础：拒绝采样为什么无损
+        minutes: 35
+        points:
+          - 草稿与验证的两个动作
+          - 接受规则与输出分布不变性
+          - 平均接受长度与加速比公式
+          - 什么情况下投机解码反而更慢
+      - id: mtp
+        title: MTP：DeepSeek 的多 token 预测
+        minutes: 40
+        points:
+          - MTP 头的结构：共享主干加轻量头
+          - 训练时为什么要用多 token 目标
+          - 推理时怎样变成草稿器
+          - 与 DSpark 的关系：MTP-1 基线是怎么被替换的
+      - id: medusa-eagle
+        title: Medusa、EAGLE 与 EAGLE-3
+        minutes: 40
+        points:
+          - Medusa：多个解码头与树状验证
+          - EAGLE：复用目标模型特征做自回归草稿
+          - EAGLE-2 与 EAGLE-3 的改进点
+          - 自回归草稿的准确与慢
+      - id: dflash
+        title: DFlash：并行草稿与后缀衰减
+        minutes: 35
+        points:
+          - 一次前向产出整块草稿
+          - 后缀衰减：后面的位置为什么越来越不准
+          - 与自回归草稿的取舍
+      - id: dspark
+        title: DSpark：半自回归与置信度调度验证
+        minutes: 45
+        points:
+          - 并行主干加轻量顺序头：半自回归
+          - 置信度头与前缀存活概率
+          - 按负载动态决定验证长度
+          - 异步调度与变长内核的工程
+          - 论文里的数字该怎么看
+      - id: ngram-lookahead
+        title: 零训练方案：n-gram、lookahead 与 prompt lookup
+        minutes: 30
+        points:
+          - 从提示词和历史里直接抄答案
+          - 适用场景与失效场景
+          - 实现简单到什么程度
+      - id: spec-engineering
+        title: 工程落地：三个引擎里的开关与实现
+        minutes: 35
+        points:
+          - vLLM、SGLang、llama.cpp 的参数对照
+          - 树注意力与变长验证的内核
+          - 与批处理、量化的相互影响
+
+  - id: pd
+    title: PD 分离：把预填充和解码拆开
+    blurb: 同一个变形有很多名字，但都归在这一组：让预填充和解码跑在不同的资源池里，再用网络把 KV 送过去。每个变形单独一页。
+    pages:
+      - id: pd-why
+        title: 为什么要分离：预填充与解码的资源画像
+        minutes: 35
+        points:
+          - 两阶段的算力、带宽、延迟目标完全不同
+          - 混在一起时互相干扰：分块预填充只是缓解
+          - 分离后多出来的问题：KV 传输、调度、故障
+          - 什么规模才值得分离
+      - id: splitwise
+        title: Splitwise：把两阶段拆到不同机器
+        minutes: 35
+        points:
+          - 论文的做法与机器划分
+          - KV 怎样跨机器搬
+          - 收益来自哪里，代价是什么
+      - id: distserve
+        title: DistServe：解耦部署与 SLO 感知调度
+        minutes: 35
+        points:
+          - 两阶段各自的并行度可以不同
+          - 以 SLO 为目标的自动扩缩
+          - 与 Splitwise 的差别
+      - id: mooncake
+        title: Mooncake：KVCache 中心化与传输引擎
+        minutes: 45
+        points:
+          - 把 KV cache 当成可调度的资源池
+          - 传输引擎：拓扑感知、多链路
+          - 调度器：预测、预取与早期拒绝
+          - 论文报告的收益与适用条件
+      - id: pd-variants
+        title: 其他变形：TetriInfer、Tetris、Dynamo 与混合形态
+        minutes: 40
+        points:
+          - TetriInfer 与 Tetris 的做法与目标
+          - NVIDIA Dynamo 的定位
+          - 部分分离、弹性分离、跨集群分离
+          - 各变形的对照表
+      - id: pd-vllm
+        title: vLLM 的 PD 实现：连接器家族
+        minutes: 40
+        points:
+          - 分离连接器的抽象与生命周期
+          - NixlConnector、MooncakeConnector、LMCache 各自怎么接
+          - 预填充侧与解码侧的配置
+          - 端到端请求怎样串起来
+      - id: pd-transport
+        title: KV 传输：RDMA、NIXL、传输引擎与拓扑
+        minutes: 40
+        points:
+          - KV 块有多大，传输要多久
+          - RDMA、RoCE、NVLink、HCCL 的差别
+          - NIXL 的抽象与实现
+          - 传输与计算的重叠
+      - id: pd-capacity
+        title: 容量规划、调度与故障恢复
+        minutes: 40
+        points:
+          - 预填充池与解码池的比例怎么定
+          - 排队、路由与负载均衡
+          - 节点故障时 KV 怎么办
+          - 分离部署的容量曲线
+      - id: pd-alternatives
+        title: 替代方案：分块预填充、混合部署与缓存感知路由
+        minutes: 35
+        points:
+          - 不分离也能缓解的几种做法
+          - 缓存感知路由的价值
+          - 什么时候分离反而更慢
+
+  - id: cross
+    title: 横切关键技术
+    blurb: 上面几组都会用到的底层技术：KV cache、注意力内核、量化、MoE、并行通信、服务化与评测。
+    pages:
+      - id: kv-advanced
+        title: KV cache 进阶：量化、压缩、offload 与 CacheBlend
+        minutes: 40
+        points:
+          - KV 量化的误差从哪来
+          - 压缩与稀疏：哪些 token 可以丢
+          - 卸载到主机内存与磁盘
+          - CacheBlend：选择性重算
+      - id: attention-kernels
+        title: 注意力内核：FlashAttention 1/2/3、FlashDecoding、FlashInfer
+        minutes: 45
+        points:
+          - 分块与在线 softmax：FlashAttention 的核心
+          - 2 与 3 代分别优化了什么
+          - FlashDecoding：解码阶段沿序列并行
+          - FlashInfer 的定位
+      - id: mla-dsa
+        title: MLA 与稀疏注意力
+        minutes: 40
+        points:
+          - MLA 怎样把 KV 压成潜变量
+          - 稀疏注意力在长上下文里的取舍
+          - 两者与内核实现的关系
+      - id: quant-algos
+        title: 量化算法：GPTQ、AWQ、SmoothQuant、FP8、W4A8
+        minutes: 45
+        points:
+          - 逐层误差补偿：GPTQ
+          - 保护重要通道：AWQ
+          - 把难度从激活移到权重：SmoothQuant
+          - FP8 与 W4A8 的硬件前提
+          - 选型与精度验证
+      - id: moe-inference
+        title: MoE 推理：路由、专家并行与负载均衡
+        minutes: 40
+        points:
+          - 稀疏激活怎样改变算术强度
+          - 专家并行与 all-to-all
+          - 负载不均与专家复制
+      - id: parallel-comm
+        title: 并行与通信：all-reduce、all-to-all 与重叠
+        minutes: 40
+        points:
+          - 集合通信的基本开销模型
+          - 通信与计算重叠的条件
+          - 拓扑：机内与机间
+      - id: serving
+        title: 服务化：路由、负载均衡、SLO 与弹性伸缩
+        minutes: 35
+        points:
+          - 路由策略：轮询、最少负载、缓存感知
+          - SLO 驱动的准入与限流
+          - 弹性伸缩与冷启动
+      - id: benchmarking
+        title: 怎么测才可信：基准工具与常见陷阱
+        minutes: 35
+        points:
+          - 常见基准工具各自测什么
+          - 输入输出长度分布如何决定结果
+          - 预热、并发、批大小的陷阱
+          - 可复现的测试方案
+
+  - id: practice
+    title: 实战与选型
+    blurb: 把前面所有内容收成可执行的东西：怎么选、怎么配、怎么排查、怎么动手。
+    pages:
+      - id: decision-tree
+        title: 选型决策树
+        minutes: 30
+        points:
+          - 按硬件、并发、模型形态、延迟目标分支
+          - 五个引擎的对照表
+          - 常见误判
+      - id: deploy-checklist
+        title: 部署清单与调参速查
+        minutes: 30
+        points:
+          - 上线前的检查项
+          - 每个参数的含义与推荐起点
+          - 变更后的回归验证
+      - id: troubleshooting
+        title: 常见故障与排查
+        minutes: 30
+        points:
+          - 显存不足、吞吐上不去、尾延迟高
+          - 精度异常与输出漂移
+          - 排查顺序与工具
+      - id: lab
+        title: 最小可运行实验
+        minutes: 45
+        points:
+          - 用纯 NumPy 复现批处理与分页 KV 的核心行为
+          - 复算本专题的关键数字
+          - 把它接到真实引擎上的下一步

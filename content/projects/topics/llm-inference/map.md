@@ -1,0 +1,149 @@
+---
+title: 专题地图与读法
+summary: 这个专题按「先算账 → 再看引擎 → 最后看关键技术」展开；每页给出源码位置、论文出处或可复算的数字。
+src: "[vLLM 源码](https://github.com/vllm-project/vllm) · [vLLM-Ascend 源码](https://github.com/vllm-project/vllm-ascend) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [Mooncake](https://github.com/kvcache-ai/Mooncake) · [DeepInfer](https://openlm.ai/deepinfer/)"
+verified: 2026-12-23
+updated: 2026-12-24
+math: false
+see_also: [ai-servers/accelerator-card, inference-deployment/deploy-planning]
+tags: [地图, 读法, 版本基线]
+---
+
+## 一条请求会经过什么
+
+不管你用哪个引擎，一次请求走的都是同一条路：文本进来，分词成 token id，预填充阶段一次前向把提示词的 KV 算出来，解码阶段每步前向多出一个 token，采样后流式返回。
+
+{{fig:map-hero|一条请求的旅程，以及本专题的三个层次：引擎怎么实现、关键技术、跑在什么机器上。}}
+
+这条路可以拆成三个层次的问题：
+
+1. **引擎怎么实现**——vLLM、vLLM-Ascend、llama.cpp、DeepInfer 各自怎么组织进程、显存、调度和内核。
+2. **关键技术**——PagedAttention、连续批处理、分块预填充、前缀缓存、量化、投机解码（MTP、DFlash、DSpark）、PD 分离。
+3. **跑在什么机器上**——GPU/NPU、显存、互联、供电散热。这部分在[算力服务器]({{base}}/project/ai-servers/)专题展开，本专题只在需要时链接过去。
+
+## 九组内容与依赖关系
+
+专题一共 9 组、67 页。组与组之间不是并列的章节，而是有依赖的：
+
+{{fig:map-groups-deps|九组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组把它们收成选型、参数、排障与实验。}}
+
+- **第 1 组 先把账算清楚（6 页）**：所有页面的前提。后面每一条优化都要回答「它省的是显存还是时间、省在哪一段」，答案只能回到这一组。
+- **第 2–5 组 四个引擎（33 页）**：vLLM、vLLM-Ascend、llama.cpp、DeepInfer。彼此是并列的参照关系，不是先后顺序：读完 vLLM 再看 llama.cpp 的取舍，最容易看出「哪些设计是模型决定的、哪些是硬件决定的」。
+- **第 6–8 组 关键技术（24 页）**：投机解码、PD 分离、横切技术（KV 进阶、注意力内核、MLA、量化、MoE、通信、服务化、评测）。每一页都建在第 2 组的调度器与 KV 管理之上。
+- **第 9 组 实战与选型（4 页）**：决策树、部署清单、排障、最小实验。它不引入新概念，只把前面的结论压成能执行的东西。
+
+读法建议：不必按组号顺序读。先在第 1 组把两本账算清，再挑一个与你硬件相同的引擎组，按需要读关键技术，最后用第 9 组做选型和验证。
+
+## 术语与符号约定
+
+同一个东西在不同引擎里叫法不同（KV 块、cell、slot），先把本专题的用词统一：
+
+| 术语 | 一句话含义 | 在哪一页展开 |
+| --- | --- | --- |
+| 预填充 prefill | 一次前向算完提示词所有 token 的 KV；这一段决定 TTFT | lifecycle、metrics |
+| 解码 decode | 每步前向新增一个 token（投机解码下可多个）；受显存带宽限制 | lifecycle、roofline |
+| KV cache | 每个 token 在每层的 K 与 V；字节数与层数、KV 头数、头维、精度、序列长度成正比 | memory-ledger |
+| 块 block | KV 的分配单位，默认 64 token（`vllm/config/cache.py` 第 201 行） | paged-attention |
+| 块表 block table | 逻辑块到物理块的映射；注意力内核按它寻址 | paged-attention |
+| 连续批处理 | 每一步重新组批：结束的退出，等待的补进来（Orca 的迭代级调度） | scheduler |
+| 分块预填充 | 长提示词切成 chunk，与解码 token 混在同一批、同一次前向 | scheduler |
+| 前缀缓存 | 相同前缀的块只算一次、只存一份 | prefix-caching |
+| TTFT / TPOT / ITL | 首字延迟 / 首字之后每 token 平均间隔 / 相邻 token 间隔的分布 | metrics |
+| TP / PP / DP / EP | 切矩阵 / 切层 / 复制整模型 / 切专家 | parallelism |
+| PD 分离 | 预填充与解码拆到不同资源池，KV 经网络传输 | pd-why |
+| MTP / DFlash / DSpark | 「一次多出几个 token」的三条草稿路线 | spec-basics |
+| MFU / MBU | 实际达到的算力 ÷ 峰值算力；实际用到的显存带宽 ÷ 峰值带宽 | roofline |
+| 算术强度 | 每读一个字节做多少次浮点运算；拐点 = 峰值算力 ÷ 峰值带宽 | roofline |
+
+**符号约定**（手算与代码用同一套）：`L` 层数，`H_kv` KV 头数（不是查询头数），`d` 头维，`b` 每个元素的字节数（fp16 为 2），`T` 序列长度，`B` 批内序列数，`P` 参数量。显存账用 `L`、`H_kv`、`d`、`b`、`T`；时间账用 `P`、`B`、`T` 加硬件的算力与带宽两个峰值。
+
+三个最容易乱用的换算：
+
+- **token 数与块数**：一块默认装 64 个 token，不够一块按一块算；算并发时按块算，不要按 token 直接除。
+- **KV 头数与查询头数**：GQA 模型里两者不同（例：32 个查询头、8 个 KV 头），KV 账只认 KV 头。
+- **GB 与 GiB**：本专题的显存按 GiB（1024³ 字节）；带宽写清厂商口径（H100 SXM 3.35 TB/s、A100 80G SXM 2.04 TB/s）。
+
+## 两本账贯穿全专题
+
+所有优化最终都要落到两本账上：
+
+- **显存账** = 权重 + KV cache + 激活与临时缓冲 + 预留与碎片。权重固定，KV cache 随并发和序列长度增长。
+- **时间账** = 排队 + 预填充 + 解码步数 × 每步时间。预填充卡算力，解码卡带宽。
+
+[显存账本]({{base}}/project/llm-inference/memory-ledger/)和 [Roofline]({{base}}/project/llm-inference/roofline/) 两页把这两本账算清楚，之后每一页的优化都能挂回账上：它省的是显存还是时间，省在哪一段。
+
+## 版本与硬件基线
+
+这个专题以 2026 年 12 月的公开代码为准。涉及具体实现时，页面会给出仓库与提交，方便你回到源码核对：
+
+| 项目 | 基线 | 日期 |
+| --- | --- | --- |
+| vLLM | main @ 2bf3418 | 2026-12-23 |
+| vLLM-Ascend | main @ 853b568 | 2026-12-23 |
+| llama.cpp | main @ 962e7fd | 2026-12-24 |
+| Mooncake | 0.3.12.post1 @ f12044d | 2026-12-23 |
+| DeepSpec（DSpark 训练栈） | main @ 005e03b | 2026-07-09 |
+| DeepInfer | main @ cdd32f0 | 2026-12-16 |
+
+硬件以 NVIDIA A100/H100 与昇腾 910B/950 两类为例，具体参数在各页标注。凡是没有核实到一手来源的数字，页面会写明是量级估计，不写成结论。
+
+## 九个问题 → 对应页面
+
+专题的主线就是九个问题（取自 `topic.yml` 的 `questions`）。先找到自己的问题，再决定读哪几页：
+
+| # | 问题 | 入口 → 展开 |
+| --- | --- | --- |
+| 1 | 一次请求从文本进来到 token 流出去，中间到底发生哪几步？每一步卡在哪里？ | [lifecycle]({{base}}/project/llm-inference/lifecycle/) → metrics、sampling |
+| 2 | 显存里装了什么？为什么 KV cache 常常比权重还大？ | [memory-ledger]({{base}}/project/llm-inference/memory-ledger/) → roofline、paged-attention |
+| 3 | vLLM 凭什么比朴素实现快几倍？PagedAttention、连续批处理、分块预填充各自解决什么问题？ | [paged-attention]({{base}}/project/llm-inference/paged-attention/) → scheduler、prefix-caching、history |
+| 4 | 昇腾上的 vLLM 和 GPU 上的有什么不同？哪些优化是硬件决定的？ | [vllm-ascend-arch]({{base}}/project/llm-inference/vllm-ascend-arch/) → ascend-stack、ascend-attention |
+| 5 | llama.cpp 为什么能在笔记本上跑大模型？它的量化和计算图是怎么设计的？ | [ggml]({{base}}/project/llm-inference/ggml/) → quantization-families、cpu-path |
+| 6 | MTP、DSpark、DFlash 都是「一次多出几个 token」，它们的差别到底在哪？ | [spec-basics]({{base}}/project/llm-inference/spec-basics/) → mtp、dflash、dspark |
+| 7 | PD 分离为什么会出现？Splitwise、DistServe、Mooncake 各自的做法有什么不同？ | [pd-why]({{base}}/project/llm-inference/pd-why/) → splitwise、distserve、mooncake |
+| 8 | DeepInfer 作为 DeepSeek 的生产栈，和 vLLM 是什么关系？ | [deepinfer-overview]({{base}}/project/llm-inference/deepinfer-overview/) → deepinfer-vs-vllm |
+| 9 | 给我一堆卡和一个模型，我该怎么选引擎、怎么调参、怎么验收？ | [decision-tree]({{base}}/project/llm-inference/decision-tree/) → deploy-checklist、troubleshooting、lab |
+
+{{fig:map-question-index|九个问题到入口页的索引：一个问题通常读一到两页就能回答，展开页按需再看。}}
+
+同一个问题往往横跨两本账：问题 2（显存）的另一半答案在问题 1（时间）里——算完显存，下一步就落到 [Roofline]({{base}}/project/llm-inference/roofline/)。这也是第 1 组被放在最前面的原因。
+
+## 三条阅读路线
+
+按你的目的挑一条，不必从头读到尾：
+
+1. **快速上手（8 页）**：[一次请求的生命周期]({{base}}/project/llm-inference/lifecycle/) → [指标与 SLA]({{base}}/project/llm-inference/metrics/) → [显存账本]({{base}}/project/llm-inference/memory-ledger/) → [Roofline]({{base}}/project/llm-inference/roofline/) → [演进史]({{base}}/project/llm-inference/history/) → [PagedAttention]({{base}}/project/llm-inference/paged-attention/) → [调度器]({{base}}/project/llm-inference/scheduler/) → [选型决策树]({{base}}/project/llm-inference/decision-tree/)。读完能回答「慢在哪、该选谁」。
+2. **深入引擎**：第 2 组 vLLM 全部页面，加 [vLLM-Ascend 架构]({{base}}/project/llm-inference/vllm-ascend-arch/) 与 [llama.cpp 的量化家族]({{base}}/project/llm-inference/quantization-families/)。适合要改代码、定位内核问题的人。
+3. **关键技术**：第 6 组投机解码、第 7 组 PD 分离、第 8 组横切技术。适合已经跑通服务、想再压成本与延迟的人。
+
+## 30 分钟速读路线
+
+如果只有 30 分钟，不要从头读。下面五节合计 30 分钟，读完能建立判断框架：
+
+{{fig:map-reading-route|30 分钟速读路线：五个台阶，每个台阶只读一篇里的一节，合计 5 + 8 + 5 + 7 + 5 = 30 分钟。}}
+
+- **第 1 步（5 分钟）本页的「术语与符号约定」**：记住 `H_kv`、块、TTFT/TPOT/ITL 的用法，后面读哪一页都不会被叫法卡住。
+- **第 2 步（8 分钟）[显存账本]({{base}}/project/llm-inference/memory-ledger/) 的「从账本反推并发上限」与「预留与碎片」**：记住一个结论——并发上限被 KV 顶住，不是被权重。
+- **第 3 步（5 分钟）[Roofline]({{base}}/project/llm-inference/roofline/) 的拐点**：解码的算术强度是 1 FLOP/byte 量级，H100 SXM 的拐点是 295 FLOP/byte，所以解码始终受带宽限制。
+- **第 4 步（7 分钟）[选型决策树]({{base}}/project/llm-inference/decision-tree/) 的「五个引擎的量化对照」**：先看硬件，再看场景，最后才看功能。
+- **第 5 步（5 分钟）[部署清单]({{base}}/project/llm-inference/deploy-checklist/) 的「参数速查」**：知道 `max_num_batched_tokens`、`max_num_seqs` 的默认值按卡分档给，不是写死的。
+
+按 300–400 字/分钟这个量级估计，30 分钟大约能读 9000–12000 字；上面五节的正文与表格正好在这个范围。
+
+速读路线的边界：它只够建立判断框架，不够改代码。要动内核或调参数，还是得读对应完整页面。
+
+## 与另两个专题的关系
+
+- **前置**：机器长什么样在 [算力服务器]({{base}}/project/ai-servers/)。显存带宽决定解码、互联决定并行规模，这两件事在本专题里只引用结论。
+- **后续**：怎么把引擎装到机器上、怎么验收与上线，在 [推理算法部署实战]({{base}}/project/inference-deployment/deploy-planning/)。
+- 遇到硬件问题（供电、散热、机型、集群运维）跳到前置专题；遇到「参数怎么设」跳到后续专题。
+
+## 每页怎么读
+
+- 页首的**要点**是这一页要回答的问题，写完正文后可以当复习提纲。
+- **图**承担解释工作：结构、时序、账本优先画图，图注写清「这张图让你看到什么」。
+- **可运行代码**用来自证数字：每个 Python 块都能单独跑，输出是实跑结果。
+- **参考资料**在页尾；标了「核对」日期的页面，表示当天对照这些资料整理过。
+
+## 怎么把结论用到你的机器上
+
+每页的结论都依赖三个量：你的模型形状（层数、KV 头数、头维）、你的硬件（显存、带宽、算力、互联）和你的负载（提示词长度、输出长度、并发）。看到任何数字，先用[显存账本]({{base}}/project/llm-inference/memory-ledger/)里的交互组件换成自己的参数，再判断结论是否还成立。

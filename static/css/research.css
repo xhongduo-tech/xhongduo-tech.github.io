@@ -1,0 +1,61 @@
+/* ═════════ 专题研究（做项目模块）：/project/<专题>/… ═════════ */
+.rs-head { margin: .6rem 0 1.4rem; }
+.rs-sub { font: 1.05rem/1.7 var(--serif); color: var(--dim); margin: -.3rem 0 1rem; }
+.rs-head .facts { margin: .8rem 0 .2rem; }
+.rs-head .progress { margin: .5rem 0 .8rem; }
+.rs-hero { margin: 1.4rem 0; }
+.rs-questions ol, .rs-scope ul { margin: .2rem 0 0; padding-left: 1.3rem; }
+.rs-questions li, .rs-scope li { margin: .3rem 0; }
+
+.rs-group h2 { display: flex; align-items: baseline; gap: .5rem; }
+.rs-pages { list-style: none; margin: .6rem 0 0; padding: 0; }
+.rs-pages > li { padding: .55rem .2rem; border-top: 1px solid var(--line); }
+.rs-pages > li:first-child { border-top: 0; }
+.rs-row { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: .7rem; align-items: baseline; color: var(--fg); }
+.rs-row:hover { text-decoration: none; }
+.rs-row:hover .rs-t { color: var(--acc); text-decoration: underline; text-underline-offset: 3px; }
+.rs-no { font: 700 .82rem var(--mono); color: var(--acc); }
+.rs-t { font-weight: 600; line-height: 1.5; }
+.rs-m { font: .75rem var(--mono); color: var(--faint); white-space: nowrap; }
+.rs-pages li.todo .rs-t { color: var(--dim); }
+.rs-pages li.todo .rs-no { color: var(--faint); }
+.rs-pages p.small { margin: .25rem 0 0 3.3rem; color: var(--dim); }
+.rs-points { margin: .3rem 0 0 3.3rem; padding-left: 1.1rem; color: var(--dim); }
+.rs-points li { margin: .12rem 0; }
+
+/* ── 正文页 ── */
+.rs-page .rs-back { display: block; font: 700 .82rem var(--mono); color: var(--acc); margin: .2rem 0 .8rem; }
+.rs-page .sidebar .idx { margin-right: .3rem; }
+.rs-todo { font: 700 .62rem var(--mono); color: var(--warn); border: 1px solid var(--warn); border-radius: 3px; padding: 0 .3rem; margin-left: .3rem; vertical-align: .1em; }
+.rs-pagehead { margin: .4rem 0 1.2rem; }
+.rs-pagehead .facts { margin-top: .6rem; }
+.rs-keypoints { margin: 1.2rem 0 1.6rem; border: 1px solid var(--line-2); border-left: 3px solid var(--acc); border-radius: var(--r); background: var(--bg-2); padding: .7rem 1.1rem .8rem; }
+.rs-keypoints h2 { margin: 0 0 .35rem; font: 700 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
+.rs-keypoints ul { margin: 0; padding-left: 1.15rem; font-size: .93rem; }
+.rs-keypoints li { margin: .2rem 0; }
+.rs-page .prose { max-width: 54rem; }
+/* 表格：短词不要被拆开（site.css 的 overflow-wrap:anywhere 会把「Python」拆成「Pytho n」），
+   单元格里的长代码串允许在任意位置断行，避免把整张表撑到横向溢出 */
+.rs-page .prose table td, .rs-page .prose table th { overflow-wrap: break-word; }
+.rs-page .prose td code, .rs-page .prose th code { white-space: normal; overflow-wrap: anywhere; }
+.rs-page .rail .lv3 a { padding-left: 1.5rem; font-size: .78rem; }
+.rs-readbar { display: flex; align-items: center; gap: .8rem; margin: 2rem 0 0; padding-top: .8rem; border-top: 1px dashed var(--line-2); }
+.rs-readbar .btn-ghost.on { color: var(--acc); border-color: var(--acc); }
+.rs-todo .outline { margin-top: 1rem; }
+.rs-page .sidebar a[data-rs-link].read::after { content: " ✓"; color: var(--acc); font-size: .8em; }
+.rs-page .edition-note { margin-top: 2em; font: .85rem/1.6 var(--sans); color: var(--dim); }
+
+/* 交互组件里的补充样式（沿用 book.css 的 .w-* 体系） */
+.rs-fig-note { font: .8rem/1.7 var(--serif); color: var(--ink-dim); margin-top: .5rem; }
+.w-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .3rem 1rem; }
+.w-kv { display: flex; justify-content: space-between; gap: .6rem; font: .82rem/1.9 var(--mono); border-bottom: 1px dotted var(--ink-line); }
+.w-kv b { color: var(--acc); }
+.w-kv span { color: var(--ink-dim); }
+
+@media (max-width: 820px) {
+  .rs-row { grid-template-columns: 2.2rem 1fr; }
+  .rs-m { grid-column: 2; }
+  .rs-pages p.small, .rs-points { margin-left: 2.9rem; }
+  .rs-page .sidebar { order: 0; margin: 0 0 1rem; border-top: 0; padding-top: 0; }
+  .rs-page .sidebar-in { max-height: 22rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); padding: .6rem .8rem; }
+}

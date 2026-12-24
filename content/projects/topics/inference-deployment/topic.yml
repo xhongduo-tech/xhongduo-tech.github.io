@@ -1,0 +1,199 @@
+slug: inference-deployment
+title: 推理算法部署实战
+subtitle: 把引擎装到机器上：NVIDIA 服务器、昇腾服务器、端侧与云上的完整流程
+status: done
+order: 3
+prereq: [ai-servers, llm-inference]
+started: 2026-12-23
+updated: 2026-12-24
+summary: 知道算法怎么实现、机器长什么样之后，剩下的问题是「怎么把它跑起来并扛住线上流量」。这个专题按平台逐个走完部署、调优、验收与运维。
+tags: [部署, NVIDIA, 昇腾, K8s, 端侧, 云, 验收]
+questions:
+  - 在 NVIDIA 服务器上，从零到能对外服务要几步？
+  - 昇腾服务器的部署流程和 GPU 有什么不同？容易踩哪些坑？
+  - 单机多卡和多机分别怎么配并行？
+  - 端侧设备上怎么部署？什么时候不值得？
+  - 云上托管与自建怎么选？
+  - 上线前怎么验收？压测怎么做才可信？
+scope:
+  - 以可执行步骤为主：每页给出命令、配置与检查点，而不是只讲原则。
+  - 版本与镜像以 2026 年 12 月的公开版本为准；具体命令请结合你的环境验证。
+  - 性能数字是示例量级，不是承诺值；验收以你自己的压测为准。
+src: "[vLLM 部署文档](https://docs.vllm.ai/) · [vLLM-Ascend 文档](https://docs.vllm.ai/projects/ascend/en/latest/) · [llama.cpp 文档](https://github.com/ggml-org/llama.cpp/tree/master/docs) · [Kubernetes GPU 调度](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/)"
+hero: topic-map
+hero_caption: 六组内容的顺序与篇幅：先做准备，再按 NVIDIA、昇腾、端侧、云上四条路线部署，最后验收与上线。
+
+groups:
+  - id: prepare
+    title: 部署前的准备
+    blurb: 需求、模型与环境：这三样没定清楚，后面每一步都会返工。
+    pages:
+      - id: deploy-planning
+        title: 需求与约束：延迟、吞吐、成本与可用性
+        minutes: 30
+        points:
+          - 把业务需求翻译成推理指标
+          - 成本与可用性目标
+          - 部署形态的初步选择
+      - id: model-prep
+        title: 模型准备：权重、量化、分词器与许可证
+        minutes: 30
+        points:
+          - 权重来源与校验
+          - 什么时候先量化
+          - 分词器与模板必须一致
+          - 许可证与合规
+      - id: env-basics
+        title: 环境基础：驱动、容器、镜像与版本矩阵
+        minutes: 30
+        points:
+          - 驱动与运行时的版本对应
+          - 容器镜像该装什么
+          - 版本矩阵怎么查
+
+  - id: nvidia
+    title: 在 NVIDIA 服务器上部署
+    blurb: 最常见的一条路：从单卡单机到多机多卡，再到生产化。
+    pages:
+      - id: nvidia-single
+        title: 单机部署：从零跑起一个服务
+        minutes: 35
+        points:
+          - 安装与启动
+          - 第一次请求与常见报错
+          - 启动参数怎么选
+      - id: nvidia-multi
+        title: 单机多卡与多机：并行配置
+        minutes: 40
+        points:
+          - 张量并行与流水线并行的配置
+          - 多机需要什么网络条件
+          - 启动脚本与检查点
+      - id: nvidia-production
+        title: 生产化：镜像、编排、监控与滚动升级
+        minutes: 40
+        points:
+          - 镜像分层与体积
+          - 编排与健康检查
+          - 监控指标与告警
+          - 滚动升级与回滚
+      - id: nvidia-tuning
+        title: 调参实战：显存、批大小与延迟目标
+        minutes: 40
+        points:
+          - 显存利用率怎么设
+          - 批大小与延迟的平衡
+          - 分块预填充与抢占开关
+          - 调参前后的对比方法
+
+  - id: ascend-deploy
+    title: 在昇腾服务器上部署
+    blurb: 硬件与软件栈不同，部署流程也不同。这一组按昇腾的实际步骤走。
+    pages:
+      - id: ascend-setup
+        title: 环境搭建：驱动、CANN 与镜像
+        minutes: 35
+        points:
+          - 驱动与固件
+          - CANN 与 torch_npu 版本对应
+          - 镜像与依赖
+      - id: ascend-serve
+        title: 单机与多机服务部署
+        minutes: 40
+        points:
+          - 启动参数与昇腾特有选项
+          - 多机并行配置
+          - 常见启动失败与排查
+      - id: ascend-production
+        title: 生产化与运维
+        minutes: 35
+        points:
+          - 监控指标差异
+          - 升级与回滚
+          - 故障处理
+      - id: ascend-migration
+        title: 从 GPU 迁移到昇腾
+        minutes: 35
+        points:
+          - 迁移检查清单
+          - 精度与性能对齐
+          - 不支持特性的替代方案
+
+  - id: edge
+    title: 端侧与边缘部署
+    blurb: 笔记本、手机、浏览器与边缘盒子：算力有限，但隐私与成本有优势。
+    pages:
+      - id: edge-llamacpp
+        title: llama.cpp 端侧部署
+        minutes: 30
+        points:
+          - 选模型与量化档位
+          - 编译与后端选择
+          - 服务化与并发
+      - id: edge-mobile
+        title: 手机与浏览器上的推理
+        minutes: 30
+        points:
+          - 移动端运行时
+          - 浏览器里的 WebGPU 路线
+          - 内存与发热限制
+      - id: edge-hybrid
+        title: 端云协同：什么时候本地算、什么时候上云
+        minutes: 25
+        points:
+          - 分工原则
+          - 离线兜底
+          - 成本与体验的平衡
+
+  - id: cloud
+    title: 云上与托管
+    blurb: 自建、托管与混合：成本、弹性与可控性的取舍。
+    pages:
+      - id: cloud-managed
+        title: 托管推理服务与自建对比
+        minutes: 30
+        points:
+          - 各自适合的场景
+          - 成本结构差别
+          - 数据与合规
+      - id: cloud-k8s
+        title: K8s 上的推理服务与 GPU 调度
+        minutes: 35
+        points:
+          - 设备插件与资源申请
+          - 扩缩容与冷启动
+          - 多租户隔离
+      - id: cloud-cost
+        title: 成本优化：竞价实例、弹性与混部
+        minutes: 30
+        points:
+          - 竞价实例的风险与用法
+          - 弹性伸缩的边界
+          - 混部与错峰
+
+  - id: accept
+    title: 验证与验收
+    blurb: 跑起来不等于能上线。这一组讲验收、压测与上线。
+    pages:
+      - id: acceptance
+        title: 验收测试：正确性、性能与压测
+        minutes: 35
+        points:
+          - 正确性怎么验
+          - 性能验收的指标与口径
+          - 压测模型与工具
+      - id: rollout
+        title: 上线与回滚
+        minutes: 30
+        points:
+          - 灰度与影子流量
+          - 回滚条件
+          - 变更记录
+      - id: case-studies
+        title: 案例：几个典型场景的完整部署
+        minutes: 45
+        points:
+          - 低延迟对话服务
+          - 高吞吐批处理
+          - 长上下文文档问答
+          - 端侧助手
