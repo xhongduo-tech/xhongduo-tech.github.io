@@ -29,11 +29,11 @@ tags: [PD 分离, KV 传输, NIXL, Mooncake, RDMA, RoCE, NVLink]
 
 沿用 [显存账本]({{base}}/project/llm-inference/memory-ledger/) 的公式：
 
-$$	ext{KV}_{	ext{每 token}} = 2 	imes L 	imes H_{kv} 	imes d 	imes b$$
+$$\text{KV}_{\text{每 token}} = 2 \times L \times H_{kv} \times d \times b$$
 
 其中 $L$ 是层数，$H_{kv}$ 是 KV 头数，$d$ 是头维，$b$ 是每元素字节数（fp16/bf16 为 2），前面的 2 是 K 和 V 各一份。传输的粒度是**块**而不是 token：框架层默认 `block_size = 64`（`vllm/config/cache.py` 的 `DEFAULT_BLOCK_SIZE`，第 201 行），所以
 
-$$	ext{KV}_{	ext{块}} = 	ext{KV}_{	ext{每 token}} 	imes 64$$
+$$\text{KV}_{\text{块}} = \text{KV}_{\text{每 token}} \times 64$$
 
 {{fig:pd-transport-bytes|四种典型 KV 形状的每 token 字节、每块字节与 4096 token 总量：GQA 比 MHA 小 4 倍，MLA 又比 GQA 小近一半。}}
 
@@ -73,9 +73,9 @@ MLA 61L/576d/bf16          68.6 KiB/token | 块   4.3 MiB | 4096t   274.5 MiB
 
 一次传输的时间可以写成
 
-$$T = alpha + rac{S}{B}$$
+$$T = \alpha + \frac{S}{B}$$
 
-$S$ 是字节数，$B$ 是有效带宽，$alpha$ 是固定开销（握手、描述符提交、通知往返）。KV 传输的 $S$ 通常在 MB 级以上，所以**带宽项主导**；但 $alpha$ 在小请求上照样能翻盘，后面单独说。
+$S$ 是字节数，$B$ 是有效带宽，$\alpha$ 是固定开销（握手、描述符提交、通知往返）。KV 传输的 $S$ 通常在 MB 级以上，所以**带宽项主导**；但 $\alpha$ 在小请求上照样能翻盘，后面单独说。
 
 {{fig:pd-transport-time|同样的 8 MiB 一块 / 512 MiB 4K / 4 GiB 32K，在七种链路下的算术下界：跨机单口到 4 GiB 已经要 85.9 ms。}}
 
@@ -177,9 +177,9 @@ vLLM 的两条接入路径要分清：`MooncakeConnector` 直接用 Transfer Eng
 
 框架按层调用它们，所以连接器**有机会**在第 $i$ 层算完时就发第 $i$ 层的搬运，而不是等整段算完。但「有机会」不等于「一定发生」：
 
-- **request 模式**（`MooncakeConnector` 默认）：P 算完整个预填充才整段搬运，D 等全部传完再解码，时间线是三段串行。TTFT $= T_{	ext{prefill}} + T_{	ext{xfer}} + T_{	ext{queue}}$。
-- **layerwise 模式**（`transfer_mode="layerwise"`，两侧都配）：P 的每层/每块算完就传，D 在后台接收；文档仍写「两种模式都等所需 KV 全部传完才开始解码」，所以省掉的是「传输排在 prefill 之后」的那段串行时间，总时间约为 $T_{	ext{prefill}} + T_{	ext{xfer,最后一层}} + 	ext{同步开销}$。每步开始时还可以先把已完整的前缀块推过去（`mooncake_connector_usage.md`「Mode comparison」）。
-- **条件**：单层能藏住需要 $T_{	ext{xfer},1} < T_{	ext{comp},1}$；当 $N$ 个请求并发共用一条出口时需要 $N cdot T_{	ext{xfer},1} < T_{	ext{comp},1}$，否则链路本身就成了排队点。
+- **request 模式**（`MooncakeConnector` 默认）：P 算完整个预填充才整段搬运，D 等全部传完再解码，时间线是三段串行。TTFT $= T_{\text{prefill}} + T_{\text{xfer}} + T_{\text{queue}}$。
+- **layerwise 模式**（`transfer_mode="layerwise"`，两侧都配）：P 的每层/每块算完就传，D 在后台接收；文档仍写「两种模式都等所需 KV 全部传完才开始解码」，所以省掉的是「传输排在 prefill 之后」的那段串行时间，总时间约为 $T_{\text{prefill}} + T_{\text{xfer,最后一层}} + \text{同步开销}$。每步开始时还可以先把已完整的前缀块推过去（`mooncake_connector_usage.md`「Mode comparison」）。
+- **条件**：单层能藏住需要 $T_{\text{xfer},1} < T_{\text{comp},1}$；当 $N$ 个请求并发共用一条出口时需要 $N \cdot T_{\text{xfer},1} < T_{\text{comp},1}$，否则链路本身就成了排队点。
 
 把 4096 token、32 层、8B GQA 形状代进去算：
 

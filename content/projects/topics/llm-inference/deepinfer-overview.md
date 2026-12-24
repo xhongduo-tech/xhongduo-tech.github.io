@@ -20,7 +20,7 @@ tags: [DeepInfer, DeepSeek, 推理引擎, 开源, vLLM]
 
 所以看这个仓库时要先摆正预期：它是一台发动机，不是一个整车。**给一串 token id，它用 V4.1-Flash 算出 token 流**；至于 token id 从哪来（谁把 OpenAI 协议转成 prompt、谁做前缀命中、谁把请求路由到哪个副本、KV 存在哪、怎么在预填充和解码之间搬）——这些在仓库之外。后文会逐条给出代码证据，再把官方 Q&A 里描述的线上架构画出来，看看「缺的那几块」在 DeepSeek 自己的系统里长什么样。
 
-先说官方口径的规模，因为它决定了这套设计的取舍：按 [doc/inference_deployment_qa.md](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)，**单集群目前每天服务 155 万亿 token；按低谷价，每加速器小时的收入是 950DT-PC16 UBL128 的 US$17.6、SM100 的 US$47.5**。这两个数字是官方口径、指的是线上服务，不是本仓库离线基准的吞吐承诺。本页后面用它们做一次纯算术的换算。
+先说官方口径的规模，因为它决定了这套设计的取舍：按 [doc/inference_deployment_qa.md](https://github.com/deepseek-ai/DeepInfer/blob/main/doc/inference_deployment_qa.md)，**单集群目前每天服务 155 万亿 token；按低谷价，每加速器小时的收入是 950DT-PC16 UBL128 的 17.6 美元、SM100 的 47.5 美元**。这两个数字是官方口径、指的是线上服务，不是本仓库离线基准的吞吐承诺。本页后面用它们做一次纯算术的换算。
 
 !!! hint "本页的时间与版本"
     本页核对的是 `deepseek-ai/DeepInfer` 的 main 提交 `cdd32f0`（2026-12-16）。README 的 News 里最新一条是 2026.11.28（昇腾 950DT 优化 + SM100 解码提升）。topic.yml 写的开源时间是 2026 年 10 月，仓库里没有能直接核到具体日期的文本，**具体开源日期未核实**；API 与行为以 cdd32f0 为准。
@@ -131,7 +131,7 @@ Derived from vLLM 的文件 21 个 / 5922 行，占 deepinfer/ Python 的 11.5%
 
 结论有两层。第一，单价与成本目标之间存在硬约束：在 SM100 上想把每百万 token 做到 0.5 美元，每张卡每小时要产出 95M token（约 26.4k token/s）——这是**收入口径**的除数，不等于实测吞吐，因为 Q&A 没有给出集群的加速器总数，我们不知道 155 万亿/天是摊在多少张卡上。第二，vLLM 的源码占比只有 11% 左右，说明这已经不是一个「vLLM 的分支」，而是一个借了骨架的新引擎。
 
-{{fig:deepinfer-overview-scale|官方口径的两个数字：155 万亿 token/天 与低谷单价（950DT-PC16 UBL128 US$ 17.6、SM100 US$ 47.5 每加速器小时），以及由单价反推的每卡吞吐要求。}}
+{{fig:deepinfer-overview-scale|官方口径的两个数字：155 万亿 token/天 与低谷单价（950DT-PC16 UBL128 17.6 美元、SM100 47.5 美元 每加速器小时），以及由单价反推的每卡吞吐要求。}}
 
 ## 适合谁用，不适合谁用
 

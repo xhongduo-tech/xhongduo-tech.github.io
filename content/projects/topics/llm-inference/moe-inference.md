@@ -24,7 +24,7 @@ DeepSeek-V3 的技术报告开篇给了两个数：671B 总参数，每 token �
 
 ## 先看模型本身：路由从 top-1 走到 top-8 加共享专家
 
-MoE 层用「路由 + 一组专家 FFN」替换单个 FFN。最早的规模版本（Shazeer 等人 2017，带噪声的 top-k 门控，[arXiv 1701.06538](https://arxiv.org/abs/1701.06538)）让每个 token 去多个专家；GShard 用 top-2，并引入**容量因子**与负载辅助损失；Switch Transformer 把路由简化成 **top-1**，理由是每个 token 只去一个专家时专家批大小可以更大、路由计算更省、通信更简单。代价是：每个专家只接收 $(总 token 数 / 专家数) 	imes capacity_factor$ 个 token，超出的 token 在这一层**被丢弃**（不计算，靠残差绕过）——Switch 论文图 3 画的就是溢出；它同时补了三项稳定性改进：路由在 fp32 里算（selective precision，在 all-to-all 之前转回 bf16，不让 fp32 张量进网络）、权重初始化缩到 0.1 倍、专家 FFN 的 dropout 提到 0.4。Switch-Base 用 7B 参数、与 T5-Base 相同的每序列 FLOPs（124B），换来最高 7 倍预训练速度；Switch-C 做到 1571B 参数、2048 个专家、890B FLOPs/序列（[arXiv 2101.03961](https://arxiv.org/abs/2101.03961) 表 1、表 9 与第 2 节）。
+MoE 层用「路由 + 一组专家 FFN」替换单个 FFN。最早的规模版本（Shazeer 等人 2017，带噪声的 top-k 门控，[arXiv 1701.06538](https://arxiv.org/abs/1701.06538)）让每个 token 去多个专家；GShard 用 top-2，并引入**容量因子**与负载辅助损失；Switch Transformer 把路由简化成 **top-1**，理由是每个 token 只去一个专家时专家批大小可以更大、路由计算更省、通信更简单。代价是：每个专家只接收 $(\text{总 token 数} / \text{专家数}) \times \text{capacity\_factor}$ 个 token，超出的 token 在这一层**被丢弃**（不计算，靠残差绕过）——Switch 论文图 3 画的就是溢出；它同时补了三项稳定性改进：路由在 fp32 里算（selective precision，在 all-to-all 之前转回 bf16，不让 fp32 张量进网络）、权重初始化缩到 0.1 倍、专家 FFN 的 dropout 提到 0.4。Switch-Base 用 7B 参数、与 T5-Base 相同的每序列 FLOPs（124B），换来最高 7 倍预训练速度；Switch-C 做到 1571B 参数、2048 个专家、890B FLOPs/序列（[arXiv 2101.03961](https://arxiv.org/abs/2101.03961) 表 1、表 9 与第 2 节）。
 
 DeepSeek-V3 走的是另一条迭代路线（报告第 2.1 节与第 4.2 节）：
 

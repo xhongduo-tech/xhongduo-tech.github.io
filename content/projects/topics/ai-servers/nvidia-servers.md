@@ -50,7 +50,7 @@ DGX 则是 NVIDIA 自己组装、验证并带软件栈的整机。以 DGX B200 �
 
 {{fig:nvidia-servers-bandwidth-ladder|每 GPU 的带宽阶梯：NVLink 5 是 400G 网卡的 36 倍、是 HBM 的 1/4.4；跨机通信贵在这道台阶上。}}
 
-$$	ext{搬运时间} = rac{	ext{字节数}}{	ext{有效带宽}}$$
+$$\text{搬运时间} = \frac{\text{字节数}}{\text{有效带宽}}$$
 
 把这条式子代进去：一个 1 GiB 的张量走 NVLink 是 0.6 ms 量级，走 400G 网卡是 20 ms 量级，差 30 多倍。所以「跨机一次集合通信」的成本，往往等于「机内做几十次」。
 

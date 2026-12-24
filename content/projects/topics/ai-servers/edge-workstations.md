@@ -60,7 +60,7 @@ $$\text{内存带宽} = \text{数据率} \times \frac{\text{位宽}}{8}$$
 
 解码阶段每生成一个 token，都要把权重读一遍（批大小 1 时）。于是理论速度有个简单上界：
 
-$$	ext{token/s} lesssim rac{	ext{内存带宽}}{	ext{每 token 读取的字节数}} approx rac{	ext{内存带宽}}{	ext{权重字节数}}$$
+$$\text{token/s} \lesssim \frac{\text{内存带宽}}{\text{每 token 读取的字节数}} \approx \frac{\text{内存带宽}}{\text{权重字节数}}$$
 
 {{fig:edge-workstations-decode|32B Q4（约 17.6 GB）在各设备上的理论解码速度上界：从迷你主机的 15 tok/s 到 M5 Ultra 的 68 tok/s，差在带宽。}}
 

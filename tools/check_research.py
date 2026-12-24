@@ -73,6 +73,9 @@ def check_page(path: Path, pages: dict, all_pages: dict, figs_dir: Path):
     if fm is None:
         return ["缺少 front matter（文件要以 --- 开头）"], []
 
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]|\t(?:ext\{|imes\b)", body):
+        errs.append("正文中有异常控制字符，请检查公式中的反斜杠转义")
+
     for key in FRONT_KEYS:
         if not fm.get(key):
             errs.append(f"front matter 缺字段 {key}")
