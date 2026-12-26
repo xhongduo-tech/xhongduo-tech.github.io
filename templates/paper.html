@@ -4,7 +4,7 @@
 {% block body %}
 <main id="main" class="desk" data-doc="{{ guide.slug }}v{{ guide.version }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
   <header class="desk-title">
-    <a href="{{ base }}/article/">‹ 论文精读</a>
+    <a lang="en" href="{{ base }}/article/">‹ {{ site.navigation.article.label }}</a>
     <h1>{{ guide.name }} <span>· {{ guide.question }}</span></h1>
     <a href="{{ guide.source }}" target="_blank" rel="noopener">{% if guide.acl %}ACL {{ guide.slug }}{% elif guide.proceedings %}PMLR {{ guide.slug }}{% else %}arXiv {{ guide.slug }}v{{ guide.version }}{% endif %} ↗</a>
   </header>

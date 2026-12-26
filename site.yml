@@ -7,6 +7,12 @@ author: Hongduo
 lang: zh-CN
 repo: https://github.com/xhongduo-tech/xhongduo-tech.github.io
 
+navigation:
+  home: {path: /, label: Home, title: LLM Field Notes}
+  book: {path: /book/, label: LLM Book, kicker: 01 / Foundations}
+  article: {path: /article/, label: Papers, kicker: 02 / Research}
+  project: {path: /project/, label: Projects, kicker: 03 / Engineering}
+
 book:
   title: LLM 全书
   subtitle: From Zero to Frontier

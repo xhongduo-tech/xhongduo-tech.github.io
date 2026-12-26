@@ -12,9 +12,6 @@
   <main id="main" class="chapter">
     <article class="page chapter-page">
       <div class="crumbrow">
-        <nav class="crumbs" aria-label="面包屑">
-          <a href="{{ base }}/book/">目录</a> / <a href="{{ base }}/book/#part-{{ chapter.part.no }}">{{ chapter.part.title }}</a>
-        </nav>
         {% set read_path = "/book/" ~ chapter.slug ~ "/" %}{% include "_readtools.html" %}
       </div>
       {% set lead = chapter.sections[0].note.meta if chapter.sections and chapter.sections[0].note else {} %}

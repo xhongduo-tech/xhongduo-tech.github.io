@@ -8,7 +8,7 @@
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout no-sidebar experiment" data-track="{{ post.lab.topic }}">
   <main id="main" class="article">
-    <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <a href="{{ base }}/project/#mine">动手实验</a></nav>
+    <nav class="crumbs"><a lang="en" href="{{ base }}/project/">{{ site.navigation.project.label }}</a> / <a href="{{ base }}/project/#mine">动手实验</a></nav>
     <header>
       <div class="eyebrow">{{ post.research.topic if post.research else "项目记录" }}　/　LAB {{ '%02d'|format(experiments.index(post)+1) }}</div>
       <h1 class="post-title">{{ post.title }}</h1>

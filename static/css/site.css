@@ -10,7 +10,7 @@ button, select { cursor: pointer; }
 .topbar-inner { height: var(--bar); justify-content: space-between; }
 .brand { color: var(--fg); font-size: 1.35rem; font-weight: 750; gap: .58rem; letter-spacing: -.045em; }
 .nav { height: 100%; gap: clamp(1.1rem,3vw,2.6rem); }
-.nav a { display: grid; align-items: center; height: 100%; color: var(--dim); font-size: .95rem; font-weight: 500; border-block: 2px solid transparent; }
+.nav a { display: grid; align-items: center; height: 100%; color: var(--dim); font-size: .95rem; font-weight: 600; white-space: nowrap; border-block: 2px solid transparent; }
 .nav a[aria-current] { color: var(--acc); border-bottom-color: currentColor; font-weight: 650; }
 .brand:hover,.nav a:hover,.entry:hover,.feature:hover,.pathways a:hover { text-decoration: none; color: var(--acc); }
 .tools { margin: 0; gap: 1rem; }
@@ -32,8 +32,7 @@ button, select { cursor: pointer; }
 body[data-page=home] .wrap { margin-top: 0; }
 .mast { display: grid; grid-template-columns: 47% 53%; align-items: center; padding: 2.1rem 0; border-bottom: 1px solid var(--line-2); }
 .intro { padding: 1rem 0; }
-.intro h1 { font-size: clamp(2.3rem,4.65vw,3.95rem); margin: 1.15rem 0; line-height: 1.21; letter-spacing: .015em; font-weight: 700; }
-.intro h1 span { color: var(--acc); margin-left: .06em; }
+.intro h1 { font-size: clamp(2.15rem,4.75vw,4.16rem); margin: 1.15rem 0; }
 .intro p { font-size: clamp(1rem,1.28vw,1.13rem); line-height: 1.9; margin: 0; color: var(--dim); max-width: 26em; text-wrap: pretty; }
 .landscape { position: relative; color: var(--dim); }
 .landscape::before { position: absolute; inset: -3% -3%; content: ""; background: radial-gradient(var(--acc-dim) .9px,transparent 1px) center/17px 17px; mask-image: radial-gradient(ellipse,#000 22%,transparent 76%); }
@@ -139,14 +138,14 @@ a:hover .arrow { transform: translateX(3px); }
 }
 @media (max-width: 680px) {
   :root { --bar: 6.1rem; }
-  .topbar-inner { flex-wrap: wrap; }
+  .topbar-inner { flex-wrap: wrap; align-content:space-between; padding-top:.35rem; }
   .brand { font-size: 1.18rem; }
   .brand img { width: 25px; }
-  .nav { order: 3; width: 100%; height: 42px; justify-content: space-between; gap: .4rem; }
-  .nav a { font-size: .88rem; }
+  .nav { order: 3; width: 100%; height: 44px; justify-content: space-between; gap: .4rem; }
+  .nav a { font-size: clamp(.815rem,3.75vw,.94rem); }
   .mast { grid-template-columns: 1fr; padding: 1.6rem 0 .8rem; }
   .intro { padding: 0; }
-  .intro h1 { font-size: clamp(2rem,9.7vw,3rem); margin: .8rem 0; }
+  .intro h1 { font-size: clamp(1.9rem,10.5vw,3.38rem); margin: .8rem 0; }
   .intro p { font-size: .95rem; line-height: 1.8; }
   .eyebrow { font-size: .67rem; }
   .landscape { width: min(100%,24rem); margin: .9rem auto 0; }
@@ -247,7 +246,7 @@ a:hover .arrow { transform: translateX(3px); }
 /* 分卷目录与阅读排版 */
 .cv-title,.cover-side h1,.toc-part h2,.page h1,.sec-page .notes h2,.sec-page .notes h3,.page .contents-title { font-family: var(--display); }
 .spread,.page,.page .prose,.sec-page details.deep > summary,.sec-page .prereq,.sec-summary ol,.toc-part .pg,.sec-row .pg { font-family: var(--sans); }
-.intro h1,.list-head h2,.feature h2,.pathways h2,.entry h3 { letter-spacing: .01em; }
+.list-head h2,.feature h2,.pathways h2,.entry h3 { letter-spacing: .01em; }
 .prose p { text-wrap: pretty; }
 .sec-page .notes > h2:first-child { margin-top: .9rem; }
 .sec-page .notes h2 { font-size: clamp(1.23em, 2vw, 1.42em); line-height: 1.55; }
@@ -300,7 +299,7 @@ a:hover .arrow { transform: translateX(3px); }
 /* 屏幕阅读：书页、文章和项目共用字号，rem 跟随阅读器缩放。 */
 @media screen {
   :root {
-    --reading-ui: Inter, BookHei, var(--sans);
+    --reading-ui: var(--sans);
     --reading-font: SourceSerif, BookSong, Charter, "Iowan Old Style", Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
     --reading-body: 1.125rem;
     --reading-secondary: 1rem;
@@ -342,7 +341,6 @@ a:hover .arrow { transform: translateX(3px); }
   .prose .fig svg .array-overview .channel { font-size: 14px; }
   .prose .fig svg text { font-family: var(--sans); font-variant-numeric: tabular-nums; }
   .prose .fig svg .ts { font-size: 12.5px; }
-  .page.sec-page, .prose { --mono: JetBrains, Menlo, Consolas, monospace; }
   .page.sec-page { --link: #36638b; --acc: var(--link); }
   [data-theme=dark] .page.sec-page { --link: #96c3e8; }
   .page .notes.prose, .article .prose { line-height: 1.78; }
@@ -433,16 +431,12 @@ a:hover .arrow { transform: translateX(3px); }
   :root { --w-wide:74rem; }
   .eyebrow::before { width:1.7rem; }
   .eyebrow { letter-spacing:.13em; }
-  .brand { letter-spacing:-.04em; }
-  .nav a { font-weight:550; }
   .topbar-inner { gap:1rem; }
   :is(.mast,.discovery,.cover-side) :is(h1,h2,h3),.post-title { font-family:var(--sans); }
   .mast { padding:1.6rem 0; }
-  .intro h1 { font-size:clamp(2.35rem,4.4vw,3.7rem); letter-spacing:-.03em; }
   .intro p { font-size:clamp(.98rem,1.24vw,1.1rem); }
 }
 @media(max-width:680px) {
   .topbar-inner { gap:0; }
-  .intro h1 { font-size:clamp(1.96rem,9.6vw,3rem); }
   .mast { padding-block:1.5rem .85rem; }
 }

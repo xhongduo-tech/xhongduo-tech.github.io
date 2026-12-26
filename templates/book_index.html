@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% set page_kind = "book" %}
 {% from "_icons.html" import icon %}
+{% from "_atlas.html" import heading %}
+{% set description = "LLM 全书，五卷覆盖数学与编程、语言与模型、训练与对齐、推理与应用、评测与实践。" %}
 {% block main %}
 {% set fresh = [] %}
 {% for part in parts %}{% for ch in part.chapters %}{% if ch.verified %}{% if fresh.append(ch) %}{% endif %}{% endif %}{% endfor %}{% endfor %}
@@ -25,8 +27,7 @@
 
 <header class="atlas-head library-cover">
   <div>
-    <div class="eyebrow">{{ book.subtitle }}</div>
-    <h1>{{ book.title }}<span>.</span></h1>
+    {{ heading(title, site.navigation.book.kicker) }}
     <p>从四本样书的选择题，读到大模型的训练、推理与评测。</p>
     <ul>
       {% for n, label in [(volumes|length,'卷'), (stats.chapters,'章'), (stats.sections,'节'), (stats.points,'个知识点')] %}

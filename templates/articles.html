@@ -2,10 +2,11 @@
 {% set page_kind = "article" %}
 {% from "_icons.html" import icon %}
 {% from "_atlas.html" import mast, navigation %}
+{% set description = "论文精读。从研究问题出发，沿角标或页码回到原文，核对方法与实验。" %}
 {% block main %}
 {% set tags = {} %}
 {% for p in items %}{% for t in p.tags %}{% if tags.update({t: tags.get(t, 0) + 1}) %}{% endif %}{% endfor %}{% endfor %}
-{{ mast('论文精读','Paper Library','从研究问题出发，沿角标或页码回到原文，核对方法与实验。',
+{{ mast(title, site.navigation.article.kicker, '从研究问题出发，沿角标或页码回到原文，核对方法与实验。',
     [(guides|length,'篇精读'), (guides|map(attribute='notes')|map('length')|sum,'处批注'), (paths|length,'条路线')], 'papers') }}
 {{ navigation([('guides','book','论文库',guides|length),('paths','branch','阅读路线',paths|length),
     ('sources','layers','来源索引',source_count), ('notes','code','推导笔记',items|length)], '论文分区') }}

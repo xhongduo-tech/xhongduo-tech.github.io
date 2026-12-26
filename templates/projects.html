@@ -2,10 +2,11 @@
 {% set page_kind = "project" %}
 {% from "_icons.html" import icon %}
 {% from "_atlas.html" import mast, navigation %}
+{% set description = "项目实验。从硬件到推理引擎，动手部署大模型。" %}
 {% block main %}
 {% set nlab = labs|map(attribute='labs')|map('length')|sum %}
 {% set npages = topics|sum(attribute='written') %}
-{{ mast('项目实验','Engineering Lab','从硬件到推理引擎，动手部署大模型。',
+{{ mast(title, site.navigation.project.kicker, '从硬件到推理引擎，动手部署大模型。',
     [(topics|length,'个专题'),(npages,'篇研究'),(nlab,'个章末实验')], 'lab') }}
 {{ navigation([('topics','layers','工程专题',topics|length),('mine','lab','动手实验',items|length),
                ('labs','checklist','章末实验',nlab),('capstones','box','毕业项目',capstones|length)], '实验分区') }}

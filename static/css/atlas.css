@@ -6,7 +6,7 @@ body { --w-wide: 74rem; --ice: #d5e6ff; --surface:#fff; --accent-2:#087568; --ac
 .atlas-head { position:relative; display:grid; grid-template-columns: 55% 45%; align-items:center; isolation:isolate; padding-block:1.1rem; }
 .atlas-head::before { position:absolute; content:""; z-index:-1; inset:0 -1% 0 30%; background:radial-gradient(circle,var(--acc-dim) .85px,transparent 1px) center/16px 16px,radial-gradient(ellipse at 67% 57%,var(--acc-bg),transparent 69%); mask-image:radial-gradient(ellipse at 65% 50%,#000 10%, transparent 72%); }
 .atlas-head > div { padding:1.7rem 0; }
-.atlas-head h1 { margin:.65rem 0 .55rem; font-size:clamp(2.4rem,4vw,3.35rem); line-height:1.18; letter-spacing:-.035em; }
+.atlas-head h1 { margin:.7rem 0 .95rem; font-size:clamp(2.65rem,4.45vw,3.8rem); }
 .atlas-head h1 span { color:var(--acc); }
 .atlas-head p { color:var(--dim); margin:0; font-size:1rem; }
 .atlas-head ul { display:flex; flex-wrap:wrap; list-style:none; margin:1.55rem 0 0; padding:0; gap:.7rem 0; }
@@ -151,7 +151,7 @@ body { --w-wide: 74rem; --ice: #d5e6ff; --surface:#fff; --accent-2:#087568; --ac
   .schematic { position:absolute; right:0; top:1.3rem; width:44%; max-height:6.2rem; }
   .schematic text { display:none; }
   .atlas-head > div { padding:1.7rem 0 1rem; }
-  .atlas-head h1 { font-size:clamp(1.95rem,8.8vw,2.4rem); margin:.6rem 0 1rem; }
+  .atlas-head h1 { font-size:clamp(1.95rem,9.6vw,2.75rem); margin:.6rem 0 1rem; }
   .atlas-head p { font-size:.9rem; text-wrap:pretty; }
   .atlas-head li { font-size:.76rem; gap:.32rem; }
   .atlas-head strong { font-size:1.03rem; }
@@ -198,6 +198,8 @@ body { --w-wide: 74rem; --ice: #d5e6ff; --surface:#fff; --accent-2:#087568; --ac
   .topic-card { grid-template-columns:29% minmax(0,1fr); }
 }
 @media(max-width:365px) {
+  .atlas-head > .schematic { width:38%; }
+  .atlas-head .eyebrow { gap:.55rem; letter-spacing:.095em; }
   .atlas-head li+li { margin-left:.48rem; padding-left:.48rem; }
   .atlas-head li { font-size:.7rem; }
   .atlas-head strong { font-size:.93rem; }

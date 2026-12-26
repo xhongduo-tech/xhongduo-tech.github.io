@@ -93,7 +93,8 @@ def load_topic(tdir: Path, base: str, render_markdown, annotate_code) -> dict:
     figdir = tdir / "figs"
     topic = {
         "slug": slug, "url": f"/project/{slug}/",
-        "title": cfg["title"], "subtitle": cfg.get("subtitle", ""),
+        "title": cfg["title"], "title_en": cfg.get("title_en", cfg["title"]),
+        "subtitle": cfg.get("subtitle", ""),
         "status": cfg.get("status", "doing"),
         "status_label": STATUS.get(cfg.get("status", "doing"), cfg.get("status", "doing")),
         "started": str(cfg.get("started", "")), "updated": str(cfg.get("updated", "")),
@@ -202,7 +203,7 @@ def load_topics(base, render_markdown, annotate_code) -> list[dict]:
 def build_research(site, topics) -> None:
     for t in topics:
         site.page(f"project/{t['slug']}/index.html", "research.html",
-                  title=t["title"], topic=t, path=t["url"])
+                  title=t["title_en"], topic=t, path=t["url"])
         for i, p in enumerate(t["pages"]):
             site.page(f"project/{t['slug']}/{p['id']}/index.html", "research_page.html",
                       title=f"{p['no']} {p['title']}", topic=t, page=p,

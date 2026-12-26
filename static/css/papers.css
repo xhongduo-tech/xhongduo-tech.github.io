@@ -47,7 +47,7 @@
 #sheet { position:relative; background:white }
 #sheet canvas { display:block; width:100%; height:auto }
 #paper-status { max-width:27rem; margin:10% auto; padding:2rem; color:var(--dim) }
-.desk .annotation-scroll { padding:0 clamp(.65rem,1.8vw,2rem) 2rem; font-size:1rem; line-height:1.9; overflow-wrap:anywhere }
+.desk .annotation-scroll { padding:0 clamp(.65rem,1.8vw,2rem) 2rem; }
 .foreword,.afterword { padding:1.2rem .5rem .65rem }
 .foreword>div { color:var(--acc); font:.8rem/1.6 var(--sans); margin-bottom:.5rem }
 .foreword strong { display:block; font:600 1.15em/1.42 Georgia,serif }
@@ -77,7 +77,6 @@
  .desk-tools { font-size:.76rem; gap:.28rem; padding:.28rem .35rem }
  .desk .desk-tools :is(button,input,select) { min-width:1.6rem; padding:.18rem .25rem }
  #page-num { width:2.1rem }
- .desk .annotation-scroll { font-size:.94rem }
  .guide-list a { gap:.75rem; align-items:baseline }
  .guide-search input { flex-basis:100% }
 }
@@ -255,7 +254,7 @@ body[data-page=paper]>.footer { display:none }
 .desk .desk-tools button { cursor:pointer; }
 .desk .desk-tools :is(#note-back,#note-next,#page-back,#page-next) { font:500 1.08rem var(--sans); }
 .desk #note-num { min-width:0; }
-.desk .annotation-scroll { padding-inline:clamp(.85rem,1.6vw,1.8rem); line-height:1.88; }
+.desk .annotation-scroll { padding-inline:clamp(.85rem,1.6vw,1.8rem); }
 .desk .annotation-scroll :is(.foreword strong,.annotation h2) { color:var(--fg); font-family:var(--sans); }
 .desk .annotation[aria-current=true] {
   background:color-mix(in srgb,var(--note) 5%,var(--bg)); box-shadow:inset 2px 0 var(--note); border-radius:0 7px 7px 0;
@@ -264,7 +263,7 @@ body[data-page=paper]>.footer { display:none }
 .desk .annotation .pin b { font:600 .78rem var(--mono); }
 .desk .annotation h2 { font-size:1.08em; line-height:1.55; }
 .desk .annotation p { color:color-mix(in srgb,var(--fg) 93%,var(--bg)); }
-.desk .foreword>p { font:1em/1.95 var(--reading-font,var(--serif)); color:var(--fg); }
+.desk .foreword>p { font:inherit; color:var(--fg); }
 .desk .foreword>.paper-claims sup { vertical-align:super; line-height:0; white-space:nowrap; }
 .paper-claims sup a {
   display:inline-block; padding:0 .3em; margin-inline:.15em; border-radius:4px; font:600 .72rem/1.5 var(--sans);
@@ -311,7 +310,7 @@ body[data-page=paper]>.footer { display:none }
 }
 .close-read button span { font:500 .8rem/1.6 var(--mono); color:var(--dim); }
 .close-read button:is(:hover,[aria-current=true]) span { color:var(--acc); text-decoration:underline; text-underline-offset:.25em; }
-.close-read :is(section,details) p { margin:.4rem 0 .3rem; font:1em/1.95 var(--reading-font,var(--serif)); overflow-wrap:anywhere; }
+.close-read :is(section,details) p { margin:.4rem 0 .3rem; font:inherit; overflow-wrap:anywhere; }
 .review-quiz summary { line-height:1.7; font-weight:550; cursor:pointer; }
 .review-quiz summary b { margin-right:.65rem; color:var(--acc); font-size:.85em; }
 .close-read details p { border-left:2px solid var(--acc); padding-left:.85rem; }

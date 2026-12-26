@@ -1,9 +1,13 @@
 {% from "_icons.html" import icon %}
-{% macro mast(title, en, description, stats, mode) %}
+{% macro heading(title, kicker) %}
+    <div class="eyebrow" lang="en">{{ kicker }}</div>
+    <h1 class="section-title" lang="en">{{ title }}<span aria-hidden="true">.</span></h1>
+{% endmacro %}
+
+{% macro mast(title, kicker, description, stats, mode) %}
 <header class="atlas-head">
   <div>
-    <div class="eyebrow">{{ en }}</div>
-    <h1>{{ title }}<span>.</span></h1>
+    {{ heading(title, kicker) }}
     <p>{{ description }}</p>
     <ul>{% for value,label in stats %}<li><strong>{{ "{:,}".format(value) }}</strong>{{ label }}</li>{% endfor %}</ul>
   </div>

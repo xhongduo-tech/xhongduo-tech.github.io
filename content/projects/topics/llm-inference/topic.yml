@@ -1,4 +1,5 @@
 slug: llm-inference
+title_en: LLM Inference
 title: 大模型推理部署算法
 subtitle: 从一次请求的完整生命周期，到 vLLM、vLLM-Ascend、llama.cpp、DeepInfer 的实现细节
 status: done

@@ -7,7 +7,7 @@
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout no-sidebar">
   <main id="main" class="article">
-    <nav class="crumbs"><a href="{{ base }}/article/">论文精读</a>　/　{{ post.date }}　·　{{ post.minutes }} 分钟</nav>
+    <nav class="crumbs"><a lang="en" href="{{ base }}/article/">{{ site.navigation.article.label }}</a>　/　{{ post.date }}　·　{{ post.minutes }} 分钟</nav>
     <h1 class="post-title">{{ post.title }}</h1>
     {% if post.summary %}<p class="tldr">{{ post.summary }}</p>{% endif %}
     <article class="prose">{{ post.html|safe }}</article>

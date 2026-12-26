@@ -1,23 +1,4 @@
 {% from "_icons.html" import icon %}
-<dialog class="reading-dialog" id="reading-options" aria-labelledby="reading-options-label">
-  <header><strong id="reading-options-label">阅读设置</strong><button type="button" data-dismiss aria-label="关闭">{{ icon("close") }}</button></header>
-  <div class="reading-setting"><span>字号</span>
-    <div><button type="button" data-size="-1" aria-label="缩小字号">A−</button>
-    <output aria-label="字号比例"></output>
-    <button type="button" data-size="1" aria-label="放大字号">A+</button></div>
-  </div>
-  {% for key, label, options in [
-    ('font','字体',[('serif','宋体'),('sans','黑体')]),
-    ('leading','行距',[('1.65','紧凑'),('1.9','适中'),('2.15','宽松')]),
-    ('exercises','练习',[('folded','收起题组'),('inline','随文展开')]),
-    ('tone','配色',[('light','明亮'),('warm','暖纸'),('dark','夜读')])
-  ] %}
-  <div class="reading-setting"><span>{{ label }}</span>
-    <div role="group" aria-label="{{ label }}">{% for value,text in options %}<button type="button" data-key="{{ key }}" value="{{ value }}">{{ text }}</button>{% endfor %}</div>
-  </div>
-  {% endfor %}
-  <footer><button type="button" data-default>恢复默认排版</button><button type="button" data-dismiss>完成</button></footer>
-</dialog>
 {% if page_kind == "chapter" %}
 <dialog class="reading-dialog" id="reading-nav" aria-label="阅读目录">
   <header><a href="{{ base }}/book/">全书目录 {{ icon('arrow',16) }}</a><button type="button" data-dismiss aria-label="关闭">{{ icon("close") }}</button></header>

@@ -1,40 +1,33 @@
-<!doctype html>
-<html lang="zh-CN" data-theme="light">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MoE 单步时间计算器 · LLM 全书 7.10</title>
-<link rel="stylesheet" href="../css/main.css">
-<script>
-let theme
-try {theme=localStorage.getItem('xhd.theme')} catch {}
-document.documentElement.dataset.theme=theme || (matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')
-</script>
+{% extends "base.html" %}
+{% set page_kind = "book-lab" %}
+{% set nav_path = site.navigation.book.path %}
+{% set description = "MoE 单步时间计算器。改变专家并行度和通信重叠比例，估算训练时每次更新的计算、访存和通信时间。" %}
+{% block head %}
 <style>
-main{width:min(71rem,94%);margin:2rem auto 4rem}
-h1{font:700 clamp(1.7rem,4vw,2.7rem)/1.35 var(--display);letter-spacing:0;margin:1rem 0 .5rem}
+main{width:min(74rem,100% - 2.5rem);margin:2rem auto 4rem}
+h1{font:700 clamp(1.7rem,4vw,2.7rem)/1.35 var(--display);letter-spacing:-.035em;margin:1rem 0 .5rem}
 p{color:var(--dim);line-height:1.65;margin:.7rem 0}
 section{display:grid;grid-template-columns:1.1fr 1fr;gap:2.1rem;align-items:start}
 fieldset{border:0;border-top:1px solid var(--line);padding:1rem 0;margin:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
 legend{font-weight:700;padding:0 .9rem 0 0}label{font-size:.89rem;color:var(--dim)}
-input,button{display:block;color:var(--fg);background:var(--bg);border:1px solid var(--line-2);padding:.6rem;border-radius:.45rem;font:500 1rem/1.4 var(--sans)}
-input{width:100%;margin-top:.22rem}input:invalid{border-color:var(--danger)}
-button:hover,button:focus-visible{background:var(--acc-bg);color:var(--acc)}button{cursor:pointer}
-nav{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
-article{position:sticky;top:1.3rem;background:var(--bg-2);padding:1.4rem;border-radius:.5rem;min-width:0}
+main input,main button{display:block;color:var(--fg);background:var(--bg);border:1px solid var(--line-2);padding:.6rem .48rem;border-radius:.45rem;font:500 1rem/1.4 var(--sans)}
+main input{width:100%;margin-top:.22rem}main input:invalid{border-color:var(--danger)}
+main button:hover,main button:focus-visible{background:var(--acc-bg);color:var(--acc)}main button{cursor:pointer}
+main nav{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0}
+article{position:sticky;top:calc(var(--bar) + 1rem);background:var(--bg-2);padding:1.4rem;border-radius:.5rem;min-width:0}
 strong{font-size:1.58rem;color:var(--acc);font-variant-numeric:tabular-nums}
 .bars{display:flex;gap:1rem;justify-content:space-between;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.rail{height:.48rem;background:var(--bg-3);border-radius:.7rem;margin:.3rem 0 1rem;overflow:hidden}
-.rail i{display:block;height:100%;background:var(--c)}
+.time-rail{height:.48rem;background:var(--bg-3);border-radius:.7rem;margin:.3rem 0 1rem;overflow:hidden}
+.time-rail i{display:block;height:100%;background:var(--c)}
 #warning{color:var(--danger)}details{margin-top:1rem}summary{cursor:pointer}
-@media(max-width:740px){section{display:flex;flex-direction:column;gap:1rem}form,article{width:100%}article{position:static;order:-1;padding:1rem}fieldset{gap:.6rem}main{margin-top:1rem}}
+@media(max-width:740px){main button{font-size:.86rem;min-height:44px}section{display:flex;flex-direction:column;gap:1rem}form,article{width:100%}article{position:static;order:-1;padding:1rem}fieldset{gap:.6rem}main{margin-top:1rem}}
 </style>
-</head>
-<body>
-<main>
-<a href="../../book/7-10/s3/#n05">← 回到第 7.10 章 · Ironwood 基准</a>
-<h1>一次更新，时间花在哪儿？</h1>
-<p>先把专家并行度从 8 改到 1，再试着让通信和计算全部重叠。所有输入都在本地计算。</p>
+{% endblock %}
+{% block body %}
+<main id="main">
+<a href="{{ base }}/book/7-10/s3/#n05">← 回到第 7.10 章 · Ironwood 基准</a>
+<h1 class="section-title" lang="en">{{ title }}<span aria-hidden="true">.</span></h1>
+<p>一次更新，时间花在哪儿？先把专家并行度从 8 改到 1，再试着让通信和计算全部重叠。所有输入都在本地计算。</p>
 <nav aria-label="预设">
 <button type="button" id="shop">重置书店算例</button>
 <button type="button" id="iron">试算 8,192 芯片</button>
@@ -62,6 +55,8 @@ strong{font-size:1.58rem;color:var(--acc);font-variant-numeric:tabular-nums}
 </article>
 </section>
 </main>
+{% endblock %}
+{% block scripts %}
 <script>
 const el=id=>document.getElementById(id)
 const fields=[
@@ -95,7 +90,7 @@ function preset(n){
 }
 function calculate(){
  const vals={}
- for (const i of document.querySelectorAll('input')) vals[i.id]=i.valueAsNumber
+ for (const i of el('inputs').querySelectorAll('input')) vals[i.id]=i.valueAsNumber
  const {P,A,E,K,D,L,T,B,N,Q,F,U,V,H,R,S,O}=vals
  const compute=6*A*T/(N*F*U*10)
  const memory=V/H
@@ -119,7 +114,7 @@ function calculate(){
   const line=document.createElement('div'),right=document.createElement('span')
   line.className='bars';line.textContent=label;right.textContent=fmt(num)+' ms';line.append(right)
   const rail=document.createElement('div'),bar=document.createElement('i')
-  rail.className='rail';bar.style.setProperty('--c','var('+color+')');bar.style.width=(100*num/step)+'%';rail.append(bar)
+  rail.className='time-rail';bar.style.setProperty('--c','var('+color+')');bar.style.width=(100*num/step)+'%';rail.append(bar)
   el('chart').append(line,rail)
  }
  el('details').textContent='每芯片理想分片状态 '+fmt(12*P/N)+' GB。每芯片负责 '+E/Q+' 个专家，平均每个专家在本组接 '+fmt(T/N*Q*K/E)+' 行。一次派发向远端发送 '+fmt(bytes/1e6)+' MB。'
@@ -129,4 +124,4 @@ el('shop').onclick=()=>preset(2)
 el('iron').onclick=()=>preset(3)
 preset(2)
 </script>
-</body></html>
+{% endblock %}

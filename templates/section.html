@@ -7,9 +7,6 @@
   <main id="main" class="chapter">
     <article class="page sec-page">
       <div class="crumbrow">
-        <nav class="crumbs" aria-label="面包屑">
-          <a href="{{ base }}/book/">目录</a> / <a href="{{ base }}/book/{{ chapter.slug }}/">{{ chapter.id }} {{ chapter.title }}</a>
-        </nav>
         {% set read_path = "/book/" ~ sec.slug ~ "/" %}{% include "_readtools.html" %}
       </div>
       <header class="ch-open book-open">

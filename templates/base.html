@@ -1,4 +1,6 @@
 <!doctype html>
+{% set book_reader = page_kind in ("book", "chapter") %}
+{% set long_read = page_kind in ("paper", "post", "experiment", "research-page") %}
 <html lang="{{ site.lang }}">
 <head>
 <meta charset="utf-8">
@@ -20,14 +22,14 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-{% for font in ['inter', 'source-han-serif' if page_kind in ('chapter','research-page','post','experiment') else 'source-han-sans'] %}
+{% for font in ['inter', 'source-han-serif' if page_kind == 'chapter' or long_read else 'source-han-sans'] %}
 <link rel="preload" as="font" href="{{ base }}/static/fonts/{{ font }}.woff2" type="font/woff2" crossorigin>
 {% endfor %}
 <link rel="stylesheet" href="{{ base }}/static/css/main.css">
 <link rel="stylesheet" href="{{ base }}/static/css/book.css">
 <link rel="stylesheet" href="{{ base }}/static/css/syntax.css">
 <link rel="stylesheet" href="{{ base }}/static/css/site.css">
-{% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reader.css">{% endif %}
+{% if book_reader %}<link rel="stylesheet" href="{{ base }}/static/css/reader.css">{% endif %}
 {% if page_kind in ("book", "chapter", "pdf") %}<link rel="stylesheet" href="{{ base }}/static/css/annotations.css">
 <link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
 {% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
@@ -36,9 +38,10 @@
 <link rel="stylesheet" href="{{ base }}/static/css/atlas.css">
 <script src="{{ base }}/static/js/atlas.js" defer></script>
 {% endif %}
-{% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reading.css" media="screen">{% endif %}
+{% if book_reader %}<link rel="stylesheet" href="{{ base }}/static/css/reading.css" media="screen">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 <link rel="stylesheet" href="{{ base }}/static/css/interface.css" media="screen">
+{% block head %}{% endblock %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
 <a class="skip" href="#main">跳到正文</a>
@@ -47,12 +50,14 @@
   <div class="wrap-wide topbar-inner">
     <a class="brand" href="{{ base }}/" aria-label="{{ site.title }} 首页"><img src="{{ base }}/static/art/mark.svg" alt="" width="30" height="30">{{ site.title }}</a>
     <nav class="nav" aria-label="主导航">
-      {% for url, label in [('/', '首页'), ('/book/', 'LLM 全书'), ('/article/', '论文精读'), ('/project/', '项目实验')] %}
-      <a href="{{ base }}{{ url }}"{% if path == url or (url != '/' and path.startswith(url)) %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% set current = nav_path|default(path) %}
+      {% for item in site.navigation.values() %}
+      <a lang="en" href="{{ base }}{{ item.path }}"{% if current == item.path or (item.path != '/' and current.startswith(item.path)) %} aria-current="page"{% endif %}>{{ item.label }}</a>
       {% endfor %}
     </nav>
     <div class="tools">
-      <button id="open-search" type="button" aria-label="全站搜索（按 / 或 Ctrl+K）">{{ icon('search') }}<span>搜索</span><kbd>/</kbd></button>
+      <button id="open-search" type="button" aria-label="Search 全站搜索（按 / 或 Ctrl+K）" aria-haspopup="dialog" aria-controls="search">{{ icon('search') }}<span lang="en">Search</span><kbd>/</kbd></button>
+      {% if long_read %}<button type="button" id="open-reading" aria-label="阅读设置" title="字号、字体、行距与配色" aria-haspopup="dialog" aria-controls="reading-options">Aa</button>{% endif %}
       <button id="toggle-theme" type="button" aria-label="切换明暗主题">{{ icon('moon',20) }}{{ icon('sun',20) }}</button>
     </div>
   </div>
@@ -101,7 +106,11 @@
 </script>
 {% endif %}
 <script src="{{ base }}/static/js/app.js" defer></script>
-{% if page_kind in ("book", "chapter") %}
+{% if book_reader or long_read %}
+{% include "_reading_settings.html" %}
+<script src="{{ base }}/static/js/reading-settings.js" defer></script>
+{% endif %}
+{% if book_reader %}
 {% include "_reader_ui.html" %}
 <script src="{{ base }}/static/js/reader.js" defer></script>
 <script src="{{ base }}/static/js/annotations.js" defer></script>

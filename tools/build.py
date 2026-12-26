@@ -224,6 +224,7 @@ class Site:
         self.cfg = yaml.safe_load((ROOT / "site.yml").read_text(encoding="utf-8"))
         self.base = self.cfg.get("base_path", "").rstrip("/")
         self.bk = self.cfg["book"]
+        self.nav = self.cfg["navigation"]
         self.parts = load_parts(CONTENT / "curriculum")
         self.chapters = [c for p in self.parts for c in p.chapters]
         self.points = [pt for c in self.chapters for pt in c.points]
@@ -474,7 +475,7 @@ class Site:
             ]
         ]
         self.page("index.html", "home.html", path="/", routes=routes,
-                  title="大模型学习手记", guide_count=len(self.library), topics=self.topics, experiments=self.projects, entries=self.recommendations(written))
+                  title=self.nav["home"]["title"], guide_count=len(self.library), topics=self.topics, experiments=self.projects, entries=self.recommendations(written))
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
         frontiers = yaml.safe_load((CONTENT / "frontiers.yml").read_text(encoding="utf-8"))
@@ -490,9 +491,11 @@ class Site:
                 if paper in self.reviews_by_slug:
                     self.reviews_by_slug[paper]["frontier"] = dict(title=title, url=target, study=study)
         self.frontiers = frontiers
-        self.page("book/index.html", "book_index.html", title=self.bk["title"], path="/book/",
+        self.page("book/index.html", "book_index.html", title=self.nav["book"]["label"], path="/book/",
                   frontiers=frontiers)
-        self.page("book/pdf/index.html", "pdf.html", title="导出 PDF", path="/book/pdf/", noindex=True)
+        # 保留教材与已发行 PDF 中的计算器链接。
+        self.page("static/labs/7-10.html", "moe_step.html", title="MoE Step Time")
+        self.page("book/pdf/index.html", "pdf.html", title="Export PDF", path="/book/pdf/", noindex=True)
         for i, ch in enumerate(self.chapters):
             self.page(
                 f"book/{ch.slug}/index.html", "chapter.html",
@@ -537,7 +540,7 @@ class Site:
 
         # 读论文
         self.write("papers.json", json.dumps(self.paper_sources, ensure_ascii=False, separators=(",", ":")))
-        self.page("article/index.html", "articles.html", title="论文精读", items=self.articles,
+        self.page("article/index.html", "articles.html", title=self.nav["article"]["label"], items=self.articles,
                   guides=self.library, review_count=len(self.reviews), source_count=len(self.paper_sources), paths=self.paths, path="/article/",
                   studies=[p['study'] for p in self.paper_sources if p.get('study')])
         for source in self.paper_sources:
@@ -577,7 +580,7 @@ class Site:
 
         # 做项目：我的项目 + 毕业项目（取自书中 15.4/15.5）+ 章末实验
         build_research(self, self.topics)
-        self.page("project/index.html", "projects.html", title="项目实验", items=self.projects, topics=self.topics,
+        self.page("project/index.html", "projects.html", title=self.nav["project"]["label"], items=self.projects, topics=self.topics,
                   capstones=self.capstones(), labs=self.labs_by_part(), path="/project/")
         for p in self.projects:
             if p["script"]:
@@ -595,7 +598,7 @@ class Site:
             meta, body = split_front_matter(path.read_text(encoding="utf-8"))
             body_html, toc = render_markdown(body)
             self.page(f"{path.stem}/index.html", "page.html", title=meta["title"], body=body_html, toc=toc, path=f"/{path.stem}/")
-        self.page("404.html", "404.html", title="404", path="/404.html", noindex=True)
+        self.page("404.html", "404.html", title="Page Not Found", path="/404.html", noindex=True)
 
         # 机器可读产物
         rows = self.search_index()

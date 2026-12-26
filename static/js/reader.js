@@ -13,8 +13,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const getPref = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const setPref = (key, value) => { try { localStorage.setItem(key, value); } catch { /* 本次阅读仍可使用 */ } };
-  const K = { mode: 'xhd.reader.mode', scale: 'xhd.reader.scale' };
-  const SCALES = [0.85, 0.95, 1, 1.1, 1.2, 1.35, 1.5];
+  const {style, openOptions, setScale} = xhdReading;
   const TURN_MS = 680;
   const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
   const MATH_OPTS = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false, trust: true, strict: false };
@@ -25,8 +24,7 @@
 
   /* ── 状态 ── */
   const S = {
-    open: false, mode: getPref(K.mode) === 'scroll' ? 'scroll' : 'flip',
-    scale: SCALES.includes(+getPref(K.scale)) ? +getPref(K.scale) : 1,
+    open: false, mode: getPref('xhd.reader.mode') === 'scroll' ? 'scroll' : 'flip',
     cur: null,            // { i, flow, cols, spread }
     g: null,              // 几何
     busy: false, origin: null, startI: -1, tocOpen: false,
@@ -121,7 +119,7 @@
     // 正文字号随「一页有多高」自动放大缩小：大屏不再显得稀疏，小屏不会挤；用户的 A−/A+ 在此基础上再缩放
     const base = S.mode === 'scroll' ? 16 : clamp(Math.round(g.Hb / 48 * 2) / 2, 15, 18);
     document.documentElement.style.setProperty('--rd-base', base);
-    document.documentElement.style.setProperty('--rd-scale', S.scale);
+    document.documentElement.style.setProperty('--rd-scale', style.scale);
   }
   // 仅在缩小不超过 15% 就能放回前一页时调整静态插图，保留图注字号。
   function fitFigures(flow) {
@@ -397,7 +395,7 @@
   async function setMode(m) {
     if (m === S.mode || !S.cur || S.busy) return;
     const a = visibleBlock();
-    S.mode = m; setPref(K.mode, m); R.dataset.mode = m;
+    S.mode = m; setPref('xhd.reader.mode', m); R.dataset.mode = m;
     syncMode();
     const c = S.cur;
     applyGeometry();
@@ -416,19 +414,13 @@
   }
   /* 普通页和阅读器共用排版。按正文块定位，避免变更字号或切换模式后跳回开头。 */
   const root = document.documentElement;
-  const options = $('#reading-options'), article = $('.chapter > article.page');
+  const article = $('.chapter > article.page');
   const currentSlug = $('.layout[data-chapter]')?.dataset.chapter;
   // 普通页的 PDF 菜单和章节要点在翻页版会隐藏，不能计入跨模式书签。
   const blocks = flow => $$('h1,h2,h3,p,li,figure,pre,table,summary', flow)
     .filter(el => !el.closest('.crumbrow,.sec-points,.volume-opening'));
   const slugOf = i => M.units[i].u.slice(6,-1);
   const positionKey = slug => 'xhd.reader.position.' + slug;
-  const style = {
-    font: getPref('xhd.reader.font') === 'sans' ? 'sans' : 'serif',
-    leading: ['1.65','2.15'].includes(getPref('xhd.reader.leading')) ? getPref('xhd.reader.leading') : '1.9',
-    exercises: getPref('xhd.reader.exercises') === 'inline' ? 'inline' : 'folded',
-    warm: getPref('xhd.reader.warm') === 'true'
-  };
   // 图与图注始终留在正文。只在浏览器增强题组，打印和无脚本页面保留全部问答。
   function showExercises(group, open) {
     const button = $('.exercise-toggle', group);
@@ -523,16 +515,7 @@
       root.dataset.exercises = style.exercises;
       for (const group of $$('.page .point-study')) showExercises(group, style.exercises === 'inline');
     }
-    root.dataset.bookFont = style.font;
-    root.dataset.warm = style.warm;
-    root.style.setProperty('--book-scale', S.scale);
-    root.style.setProperty('--book-leading', style.leading);
-    const tone = root.dataset.theme === 'dark' ? 'dark' : style.warm ? 'warm' : 'light';
-    $('output',options).value = Math.round(S.scale * 100) + '%';
-    for (const b of $$('[data-key]',options))
-      b.setAttribute('aria-pressed', b.value === (b.dataset.key === 'tone' ? tone : style[b.dataset.key]));
-    for (const b of $$('[data-size]',options))
-      b.disabled = !SCALES[SCALES.indexOf(S.scale) + Number(b.dataset.size)];
+    xhdReading.apply();
   }
   function updateStyle() {
     let el = visibleBlock();
@@ -545,41 +528,7 @@
       (S.cur ? els.scroll : window).scrollBy({top:el.getBoundingClientRect().top - top,behavior:'instant'});
     }
   }
-  function setScale(delta) {
-    S.scale = SCALES[clamp(SCALES.indexOf(S.scale) + delta, 0, SCALES.length - 1)];
-    setPref(K.scale, S.scale);
-    updateStyle();
-  }
-  function openOptions() {
-    (document.fullscreenElement || document.body).append(options);
-    applyStyle();
-    options.showModal();
-  }
-  options.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.size) return setScale(+b.dataset.size);
-    if (b.hasAttribute('data-default')) {
-      S.scale = 1; style.font = 'serif'; style.leading = '1.9'; style.exercises = 'folded';
-      setPref(K.scale, S.scale);
-    } else if (b.dataset.key === 'tone') {
-      style.warm = b.value === 'warm';
-      root.dataset.theme = b.value === 'dark' ? 'dark' : 'light';
-      setPref('xhd.theme', root.dataset.theme);
-      setPref('xhd.reader.warm', style.warm);
-    } else if (b.dataset.key) style[b.dataset.key] = b.value;
-    else return;
-    setPref('xhd.reader.exercises',style.exercises);
-    setPref('xhd.reader.font',style.font);
-    setPref('xhd.reader.leading',style.leading);
-    updateStyle();
-  });
-  for (const dialog of $$('.reading-dialog')) dialog.addEventListener('click', e => {
-    if (e.target.closest('[data-dismiss],a')) dialog.close();
-    if (e.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
-  });
+  xhdReading.onChange = updateStyle;
   applyStyle();
 
   if (article) {

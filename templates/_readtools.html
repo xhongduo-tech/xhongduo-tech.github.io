@@ -1,4 +1,12 @@
 {% from "_icons.html" import icon %}
+<nav class="crumbs" aria-label="面包屑">
+  <a class="book-back" lang="en" href="{{ base }}/book/" aria-label="{{ site.navigation.book.label }}">{{ icon('book',17) }}<span>{{ site.navigation.book.label }}</span></a> /
+  {% if sec is defined %}
+    <a href="{{ base }}/book/{{ chapter.slug }}/">{{ chapter.id }} {{ chapter.title }}</a>
+  {% else %}
+    <a href="{{ base }}/book/#part-{{ chapter.part.no }}">{{ chapter.part.title }}</a>
+  {% endif %}
+</nav>
 <button type="button" id="reading-menu" aria-label="阅读目录" title="阅读目录" hidden>{{ icon('menu') }}</button>
 <div class="rd-tools">
   <button type="button" data-a="options" aria-label="阅读设置" title="字号、字体、行距、练习与配色">Aa</button>
