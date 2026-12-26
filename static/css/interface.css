@@ -68,6 +68,8 @@ body:not([data-page=pdf]) :is(.sect-head,.article,.rail) :is(h1,h2,h3) { font-fa
 .article .prose h2 { margin-block:2.1em .7em; padding:0; font-size:1.36em; }
 .article .prose h3 { margin-block:1.6em .55em; font-size:1.15em; }
 .article .prose :is(h2,h3) .headerlink { font-family:var(--mono); }
+/* 让公式的绝对定位辅助文本也留在可横向滚动的表格中。 */
+.prose .table-wrap { position:relative; }
 .article .prose .table-wrap table:not(.mtx) { border-color:var(--line-2); min-width:min(100%,25rem); }
 .article .prose .table-wrap table:not(.mtx) tr :is(th,td) { padding:.5rem .8rem; border-bottom:1px solid var(--line); }
 .article .prose .table-wrap table:not(.mtx) tr th { background:var(--bg-2); color:var(--fg); }
