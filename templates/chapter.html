@@ -17,17 +17,24 @@
         </nav>
         {% set read_path = "/book/" ~ chapter.slug ~ "/" %}{% include "_readtools.html" %}
       </div>
+      {% set lead = chapter.sections[0].note.meta if chapter.sections and chapter.sections[0].note else {} %}
+      {% if lead.volume_opening %}
+      <section class="volume-opening prose" aria-label="卷首">
+        <p class="volume-label">{{ chapter.part.volume.label }}　{{ chapter.part.volume.title }}</p>
+        <p>{{ lead.volume_opening }}</p>
+      </section>
+      {% endif %}
       <header class="ch-open book-open">
         <div class="ch-label">第 {{ chapter.id }} 章{% if chapter.verified %}<span class="stamp" title="本章内容于 {{ chapter.verified }} 对照资料核对">资料核对 {{ chapter.verified }}</span>{% endif %}</div>
         <h1>{{ chapter.title }}</h1>
       </header>
 
-      {% set opening = chapter.sections[0].note.meta.get('chapter_opening') if chapter.sections and chapter.sections[0].note else none %}
+      {% set opening = lead.get('chapter_opening') %}
       {% if opening %}<div class="prose chapter-opening">{% for paragraph in opening.strip().split('\n\n') %}<p>{{ paragraph }}</p>{% endfor %}</div>
       {% elif chapter.goal %}<blockquote class="epigraph">{{ chapter.goal }}</blockquote>{% endif %}
 
       <section class="contents" aria-label="本章目录">
-        <h2 class="contents-title">本章目录</h2>
+        <h2 class="contents-title">本章目录<span class="endcheck">{{ chapter.sections|length }} 节　·　约 {{ chapter.sections|selectattr('note')|sum(attribute='note.minutes') }} 分钟</span></h2>
         <ol class="sec-toc">
           {% for sec in chapter.sections %}
           <li>
@@ -50,7 +57,7 @@
         </ol>
       </section>
 
-      {% if chapter.lab %}<div class="callout lab"><b>动手实验</b>{{ chapter.lab }}<a class="to-proj" href="{{ base }}/project/#labs">去「做项目」登记 →</a></div>{% endif %}
+      {% if chapter.lab %}<div class="callout lab"><b>章末实验</b>{{ chapter.lab }}<a class="to-proj" href="{{ base }}/project/#lab-{{ chapter.slug }}">查看实验进度 →</a></div>{% endif %}
 
       {% if chapter.sources %}
       <section class="refs" id="refs">
@@ -93,9 +100,10 @@
       {% endif %}
     </article>
 
-    <nav class="pager" aria-label="上下章">
-      {% if prev %}<a href="{{ base }}/book/{{ prev.slug }}/" rel="prev"><small>← 上一章</small>{{ prev.id }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next %}<a href="{{ base }}/book/{{ next.slug }}/" rel="next"><small>下一章 →</small>{{ next.id }} {{ next.title }}</a>{% endif %}
+    <nav class="pager" aria-label="连续阅读">
+      {% if prev %}<a href="{{ sec_url(prev.sections[-1]) }}" rel="prev"><small>← 上一章末节</small>{{ prev.sections[-1].label }} {{ prev.sections[-1].title }}</a>
+      {% else %}<a href="{{ base }}/book/"><small>← 返回</small>全书目录</a>{% endif %}
+      <a href="{{ sec_url(chapter.sections[0]) }}" rel="next"><small>开始本章 →</small>{{ chapter.sections[0].label }} {{ chapter.sections[0].title }}</a>
     </nav>
   </main>
 
@@ -107,6 +115,10 @@
         <li><a href="{{ base }}/book/{{ sec.slug }}/">{{ sec.label }} {{ sec.title }}</a></li>
         {% endfor %}
       </ul>
+      <nav class="chapter-skip" aria-label="切换章节">
+        {% if prev %}<a href="{{ base }}/book/{{ prev.slug }}/">← 上一章</a>{% endif %}
+        {% if next %}<a href="{{ base }}/book/{{ next.slug }}/">下一章 →</a>{% endif %}
+      </nav>
     </div>
   </aside>
 </div>

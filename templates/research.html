@@ -3,11 +3,11 @@
 {% set description = topic.summary %}
 {% from "_icons.html" import icon %}
 {% block body %}
-<div class="layout no-sidebar rs-topic" data-rs-topic="{{ topic.slug }}">
+<div class="layout no-sidebar rs-topic" data-track="{{ topic.slug }}" data-rs-topic="{{ topic.slug }}">
   <main id="main" class="article">
     <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <span>{{ topic.title }}</span></nav>
     <header class="rs-head">
-      <div class="eyebrow">专题研究 · {{ topic.status_label }}</div>
+      <div class="eyebrow">工程专题　/　{{ {'ai-servers':'Hardware','llm-inference':'Inference','inference-deployment':'Deployment'}.get(topic.slug,topic.slug) }}</div>
       <h1 class="post-title">{{ topic.title }}</h1>
       <p class="rs-sub">{{ topic.summary or topic.subtitle }}</p>
       <ul class="facts">
@@ -50,6 +50,19 @@
     {% endif %}
 
     </details>
+    {% if topic.labs %}
+    <section class="topic-bench" id="bench">
+      <h2>配套实验</h2>
+      {% for lab in topic.labs %}
+      <a href="{{ base }}/project/{{ lab.slug }}/">{{ icon('lab',16) }}{{ lab.title }}<small>{{ lab.lab.minutes }} 分钟</small>{{ icon('arrow',15) }}</a>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <div class="group-filter" hidden>
+      <label>{{ icon("search",18) }}<input type="search" id="group-q" placeholder="查找本专题的 {{ topic.written }} 篇研究" aria-label="查找本专题"></label>
+      <button type="button" id="rs-compact" aria-pressed="false">收起摘要</button>
+    </div>
+    <p class="muted small" id="group-status" role="status"></p>
     {% for g in topic.groups %}
     <section class="panel rs-group" id="g-{{ g.id }}">
       <h2><span class="idx">{{ g.index }}</span> {{ g.title }}</h2>
@@ -81,8 +94,9 @@
   </main>
   <aside class="rail" aria-label="分组">
     <div class="rail-in">
+      <div class="rs-plate">{% with t=topic %}{% include "_topic_art.html" %}{% endwith %}</div>
       <div class="rail-title">专题目录</div>
-      <ul>{% for g in topic.groups %}<li><a href="#g-{{ g.id }}">{{ g.index }} {{ g.title }}</a></li>{% endfor %}</ul>
+      <ul>{% if topic.labs %}<li><a href="#bench">配套实验</a></li>{% endif %}{% for g in topic.groups %}<li><a href="#g-{{ g.id }}">{{ g.index }} {{ g.title }}</a></li>{% endfor %}</ul>
     </div>
   </aside>
 </div>

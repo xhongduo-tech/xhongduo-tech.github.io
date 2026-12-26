@@ -39,7 +39,12 @@
         </details>
         <section>
           <h2><label for="page-memo" id="page-title">逐页笔记</label></h2>
-          <textarea id="page-memo" rows="6" placeholder="这一页的证据支持什么结论？还缺哪项对照？"></textarea>
+          <div class="note-prompts" role="group" aria-label="插入笔记提示">
+            {% for label,prompt in [('主张','作者要解决什么问题，核心判断是什么？'), ('方法','改变了哪个步骤，其他条件如何保持一致？'), ('证据','哪张图表、哪组数据或哪一步证明支持这个判断？'), ('边界','哪些条件一旦改变，结论就可能失效？')] %}
+            <button type="button" data-prompt="{{ prompt }}" title="{{ prompt }}" aria-label="插入{{ label }}提示">{{ label }}</button>
+            {% endfor %}
+          </div>
+          <textarea id="page-memo" rows="6" placeholder="直接记录，或点上方主题插入一个问题。"></textarea>
           <small role="status" id="saved">笔记仅保存在此浏览器，可导出 Markdown 文件。</small>
           <nav class="jump" id="memo-pages" aria-label="写过笔记的页"></nav>
         </section>

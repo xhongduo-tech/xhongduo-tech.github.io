@@ -19,10 +19,10 @@
 .index-count { display:flex; align-items:center; gap:1rem; color:var(--dim); font-size:.82rem; margin:.9rem 0 1.1rem; }
 .index-count button { padding:0; background:none; border:0; color:var(--acc); }
 .book-volume { margin-bottom:2.6rem; --tone:var(--acc); }
-.book-volume[data-vol="2"] { --tone:var(--accent-2); }
-.book-volume[data-vol="3"] { --tone:var(--accent-3); }
-.book-volume[data-vol="4"] { --tone:var(--blue); }
-.book-volume[data-vol="5"] { --tone:var(--warn); }
+:is(.book-volume,.case-volume)[data-vol="2"] { --tone:var(--accent-2); }
+:is(.book-volume,.case-volume)[data-vol="3"] { --tone:var(--accent-3); }
+:is(.book-volume,.case-volume)[data-vol="4"] { --tone:var(--blue); }
+:is(.book-volume,.case-volume)[data-vol="5"] { --tone:var(--warn); }
 .book-volume header { display:grid; align-items:center; gap:.48rem; grid-template-columns:1fr auto; }
 .book-volume header div,.book-volume header a,.book-part h3 { display:flex; align-items:center; gap:.82rem; }
 .book-volume header div span { align-self:center; color:var(--tone); font:600 .81rem var(--mono); letter-spacing:.045em; border-right:1px solid var(--line-2); padding-right:.8rem; }
@@ -322,4 +322,70 @@ html:has(.reading-dialog[open]) { overflow:hidden; }
 
 @media(prefers-reduced-motion:reduce) {
   .book-plate:hover .schematic { transform:none; }
+}
+
+/* 贯穿五卷的同一道选书题。每篇的题目和解答都在对应的正文中。 */
+#cases > header { margin-bottom:1.7rem; }
+#cases p { line-height:1.85; color:var(--dim); margin:.6rem 0 0; font-size:.94rem; max-width:48rem; text-wrap:pretty; }
+.case-volume {
+  display:grid; grid-template-columns:minmax(15rem,1fr) minmax(0,1.6fr); gap:clamp(2rem,6vw,6rem);
+  padding:1.75rem 0; border-top:1px solid var(--line); --tone:var(--acc);
+}
+.case-volume h3 { display:flex; align-items:center; gap:.8rem; margin:0; font-size:1.12rem; }
+.case-volume :is(h3,a) span { color:var(--tone); font:550 .82rem var(--mono); white-space:nowrap; }
+.case-volume h3 span { padding-right:.8rem; border-right:1px solid var(--line-2); }
+.case-volume a { display:flex; gap:1rem; align-items:center; }
+.case-volume header a { margin-top:.85rem; color:var(--tone); font:.86rem var(--sans); gap:.4rem; width:fit-content; }
+.case-volume ol { list-style:none; margin:-.5rem 0 0; padding:0; }
+.case-volume li+li { border-top:1px solid var(--line); }
+.case-volume li a { padding:.65rem .5rem; color:var(--fg); font:550 1rem/1.55 var(--sans); }
+.case-volume li a:hover { color:var(--tone); text-decoration:none; background:var(--bg-2); }
+.case-volume a small { display:block; font:400 .82rem/1.6 var(--sans); color:var(--dim); margin-top:.14rem; }
+.case-volume .arrow { margin-left:auto; flex:none; color:var(--tone); }
+body .page .notes h2.bookcase::before {
+  content:"贯穿案例　/　" attr(data-order); display:block; font:600 .8rem var(--mono); color:var(--acc);
+  margin-bottom:.75rem; padding-top:1.6rem; border-top:1px solid var(--line); letter-spacing:.05em;
+}
+.page .notes .case-follow { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.7rem; font:500 .9rem/1.75 var(--sans); break-inside:avoid; }
+.case-follow a+a::after { content:' →'; }
+@media(max-width:760px) {
+  .case-volume { display:block; padding:1.3rem 0; }
+  .case-volume ol { margin-top:.9rem; }
+  .case-volume li a { padding-inline:0; font-size:.94rem; gap:.7rem; }
+}
+
+/* 卷首引言、正文练习和章末交接 */
+.page .volume-opening { margin:1.8rem 0; padding-bottom:1rem; border-bottom:1px solid var(--line); }
+.page .volume-opening .volume-label { font:600 .86rem/1.5 var(--sans); color:var(--acc); margin:.4rem 0; padding:0; border:0; }
+.page .volume-opening p { font:400 var(--reading-secondary)/var(--book-leading) var(--reading-font); color:var(--dim); }
+.page .volume-opening + .book-open { margin-top:1.6rem; }
+.page .contents-title,.page .chapter-lab h2 { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+.page .contents-title span,.page .chapter-lab h2 span { color:var(--dim); font:400 .83rem var(--sans); }
+.page .chapter-lab { border-top:1px solid var(--line); margin:2.5rem 0 1rem; padding-top:1.35rem; }
+.page .chapter-lab h2 { font:650 1.12rem/1.5 var(--sans); color:var(--fg); margin:0; break-after:avoid; }
+.page .chapter-lab h2 span { margin-right:auto; color:var(--acc); font-family:var(--mono); }
+.page .chapter-lab p { font:400 var(--reading-secondary)/var(--book-leading) var(--reading-font); margin:.75em 0; }
+.page .chapter-lab nav,.chapter-skip { display:flex; gap:.7rem 1.35rem; flex-wrap:wrap; font:500 .87rem/1.6 var(--sans); }
+.chapter-skip { margin:1rem 0; gap:.65rem; }
+.chapter-skip a { border:0; padding:.5rem 0; margin:0; color:var(--acc); }
+.chapter .pager { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--line); gap:1rem; }
+.chapter .pager a { border:none; padding:1rem .1rem; gap:.3rem; max-width:100%; font:500 .93rem/1.65 var(--sans); text-wrap:pretty; overflow-wrap:anywhere; }
+.chapter .pager a small { color:var(--dim); font-size:.79rem; }
+.chapter .pager a:hover,.chapter .pager a:hover small { color:var(--acc); }
+.page .study-figure figcaption { margin-bottom:.5rem; }
+.page .exercise-toggle {
+  border:none; padding:.25rem .36rem; margin-inline-start:.65rem; background:var(--acc-bg); color:var(--acc);
+  display:inline-flex; align-items:center; gap:.45rem; font:550 .82rem/1.45 var(--sans); white-space:nowrap;
+  border-radius:5px; cursor:pointer; vertical-align:middle;
+}
+.page .exercise-toggle::after { content:""; width:.38rem; height:.38rem; border:solid currentColor; border-width:0 1.4px 1.4px 0; transform:translateY(-.1rem) rotate(45deg); margin-right:.15rem; }
+.page .exercise-toggle[aria-expanded=true]::after { transform:translateY(.1rem) rotate(225deg); }
+.page .point-study:has(.study-questions[hidden]) { margin-block:1.25em 1.55em; }
+.page .study-questions:not([hidden]) { margin-top:.75em; }
+.rd[data-mode=flip] .rd-flow :is(.study-plot,.study-figure,.study-task,.admonition,.callout) { max-height:var(--Hc); overflow:auto; }
+.rd[data-mode=flip] .rd-flow .study-plot { max-height:calc(var(--Hc) * .75); }
+@media(max-width:640px) {
+  .chapter .pager { gap:.65rem; }
+  .chapter .pager a { font-size:.86rem; }
+  .page .exercise-toggle { min-height:34px; padding:.35rem .6rem; }
 }

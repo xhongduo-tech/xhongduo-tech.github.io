@@ -5,7 +5,7 @@ status: done
 order: 3
 prereq: [ai-servers, llm-inference]
 started: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-26
 summary: 知道算法怎么实现、机器长什么样之后，剩下的问题是「怎么把它跑起来并扛住线上流量」。这个专题按平台逐个走完部署、调优、验收与运维。
 tags: [部署, NVIDIA, 昇腾, K8s, 端侧, 云, 验收]
 questions:
@@ -21,7 +21,7 @@ scope:
   - 性能数字是示例量级，不是承诺值；验收以你自己的压测为准。
 src: "[vLLM 部署文档](https://docs.vllm.ai/) · [vLLM-Ascend 文档](https://docs.vllm.ai/projects/ascend/en/latest/) · [llama.cpp 文档](https://github.com/ggml-org/llama.cpp/tree/master/docs) · [Kubernetes GPU 调度](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/)"
 hero: topic-map
-hero_caption: 六组内容的顺序与篇幅：先做准备，再按 NVIDIA、昇腾、端侧、云上四条路线部署，最后验收与上线。
+hero_caption: 七组内容从准备和四条部署路线走到验收，再演练流式响应、准入、扩容与排空。
 
 groups:
   - id: prepare
@@ -197,3 +197,36 @@ groups:
           - 高吞吐批处理
           - 长上下文文档问答
           - 端侧助手
+
+  - id: operating-drills
+    title: 在线服务故障演练
+    blurb: 从客户端分片到入口限流，推演积压如何传到扩容和下线。每篇都能在本地制造异常并检验服务约定。
+    pages:
+      - id: stream-contract
+        title: 流式回答为什么少了最后一个字？逐字节验证 SSE
+        minutes: 30
+        points:
+          - 增量解码与事件边界
+          - 任意切分下保持结果一致
+          - 断线、截断和首字测量
+      - id: admission-control
+        title: 入口准入实战：短问答和长文档共用一个队列
+        minutes: 30
+        points:
+          - 按估计工作量发放信用
+          - 突发桶的时间演算
+          - 在途约束与有条件重试
+      - id: autoscaling-lag
+        title: 扩容已经触发，队列为什么还在涨？回放冷启动窗口
+        minutes: 30
+        points:
+          - 区分目标副本与有效副本
+          - 逐秒回放积压曲线
+          - 冷启动窗口和恢复余量
+      - id: graceful-drain
+        title: 滚动升级时别截断回答：从最后一次接单算起的排空预算
+        minutes: 30
+        points:
+          - 端点状态与应用接单条件
+          - 钩子、终止信号和退出期限
+          - 流式请求的逐条对账

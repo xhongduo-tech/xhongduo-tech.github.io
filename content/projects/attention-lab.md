@@ -8,6 +8,12 @@ tags: [attention, KV cache]
 chapters: ["1.1", "5.2", "9.2"]
 math: true
 ran: Python 3.12 · NumPy 2.3.5
+lab:
+  order: 3
+  topic: llm-inference
+  related: attention-kernels
+  minutes: 25
+  source: "1706.03762"
 ---
 ## 先预测，再切换
 

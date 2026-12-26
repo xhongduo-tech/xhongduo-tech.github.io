@@ -13,3 +13,18 @@
     });
   });
 })();
+
+(() => {
+  const filter = document.getElementById('series-filter');
+  const buttons = [...filter.querySelectorAll('button')];
+  function select(active) {
+    for (const button of buttons) {
+      document.getElementById(button.getAttribute('aria-controls')).hidden = active !== button;
+      button.setAttribute('aria-pressed', button === active);
+    }
+    history.replaceState({...history.state,series:buttons.indexOf(active)},'');
+  }
+  filter.hidden = false;
+  for (const button of buttons) button.onclick = () => select(button);
+  select(buttons[history.state?.series] || buttons[0]);
+})();

@@ -1,37 +1,59 @@
 {% extends "base.html" %}
-{% set page_kind = "post" %}
+{% set page_kind = "experiment" %}
 {% set math = post.math %}
 {% set mermaid = post.mermaid %}
 {% set description = post.summary %}
+{% from "_icons.html" import icon %}
 {% block body %}
 <div id="read-bar" aria-hidden="true"><i></i></div>
-<div class="layout no-sidebar">
+<div class="layout no-sidebar experiment" data-track="{{ post.lab.topic }}">
   <main id="main" class="article">
-    <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <span>{{ post.slug }}</span></nav>
-    <div class="projcard">
-      <span class="status s-{{ post.status }}">{{ {'idea': '想法', 'doing': '进行中', 'done': '已完成'}.get(post.status, post.status) }}</span>
-      <span class="small muted">{{ post.date }} · {{ post.minutes }} 分钟</span>
-      {% if post.stack %}<div class="stack">{% for t in post.stack %}<span class="tg">{{ t }}</span>{% endfor %}</div>{% endif %}
-      {% if post.repo %}<a class="btn btn-alt" href="{{ post.repo }}" rel="noopener">仓库 →</a>{% endif %}
-    </div>
-    <h1 class="post-title">{{ post.title }}</h1>
-    {% if post.summary %}<p class="tldr"><b>一句话</b>{{ post.summary }}</p>{% endif %}
+    <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <a href="{{ base }}/project/#mine">动手实验</a></nav>
+    <header>
+      <div class="eyebrow">{{ post.research.topic if post.research else "项目记录" }}　/　LAB {{ '%02d'|format(experiments.index(post)+1) }}</div>
+      <h1 class="post-title">{{ post.title }}</h1>
+      <p class="tldr">{{ post.summary }}</p>
+      <div class="lab-tools">
+        <span>{{ icon('clock',16) }} 约 {{ post.lab.minutes or post.minutes }} 分钟</span>
+        <span>{{ post.stack|join(' · ') }}</span>
+        {% if post.script %}<a download href="{{ base }}/project/{{ post.slug }}/{{ post.slug }}.py">{{ icon("down",16) }} 下载代码</a>{% endif %}
+        {% if post.repo %}<a href="{{ post.repo }}" rel="noopener">仓库 →</a>{% endif %}
+      </div>
+    </header>
     <article class="prose">{{ post.html|safe }}</article>
-    {% if related %}
-    <section class="seealso">
-      <h2>书中相关章节</h2>
-      <ul>
-        {% for c in related %}<li><a href="{{ base }}/book/{{ c.slug }}/"><span class="cid">{{ c.id }}</span> {{ c.title }}</a> <span class="muted small">{{ c.sections|length }} 节</span></li>{% endfor %}
-      </ul>
+    <div class="rs-readbar">
+      <button class="btn-ghost" type="button" data-finish="{{ post.slug }}" aria-pressed="false">标记完成</button>
+      {% if post.ran %}<span class="muted small">代码验证环境　{{ post.ran }}</span>{% endif %}
+    </div>
+    <section class="lab-links">
+      <h2>对照阅读</h2>
+      {% if post.research %}<a href="{{ base }}{{ post.research.url }}"><span>工程专题</span>{{ post.research.title }} {{ icon("arrow",16) }}</a>{% endif %}
+      {% if post.paper %}<a href="{{ base }}/article/{{ post.paper.slug }}/"><span>论文精读</span>{{ post.paper.name }} {{ icon("arrow",16) }}</a>{% endif %}
+      {% for c in related %}
+      <a href="{{ base }}/book/{{ c.slug }}/"><span>LLM 全书</span>{{ c.id }} {{ c.title }} {{ icon("arrow",16) }}</a>
+      {% endfor %}
     </section>
-    {% endif %}
+    <nav class="pager" aria-label="实验导航">
+      <a href="{{ base }}/project/#mine">← 全部实验</a>
+      {% set next = experiments[experiments.index(post)+1] %}
+      {% if next %}<a href="{{ base }}/project/{{ next.slug }}/" rel="next"><small>下一个实验 →</small>{{ next.title }}</a>{% endif %}
+    </nav>
   </main>
-  <aside class="rail" aria-label="目录">
+  <aside class="rail" aria-label="实验步骤">
     <div class="rail-in">
-      <div class="rail-title">目录 <span id="read-pct" class="muted">0%</span></div>
+      <div class="rail-title">实验步骤 <span id="read-pct" class="muted">0%</span></div>
       <ul>{% for h in post.toc %}<li><a href="#{{ h.id }}">{{ h.name }}</a></li>{% endfor %}</ul>
+      <nav class="other-labs" aria-label="同专题实验">
+        {% for lab in experiments if lab != post and lab.lab.topic == post.lab.topic %}
+        {% if loop.first %}<div class="rail-title">同专题实验</div>{% endif %}
+        <a href="{{ base }}/project/{{ lab.slug }}/">{{ lab.title }}</a>
+        {% endfor %}
+      </nav>
     </div>
   </aside>
 </div>
 {% endblock %}
-{% block scripts %}{% if 'data-widget=' in post.html %}<script defer src="{{ base }}/static/js/widgets.js"></script>{% endif %}{% endblock %}
+{% block scripts %}
+<script defer src="{{ base }}/static/js/bench.js"></script>
+{% if 'data-widget=' in post.html %}<script defer src="{{ base }}/static/js/widgets.js"></script>{% endif %}
+{% endblock %}

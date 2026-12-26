@@ -20,7 +20,7 @@
     document.documentElement.dataset.theme = t;
   })();
 </script>
-{% for font in ['inter','notoserifsc'] %}
+{% for font in ['inter', 'source-han-serif' if page_kind in ('chapter','research-page','post','experiment') else 'source-han-sans'] %}
 <link rel="preload" as="font" href="{{ base }}/static/fonts/{{ font }}.woff2" type="font/woff2" crossorigin>
 {% endfor %}
 <link rel="stylesheet" href="{{ base }}/static/css/main.css">
@@ -31,13 +31,14 @@
 {% if page_kind in ("book", "chapter", "pdf") %}<link rel="stylesheet" href="{{ base }}/static/css/annotations.css">
 <link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
 {% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
-{% if page_kind in ("research", "research-page", "project") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
+{% if page_kind in ("research", "research-page", "project", "experiment") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
 {% if page_kind in ("article", "project", "book") %}
 <link rel="stylesheet" href="{{ base }}/static/css/atlas.css">
 <script src="{{ base }}/static/js/atlas.js" defer></script>
 {% endif %}
 {% if page_kind in ("book", "chapter") %}<link rel="stylesheet" href="{{ base }}/static/css/reading.css" media="screen">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
+<link rel="stylesheet" href="{{ base }}/static/css/interface.css" media="screen">
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
 <a class="skip" href="#main">跳到正文</a>
@@ -67,13 +68,23 @@
   </div>
 </footer>
 
-<div id="search" class="search" hidden role="dialog" aria-modal="true" aria-label="搜索">
+<dialog id="search" class="search" aria-label="全站搜索">
   <div class="search-box">
-    <input id="search-input" type="search" aria-label="全站搜索" placeholder="搜索 {{ stats.points }} 个知识点 / 章节 / 论文 / 项目…" autocomplete="off" spellcheck="false">
-    <ul id="search-results" role="listbox"></ul>
-    <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> 选择 · <kbd>Enter</kbd> 打开 · <kbd>Esc</kbd> 关闭</div>
+    <div class="find-input">
+      {{ icon('search',20) }}
+      <input id="search-input" aria-label="关键词" type="text" inputmode="search" placeholder="搜索章节、论文、项目…" autocomplete="off" spellcheck="false" autofocus>
+      <button type="button" aria-label="关闭搜索" id="search-close">{{ icon('close') }}</button>
+    </div>
+    <div class="find-scopes" role="group" aria-label="搜索范围">
+      {% for key,label in [('all','综合'),('book','全书'),('paper','论文'),('lab','项目'),('notes','批注全文')] %}
+      <button type="button" data-scope="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    <div id="find-status" role="status"></div>
+    <div id="search-results"></div>
+    <div class="search-hint"><kbd>↑</kbd> <kbd>↓</kbd> 选择　<kbd>Enter</kbd> 打开　<kbd>Esc</kbd> 关闭</div>
   </div>
-</div>
+</dialog>
 
 {% if math %}
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>

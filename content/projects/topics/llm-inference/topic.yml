@@ -4,7 +4,7 @@ subtitle: 从一次请求的完整生命周期，到 vLLM、vLLM-Ascend、llama.
 status: done
 order: 2
 started: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-26
 summary: 把「让大模型跑得快、跑得省、跑得稳」拆开讲透：先算清显存和时间的账，再钻进四个主流推理引擎的实现，最后把 MTP、DSpark、DFlash、PD 分离这些关键技术一个个展开。
 tags: [推理引擎, vLLM, vLLM-Ascend, llama.cpp, DeepInfer, 投机解码, PD 分离, KV cache]
 hero: topic-landscape
@@ -555,6 +555,34 @@ groups:
           - 输入输出长度分布如何决定结果
           - 预热、并发、批大小的陷阱
           - 可复现的测试方案
+      - id: online-softmax
+        title: 分块注意力的正确性：怎样合并两个局部 softmax
+        minutes: 30
+        points:
+          - 局部概率丢失的量
+          - 稳定合并三个状态量
+          - 跨块、掩码与浮点检查
+      - id: cache-routing
+        title: 缓存命中越多越好吗？给热副本算一条排队分界线
+        minutes: 30
+        points:
+          - 可复用前缀与实际命中
+          - 把预填充和等待换成同一单位
+          - 突发请求与未完成预订
+      - id: grammar-decoding
+        title: 约束解码的最后一道门：为什么合法前缀仍会吐出残缺 JSON
+        minutes: 30
+        points:
+          - 合法前缀与合法终态
+          - 跨越多个语法符号的 token
+          - 预算不足和采样后空集
+      - id: adapter-batching
+        title: 同一批里切换多份 LoRA：按行路由和槽位复用
+        minutes: 30
+        points:
+          - 共享底座的低秩更新
+          - 分组排列与逆向写回
+          - 异步执行中的版本生命周期
 
   - id: practice
     title: 实战与选型

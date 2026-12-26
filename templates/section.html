@@ -46,11 +46,25 @@
       </section>
       {% endif %}
 
+      {% if sec is sameas chapter.sections[-1] and chapter.lab %}
+      <section class="chapter-lab endcheck" id="chapter-lab">
+        <h2>章末实验 <span>{{ chapter.id }}</span></h2>
+        <p>{{ chapter.lab }}</p>
+        <nav aria-label="本章复习">
+          <a href="{{ base }}/book/{{ chapter.slug }}/#refs">本章参考资料</a>
+          <a href="{{ base }}/project/#lab-{{ chapter.slug }}">查看实验进度 →</a>
+        </nav>
+      </section>
+      {% endif %}
     </article>
 
-    <nav class="pager" aria-label="上下节">
-      {% if prev_s %}<a href="{{ sec_url(prev_s) }}" rel="prev"><small>← 上一节{% if not prev_s.note %} · 待撰写{% endif %}</small>{{ prev_s.label }} {{ prev_s.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next_s %}<a href="{{ sec_url(next_s) }}" rel="next"><small>下一节{% if not next_s.note %} · 待撰写{% endif %} →</small>{{ next_s.label }} {{ next_s.title }}</a>{% endif %}
+    <nav class="pager" aria-label="连续阅读">
+      {% if sec.index == 1 %}<a href="{{ base }}/book/{{ chapter.slug }}/" rel="prev"><small>← 章首</small>{{ chapter.id }} {{ chapter.title }}</a>
+      {% elif prev_s %}<a href="{{ sec_url(prev_s) }}" rel="prev"><small>← 上一节</small>{{ prev_s.label }} {{ prev_s.title }}</a>{% endif %}
+      {% if not next_s %}<a href="{{ base }}/book/#cases" rel="next"><small>全书回顾 →</small>小林的选书题</a>
+      {% elif next_s.index == 1 %}<a href="{{ base }}/book/{{ next_s.chapter.slug }}/" rel="next">
+        <small>{{ '下一卷' if next_s.chapter.part.volume.id != chapter.part.volume.id else '下一章' }} →</small>{{ next_s.chapter.id }} {{ next_s.chapter.title }}</a>
+      {% else %}<a href="{{ sec_url(next_s) }}" rel="next"><small>下一节 →</small>{{ next_s.label }} {{ next_s.title }}</a>{% endif %}
     </nav>
   </main>
 
@@ -60,11 +74,12 @@
       <ul>
         {% if note %}
         {% for t in note.toc %}
-        <li><a href="#{{ t.id }}">{{ t.name }}</a></li>
+        <li><a href="#{{ t.id }}">{% if t.id == "bookcase" %}贯穿案例 · {% endif %}{{ t.name }}</a></li>
         {% endfor %}
         {% else %}
         {% for p in sec.points %}<li><a href="#n{{ '%02d' % loop.index }}">{{ p.text }}</a></li>{% endfor %}
         {% endif %}
+        {% if sec is sameas chapter.sections[-1] and chapter.lab %}<li><a href="#chapter-lab">章末实验</a></li>{% endif %}
       </ul>
     </div>
   </aside>

@@ -537,8 +537,8 @@ notes:
   page: 4
   ref: §3.2 注意力
   kind: 公式
-  heading: softmax
-  text: 怎样传播扰动 对分数向量 $s$，若 $a=\operatorname{softmax}(s)$，则一阶近似为 $\delta a_i\approx a_i(\delta s_i-\sum_j a_j\delta s_j)$。所有分数同加常量会抵消，相对顺序变化却可能换掉主要关注位置。
+  heading: softmax 怎样传播扰动
+  text: 对分数向量 $s$，若 $a=\operatorname{softmax}(s)$，则一阶近似为 $\delta a_i\approx a_i(\delta s_i-\sum_j a_j\delta s_j)$。所有分数同加常量会抵消，相对顺序变化却可能换掉主要关注位置。
   box:
   - 9.06
   - 84.32
@@ -1505,8 +1505,8 @@ notes:
   page: 13
   ref: 附录 C
   kind: 实验
-  heading: 从
-  text: R128 缩到 R32 有何代价 缩短尾段能减少原精度历史，也使键更频繁地填满并触发编码。表 6 和表 7 分别检验普通与长文本任务，延迟还需另测。
+  heading: 从 R128 缩到 R32 有何代价
+  text: 缩短尾段能减少原精度历史，也使键更频繁地填满并触发编码。表 6 和表 7 分别检验普通与长文本任务，延迟还需另测。
   box:
   - 9.06
   - 31.55

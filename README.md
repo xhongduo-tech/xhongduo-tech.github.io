@@ -7,19 +7,19 @@
 
 ## 特性
 
-- **随文图练**　3,655 个知识点各有带编号的图解，合计 10,965 道基础、应用和进阶练习。点开单题查看参考答案。整书打印时展开答案。[编写与校验说明](docs/POINT_STUDIES.md)
+- **随文图练**　3,655 个知识点各有带编号的图解，合计 10,965 道基础、应用和进阶练习。正文默认保留图解，按需展开练习，用「Aa」也可以一次展开所有题目。点开单题查看参考答案。整书打印时展开答案。[编写与校验说明](docs/POINT_STUDIES.md)
 
 - **大纲即数据**：`content/curriculum/*.md` 是唯一事实来源（同一 Part 可拆成 `05-*.md` + `05b-*.md` 多个文件，按文件名合并）。每个 `- 知识点` 自动生成章节页里的一个要点、搜索索引条目，以及学习计划里的时间块。
-- **分卷阅读**　`site.yml` 的 `book.volumes` 定义卷序。`/book/#vol-3` 打开第三卷。可按部分、章号、章节或小节标题筛选。搜索自动展开命中的小节，支持单章或批量展开，返回目录保留筛选。进阶选读和资料核对记录各自成页签。选读与深入推导默认全部展开，目录时长包含这些内容，不含折叠答案和动手练习用时。
+- **分卷阅读**　`site.yml` 的 `book.volumes` 定义卷序。`/book/#vol-3` 打开第三卷。可从 [15 个贯穿案例](https://xhongduo-tech.github.io/book/#cases) 连续追踪同一个问题，也可按部分、章号、章节或小节标题筛选。搜索自动展开命中的小节，支持单章或批量展开，返回目录保留筛选。进阶选读和资料核对记录各自成页签。选读与深入推导默认全部展开，目录时长包含这些内容，不含折叠答案和动手练习用时。
 - **自动排期**：按章节 `pace`（分钟/点）与单点 `~N` 覆盖，把知识点顺序装入「天」（每天 4h 学 + 1h 动手），每 5 天一周。
 - **阅读设置**　正文和全屏阅读器的「Aa」共用字号、宋体或黑体、三档行距和明亮、暖纸、夜读配色。明暗主题跟随全站，暖纸只用于书页。阅读设置及各章、节的段落位置保存在当前浏览器，点「继续阅读」恢复。正文右侧展示本节提纲和进度，窄屏点菜单打开目录。
 - **全屏阅读**　封面、章首页、小节页均可进入。默认宽屏双页、窄屏单页，支持左右键、空格、点页边或触摸滑动翻页，也可切换成上下滚动。用 `Home/End` 跳到本节首尾，`M` 切换模式，`T` 打开目录，`F` 全屏，`+/-` 调整字号，`Esc` 退出。网址带 `?read=1` 会直接进入阅读器。
 - **下载 PDF**　[下载全书](https://xhongduo-tech.github.io/llm-book.pdf) 或[选择卷、章](https://xhongduo-tech.github.io/book/pdf/?choose=1)。小节页面也可单独导出。打印版使用 A4 纸张，展开深入讲解和练习答案，互动组件显示为静态示例。部署时由 `python tools/make_pdf.py` 使用无头 Chrome 生成全书。
-- **首页**　展示全书、精读与工程专题概览，提供分类精选与分卷入口。旧开篇材料在 `content/drafts/opening/`，原章、节地址自动跳到第一课。
-- **全站搜索**：`/` 或 `Ctrl/⌘+K`，客户端检索全部知识点、章节、论文笔记与项目。
+- **首页**　展示全书、精读与工程专题概览，用注意力、缓存、量化、延迟四个问题串起章节、论文和实验。旧开篇材料在 `content/drafts/opening/`，原章、节地址自动跳到第一课。
+- **全站搜索**：`/` 或 `Ctrl/⌘+K`，可检索知识点、案例、论文、项目与章末实验。默认加载目录索引，选择「批注全文」后按需加载完整批注。
 - **三个入口**：`book`（读书）、`article`（读论文）、`project`（做项目），首页 `/` 交错展示各类内容。
-- **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 分为论文库、阅读路线、来源索引和推导笔记。可按研究方向、批注范围和阅读层次筛选，分页与筛选条件保存在网址中。桌面左右对照原文和批注，手机上下对读。个人笔记保存在浏览器，可按篇导出 JSON。
-- **做项目**　[项目实验](https://xhongduo-tech.github.io/project/) 支持跨专题搜索标题、分组和摘要。专题首页可继续阅读第一篇未标记已读的文章。动手实验、章末实验与毕业项目各有独立入口，已读标记与练习状态保存在本机浏览器。
+- **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 分为论文库、阅读路线、来源索引和推导笔记。可按研究方向、批注范围和阅读层次筛选，分页与筛选条件保存在网址中。桌面左右对照原文和批注，手机上下对读。[导读角标](docs/PAPER_ANNOTATIONS.md) 可直达原文图表、公式和段落。个人笔记保存在浏览器，可按篇导出。
+- **做项目**　[项目实验](https://xhongduo-tech.github.io/project/) 支持跨专题搜索标题、分组和摘要。专题首页可继续阅读第一篇未标记已读的文章。[动手实验](https://xhongduo-tech.github.io/project/#mine) 支持在线调参和下载 Python 代码。书中章末实验可直接跳转到相应任务，已读标记与练习状态保存在本机浏览器。
 - **一套内容**：大纲里的每一小节就是书里的一篇文章，写在 `content/book/<章>/<序号>.md`；目录、章节页里的知识点都是链接，直达文章对应位置。文章支持 KaTeX 公式、内联 SVG 图（可逐步动画）、可拖动的小实验、公式分步高亮、可折叠的「深入」块，代码由 `tools/verify_notes.py` 实跑校验。写作规范见 `docs/WRITING_STANDARD.md`。
 - **静态部署**：无框架、无打包器、无第三方统计；明暗主题；RSS、sitemap、404。数学排版通过 CDN 加载 KaTeX。
 - **构建与发布**：Python 静态生成器 + GitHub Actions → GitHub Pages。
@@ -70,7 +70,7 @@ python -m http.server -d dist 8000
 
 ## 字体
 
-屏幕阅读正文使用 Source Serif 4 和思源宋体，界面使用 Inter 和思源黑体，代码使用 JetBrains Mono。网页字体子集和 OFL 许可随站点分发。新章节出现字形不一致时，将 [思源宋体 SC Regular](https://github.com/adobe-fonts/source-han-serif/releases/tag/2.003R) 的 SourceHanSerifSC-Regular.otf 与 [思源黑体 SC Medium](https://github.com/adobe-fonts/source-han-sans/releases/tag/2.005R) 的 SourceHanSansSC-Medium.otf 放在同一目录，安装 `fonttools[woff]`，运行 `python tools/subset_reader_fonts.py 字体目录`。脚本保留原有字符，增补稿件与界面用字，重命名后的字体为 BookSong 和 BookHei。
+屏幕阅读正文使用 Source Serif 4 和思源宋体，界面使用 Inter 和系统中文黑体，并以思源黑体补字，代码使用 JetBrains Mono。网页字体子集和 OFL 许可随站点分发。新章节出现字形不一致时，将 [思源宋体 SC Regular](https://github.com/adobe-fonts/source-han-serif/releases/tag/2.003R) 的 SourceHanSerifSC-Regular.otf 与 [思源黑体 SC Medium](https://github.com/adobe-fonts/source-han-sans/releases/tag/2.005R) 的 SourceHanSansSC-Medium.otf 放在同一目录，安装 `fonttools[woff]`，运行 `python tools/subset_reader_fonts.py 字体目录`。脚本保留原有字符，增补稿件与界面用字，重命名后的字体为 BookSong 和 BookHei。
 
 打印页使用 `print-cjk.woff2`。更新打印页、[Noto Serif SC](https://github.com/google/fonts/tree/main/ofl/notoserifsc) 与 [Inter](https://github.com/google/fonts/tree/main/ofl/inter) 子集时，将原版可变字体放在同一目录，运行 `python tools/subset_fonts.py 字体目录`。常规构建无需下载字体。
 
@@ -106,7 +106,7 @@ subtitle: 一句话
 
 - 论文笔记：`content/articles/2026-01-01-title.md`，front matter 含 `title / date / tags / summary / papers`（`title / authors / venue / url`），需要公式加 `math: true`，需要流程图加 `mermaid: true`，`chapters: ["5.10"]` 关联书中章节。
 - 工程专题放在 `content/projects/topics/<slug>/`。用 `topic.yml` 定义分组与顺序，`<页面 id>.md` 编写正文，`figs/` 存放插图。页面会自动加入研究目录、站内搜索和站点地图。
-- 项目记录：`content/projects/<slug>.md`，front matter 含 `title / date / status（idea|doing|done）/ summary / stack / repo / chapters`。
+- 项目记录：`content/projects/<slug>.md`，front matter 含 `title / date / status（idea|doing|done）/ summary / stack / repo / chapters`。动手实验另填 `ran` 和 `lab`，参见 [KV 分块实验](content/projects/kv-blocks.md)。`lab.order` 决定学习顺序，`topic` 和 `related` 指向工程专题及文章，`minutes` 为预计操作时间，`source` 为精读稿编号。构建会按顺序合并 Python 代码块供下载，可用 `python tools/verify_notes.py content/projects/*.md` 核对各段输出。
 - 书的正文：`content/book/<章 id 用 - 连接>/<小节序号>.md`，例如 1.1.1 → `content/book/1-1/1.md`；每个知识点对应一个 `## 标题 {#nNN}`，写完后运行 `python tools/verify_notes.py --write` 填充真实输出。
 - 节奏参数在 `site.yml` 的 `book:` 下修改，重新构建后计划自动重排。
 

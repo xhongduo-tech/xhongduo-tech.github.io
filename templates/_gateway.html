@@ -1,0 +1,34 @@
+<svg viewBox="0 0 130 112" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" fill="none" aria-hidden="true">
+{% if url == "book" %}
+  {% for x,y,h in [(18,27,52),(37,20,66),(56,26,57),(75,22,62)] %}
+  <g transform="translate({{ x }} {{ y }})">
+    <path d="M0 6l28-14 15 7-28 14Z" fill="var(--surface)"/>
+    <path d="M15 13L43 -1v{{ h }}l-28 14Z" fill="var(--tile)"/>
+    <path d="M0 6l15 7v{{ h }}l-15-7Z" fill="currentColor" fill-opacity="{{ 0.15 if loop.index%2 else 0.38 }}"/>
+    <path d="M3 18l9 4m-9 2 9 4M3 {{ h-4 }}l9 4"/>
+  </g>
+  {% endfor %}
+{% elif url == "article" %}
+  {% for y in [54,41,28] %}
+  <g transform="translate(12 {{ y }})">
+    <path d="M0 22 42 0l62 29-43 22Z" fill="var(--tile)"/>
+    <path d="M0 22v4l61 29v-4z" fill="currentColor" fill-opacity=".35"/>
+    <path d="M61 51v4l43-22v-4Z" fill="var(--surface)"/>
+  </g>
+  {% endfor %}
+  <path d="M32 47l21-11 13 6-22 11Z" fill="currentColor" fill-opacity=".16"/>
+  <path d="M45 49l9-4 4 1M48 56l23-11m-16 14 21-10m-15 13 12-6"/>
+  <path d="M72 40 81 20h18"/>
+  <circle cx="72" cy="40" r="3" fill="currentColor"/><circle cx="103" cy="20" r="4" fill="var(--surface)"/>
+{% else %}
+  <path d="M65 25V60L30 84M65 60l35 24M30 84h70" stroke-dasharray="3 3"/>
+  {% for x,y in [(65,28),(30,76),(100,76)] %}
+  <g transform="translate({{ x }} {{ y }})">
+    <path d="M-21-9 0-19 21-9 0 2Z" fill="var(--surface)"/>
+    <path d="M-21-9 0 2v24l-21-11Z" fill="var(--tile)"/>
+    <path d="M0 2l21-11v24L0 26Z" fill="currentColor" fill-opacity=".35"/>
+    <path d="M-16 1l10 5m-10 1 6 3"/>
+  </g>
+  {% endfor %}
+{% endif %}
+</svg>

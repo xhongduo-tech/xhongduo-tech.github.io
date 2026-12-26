@@ -48,6 +48,7 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       try {
         const text = new TextLayer({textContentSource:pg.streamTextContent(),container:layer,viewport});
         await text.render();
+        if (id === revision) markPage();
       } catch { layer.remove(); }
     } catch (e) {
       if (id === revision) message('本页显示失败，请点「原文」对照本页。');

@@ -6,7 +6,7 @@
         <select id="zoom" aria-label="缩放原文">
           <option value="1">适宽</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option>
         </select>
-        {% if not self_read %}<button id="marks" title="关闭高亮后可选择原文文字" aria-pressed="true">高亮</button>{% endif %}
+        {% if not self_read %}<button id="marks" title="显示或隐藏页边角标和选中区域" aria-pressed="true">标注</button>{% endif %}
         <a href="{% if guide.acl %}{{ base }}/static/acl/{{ guide.slug }}.pdf{% else %}{{ guide.pdf }}{% endif %}" id="pdf-link" target="_blank" rel="noopener">原文 ↗</a>
         <button id="local" title="从本机打开同一版 PDF，文件不会上传">本地 PDF</button>
         <input type="file" accept="application/pdf" hidden id="file">
@@ -15,4 +15,7 @@
         <div id="paper-status" role="status">正在读取论文原文…</div>
         <div id="sheet"></div>
       </div>
+      {% if not self_read %}
+      <button id="paper-caption" type="button" hidden><b></b><span></span></button>
+      {% endif %}
     </section>

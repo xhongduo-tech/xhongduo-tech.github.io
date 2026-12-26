@@ -248,3 +248,44 @@
   const boot = () => { initAnim(); initWidgets(); initRead(); if (window.xhdFigures) window.xhdFigures(document); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
 })();
+
+(() => {
+  const current = document.querySelector('#rs-toc [aria-current=page]');
+  if (current) {
+    const nav = current.closest('.sidebar-in');
+    const locate = () => {
+      nav.scrollTop += current.getBoundingClientRect().top-nav.getBoundingClientRect().top-nav.clientHeight*.35;
+    };
+    locate();
+    document.querySelector('#rs-toggle').addEventListener('click',locate);
+  }
+  const query = document.getElementById('group-q');
+  if (!query) return;
+  const compact = document.getElementById('rs-compact');
+  const groups = [...document.querySelectorAll('.rs-group')];
+  function filter() {
+    const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const group of groups) {
+      let hits = 0;
+      const title = group.querySelector('h2').textContent;
+      for (const li of group.querySelectorAll('.rs-pages > li')) {
+        const text = (title + ' ' + li.textContent).toLowerCase();
+        li.hidden = !words.every(w=>text.includes(w));
+        if (!li.hidden) hits++;
+      }
+      group.hidden = !hits;
+      document.querySelector('.rail a[href="#'+group.id+'"]').closest('li').hidden = !hits;
+      count += hits;
+    }
+    document.querySelector('#group-status').textContent = words.length ? '找到 ' + count + ' 篇研究' : '';
+  }
+  compact.onclick = () => {
+    const on = document.querySelector('.rs-topic').classList.toggle('compact');
+    compact.setAttribute('aria-pressed',on);
+    compact.textContent = on ? '显示摘要' : '收起摘要';
+  };
+  query.oninput = filter;
+  document.querySelector('.group-filter').hidden = false;
+  addEventListener('pageshow', filter);
+})();

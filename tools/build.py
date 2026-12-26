@@ -269,6 +269,7 @@ class Site:
                 self.guides_by_chapter[cid].append(g)
         self.articles = self.load_essays("articles")
         self.projects = self.load_essays("projects")
+        self.projects.sort(key=lambda p: (p["lab"] or {}).get("order", 999))
         self.sections = [s for c in self.chapters for s in c.sections]
         self.by_label = {s.label: s for s in self.sections}
         for sec in self.sections:
@@ -327,6 +328,8 @@ class Site:
                 "text": re.sub(r"\s+", " ", body)[:4000],
                 # 读论文：相关论文卡片
                 "papers": meta.get("papers", []),
+                "lab": meta.get("lab"), "ran": meta.get("ran"),
+                "script": "\n\n".join(re.findall(r"^`{3}python\s*\n(.*?)^`{3}", body, re.M | re.S)).strip(),
                 # 做项目：状态 / 技术栈 / 仓库
                 "status": meta.get("status", "doing"), "stack": meta.get("stack", []), "repo": meta.get("repo", ""),
             })
@@ -430,8 +433,31 @@ class Site:
         written = [s for s in self.sections if s.note]
         first = written[0] if written else self.sections[0]
         self.env.globals["first_read"] = self.sec_url(first)
-        self.page("index.html", "home.html", path="/",
-                  title="大模型学习手记", guide_count=len(self.guides), topics=self.topics, entries=self.recommendations(written))
+        known_topics = {topic["slug"] for topic in self.topics}
+        for p in self.projects:
+            if p["lab"] and p["lab"].get("topic") not in known_topics:
+                raise ValueError(f"{p['slug']} 的动手实验缺少有效的工程专题")
+        for topic in self.topics:
+            topic["labs"] = [p for p in self.projects if p["lab"] and p["lab"]["topic"] == topic["slug"]]
+            for lab in topic["labs"]:
+                related = next(p for p in topic["pages"] if p["id"] == lab["lab"]["related"] and p["written"])
+                lab["research"] = dict(title=related["title"], url=related["url"], topic=topic["title"])
+                source = lab["lab"].get("source")
+                if source:
+                    lab["paper"] = self.guides_by_id[source]
+        labs = {p["slug"]:p for p in self.projects}
+        routes = [
+            dict(label=label, question=question, section=self.by_label[number],
+                 paper=labs[slug]["paper"], experiment=labs[slug])
+            for label, question, number, slug in [
+                ("注意力", "生成下一个词时，怎样防止模型偷看答案？", "5.2.2", "attention-lab"),
+                ("缓存", "只多生成一个词，为什么显存占用突然跳了一格？", "9.2.2", "kv-blocks"),
+                ("量化", "把数字存得更短，会改变哪个候选排第一吗？", "9.3.1", "scale-error"),
+                ("延迟", "报表显示更快了，为什么用户却等不到回答？", "9.8.3", "deadline-audit"),
+            ]
+        ]
+        self.page("index.html", "home.html", path="/", routes=routes,
+                  title="大模型学习手记", guide_count=len(self.guides), topics=self.topics, experiments=self.projects, entries=self.recommendations(written))
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
         self.page("book/index.html", "book_index.html", title=self.bk["title"], path="/book/")
@@ -498,6 +524,7 @@ class Site:
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True,
                       routes=self.routes_by_paper.get(g['slug'], []),
+                      experiments=[p for p in self.projects if p.get("paper") is g],
                       companion=self.guides_by_id.get(g.get('related')),
                       previous=self.guides[i-1] if i else None,
                       following=self.guides[i+1] if i+1 < len(self.guides) else None,
@@ -517,9 +544,11 @@ class Site:
         self.page("project/index.html", "projects.html", title="项目实验", items=self.projects, topics=self.topics,
                   capstones=self.capstones(), labs=self.labs_by_part(), path="/project/")
         for p in self.projects:
+            if p["script"]:
+                self.write(f"project/{p['slug']}/{p['slug']}.py", p["script"] + "\n")
             self.page(
                 f"project/{p['slug']}/index.html", "project.html", title=p["title"], post=p,
-                path=f"/project/{p['slug']}/",
+                path=f"/project/{p['slug']}/", experiments=self.projects,
                 related=[c for c in self.chapters if c.id in p["chapters"]],
             )
 
@@ -533,7 +562,11 @@ class Site:
         self.page("404.html", "404.html", title="404", path="/404.html", noindex=True)
 
         # 机器可读产物
-        self.write("search.json", json.dumps(self.search_index(), ensure_ascii=False, separators=(",", ":")))
+        rows = self.search_index()
+        self.write("search.json", json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+        # 全量索引保留批注的永久链接。常规搜索只需目录、要点和内容摘要。
+        self.write("catalog.json", json.dumps([r for r in rows if r["k"] != "批注"],
+                                              ensure_ascii=False, separators=(",", ":")))
         self.write("reader.json", json.dumps(self.reader_manifest(), ensure_ascii=False, separators=(",", ":")))
         self.write("feed.xml", self.feed())
         self.write("sitemap.xml", self.sitemap())
@@ -552,9 +585,10 @@ class Site:
         groups = [[dict(kind="全书", title=s.title, url=self.sec_url(s), label=s.label,
                         minutes=s.note["minutes"], summary=s.note["meta"].get("summary", s.chapter.goal),
                         art=s.note["meta"].get("art", "tensor")) for s in sorted(written, key=lambda s: s.note["meta"].get("featured", 99))]]
-        for items, category, path in [(self.articles, "论文", "article"), (self.projects, "实验", "project")]:
+        featured = [t["labs"][0] for t in self.topics if t["labs"]]
+        for items, category, path in [(self.articles, "论文", "article"), (featured, "实验", "project")]:
             groups.append([dict(kind=category, title=p["title"], url=self.url(f"/{path}/{p['slug']}/"),
-                                label=p["date"], minutes=p["minutes"], summary=p["summary"],
+                                label=p["date"], minutes=(p["lab"] or {}).get("minutes", p["minutes"]), summary=p["summary"],
                                 art=p["slug"]) for p in items])
         return [g[i] for i in range(3) for g in groups if i < len(g)]
 
@@ -576,10 +610,17 @@ class Site:
     def search_index(self) -> list[dict]:
         idx = []
         for c in self.chapters:
+            if c.lab:
+                idx.append({"t":c.lab,"k":"实验","u":self.url(f"/project/#lab-{c.slug}"),
+                            "s":f"章末实验 · {c.id} {c.title}"})
             idx.append({"t": f"{c.id} {c.title}", "u": self.url(f"/book/{c.slug}/"), "k": "章", "s": c.part.title})
             for s in c.sections:
                 idx.append({"t": f"{s.label} {s.title}", "u": self.url(f"/book/{s.slug}/"), "k": "节",
                             "s": f"{c.id} {c.title}" + (" · 正文" if s.note else " · 大纲"), "x": s.note["text"][:160] if s.note else ""})
+                if s.note and s.note["meta"].get("case_topic"):
+                    case = next(t["name"] for t in s.note["toc"] if t["id"] == "bookcase")
+                    idx.append({"t":case, "u":self.sec_url(s)+"#bookcase", "k":"案例",
+                                "s":f"贯穿案例 · {s.label} " + s.note["meta"]["case_topic"]})
                 for n, p in enumerate(s.points, 1):
                     idx.append({"t": p.text, "u": self.url(f"/book/{s.slug}/#n{n:02d}"), "k": "点",
                                 "s": f"{c.id} {c.title} › {s.title}" + (" · 正文" if s.note else " · 大纲")})

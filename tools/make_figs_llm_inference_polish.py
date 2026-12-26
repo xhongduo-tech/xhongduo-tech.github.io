@@ -29,7 +29,7 @@ def map_groups_deps():
     for i, (lab, cls) in enumerate(row2):
         f.add(box(20 + i * 172, 102, 160, 56, lab, cls), step=2 + i)
     f.add(arrow(360, 160, 360, 176, "map-groups-deps", "i"), step=6)
-    row3 = [("⑥ 投机解码\n7 页", "cp"), ("⑦ PD 分离\n9 页", "cb"), ("⑧ 横切技术\n8 页", "cw")]
+    row3 = [("⑥ 投机解码\n7 页", "cp"), ("⑦ PD 分离\n9 页", "cb"), ("⑧ 横切技术\n12 页", "cw")]
     for i, (lab, cls) in enumerate(row3):
         f.add(box(30 + i * 225, 178, 210, 56, lab, cls), step=6 + i)
     f.add(arrow(360, 236, 360, 252, "map-groups-deps", "i"), step=9)

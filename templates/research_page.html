@@ -5,7 +5,7 @@
 {% set description = page.summary %}
 {% block body %}
 <div id="read-bar" aria-hidden="true"><i></i></div>
-<div class="layout rs-page" data-rs-topic="{{ topic.slug }}" data-rs-page="{{ page.id }}">
+<div class="layout rs-page" data-track="{{ topic.slug }}" data-rs-topic="{{ topic.slug }}" data-rs-page="{{ page.id }}">
   <aside class="sidebar" aria-label="专题目录">
     <button type="button" id="rs-toggle" aria-expanded="false" aria-controls="rs-toc" hidden>专题目录 <span>＋</span></button>
     <div class="sidebar-in" id="rs-toc">
@@ -26,8 +26,8 @@
   <main id="main" class="article">
     <nav class="crumbs"><a href="{{ base }}/project/">项目实验</a> / <a href="{{ base }}/project/{{ topic.slug }}/">{{ topic.title }}</a> / <span>{{ page.no }}</span></nav>
     <header class="rs-pagehead">
-      <div class="eyebrow">{{ page.group.title }}</div>
-      <h1 class="post-title"><span class="cid big">{{ page.no }}</span> {{ page.title }}</h1>
+      <div class="eyebrow">{{ page.no }}　/　{{ page.group.title }}</div>
+      <h1 class="post-title">{{ page.title }}</h1>
       {% if page.summary %}<p class="tldr">{{ page.summary }}</p>{% endif %}
       <ul class="facts">
         {% if page.written %}<li><b>{{ page.minutes }}</b> 分钟 · {{ page.words }} 字</li>{% else %}<li><b>待撰写</b> · 目前只有大纲</li>{% endif %}
@@ -38,10 +38,10 @@
 
     {% if page.written %}
       {% if page.points %}
-      <section class="rs-keypoints">
-        <h2>本页要点</h2>
+      <details class="rs-keypoints">
+        <summary>本篇要点 · {{ page.points|length }}</summary>
         <ul>{% for pt in page.points %}<li>{{ pt }}</li>{% endfor %}</ul>
-      </section>
+      </details>
       {% endif %}
       <article class="prose">{{ page.html|safe }}</article>
       {% if page.ran %}<footer class="edition-note">本页代码验证环境　{{ page.ran }}</footer>{% endif %}
@@ -60,6 +60,9 @@
         </ul>
       </section>
       {% endif %}
+      {% for experiment in topic.labs if experiment.lab.related == page.id %}
+      <a class="try-lab" href="{{ base }}/project/{{ experiment.slug }}/"><span>动手验证</span>{{ experiment.title }} →</a>
+      {% endfor %}
       <div class="rs-readbar">
         <button type="button" class="btn-ghost" id="rs-read" data-rs-key="{{ topic.slug }}/{{ page.id }}">标记已读</button>
         <span class="muted small" id="rs-read-note">已读状态保存在本机浏览器。</span>

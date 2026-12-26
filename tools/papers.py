@@ -19,7 +19,52 @@ EDITIONS = {
 TRACKS = ('基础方法', '模型架构', '预训练', '对齐与推理', '系统工程', '检索与应用', '多模态', '评测与安全')
 
 
+def key_annotations(g, overview):
+    """Editorial summaries cite stable note IDs. Other guides use a short, reproducible route."""
+    notes = g['notes']
+    positions = {n['id']: i for i, n in enumerate(notes)}
+    if overview:
+        # Split after each claim so that every marker has its own source link.
+        segments = re.split(r'\[(\d+)\]', overview)
+        ids = [int(pin) for pin in segments[1::2]]
+        if (not ids or not set(ids) <= positions.keys()
+                or any('[' in s or ']' in s for s in segments[::2])):
+            raise ValueError(f"{g['slug']} 导读的原文锚点有误")
+        g['overview'] = [(s, positions[int(segments[i*2+1])] if i < len(ids) else None)
+                         for i, s in enumerate(segments[::2])]
+        # Keep the derivation shortcut inside the compact reading route.
+        selected = {positions[pin] for pin in ids} | {g['focus_index']}
+    else:
+        # The worked derivation is a human-selected anchor in every guide. Do not
+        # fabricate a result or a caveat for papers that have no matching note.
+        selected = {g['focus_index']}
+        for kinds in [('问题','概念'), ('实验',), ('边界',), ('方法','图解','公式'), ('图解','概念','方法')]:
+            if len(selected) == 5:
+                break
+            available = [i for i,n in enumerate(notes) if n['kind'] in kinds and i not in selected]
+            if not available:
+                continue
+            def priority(i):
+                n = notes[i]
+                # Prefer an explicit figure/table for evidence and avoid appendix
+                # boilerplate. Use source order as a final, stable tie-break.
+                ref = n['ref']
+                return ('附录' in ref or '参考文献' in ref or '致谢' in ref,
+                        kinds.index(n['kind']),
+                        n['kind'] == '实验' and not re.search(r'[图表]\s*\d', ref),
+                        n['page'] in {notes[j]['page'] for j in selected}, i)
+            selected.add(min(available, key=priority))
+    g['landmarks'] = sorted(selected)
+    for i, n in enumerate(notes):
+        n['key'] = i in selected
+        # A schematic explanation is not necessarily attached to a figure.
+        ref = re.search(r'(图|表)\s*([A-Z]?\d+(?:\.\d+)?)', n['ref'])
+        if ref:
+            n['caption'] = ('figure' if ref[1] == '图' else 'table') + ':' + ref[2]
+
+
 def load_guides(chapters):
+    highlights = yaml.safe_load((ROOT / 'content/paper-highlights.yml').read_text(encoding='utf-8'))
     ids = {ch.id for ch in chapters}
     guides = []
     for path in sorted((ROOT / 'content/papers').glob('*.yml')):
@@ -88,7 +133,10 @@ def load_guides(chapters):
         else:
             g.update(source_id=key, pdf=f"https://arxiv.org/pdf/{key}v{g['version']}",
                      source=f"https://arxiv.org/abs/{key}v{g['version']}")
+        key_annotations(g, highlights.pop(key, None))
         guides.append(g)
+    if highlights:
+        raise ValueError(f'找不到导读对应的精读稿 {list(highlights)}')
     slugs = {guide['slug'] for guide in guides}
     for guide in guides:
         if guide['related'] == guide['slug'] or guide['related'] not in slugs:

@@ -22,6 +22,36 @@
   {% for i in range(6) %}{% for j in range(6) %}
   <rect x="{{ 38+14*j }}" y="{{ 13+14*i }}" width="11" height="11" rx="1" stroke-opacity=".22" fill="currentColor" fill-opacity="{{ [0.85,0.45,0.27,0.14][(i*2+j)%4] if i>=j else 0 }}"/>
   {% endfor %}{% endfor %}
+{% elif item.art == 'batch-queue' %}
+  {% for i in range(4) %}<path d="M19 {{ 23+i*20 }}H137" opacity=".2" stroke-dasharray="3 4"/>{% endfor %}
+  {% for x,y,w in [(19,18,114),(19,38,28),(49,58,28),(79,78,28)] %}
+  <rect x="{{ x }}" y="{{ y }}" width="{{ w }}" height="11" rx="2" fill="currentColor" fill-opacity="{{ 0.8 if loop.first else 0.27 }}"/>
+  {% endfor %}<path d="M48 31V95M78 51V95M108 70V95" stroke-dasharray="3 3" opacity=".6"/>
+{% elif item.art == 'weight-stream' %}
+  {% for i in range(4) %}
+  <rect x="{{ 19+i*27 }}" y="27" width="24" height="17" rx="2" fill="currentColor" fill-opacity=".13"/>
+  <path d="M{{ 43+i*27 }} 44v18m-3-3 3 3 3-3"/>
+  <rect x="{{ 43+i*27 }}" y="65" width="12" height="17" rx="2" fill="currentColor" fill-opacity=".6"/>
+  {% endfor %}
+{% elif item.art == 'kv-blocks' %}
+  {% for j in range(4) %}{% for i in range(8) %}
+    <rect x="{{ 20+15*i }}" y="{{ 20+j*18 }}" width="11" height="13" rx="2" fill="currentColor" fill-opacity="{{ 0.16 if (j==0 and i==7) or (j==3 and i>0) else 0.72 }}" stroke-opacity=".55"/>
+  {% endfor %}{% endfor %}
+{% elif item.art == 'batch-roof' %}
+  <path d="M21 14V88H140M22 32H139M82 32V88" opacity=".5" stroke-dasharray="3 3"/>
+  <path d="M21 84L82 32H139" stroke-width="2.6"/>
+  <path d="M21 84L82 32H139V88H21Z" fill="currentColor" opacity=".1"/>
+  <circle cx="82" cy="32" r="4" fill="var(--tile)" stroke-width="2"/>
+{% elif item.art == 'scale-error' %}
+  {% for i in range(8) %}<path d="M{{ 22+i*16 }} 27V84" opacity=".22" stroke-dasharray="3 3"/>{% endfor %}
+  <path d="M15 62H141M15 48H141" opacity=".6"/>
+  <path d="M48 26L70 48 91 26M48 83L54 62M91 83L86 62" stroke-width="1.6"/>
+  {% for x,y in [(48,26),(91,26),(70,48),(54,62),(86,62),(48,83),(91,83)] %}<circle cx="{{ x }}" cy="{{ y }}" r="3.6" fill="currentColor"/>{% endfor %}
+{% elif item.art == 'deadline-audit' %}
+  {% for height in [7,24,46,66,56,37,25,17,10,7,5,4,3] %}
+  <rect x="{{ 14+loop.index0*10 }}" y="{{ 86-height }}" width="7" height="{{ height }}" rx="1" stroke="none" fill="currentColor" opacity="{{ 0.75 if loop.index>8 else 0.4 }}"/>
+  {% endfor %}
+  <path d="M92 16V91" stroke-width="1.6" stroke-dasharray="4 3"/><circle cx="92" cy="16" r="3.5" fill="currentColor"/>
 {% else %}
   {% for i in range(3) %}
   <g transform="translate(78 {{ 65-17*i }})">

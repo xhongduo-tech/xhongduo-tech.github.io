@@ -67,3 +67,57 @@
     }
   });
 })();
+
+// Direct links from the book open the right assignment, even inside closed groups.
+(() => {
+  const query = document.querySelector('#lab-q'), pending = document.querySelector('#todo-only');
+  const groups = [...document.querySelectorAll('.labgroup')];
+  let previous;
+  function filter() {
+    const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const active = words.length || pending.checked;
+    if (active && !previous) previous = groups.map(g => g.open);
+    let hits = 0;
+    for (const [i,group] of groups.entries()) {
+      const heading = group.querySelector('summary').textContent;
+      let found = 0;
+      for (const item of group.querySelectorAll('li[id]')) {
+        const haystack = (heading+' '+item.textContent).toLowerCase();
+        item.hidden = (pending.checked && item.querySelector('input').checked) || !words.every(w=>haystack.includes(w));
+        if (!item.hidden) found++;
+      }
+      group.hidden = !found;
+      group.open = active ? !!found : previous?.[i] ?? group.open;
+      hits += found;
+    }
+    if (!active) previous = null;
+    document.querySelector('#lab-result').textContent = active ? '符合条件的实验 ' + hits + ' 个' : '';
+  }
+  function reveal() {
+    if (!location.hash.startsWith('#lab-')) return;
+    const item = document.getElementById(location.hash.slice(1));
+    const section = item?.closest('.labgroup');
+    if (!section) return;
+    query.value = ''; pending.checked = false; filter();
+    section.open = true;
+    requestAnimationFrame(()=>item.scrollIntoView({block:'center',behavior:'instant'}));
+  }
+  query.oninput = pending.onchange = filter;
+  document.querySelector('.lab-filter').hidden = false;
+  document.querySelector('#labs').addEventListener('change', e => {
+    if (e.target.matches('[data-lab]') && pending.checked) filter();
+  });
+  addEventListener('hashchange',reveal);
+  addEventListener('pageshow',()=>{
+    filter(); reveal();
+    const labs = document.querySelectorAll('[data-experiment]');
+    let count = 0;
+    for (const card of labs) {
+      let on = false;
+      try { on = localStorage.getItem('xhd.lab.' + card.dataset.experiment) === 'done'; } catch {}
+      card.classList.toggle('complete',on);
+      if (on) count++;
+    }
+    document.getElementById('bench-count').textContent = count + ' / ' + labs.length + ' 已完成';
+  });
+})();

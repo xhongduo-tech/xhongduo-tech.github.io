@@ -8,7 +8,7 @@
     <h1>大模型学习手记<span>.</span></h1>
     <p>从向量和矩阵出发，读懂大模型背后的论文。<br>推一遍公式，跑一次实验，再把模型部署上线。</p>
     <div class="cta">
-      <a class="btn" id="start" href="{{ first_read }}">{{ icon('book') }}<span>开始阅读</span></a>
+      <a class="btn" id="start" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/">{{ icon('book') }}<span>开始阅读</span></a>
       <a class="btn btn-alt" href="{{ base }}/book/#toc">全书目录 {{ icon('arrow',16) }}</a>
     </div>
   </div>
@@ -34,17 +34,46 @@
     <span>FIG. 01　 LOSS LANDSCAPE</span>
   </div>
 </section>
-<nav class="home-sections" aria-label="内容导航">
-  {% for url, symbol, name, info in [
-    ('book', 'book', 'LLM 全书', volumes|length ~ ' 卷 · ' ~ stats.sections ~ ' 节正文'),
-    ('article', 'layers', '论文精读', guide_count ~ ' 篇 · 原文与批注'),
-    ('project', 'lab', '项目实验', topics|length ~ ' 个专题 · ' ~ topics|sum(attribute='written') ~ ' 篇研究')
+<nav class="gateways" aria-label="内容导航">
+  {% for url, label, name, info in [
+    ('book', 'Fundamentals', 'LLM 全书', volumes|length ~ ' 卷 · ' ~ stats.chapters ~ ' 章 · ' ~ stats.sections ~ ' 节'),
+    ('article', 'Papers', '论文精读', guide_count ~ ' 篇 · 原文对照与批注'),
+    ('project', 'Engineering', '项目实验', topics|sum(attribute='written') ~ ' 篇研究 · ' ~ experiments|length ~ ' 个动手实验')
   ] %}
-  <a href="{{ base }}/{{ url }}/">{{ icon(symbol,22) }}<span>{{ name }}<small>{{ info }}</small></span>{{ icon('arrow',17) }}</a>
+  <a href="{{ base }}/{{ url }}/">
+    <div>
+      <small>0{{ loop.index }} / {{ label }}</small>
+      <strong>{{ name }} {{ icon('arrow', 16) }}</strong>
+      <span>{% for piece in info.split(' · ') %}<span>{{ piece }}</span>{% endfor %}</span>
+    </div>
+    {% include "_gateway.html" %}
+  </a>
   {% endfor %}
 </nav>
 <div class="discovery">
   <section>
+    <section class="study-series" aria-label="学习路线">
+      <header class="list-head">
+        <h2>从一个问题出发</h2>
+        <div id="series-filter" role="group" aria-label="选择学习主题" hidden>
+          {% for path in routes %}
+          <button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-controls="series-{{ loop.index }}">{{ path.label }}</button>
+          {% endfor %}
+        </div>
+      </header>
+      {% for path in routes %}
+      <div class="series" id="series-{{ loop.index }}">
+        <h3>{{ path.question }}</h3>
+        {% for label, symbol, title, link in [
+          ('全书','book',path.section.title,sec_url(path.section)),
+          ('论文','file',path.paper.name ~ ' · ' ~ path.paper.question,base ~ '/article/' ~ path.paper.slug ~ '/'),
+          ('实验','lab',path.experiment.title,base ~ '/project/' ~ path.experiment.slug ~ '/')
+        ] %}
+        <a href="{{ link }}">{{ icon(symbol,16) }}<span>{{ label }}</span>{{ title }}{{ icon("arrow",16) }}</a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </section>
     <header class="list-head">
       <h2>精选内容</h2>
       <div id="entry-filter" aria-label="按类别筛选" role="group" hidden>
@@ -81,7 +110,13 @@
       {% for v in volumes %}
       <a href="{{ base }}/book/#vol-{{ v.id }}"><span>{{ v.label }}</span>{{ v.title }}{{ icon('arrow',16) }}</a>
       {% endfor %}
-      <a href="{{ base }}/article/"><span>精读</span>对照论文原文读批注{{ icon('arrow',16) }}</a>
+      <a href="{{ base }}/book/#cases"><span>案例</span>小林的选书题 {{ icon('arrow',16) }}</a>
+    </section>
+    <section class="pathways">
+      <h2>工程专题</h2>
+      {% for t in topics %}
+      <a href="{{ base }}{{ t.url }}"><span>{{ t.written }} 篇</span>{{ t.title }}{{ icon('arrow',16) }}</a>
+      {% endfor %}
     </section>
   </aside>
 </div>

@@ -86,6 +86,8 @@
     const holder = document.createElement('div'); holder.innerHTML = d.html;
     const flow = holder.firstElementChild;
     flow.classList.add('rd-flow'); flow.dataset.unit = i;
+    prepareExercises(flow);
+    if (article && currentSlug === slugOf(i)) mirrorExercises(article, flow);
     $$('.notes details.supplement > summary', flow).forEach((summary, j) => {
       if (!summary.id) summary.id = 'supplement-' + (j + 1);
     });
@@ -188,6 +190,9 @@
     for (const btn of $$('button[data-a=next]', R)) btn.disabled = last;
     if (els.title.dataset.unit === String(c.i)) return;
     els.title.dataset.unit = c.i;
+    const before = M.units[c.i - 1], after = M.units[c.i + 1];
+    $('.rd-endnav [data-a=prev]', R).textContent = before?.k === 'c' ? '← 章首' : '← 上一节';
+    $('.rd-endnav [data-a=next]', R).textContent = after?.k === 'c' ? '下一章 →' : u.k === 'c' ? '开始本章 →' : '下一节 →';
     // PDF 链接：本节 / 本章
     const ch = u.c, sl = u.u.replace(/^\/book\/|\/$/g, '');
     els.pdfSec.href = `${BASE}/book/pdf/?${u.k === 's' ? 's=' + sl : 'c=' + ch}`;
@@ -323,6 +328,7 @@
     const id = decodeURIComponent((hash || '').replace(/^#/, '')); if (!id) return;
     const el = [...S.cur.flow.querySelectorAll('[id]')].find(e => e.id === id);
     if (!el) return;
+    revealExercise(el);
     for (let parent = el.parentElement; parent && parent !== S.cur.flow; parent = parent.parentElement) {
       if (parent.matches('details:not([open])')) {
         parent.open = true;
@@ -330,6 +336,7 @@
       }
     }
     if (S.mode === 'flip') {
+      S.cur.cols = countCols(S.cur.flow);
       goSpread(Math.floor(colOf(S.cur.flow, el) / S.g.n));
       S.cur.mark = el;
     }
@@ -350,7 +357,7 @@
     u.flow.addEventListener('toggle', ({ target }) => {
       if (states.get(target) === target.open) return;
       states.set(target, target.open);
-      relayout(false, target);
+      relayout(false, $('summary', target) || target);
     }, true);
   }
   function anchor() {
@@ -413,31 +420,83 @@
   const currentSlug = $('.layout[data-chapter]')?.dataset.chapter;
   // 普通页的 PDF 菜单和章节要点在翻页版会隐藏，不能计入跨模式书签。
   const blocks = flow => $$('h1,h2,h3,p,li,figure,pre,table,summary', flow)
-    .filter(el => !el.closest('.crumbrow,.sec-points'));
+    .filter(el => !el.closest('.crumbrow,.sec-points,.volume-opening'));
   const slugOf = i => M.units[i].u.slice(6,-1);
   const positionKey = slug => 'xhd.reader.position.' + slug;
   const style = {
     font: getPref('xhd.reader.font') === 'sans' ? 'sans' : 'serif',
     leading: ['1.65','2.15'].includes(getPref('xhd.reader.leading')) ? getPref('xhd.reader.leading') : '1.9',
+    exercises: getPref('xhd.reader.exercises') === 'inline' ? 'inline' : 'folded',
     warm: getPref('xhd.reader.warm') === 'true'
   };
+  // 图与图注始终留在正文。只在浏览器增强题组，打印和无脚本页面保留全部问答。
+  function showExercises(group, open) {
+    const button = $('.exercise-toggle', group);
+    if (!button) return;
+    $('.study-questions', group).hidden = !open;
+    button.setAttribute('aria-expanded', open);
+  }
+  function revealExercise(el) {
+    const group = el.closest('.point-study');
+    if (group) showExercises(group, true);
+  }
+  function mirrorExercises(source, dest) {
+    // 两份正文来自同一小节，按稳定的知识点编号同步已展开的题组与答案。
+    for (const group of $$('.point-study', source)) {
+      const other = $('#' + group.id, dest);
+      if (!other) continue;
+      showExercises(other, !$('.study-questions', group).hidden);
+      const tasks = $$('.study-task', other);
+      $$('.study-task', group).forEach((task, i) => { tasks[i].open = task.open; });
+    }
+  }
+  function prepareExercises(flow) {
+    for (const group of $$('.point-study', flow)) {
+      const caption = $('figcaption',group);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'exercise-toggle';
+      button.textContent = '练习 · ' + $$('.study-task',group).length;
+      button.setAttribute('aria-label', group.getAttribute('aria-label'));
+      caption.append(button);
+      showExercises(group, style.exercises === 'inline');
+      button.onclick = () => {
+        showExercises(group, button.getAttribute('aria-expanded') !== 'true');
+        if (S.cur) relayout(false, $('figure', group));
+      };
+    }
+  }
   function visibleBlock() {
     if (S.cur && S.mode === 'flip') return anchor();
     const flow = S.cur?.flow || article;
     if (!flow) return;
     const top = S.cur ? els.scroll.getBoundingClientRect().top : $('.crumbrow', article).getBoundingClientRect().bottom;
-    return blocks(flow).find(el => el.getBoundingClientRect().bottom > Math.max(0, top) + 6);
+    // 图注的最后几个像素可能仍露在工具栏下，优先记住正在读的题目。
+    for (const task of $$('.study-task[open]',flow)) {
+      const rect = task.getBoundingClientRect();
+      if (rect.bottom > top + 6 && rect.top < top + 80) return $('summary',task);
+    }
+    return blocks(flow).find(el => el.getBoundingClientRect().bottom > Math.max(0, top) + 12);
   }
   function currentPosition() {
     const flow = S.cur?.flow || article;
     if (!flow) return 0;
     const el = visibleBlock();
     const list = blocks(flow);
-    return el ? Math.max(0, list.indexOf(el)) : list.length - 1;
+    const index = list.indexOf(el);
+    if (!el) return list.length - 1;
+    if (index >= 0) return index;
+    const anchor = el.closest('figure,li,p,h2') || $('h2,p,figure,summary',el);
+    return Math.max(0, list.indexOf(anchor));
   }
   function savePosition() {
-    if (S.cur) setPref(positionKey(slugOf(S.cur.i)), currentPosition());
-    else if (article && !S.open) setPref(positionKey(currentSlug), currentPosition());
+    const flow = S.cur?.flow || article;
+    if (!flow || (S.open && !S.cur)) return;
+    const key = positionKey(S.cur ? slugOf(S.cur.i) : currentSlug);
+    const index = currentPosition();
+    setPref(key, index);
+    // 答案已打开时，跨模式重排后仍停在这道题上。
+    setPref(key + '.answer', blocks(flow)[index]?.closest('details[open]') ? index : '');
   }
   let saveTimer;
   function scheduleSave() {
@@ -448,12 +507,22 @@
   function restoreBlock(flow, index) {
     const el = blocks(flow)[index];
     if (!el || index <= 0) return;
-    for (let p = el.parentElement; p && p !== flow; p = p.parentElement)
-      if (p.matches('details')) p.open = true;
+    if (el.closest('.study-questions')) revealExercise(el);
+    const slug = S.cur ? slugOf(S.cur.i) : currentSlug;
+    const answerOpen = +getPref(positionKey(slug) + '.answer') === index;
+    for (let p = el.parentElement; p && p !== flow; p = p.parentElement) {
+      if (!p.matches('details')) continue;
+      if (p === el.parentElement && el.matches('summary') && !answerOpen) continue;
+      p.open = true;
+    }
     if (S.cur && S.mode === 'flip') relayout(false,el);
     else el.scrollIntoView({block:'start',behavior:'instant'});
   }
   function applyStyle() {
+    if (root.dataset.exercises !== style.exercises) {
+      root.dataset.exercises = style.exercises;
+      for (const group of $$('.page .point-study')) showExercises(group, style.exercises === 'inline');
+    }
     root.dataset.bookFont = style.font;
     root.dataset.warm = style.warm;
     root.style.setProperty('--book-scale', S.scale);
@@ -466,7 +535,10 @@
       b.disabled = !SCALES[SCALES.indexOf(S.scale) + Number(b.dataset.size)];
   }
   function updateStyle() {
-    const el = visibleBlock(), top = el?.getBoundingClientRect().top;
+    let el = visibleBlock();
+    if (root.dataset.exercises !== style.exercises && el?.closest('.study-questions'))
+      el = $('figure', el.closest('.point-study'));
+    const top = el?.getBoundingClientRect().top;
     applyStyle();
     if (S.cur) relayout(true, el);
     if (el && !(S.cur && S.mode === 'flip')) {
@@ -488,7 +560,7 @@
     if (!b) return;
     if (b.dataset.size) return setScale(+b.dataset.size);
     if (b.hasAttribute('data-default')) {
-      S.scale = 1; style.font = 'serif'; style.leading = '1.9';
+      S.scale = 1; style.font = 'serif'; style.leading = '1.9'; style.exercises = 'folded';
       setPref(K.scale, S.scale);
     } else if (b.dataset.key === 'tone') {
       style.warm = b.value === 'warm';
@@ -497,6 +569,7 @@
       setPref('xhd.reader.warm', style.warm);
     } else if (b.dataset.key) style[b.dataset.key] = b.value;
     else return;
+    setPref('xhd.reader.exercises',style.exercises);
     setPref('xhd.reader.font',style.font);
     setPref('xhd.reader.leading',style.leading);
     updateStyle();
@@ -510,6 +583,15 @@
   applyStyle();
 
   if (article) {
+    prepareExercises(article);
+    function revealLinkedStudy() {
+      if (!S.open && location.hash.startsWith('#study-')) {
+        const target = document.getElementById(location.hash.slice(1));
+        if (target) revealExercise(target);
+      }
+    }
+    revealLinkedStudy();
+    addEventListener('hashchange', revealLinkedStudy);
     const side = $('.sidebar'), rail = $('.rail'), drawer = $('#reading-nav');
     const menu = $('#reading-menu'), layout = side.parentElement;
     const center = () => {
@@ -536,6 +618,7 @@
     progress();
     addEventListener('scroll', () => { if (!S.open) { progress(); scheduleSave(); } }, {passive:true});
     addEventListener('resize', progress);
+    if (window.ResizeObserver) new ResizeObserver(progress).observe(article);
     if (new URLSearchParams(location.search).has('resume') && !location.hash) {
       const index = +getPref(positionKey(currentSlug));
       addEventListener('load', async () => {
@@ -578,11 +661,11 @@
     if (!active) return;
     active.classList.add('cur');
     const entries = document.createDocumentFragment();
-    for (const title of $$('.notes h2[id], .notes details.supplement > summary', S.cur.flow)) {
+    for (const title of $$('.notes h2[id], .notes details.supplement > summary, .chapter-lab[id]', S.cur.flow)) {
       const link = document.createElement('a');
       link.className = 'rd-ts rd-subhead';
       link.href = active.href + '#' + encodeURIComponent(title.id);
-      link.textContent = title.textContent.replace(/#$/, '').trim();
+      link.textContent = title.matches('.chapter-lab') ? '章末实验' : title.textContent.replace(/#$/, '').trim();
       entries.append(link);
     }
     active.after(entries);
@@ -712,6 +795,7 @@
   async function open(path, { full = true, hash = '' } = {}) {
     if (S.open) return;
     const position = path && path === unitPath() ? currentPosition() : null;
+    if (position != null) savePosition();
     if (!R) build();
     S.origin = null;
     S.open = true;
@@ -731,7 +815,7 @@
         try { const l = JSON.parse(getPref('xhd.last')); i = M.index.get(`/book/${l.slug}/`); } catch { /* ignore */ }
       }
     }
-    if (i == null) i = Math.max(0, M.units.findIndex(u => u.w));
+    if (i == null) i = 0;
     S.origin = { path: location.pathname + location.search.replace(/([?&])read=1&?/, '$1').replace(/[?&]$/, '') + location.hash, title: document.title, unit: M.index.get(unitPath()) };
     S.startI = i;
     applyGeometry();
@@ -751,6 +835,7 @@
     if (document.fullscreenElement) document.exitFullscreen?.();
     R.hidden = true; document.documentElement.classList.remove('rd-on');
     const o = S.origin, i = S.cur?.i;
+    if (article && S.cur && i === o?.unit) mirrorExercises(S.cur.flow, article);
     els.view.replaceChildren(); els.sheet.replaceChildren(); els.ghost.replaceChildren(); els.anim.replaceChildren();
     S.cur = null;
     if (!o) return;

@@ -188,8 +188,9 @@ input[type=date] { font: .9rem var(--mono); background: var(--bg-2); color: var(
 .search-box { width: min(92vw, 40rem); background: var(--bg); border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; }
 #search-input { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--fg); font: 1rem var(--mono); padding: .9rem 1.1rem; outline: none; }
 #search-results { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
-#search-results li a { display: block; padding: .5rem 1.1rem; color: var(--fg); border-left: 2px solid transparent; }
-#search-results li a:hover, #search-results li.sel a { background: var(--acc-bg); border-left-color: var(--acc); text-decoration: none; }
+#search-results div a { display: block; padding: .5rem 1.1rem; color: var(--fg); border-left: 2px solid transparent; }
+#search-results div a:hover { text-decoration: none; background: var(--bg-2); }
+#search-results div.sel a { background: var(--acc-bg); border-left-color: var(--acc); text-decoration: none; }
 #search-results .k { font: 700 .68rem var(--mono); color: var(--acc); border: 1px solid var(--acc-dim); border-radius: 3px; padding: 0 .3rem; margin-right: .5rem; }
 #search-results .s { display: block; font-size: .76rem; color: var(--dim); }
 #search-results mark { background: none; color: var(--acc); font-weight: 700; }

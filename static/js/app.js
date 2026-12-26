@@ -76,7 +76,7 @@
       tag = b.dataset.tag; $$('.tag', bar).forEach(x => x.classList.toggle('on', x === b)); apply();
     });
     document.addEventListener('keydown', e => {
-      if (list.closest("[hidden]") || e.metaKey || e.ctrlKey || e.altKey || !overlay.hidden) return;
+      if (list.closest("[hidden]") || e.metaKey || e.ctrlKey || e.altKey || overlay.open) return;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
       if (typing && document.activeElement !== q) return;
       if (typing) { if (e.key === 'Escape') { q.value = ''; apply(); q.blur(); } if (e.key === 'Enter' && document.activeElement === q) $('.sel a', list)?.click(); return; }
@@ -117,67 +117,122 @@
 
   window.xhdCopy = initCopy;   // 阅读器里换了新内容后再调用
 
-  /* ── 搜索 ── */
+  /* 全站搜索。批注索引按需载入，在后台线程中排序。 */
   const overlay = $('#search'), input = $('#search-input'), list = $('#search-results');
-  let index = null, sel = 0, results = [], opener;
-  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  async function openSearch() {
-    if (!overlay.hidden) return;
-    opener = document.activeElement;
-    overlay.hidden = false; input.value = ''; list.innerHTML = ''; input.focus();
-    results = [];
-    try {
-      index ||= await fetch(`${BASE}/search.json`).then(r => r.json());
-      run();
-    } catch { list.innerHTML = '<li class="empty">搜索索引加载失败，请稍后重试。</li>'; }
-  }
-  const closeSearch = () => { overlay.hidden = true; opener?.focus(); };
-  list?.addEventListener('click', e => { if (e.target.closest('a')) closeSearch(); });
-  overlay?.addEventListener('keydown', e => {
-    if (e.key !== 'Tab') return;
-    const last = $('li:last-child a', list) || input;
-    if (e.shiftKey && document.activeElement === input) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); input.focus(); }
-  });
-  function run() {
-    const q = input.value.trim().toLowerCase();
-    if (!q || !index) { results = []; list.innerHTML = ''; return; }
-    const toks = q.split(/\s+/);
-    results = [];
-    for (const it of index) {
-      const t = it.t.toLowerCase(), hay = t + ' ' + (it.s || '').toLowerCase() + ' ' + (it.x || '').toLowerCase();
-      if (!toks.every(k => hay.includes(k))) continue;
-      let score = 0;
-      for (const k of toks) score += (t.startsWith(k) ? 3 : t.includes(k) ? 2 : 1);
-      if (it.k !== '点') score += 1.5;
-      if (it.s?.endsWith(' · 正文') || ['论文','精读','项目'].includes(it.k)) score += 1;
-      results.push([score, it]);
+  const status = $('#find-status');
+  let scope = 'all', worker, timer, request = 0, sel = -1;
+  const suggestions = {
+    all: ['注意力', 'KV cache', 'Transformer', '量化', '部署'],
+    book: ['1.1 线性代数', '因果掩码', '模型评测', '推理引擎'],
+    paper: ['FlashAttention', 'PagedAttention', 'GQA', 'DistServe'],
+    lab: ['显存', '调度', '超时', '昇腾', '链路'],
+    notes: ['消融实验', '推理成本', '缩放因子']
+  };
+  function highlight(el, value, words) {
+    // Only match literal terms, even in equations and code.
+    const text = value.toLowerCase();
+    let start = 0;
+    while (start < text.length) {
+      const pos = Math.min(...words.map(w => {
+        const i = text.indexOf(w, start);
+        return i < 0 ? Infinity : i;
+      }));
+      if (!isFinite(pos)) break;
+      const len = words.find(w => text.startsWith(w, pos)).length;
+      const mark = document.createElement('mark');
+      mark.textContent = value.slice(pos,pos+len);
+      el.append(value.slice(start,pos), mark);
+      start = pos+len;
     }
-    results.sort((a, b) => b[0] - a[0]);
-    results = results.slice(0, 30).map(r => r[1]);
-    sel = 0; render(toks);
+    el.append(value.slice(start));
   }
-  function render(toks) {
-    if (!results.length) { list.innerHTML = '<li class="empty">没有匹配项</li>'; return; }
-    const re = new RegExp('(' + toks.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi');
-    list.innerHTML = results.map((r, i) =>
-      `<li class="${i === sel ? 'sel' : ''}"><a href="${r.u}"><span class="k">${r.k}</span>${esc(r.t).replace(re, '<mark>$1</mark>')}<span class="s">${esc(r.s || '')}</span></a></li>`).join('');
+  function choose(i) {
+    const items = list.children;
+    if (!items.length) return;
+    items[sel]?.classList.remove('sel');
+    sel = (i + items.length) % items.length;
+    items[sel].classList.add('sel');
+    const box = list.getBoundingClientRect(), row = items[sel].getBoundingClientRect();
+    if (row.top < box.top) list.scrollTop += row.top - box.top;
+    if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom;
   }
-  $('#open-search')?.addEventListener('click', openSearch);
-  overlay?.addEventListener('click', e => { if (e.target === overlay) closeSearch(); });
-  input?.addEventListener('input', run);
-  input?.addEventListener('keydown', e => {
+  function receive({data}) {
+    if (data.id !== request || !overlay.open) return;
+    if (data.failed) { status.textContent = '索引载入失败，请检查网络后重新搜索。'; return; }
+    const {total, rows, words} = data;
+    status.textContent = total ? '找到 ' + total.toLocaleString() + ' 项' + (total > rows.length ? '，显示前 ' + rows.length + ' 项' : '')
+      : scope === 'all' ? '没有匹配的内容，可切换到「批注全文」查找正文。' : '没有匹配的内容，请换一个关键词。';
+    for (const row of rows) {
+      const li = document.createElement('div'), a = document.createElement('a');
+      a.href = row.u;
+      const tag = document.createElement('span'), label = document.createElement('span');
+      tag.className = 'k'; tag.textContent = row.k;
+      label.className = 's'; highlight(label, row.s, words);
+      a.append(tag); highlight(a, row.t, words);
+      a.append(label); li.append(a); list.append(li);
+    }
+    choose(0);
+  }
+  function search() {
+    clearTimeout(timer);
+    const id = ++request, query = input.value.trim();
+    list.replaceChildren(); sel = -1;
+    if (!query) {
+      status.textContent = scope === 'notes' ? '输入关键词，在全部论文批注中搜索。' : '试试这些关键词';
+      for (const word of suggestions[scope]) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = word;
+        b.onclick = () => { input.value = word; input.focus(); search(); };
+        list.append(b);
+      }
+      return;
+    }
+    status.textContent = scope === 'notes' ? '正在搜索论文批注…' : '搜索中…';
+    timer = setTimeout(() => {
+      if (!worker) {
+        worker = new Worker(BASE + '/static/js/find.js');
+        worker.onmessage = receive;
+        worker.onerror = () => {
+          worker.terminate(); worker = null;
+          status.textContent = '无法启动搜索，请刷新页面重试。';
+        };
+      }
+      worker.postMessage({query, scope, id, base:BASE});
+    }, 110);
+  }
+  function setScope(key) {
+    scope = key;
+    for (const b of $$('[data-scope]',overlay)) b.setAttribute('aria-pressed', b.dataset.scope === scope);
+    input.placeholder = scope === 'notes' ? '搜索论文批注正文…' : '搜索章节、论文、项目…';
+    input.focus(); search();
+  }
+  function openSearch() {
+    if ($('dialog[open]') || document.documentElement.classList.contains('rd-on')) return;
+    input.value = '';
+    overlay.showModal(); setScope('all');
+  }
+  $('#open-search').onclick = openSearch;
+  $('#search-close').onclick = () => overlay.close();
+  overlay.onclick = e => {
+    if (e.target === overlay || e.target.closest('a')) overlay.close();
+    if (e.target.dataset.scope) setScope(e.target.dataset.scope);
+  };
+  overlay.onclose = () => { clearTimeout(timer); request++; };
+  input.addEventListener('input', search);
+  input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'Escape') { e.preventDefault(); overlay.close(); return; }
+    if (!list.querySelector('a')) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % Math.max(results.length, 1);
-      $$('li', list).forEach((li, i) => li.classList.toggle('sel', i === sel));
-      $('li.sel', list)?.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter' && results[sel]) { closeSearch(); location.href = results[sel].u; }
+      e.preventDefault(); choose(sel + (e.key === 'ArrowDown' ? 1 : -1));
+    } else if (e.key === 'Enter') { e.preventDefault(); $('.sel a',list)?.click(); }
   });
   document.addEventListener('keydown', e => {
-    if ($('.reading-dialog[open]')) return;
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-    if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); openSearch(); }
-    else if (e.key === 'Escape' && !overlay.hidden) closeSearch();
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+    if (e.isComposing || e.defaultPrevented) return;
+    if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault(); openSearch();
+    }
   });
 
   /* ── boot ── */

@@ -12,6 +12,7 @@
     {% include "pdf_panel.html" %}
     <section class="margins" aria-label="中文批注">
       <div class="desk-tools">
+        <button id="note-mode" aria-pressed="true" title="在重点和全部批注之间切换">重点</button>
         <button id="note-back" aria-label="上一条批注">↑</button>
         <select id="note-num" aria-label="选择批注">
           {% for n in guide.notes %}<option value="{{ loop.index0 }}">{{ loop.index }} / {{ loop.length }}　{{ n.heading }}</option>{% endfor %}
@@ -26,21 +27,30 @@
           <strong lang="en">{{ guide.title }}</strong>
           {% if guide.acl %}<small><a href="{{ guide.source }}/">ACL Anthology 原文</a> © {{ guide.year }} ACL · <a href="https://creativecommons.org/licenses/{{ guide.license }}/">CC {{ guide.license|replace('/', ' ')|upper }}</a> · 原文件未修改</small>{% endif %}
           {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
+          {% if guide.overview %}
+          <p class="paper-claims">{% for text,i in guide.overview %}{{ text }}{% if i is not none %}<sup><a href="#note-{{ guide.notes[i].id }}" data-jump="{{ i }}" aria-label="原文第 {{ guide.notes[i].page }} 页，{{ guide.notes[i].heading }}" title="{{ guide.notes[i].ref }} · {{ guide.notes[i].heading }}">{{ i+1 }}</a></sup>{% endif %}{% endfor %}</p>
+          {% else %}
           <p>{{ guide.intro }}</p>
-          {% if guide.scope %}<p class="scope"><b>逐段精读</b>　{{ guide.scope }}</p>{% endif %}
-          {% if guide.primer %}
-          <section class="primer"><h2>读前准备</h2><p>{{ guide.primer }}</p></section>
+          {% endif %}
+          <div class="reading-switch" role="group" aria-label="批注范围">
+            <button data-route="key" aria-pressed="true">重点 {{ guide.landmarks|length }}</button>
+            <button data-route="all" aria-pressed="false">全部批注 {{ guide.notes|length }}</button>
+          </div>
+          <details class="primer"><summary>读前准备与标注说明</summary>
+            {% if guide.overview %}<p>{{ guide.intro }}</p>{% endif %}
+            <p>{{ guide.primer }}</p>
+            <p class="scope">{% if guide.overview %}导读中的角标对应原文旁的批注编号。{% else %}重点根据本篇推导位置与批注类型自动选取。{% endif %}编号按全文顺序排列。点页边角标查看解读，点「标注」可切回干净原文。</p>
+            {% if guide.scope %}<p class="scope"><b>逐段精读</b>　{{ guide.scope }}</p>{% endif %}
+          </details>
           <nav class="jump" aria-label="阅读捷径">
-            <button data-jump="0">从第一段读起</button>
             <button data-jump="{{ guide.focus_index }}" data-example>图解与推导</button>
             {% if guide.implementation %}<button data-jump="code">动手验证</button>{% endif %}
             <button data-jump="compare">对读与自测</button>
           </nav>
-          {% endif %}
         </header>
         {% for n in guide.notes %}
         <span hidden id="note-{{ n.id or loop.index }}"></span>
-        <article class="annotation" data-id="{{ n.id or loop.index }}" data-page="{{ n.page }}" data-kind="{{ n.kind }}" data-box="{{ n.box|join(',') }}">
+        <article class="annotation" data-id="{{ n.id or loop.index }}" data-page="{{ n.page }}" data-kind="{{ n.kind }}" data-ref="{{ n.ref }}"{% if n.key %} data-key{% endif %}{% if n.caption %} data-caption="{{ n.caption }}"{% endif %} data-box="{{ n.box|join(',') }}">
           <button class="pin" aria-label="定位第 {{ n.page }} 页 · {{ n.heading }}"><b>{{ '%02d'|format(loop.index) }}</b> {{ n.kind }}　·　P.{{ n.page }}　{{ n.ref }}</button>
           <h2>{{ n.heading }}</h2>
           <p>{{ n.text }}</p>
@@ -59,6 +69,7 @@
           {% endif %}
         </article>
         {% endfor %}
+        <button id="show-all-notes" type="button" hidden>查看全部 {{ guide.notes|length }} 条批注</button>
         {% if guide.implementation %}
         <section class="implementation">
           <h2>动手验证</h2>
@@ -101,6 +112,9 @@
           {% endfor %}
           <hr>
           {% endif %}
+          {% for experiment in experiments %}
+          <a class="companion" href="{{ base }}/project/{{ experiment.slug }}/">参数实验　{{ experiment.title }} →</a>
+          {% endfor %}
           <b>回到全书</b>
           {% for c in related %}<a href="{{ base }}/book/{{ c.slug }}/">{{ c.id }}　{{ c.title }}</a>{% endfor %}
           <hr>
@@ -108,14 +122,14 @@
           {% if following %}<a href="{{ base }}/article/{{ following.slug }}/">下一篇　{{ following.name }} →</a>{% endif %}
           {% if previous %}<a href="{{ base }}/article/{{ previous.slug }}/">上一篇　{{ previous.name }}</a>{% endif %}
           <a href="{{ base }}/article/">全部论文</a>
-          <button data-jump="intro">回到读前准备 ↑</button>
+          <button data-jump="intro">回到导读 ↑</button>
         </section>
       </div>
     </section>
   </div>
   <dialog id="finder" aria-label="查找本篇批注">
     <form method="dialog"><button>关闭</button></form>
-    <h2>查找本篇批注</h2>
+    <h2>查找全部批注</h2>
     <div class="guide-search">
       <input type="search" placeholder="输入关键词、式号或表号" aria-label="搜索本篇批注" id="find-query">
       <select id="find-kind" aria-label="批注类型">

@@ -1223,8 +1223,8 @@ notes:
   - 4.12
   ref: 脚注6
   kind: 概念
-  heading: 追到
-  text: MathVista 的评分脚本 混合来源题集要处理多种答案格式。复核成绩时应同时查测试切分、答题协议和脚本如何读取最终答案。
+  heading: 追溯 MathVista 的评分脚本
+  text: 混合来源题集要处理多种答案格式。复核成绩时应同时查测试切分、答题协议和脚本如何读取最终答案。
 - id: 111
   page: 14
   box:
@@ -1487,8 +1487,8 @@ notes:
   - 6.5
   ref: 表11·前两行
   kind: 实验
-  heading: 两版
-  text: Whisper 分别出现在哪里 YouTube 英语项比较 large-v3，多语有声书项比较 large-v2。两行都以错误率越小越好，不能把不同版本当作一套固定基线。
+  heading: 两版 Whisper 分别出现在哪里
+  text: YouTube 英语项比较 large-v3，多语有声书项比较 large-v2。两行都以错误率越小越好，不能把不同版本当作一套固定基线。
 - id: 135
   page: 17
   box:
@@ -2345,8 +2345,8 @@ notes:
   - 8.26
   ref: 附录9.2·推理
   kind: 边界
-  heading: LAMBADA
-  text: 为什么又出现 第 7 页因污染顾虑没有单列其成绩，但这里仍把它列在推理清单里。仅凭清单无法确认它对最终汇总的权重。
+  heading: LAMBADA 为什么再次出现
+  text: 第 7 页因污染顾虑没有单列其成绩，但这里仍把它列在推理清单里。仅凭清单无法确认它对最终汇总的权重。
 - id: 213
   page: 47
   box:
@@ -2950,8 +2950,8 @@ notes:
   - 1.69
   ref: 图18·隐函数
   kind: 概念
-  heading: 为什么
-  text: y 也要跟着求导 等式把 x 和 y 约束在同一条曲线上。沿曲线改变 x，y 也会变，所以求 $\cosh y$ 的导数需要乘上 $dy/dx$。
+  heading: 为什么 y 也要跟着求导
+  text: 等式把 x 和 y 约束在同一条曲线上。沿曲线改变 x，y 也会变，所以求 $\cosh y$ 的导数需要乘上 $dy/dx$。
 - id: 268
   page: 59
   box:

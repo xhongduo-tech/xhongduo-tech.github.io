@@ -5,7 +5,7 @@
 {% block main %}
 {% set tags = {} %}
 {% for p in items %}{% for t in p.tags %}{% if tags.update({t: tags.get(t, 0) + 1}) %}{% endif %}{% endfor %}{% endfor %}
-{{ mast('论文精读','Paper Library','对照原文读批注，跟着图解推公式，做一道自测题。',
+{{ mast('论文精读','Paper Library','先读关键结论，点角标核对原文，再展开推导与实验。',
     [(guides|length,'篇精读'), (guides|map(attribute='notes')|map('length')|sum,'处批注'), (paths|length,'条路线')], 'papers') }}
 {{ navigation([('guides','book','论文库',guides|length),('paths','branch','阅读路线',paths|length),
     ('sources','layers','来源索引',source_count), ('notes','code','推导笔记',items|length)], '论文分区') }}
@@ -66,7 +66,7 @@
           <h2><strong>{{ g.name }}</strong> {{ g.question }}</h2>
           <span lang="en">{{ g.title }}</span>
         </div>
-        <small data-count="{{ g.notes|length }}">{{ g.notes|length }} 处批注</small>{{ icon('arrow',16) }}
+        <small data-count="{{ g.notes|length }}" data-key-count="{{ g.landmarks|length }}">{{ g.landmarks|length }} 处重点 · {{ g.notes|length }} 条批注</small>{{ icon('arrow',16) }}
       </a>
     </li>
     {% endfor %}

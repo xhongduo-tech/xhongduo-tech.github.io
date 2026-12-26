@@ -27,14 +27,14 @@
   <div>
     <div class="eyebrow">{{ book.subtitle }}</div>
     <h1>{{ book.title }}<span>.</span></h1>
-    <p>从向量与矩阵，到大模型的训练、推理与评测。</p>
+    <p>从四本样书的选择题，读到大模型的训练、推理与评测。</p>
     <ul>
       {% for n, label in [(volumes|length,'卷'), (stats.chapters,'章'), (stats.sections,'节'), (stats.points,'个知识点')] %}
       <li><strong>{{ "{:,}".format(n) }}</strong>{{ label }}</li>
       {% endfor %}
     </ul>
     <div class="cta">
-      <a class="btn" id="start" href="{{ first_read }}">{{ icon('book') }}<span>开始阅读</span></a>
+      <a class="btn" id="start" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/">{{ icon('book') }}<span>开始阅读</span></a>
       <button type="button" class="btn btn-alt" data-rd-open="" id="open-book">{{ icon('expand',16) }}全屏阅读</button>
       <details class="pdfm pdfm-cta">
         <summary class="btn btn-alt">{{ icon('down',16) }}导出 PDF</summary>
@@ -51,7 +51,7 @@
   </button>
 </header>
 {% from "_atlas.html" import navigation %}
-{{ navigation([('toc','book','全书目录',stats.chapters), ('advanced','branch','进阶选读',advanced|length), ('verified','checklist','核对记录',fresh|length)], '全书分区') }}
+{{ navigation([('toc','book','全书目录',stats.chapters), ('cases','map','贯穿案例',parts|length), ('advanced','branch','进阶选读',advanced|length), ('verified','checklist','核对记录',fresh|length)], '全书分区') }}
 <section class="atlas-view library-grid" id="toc" aria-label="全书目录">
   <aside>
     <nav class="volume-list" aria-label="按卷浏览">
@@ -67,6 +67,7 @@
     <nav class="starters" aria-label="推荐起点">
       <h2>从这里开始</h2>
       <a href="{{ first_read }}">四本书的选书题 {{ icon("arrow",15) }}</a>
+      <a href="{{ base }}/book/5-2/s1/">从点积到注意力 {{ icon("arrow",15) }}</a>
       <a href="{{ base }}/book/8-3/s1/">RLHF 六讲 {{ icon("arrow",15) }}</a>
     </nav>
     <p class="book-imprint">{{ site.author }} 著<br>{{ book.edition }}</p>
@@ -111,6 +112,36 @@
     </section>
     {% endfor %}
   </div>
+</section>
+<section class="atlas-view" id="cases" aria-labelledby="case-title">
+  <header>
+    <h2 id="case-title">小林的选书题</h2>
+    <p>一张小票能算出哪本书分数最高，能看出哪本书更适合小林吗？每个部分末尾都有一道接续上文的题。可以从头连读，也可以先试算，再回到对应章节。</p>
+  </header>
+  {% for v in volumes %}
+  <section class="case-volume" data-vol="{{ v.id }}">
+    <header>
+      <h3><span>{{ v.label }}</span>{{ v.title }}</h3>
+      {% set opener = parts[v.parts[0]-1].chapters[0] %}
+      <p>{{ opener.sections[0].note.meta.volume_opening }}</p>
+      <a href="{{ base }}/book/{{ opener.slug }}/">从卷首读起 {{ icon('arrow',15) }}</a>
+    </header>
+    <ol>
+      {% for part in parts if part.no in v.parts %}
+      {% set last = part.chapters[-1].sections[-1] %}
+      {% for t in last.note.toc if t.id == 'bookcase' %}
+      <li>
+        <a href="{{ sec_url(last) }}#bookcase">
+          <span>{{ '%02d'|format(part.no) }}</span>
+          <div>{{ t.name }}<small>{{ last.note.meta.case_topic }}</small></div>
+          {{ icon('arrow',17) }}
+        </a>
+      </li>
+      {% endfor %}
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
 </section>
 <section class="atlas-view book-extra" id="advanced">
   <h2>进阶选读</h2>

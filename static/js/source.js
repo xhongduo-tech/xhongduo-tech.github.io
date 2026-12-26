@@ -66,6 +66,19 @@ $('export').onclick = () => {
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),2000);
 };
+document.querySelector('.note-prompts').onclick = e => {
+  const button = e.target.closest('[data-prompt]');
+  if (!button) return;
+  const prompt = '### '+button.textContent+' · '+button.dataset.prompt;
+  const existing = field.value.split('\n').indexOf(prompt);
+  if (existing === -1) {
+    field.value += (field.value ? '\n\n' : '') + prompt + '\n';
+    field.dispatchEvent(new Event('input'));
+  }
+  const start = field.value.indexOf(prompt) + prompt.length + 1;
+  field.focus({preventScroll:true});
+  field.setSelectionRange(start,start);
+};
 $('write-memo').onclick = () => {
   field.focus({preventScroll:true});
   field.scrollIntoView({block:'center'});

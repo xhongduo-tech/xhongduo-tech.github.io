@@ -55,7 +55,7 @@
       const cursor = saved === null ? -1 : item.dataset.pins.split(',').indexOf(String(Number(saved)+1));
       label.textContent = cursor > 0 && cursor < Number(label.dataset.count)
         ? '上次读到 '+(cursor+1)+' / '+label.dataset.count
-        : label.dataset.count+' 处批注';
+        : label.dataset.keyCount+' 处重点 · '+label.dataset.count+' 条批注';
     } catch {}
   }
   const entries = guides.map(item => ({

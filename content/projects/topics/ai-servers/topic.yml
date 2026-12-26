@@ -4,7 +4,7 @@ subtitle: 买卡之前先看懂一台智算服务器：加速卡、互联、内�
 status: done
 order: 1
 started: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-26
 summary: 推理算法要落在机器上，而机器的形态决定了哪些优化做得成。这个专题把一台智算服务器从芯片到机房拆开讲清楚，是「推理部署实战」的前置。
 tags: [GPU, 昇腾, NVLink, InfiniBand, HBM, 机房, 容量规划]
 questions:
@@ -20,7 +20,7 @@ scope:
   - 不替代厂商手册：选型与采购前请回到官方规格书核对。
 src: "[NVIDIA 数据中心产品页](https://www.nvidia.com/en-us/data-center/) · [华为昇腾官网](https://www.hiascend.com/) · [NVLink 与 NVSwitch 文档](https://developer.nvidia.com/nvlink) · [InfiniBand 贸易协会](https://www.infinibandta.org/)"
 hero: topic-map
-hero_caption: 六组内容的顺序与篇幅：从一台服务器里有什么，到互联、机型、存储与集群运维，最后落到「硬件怎样决定推理」。
+hero_caption: 七组内容从机箱、互联与集群规划走向验收，最后用四个可复算的案例检验硬件判断。
 
 groups:
   - id: anatomy
@@ -216,3 +216,36 @@ groups:
           - 各家的下一代方向
           - 国产算力的进展
           - 对推理软件栈的影响
+
+  - id: hardware-acceptance
+    title: 硬件验收与复测
+    blurb: 从一台双路机器开始，核验拷贝、集合通信、能耗和实例放置。每个算例都能用标准库离线重算，再用自己的读数替换。
+    pages:
+      - id: numa-transfer
+        title: 双路服务器的拷贝为什么变慢？做一次 NUMA 对照实验
+        minutes: 30
+        points:
+          - NUMA 节点和 GPU 亲和性
+          - 四格对照与重复实验
+          - 区分传输时间和关键路径
+      - id: collective-audit
+        title: 八卡通信验收：从 nccl-tests 读出小消息的代价
+        minutes: 30
+        points:
+          - 区分有效数据和等效总线流量
+          - 复算四档通信曲线
+          - 用真实调用频率评估延迟
+      - id: energy-window
+        title: 低功耗就省电吗？把功率曲线换成每次有效回答的焦耳数
+        minutes: 30
+        points:
+          - 区分功率和能量
+          - 不等间隔采样与缺口检查
+          - 总能耗、增量能耗和有效产出
+      - id: mig-placement
+        title: MIG 放置推演：明明还剩半张卡，为什么分不出一个大实例
+        minutes: 30
+        points:
+          - GPU 实例与计算实例
+          - 可用起点和跨度
+          - 碎片诊断与调度约束

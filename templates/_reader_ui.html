@@ -9,6 +9,7 @@
   {% for key, label, options in [
     ('font','字体',[('serif','宋体'),('sans','黑体')]),
     ('leading','行距',[('1.65','紧凑'),('1.9','适中'),('2.15','宽松')]),
+    ('exercises','练习',[('folded','收起题组'),('inline','随文展开')]),
     ('tone','配色',[('light','明亮'),('warm','暖纸'),('dark','夜读')])
   ] %}
   <div class="reading-setting"><span>{{ label }}</span>
@@ -31,7 +32,7 @@
       <button type="button" data-mode="flip" title="左右翻页">翻页</button>
       <button type="button" data-mode="scroll" title="上下滚动">滚动</button>
     </div>
-    <button type="button" data-a="options" aria-label="阅读设置" title="字号、字体、行距与配色">Aa</button>
+    <button type="button" data-a="options" aria-label="阅读设置" title="字号、字体、行距、练习与配色">Aa</button>
     <details class="rd-pdf"><summary title="下载 PDF" aria-label="下载 PDF">{{ icon('down',16) }}<span>PDF</span></summary>
       <div class="rd-menu"><a data-pdf="sec" href="#" target="_blank" rel="noopener">本节</a><a data-pdf="ch" href="#" target="_blank" rel="noopener">本章</a><a data-pdf="all" data-pdf-all href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener">全书</a></div>
     </details>

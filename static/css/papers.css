@@ -47,11 +47,6 @@
 #sheet { position:relative; background:white }
 #sheet canvas { display:block; width:100%; height:auto }
 #paper-status { max-width:27rem; margin:10% auto; padding:2rem; color:var(--dim) }
-.highlight { position:absolute; border:1px dashed #275ac5aa; background:#82a1ff10; padding:0; border-radius:3px }
-.highlight::before { content:attr(data-num); position:absolute; left:calc(var(--badge-x) - 1px); top:calc(var(--badge-offset) - 1px); color:white; font:600 11px/var(--badge-height) var(--sans); width:var(--badge-width); font-variant-numeric:tabular-nums; border-radius:5px 0 0 5px; background:#3761b3; z-index:2 }
-.highlight.outline-only::before { display:none }
-.highlight:is(:hover,[aria-current=true]) { background:#ffca342f; border:1.5px solid #cc8216 }
-.highlight:is(:hover,[aria-current=true])::before { background:#9b5303 }
 .desk .annotation-scroll { padding:0 clamp(.65rem,1.8vw,2rem) 2rem; font-size:1rem; line-height:1.9; overflow-wrap:anywhere }
 .foreword,.afterword { padding:1.2rem .5rem .65rem }
 .foreword>div { color:var(--acc); font:.8rem/1.6 var(--sans); margin-bottom:.5rem }
@@ -208,3 +203,97 @@ body[data-page=paper]>.footer { display:none }
   .desk .foreword { padding:.85rem .2rem; }
   .desk .annotation { padding:.85rem .5rem; }
 }
+
+/* Source-linked reading. Annotation colors are secondary to the number and role. */
+.desk { --note:var(--acc); }
+.desk [data-kind=实验] { --note:#087967; }
+.desk [data-kind=边界] { --note:#a35416; }
+.desk [data-kind=图解] { --note:#7145bf; }
+[data-theme=dark] .desk :not(.highlight)[data-kind=实验] { --note:#66d6bd; }
+[data-theme=dark] .desk :not(.highlight)[data-kind=边界] { --note:#f7ba81; }
+[data-theme=dark] .desk :not(.highlight)[data-kind=图解] { --note:#c5a6ff; }
+.desk .original { grid-template-rows:auto minmax(0,1fr) auto; }
+.desk .highlight { position:absolute; padding:0; pointer-events:none; border:0; border-radius:2px; background:transparent; }
+.desk .highlight:not([data-kind=实验],[data-kind=边界],[data-kind=图解]) { --note:#2359c3; }
+.highlight::before {
+  content:attr(data-num); position:absolute; left:var(--badge-x); top:var(--badge-offset);
+  pointer-events:auto; z-index:2; cursor:pointer; color:var(--note); box-sizing:border-box;
+  font:650 11px/var(--badge-height) var(--sans); width:var(--badge-width); text-align:center;
+  font-variant-numeric:tabular-nums; border-radius:5px; box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--note) 20%,transparent);
+  background:color-mix(in srgb,var(--note) 8%,white);
+}
+.highlight::after {
+  content:""; position:absolute; inset:0; border-inline-start:2px solid color-mix(in srgb,var(--note) 45%,transparent);
+}
+.highlight[data-side=right]::after { border:0; border-inline-end:2px solid color-mix(in srgb,var(--note) 45%,transparent); }
+.highlight.outline-only::before { display:none; }
+.highlight:is(:hover,:focus-visible,[aria-current=true])::before { color:white; background:var(--note); }
+.highlight:is(:hover,:focus-visible,[aria-current=true])::after {
+  border-color:var(--note); background:color-mix(in srgb,var(--note) 7%,transparent);
+}
+.highlight[data-large]:is(:hover,:focus-visible,[aria-current=true])::after {
+  background:none; border-inline-start-width:3px;
+}
+.highlight[data-form=caption]:is(:hover,:focus-visible,[aria-current=true])::after {
+  background:none; border:1.5px solid var(--note); border-radius:3px;
+}
+.highlight[data-form=formula]:is(:hover,:focus-visible,[aria-current=true])::after {
+  border:0; border-bottom:2px solid var(--note); background:color-mix(in srgb,var(--note) 5%,transparent);
+}
+.desk #paper-caption {
+  display:flex; align-items:center; gap:.8rem; text-align:left; min-width:0;
+  padding:.58rem .85rem; border:none; border-radius:0; border-top:1px solid var(--line);
+  font:.84rem/1.5 var(--sans); color:var(--dim); cursor:pointer;
+}
+#paper-caption b { color:var(--note); font-size:.81rem; font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#paper-caption span { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+#paper-caption:hover span { color:var(--note); }
+.desk .margins .desk-tools { background-color:var(--bg); }
+.desk .desk-tools button { cursor:pointer; }
+.desk .desk-tools :is(#note-back,#note-next,#page-back,#page-next) { font:500 1.08rem var(--sans); }
+.desk #note-num { min-width:0; }
+.desk .annotation-scroll { padding-inline:clamp(.85rem,1.6vw,1.8rem); line-height:1.88; }
+.desk .annotation-scroll :is(.foreword strong,.annotation h2) { color:var(--fg); font-family:var(--sans); }
+.desk .annotation[aria-current=true] {
+  background:color-mix(in srgb,var(--note) 5%,var(--bg)); box-shadow:inset 2px 0 var(--note); border-radius:0 7px 7px 0;
+}
+.desk .annotation .pin { display:inline-flex; align-items:baseline; gap:.4rem; color:var(--note); cursor:pointer; }
+.desk .annotation .pin b { font:600 .78rem var(--mono); }
+.desk .annotation h2 { font-size:1.08em; line-height:1.55; }
+.desk .annotation p { color:color-mix(in srgb,var(--fg) 93%,var(--bg)); }
+.desk .foreword>p { font:1em/1.95 var(--reading-font,var(--serif)); color:var(--fg); }
+.desk .foreword>.paper-claims sup { vertical-align:super; line-height:0; white-space:nowrap; }
+.paper-claims sup a {
+  display:inline-block; padding:0 .3em; margin-inline:.15em; border-radius:4px; font:600 .72rem/1.5 var(--sans);
+  background:var(--acc-bg); color:var(--acc); font-variant-numeric:tabular-nums;
+}
+.paper-claims sup a:hover,.paper-claims sup a:focus-visible { background:var(--acc); color:var(--bg); text-decoration:none; }
+.desk .reading-switch { display:flex; gap:1.35rem; margin-top:1.1rem; border-bottom:1px solid var(--line); }
+.desk .reading-switch button {
+  background:none; color:var(--dim); padding:.52rem 0; border:0; border-bottom:2px solid transparent; border-radius:0;
+  font:550 .88rem/1.5 var(--sans); font-variant-numeric:tabular-nums; cursor:pointer;
+}
+.desk .reading-switch button[aria-pressed=true] { color:var(--acc); border-color:var(--acc); }
+.desk .primer { border:0; padding-top:.15rem; }
+.desk .primer summary { cursor:pointer; font:500 .85rem/1.7 var(--sans); color:var(--dim); }
+.desk #show-all-notes { font:500 .89rem var(--sans); color:var(--acc); width:100%; padding:.8rem; cursor:pointer; margin-top:.8rem; }
+.desk #show-all-notes:hover { background:var(--acc-bg); }
+@media(max-width:600px) {
+  .desk .margins .desk-tools { gap:3px; padding-inline:.32rem; }
+  .desk .desk-tools :is(#note-mode,#note-back,#note-next) { min-width:1.7rem; }
+  .desk #paper-caption { gap:.45rem; font-size:.75rem; padding:.31rem .6rem; }
+  .desk #paper-caption b { font-size:.74rem; }
+  .desk .annotation-scroll { padding-inline:.6rem; }
+  .paper-claims sup a { min-width:1.2rem; text-align:center; line-height:1.65; }
+}
+
+@media(max-width:365px) {
+  .desk .original .desk-tools { gap:3px; font-size:.72rem; padding-inline:.25rem; }
+  .desk .original .desk-tools :is(button,select,input) { padding-inline:.14rem; min-width:1.45rem; }
+  .desk .original #zoom { width:3.15rem; }
+  .desk .original #page-num { width:1.95rem; }
+}
+
+.source-reader .note-prompts { display:flex; gap:.5rem; flex-wrap:wrap; margin:.6rem 0; }
+.source-reader .note-prompts button { padding:.32rem .7rem; font:500 .84rem/1.4 var(--sans); color:var(--dim); cursor:pointer; }
+.source-reader .note-prompts button:hover { color:var(--acc); background:var(--acc-bg); border-color:var(--acc-dim); }

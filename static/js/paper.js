@@ -74,62 +74,151 @@ function focusArea() {
     start*total/100 - Math.max(14,(visible - size*total/100)/2);
   viewer.scrollTo(axis(x,w,sheet.clientWidth,viewer.clientWidth),axis(y,h,sheet.clientHeight,viewer.clientHeight));
 }
+// A PDF label is a better anchor than an arbitrary corner of a large diagram.
+// Only use a detected caption when its number, column and neighbourhood agree.
+function captionPositions() {
+  const sheetRect = sheet.getBoundingClientRect();
+  const positions = new Map();
+  for (const span of sheet.querySelectorAll('.original-text span')) {
+    const m = span.textContent.trim().match(/^(Fig(?:ure)?\.?|Table)\s*([A-Z]?\d+(?:\.\d+)?)\b/i);
+    if (!m) continue;
+    const key = (m[1][0].toLowerCase() === 'f' ? 'figure:' : 'table:') + m[2];
+    if (!positions.has(key)) positions.set(key, []);
+    const r = span.getBoundingClientRect();
+    positions.get(key).push({x:r.left-sheetRect.left, y:r.top-sheetRect.top});
+  }
+  return positions;
+}
+const caption = $('paper-caption');
+function showCaption(i) {
+  const visible = $('marks').getAttribute('aria-pressed') === 'true' && pageOf(i)===page;
+  caption.hidden = !visible;
+  if (!visible) return;
+  const n = notes[i];
+  caption.querySelector('b').textContent = (i+1)+' · '+n.dataset.kind;
+  caption.querySelector('span').textContent = n.dataset.ref+'　'+n.querySelector('h2').textContent;
+  caption.dataset.kind = n.dataset.kind;
+  caption.onclick = () => choose(i);
+}
 function markPage() {
-  sheet.querySelectorAll('button').forEach(b => b.remove());
+  const hadFocus = sheet.contains(document.activeElement);
+  sheet.querySelectorAll('.highlight').forEach(b => b.remove());
+  showCaption(current);
   if ($('marks').getAttribute('aria-pressed') === 'false') return;
-  const badges = [], marks = [];
   const width = sheet.clientWidth, height = sheet.clientHeight;
-  const indices = byPage.get(page) || [];
-  // Give the selected note first choice of space in the margin.
+  const indices = (byPage.get(page) || []).filter(i => !notes[i].hidden);
+  const positions = captionPositions();
+  const occupied = {left:[], right:[]};
+  const fragment = document.createDocumentFragment();
+  // All markers use the outside margins, including the right column on two-column pages.
   for (const i of indices.includes(current) ? [current, ...indices.filter(i => i !== current)] : indices) {
-    const n = notes[i];
+    const n = notes[i], [x,y,w,h] = boxOf(i);
+    const x0 = x*width/100, x1 = (x+w)*width/100;
+    const y0 = y*height/100, y1 = (y+h)*height/100;
+    const side = x+w/2 > 59 ? 'right' : 'left';
+    const label = positions.get(n.dataset.caption)?.find(p =>
+      p.x >= x0 - .02*width && p.x <= x1 &&
+      p.y >= y0 - .03*height && p.y <= y1 + .03*height);
     const b = document.createElement('button');
-    const [x,y,w,h] = boxOf(i);
     b.className = 'highlight';
-    b.style.cssText = 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+    b.dataset.kind = n.dataset.kind;
     b.dataset.num = i+1;
-    const badgeWidth = Math.max(22, 7 * b.dataset.num.length + 5);
-    const badgeHeight = Math.min(22, Math.max(14, Math.floor(h * height/100) - 2));
-    const left = Math.max(0, x * width/100 - badgeWidth);
-    const start = y * height/100;
-    const ideal = Math.min(start, height - badgeHeight);
-    const limit = Math.max(ideal, start + h * height/100 - badgeHeight);
-    // A number floating next to the wrong row is worse than a plain outline.
-    // Keep every outline clickable, even when only the active label fits.
-    const top = [ideal, ...badges.map(r => r.bottom + 2)].sort((a,b) => a-b)
-      .find(t => t>=ideal && t<=limit && !badges.some(r =>
-        r.left < left+badgeWidth+1 && r.right+1 > left &&
-        r.top < t+badgeHeight+1 && r.bottom+1 > t));
-    if (top !== undefined) {
-      badges.push({left, top, right:left+badgeWidth, bottom:top+badgeHeight});
-      b.style.setProperty('--badge-offset', (top-start)+'px');
-      b.style.setProperty('--badge-x', (left-x*width/100)+'px');
+    b.dataset.side = side;
+    b.dataset.form = n.dataset.caption ? 'caption' : n.dataset.kind==='公式' ? 'formula' : 'passage';
+    if (label) b.dataset.localized = 'true';
+    if (h > 16) b.dataset.large = '';
+    b.style.cssText = 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
+    const badgeWidth = Math.max(22, b.dataset.num.length*7+6);
+    const badgeHeight = width < 500 ? 19 : 22;
+    const left = side==='right' ? Math.min(width-badgeWidth-1,x1+2) : Math.max(1,x0-badgeWidth-2);
+    const ideal = Math.max(1,Math.min(height-badgeHeight-1,label?.y ?? y0));
+    const top = [ideal, ...occupied[side].flatMap(t => [t+badgeHeight+2,t-badgeHeight-2])]
+      .sort((a,b) => Math.abs(a-ideal)-Math.abs(b-ideal))
+      .find(t => t>=Math.min(ideal,y0)-2 && t<=Math.max(ideal,y1-badgeHeight)+2 &&
+        occupied[side].every(o=>Math.abs(o-t)>=badgeHeight+1));
+    if (top === undefined) b.classList.add('outline-only');
+    else {
+      occupied[side].push(top);
+      b.style.setProperty('--badge-offset', (top-y0)+'px');
+      b.style.setProperty('--badge-x', (left-x0)+'px');
       b.style.setProperty('--badge-width', badgeWidth+'px');
       b.style.setProperty('--badge-height', badgeHeight+'px');
-    } else b.classList.add('outline-only');
-    b.setAttribute('aria-label',n.querySelector('h2').textContent);
+    }
+    b.title = (i+1)+' · '+n.dataset.ref+' · '+n.querySelector('h2').textContent;
+    b.setAttribute('aria-label',b.title);
     b.setAttribute('aria-current',String(i===current));
+    b.onmouseenter = b.onfocus = () => showCaption(i);
+    b.onmouseleave = b.onblur = () => showCaption(current);
     b.onclick = () => choose(i);
-    marks.push({button:b,area:w*h});
+    fragment.append(b);
   }
-  // Smaller selections sit above enclosing regions, all numbered tabs above the selections.
-  for (const mark of marks.sort((a,b) => b.area-a.area)) sheet.appendChild(mark.button);
+  sheet.append(fragment);
+  if (hadFocus) sheet.querySelector('.highlight[aria-current=true]')?.focus({preventScroll:true});
 }
-let start = 0;
-const turn = createViewer({onBrowse:browse, onPage:p => {page=p;}, markPage, focusArea});
+// The badge is clickable; the transparent annotation region leaves PDF text
+// selection intact. A simple click selects the tightest matching region.
+sheet.addEventListener('click', e => {
+  if (e.target.closest('button') || !getSelection()?.isCollapsed || $('marks').getAttribute('aria-pressed') !== 'true') return;
+  const r = sheet.getBoundingClientRect();
+  const x = (e.clientX-r.left)*100/r.width, y = (e.clientY-r.top)*100/r.height;
+  let hit, area=Infinity;
+  for (const i of byPage.get(page) || []) {
+    if (notes[i].hidden) continue;
+    const [l,t,w,h] = boxOf(i);
+    if (x>=l && x<=l+w && y>=t && y<=t+h && w*h < area) { hit=i; area=w*h; }
+  }
+  if (hit !== undefined) choose(hit);
+});
+
+const allNotes = notes.map((_,i) => i);
+const keyNotes = allNotes.filter(i => notes[i].hasAttribute('data-key'));
+let route;
+function setRoute(short) {
+  route = short ? keyNotes : allNotes;
+  for (const n of notes) n.hidden = short && !n.hasAttribute('data-key');
+  $('note-mode').textContent = short ? '重点' : '全部';
+  $('note-mode').setAttribute('aria-pressed', short);
+  $('note-mode').setAttribute('aria-label', short ? '当前只看重点，切换到全部批注' : '当前显示全部，切换到重点');
+  $('show-all-notes').hidden = !short;
+  document.querySelectorAll('[data-route]').forEach(b => b.setAttribute('aria-pressed',short === (b.dataset.route==='key')));
+  $('note-num').replaceChildren(...route.map((i, pos) =>
+    new Option((pos+1)+' / '+route.length+'　'+notes[i].querySelector('h2').textContent,i)));
+}
+function switchRoute(short, fromHeader=false) {
+  if ((route===keyNotes) === short) return;
+  const inIntro = fromHeader || pane.scrollTop < pane.querySelector('.foreword').offsetHeight-16;
+  setRoute(short);
+  // Keep the current selection when expanding, or the nearest key passage when filtering.
+  const nearest = route.reduce((a,b) => Math.abs(b-current)<Math.abs(a-current) ? b : a);
+  choose(inIntro ? route[0] : nearest,!inIntro);
+  if (inIntro) {
+    pane.scrollTop=0;
+    try { localStorage.removeItem(key+'.cursor'); } catch {}
+    history.replaceState(null,'',location.pathname+location.search);
+  }
+}
+$('note-mode').onclick = () => switchRoute(route !== keyNotes);
+$('show-all-notes').onclick = () => switchRoute(false);
+document.querySelectorAll('[data-route]').forEach(b => b.onclick = () => switchRoute(b.dataset.route==='key',true));
+let start = -1;
+const turn = createViewer({onBrowse:browse, onPage:p => {page=p; showCaption(current);}, markPage, focusArea});
 function choose(i, scroll=true) {
   if (!notes[i]) return;
+  if (notes[i].hidden) setRoute(false);
+  const position = route.indexOf(i);
   if (current !== i) notes[current].setAttribute('aria-current','false');
   current = i;
   notes[i].setAttribute('aria-current','true');
   $('note-num').value = i;
-  $('note-num').parentElement.style.setProperty('--position', (i + 1) / notes.length * 100 + '%');
-  $('note-back').disabled = !i;
-  $('note-next').disabled = i===notes.length-1;
+  $('note-num').parentElement.style.setProperty('--position', (position + 1) / route.length * 100 + '%');
+  $('note-back').disabled = !position;
+  $('note-next').disabled = position===route.length-1;
   if (scroll) pane.scrollTop += notes[i].getBoundingClientRect().top-pane.getBoundingClientRect().top-10;
   turn(pageOf(i));
-  save('.cursor',pinOf(i)-1);
-  if (scroll) history.replaceState(null,'','#note-'+pinOf(i));
+  if (scroll) {
+    save('.cursor',pinOf(i)-1);
+    history.replaceState(null,'','#note-'+pinOf(i));
+  }
 }
 notes.forEach((n,i) => n.onclick = e => {
   if (e.target.closest('.paper-lab')) return;
@@ -137,12 +226,15 @@ notes.forEach((n,i) => n.onclick = e => {
   if (current === i && pageOf(i) === page && !e.target.closest('button')) return;
   choose(i);
 });
-document.querySelectorAll('[data-jump]').forEach(button => button.onclick = () => {
+document.querySelectorAll('[data-jump]').forEach(button => button.onclick = event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
   const id = button.dataset.jump;
   if (['intro', 'compare', 'code'].includes(id)) {
     const to = pane.querySelector({intro:'.foreword',compare:'.afterword',code:'.implementation'}[id]);
     if (id === 'intro') {
-      choose(0,false);
+      choose(route[0],false);
+      try { localStorage.removeItem(key+'.cursor'); } catch {}
       history.replaceState(null,'',location.pathname+location.search);
     }
     to.tabIndex = -1;
@@ -157,27 +249,29 @@ document.querySelectorAll('[data-jump]').forEach(button => button.onclick = () =
     pane.scrollTop = notes[i].querySelector('.worked').offsetTop - 10;
   }
 });
-$('note-back').onclick = () => choose(current-1);
-$('note-next').onclick = () => choose(current+1);
+$('note-back').onclick = () => choose(route[route.indexOf(current)-1]);
+$('note-next').onclick = () => choose(route[route.indexOf(current)+1]);
 $('note-num').onchange = e => choose(Number(e.target.value));
 function browse(p) {
   const target = Math.max(1, Math.min(count, Math.round(Number(p)) || page));
-  const first = byPage.get(target)?.[0];
+  const first = byPage.get(target)?.find(i => !notes[i].hidden);
   if (first === undefined) turn(target);
   else choose(first);
 }
 $('marks').onclick = e => {
   const b = e.currentTarget;
   b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
-  markPage();
+  if (sheet.dataset.stamp) markPage();
+  else showCaption(current);
 };
 try {
   const cursor = localStorage.getItem(key+'.cursor');
   if (cursor !== null) start = indexOf(Number(cursor)+1);
 } catch {}
 if (location.hash.startsWith('#note-')) start = indexOf(location.hash.slice(6));
-if (!notes[start]) start = 0;
-choose(start,!!start);
+setRoute(!notes[start] || keyNotes.includes(start));
+const direct = location.hash.startsWith('#note-') && notes[start];
+choose(notes[start] ? start : route[0], Boolean(direct || (notes[start] && start!==route[0])));
 window.addEventListener('hashchange', () => {
   if (!location.hash.startsWith('#note-')) return;
   choose(indexOf(location.hash.slice(6)));
