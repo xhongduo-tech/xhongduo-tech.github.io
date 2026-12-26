@@ -51,7 +51,7 @@
   </button>
 </header>
 {% from "_atlas.html" import navigation %}
-{{ navigation([('toc','book','全书目录',stats.chapters), ('cases','map','贯穿案例',parts|length), ('advanced','branch','进阶选读',advanced|length), ('verified','checklist','核对记录',fresh|length)], '全书分区') }}
+{{ navigation([('toc','book','全书目录',stats.chapters), ('cases','map','贯穿案例',parts|length), ('advanced','branch','进阶选读',advanced|length), ('frontiers','lab','前沿实验',frontiers|map(attribute='cases')|map('length')|sum), ('verified','checklist','核对记录',fresh|length)], '全书分区') }}
 <section class="atlas-view library-grid" id="toc" aria-label="全书目录">
   <aside>
     <nav class="volume-list" aria-label="按卷浏览">
@@ -148,6 +148,23 @@
   <p>从每个部分各选一篇，深入推导或动手验证。</p>
   {% for number, label, path in advanced %}
   <a href="{{ base }}/book/{{ path }}"><span>{{ number }}</span>{{ label }} {{ icon('arrow',17) }}</a>
+  {% endfor %}
+</section>
+<section class="atlas-view" id="frontiers" aria-label="前沿实验">
+  {% for group in frontiers %}
+  <section class="advanced-study">
+    <div class="atlas-row">
+      <h2><span class="serial">0{{ loop.index }}</span>{{ group.title }}</h2>
+      <a href="{{ base }}/project/{{ group.lab }}/" title="{{ group.lab_title }}">{{ icon('lab',16) }} 动手实验 {{ icon('arrow',15) }}</a>
+    </div>
+    {% for number, anchor, title, paper, reading, project, practice in group.cases %}
+    <div class="advanced-lesson">
+      <a href="{{ base }}/book/{{ number.rsplit('.',1)[0]|replace('.', '-') }}/s{{ number.split('.')[-1] }}/#{{ anchor }}"><span>{{ number }}</span>{{ title }}</a>
+      <a href="{{ base }}/article/{{ paper }}/">{{ icon('file',15) }}{{ reading }}</a>
+      <a href="{{ base }}/project/{{ project }}/">{{ icon('processor',15) }}{{ practice }}</a>
+    </div>
+    {% endfor %}
+  </section>
   {% endfor %}
 </section>
 <section class="atlas-view book-extra" id="verified">

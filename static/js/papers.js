@@ -14,7 +14,8 @@
     if ($(id).selectedIndex === -1) $(id).selectedIndex = 0;
   }
   if (url.searchParams.get('queue') === 'priority') $('priority').value = '优先';
-  if (url.searchParams.get('status') === 'no') $('guide-status').value = 'no';
+  // 原来的待读条目现均已配套专题精读，保留旧收藏链接。
+  if (url.searchParams.get('status') === 'no') url.searchParams.set('status', '专题');
   function syncFilter() {
     for (const key of ['study', 'topic', 'source-q']) {
       if ($(key).value) url.searchParams.set(key, $(key).value);
@@ -48,6 +49,7 @@
   openRoute();
   const guides = Array.from(document.querySelectorAll('.guide-list li'));
   function refreshPosition(item) {
+    if (!item.hasAttribute("data-pins")) return;
     try {
       const key = 'xhd.paper.'+item.dataset.id+'.cursor';
       const label = item.querySelector('[data-count]');
@@ -196,7 +198,7 @@
     $('reading-question').hidden = !question;
     $('reading-question').textContent = question || '';
     const found = all.filter(item => (!status || item.depth === status ||
-        (status === 'yes' && item.guide) || (status === 'no' && !item.guide && item.reading) || (status === 'withdrawn' && item.withdrawal))
+        (status === 'yes' && item.guide) || (status === 'withdrawn' && item.withdrawal))
       && (!topic || topic === item.topic) && (!tier || tier === item.priority)
       && (!group || item.study?.group === group)
       && (!study || (study === 'all' ? item.study : item.study?.kind === study))

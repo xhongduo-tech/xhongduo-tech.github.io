@@ -6,7 +6,7 @@ order: 1
 started: 2026-12-23
 updated: 2026-12-26
 summary: 推理算法要落在机器上，而机器的形态决定了哪些优化做得成。这个专题把一台智算服务器从芯片到机房拆开讲清楚，是「推理部署实战」的前置。
-tags: [GPU, 昇腾, NVLink, InfiniBand, HBM, 机房, 容量规划]
+tags: [GPU, 昇腾, NVLink, InfiniBand, HBM, 机房, 容量规划, 分布式训练, 检查点]
 questions:
   - 一台智算服务器由哪些部件组成？每个部件在推理时做什么？
   - 显存、内存、存储三级存储各装什么？带宽差多少？
@@ -14,13 +14,14 @@ questions:
   - NVIDIA 与昇腾的整机形态有什么不同？超节点又是什么？
   - 供电与散热为什么会限制单柜算力？
   - 硬件参数怎样换算成推理指标？多少卡能扛多少并发？
+  - 训练作业换了节点，参数和样本能否从同一位置继续？
 scope:
   - 讲硬件是为了讲推理：每个部件都落到「它怎样影响延迟、吞吐、显存和可运维性」。
   - 以 2026 年 12 月的公开资料为准；具体型号参数标注出处，不确定的数字不写成定论。
   - 不替代厂商手册：选型与采购前请回到官方规格书核对。
 src: "[NVIDIA 数据中心产品页](https://www.nvidia.com/en-us/data-center/) · [华为昇腾官网](https://www.hiascend.com/) · [NVLink 与 NVSwitch 文档](https://developer.nvidia.com/nvlink) · [InfiniBand 贸易协会](https://www.infinibandta.org/)"
 hero: topic-map
-hero_caption: 八组内容从机箱、互联与集群规划走向硬件验收，最后通过五个案例复现主机与集群故障。
+hero_caption: 九组内容从机箱、互联与集群规划走向硬件验收，最后从主机故障追踪到分布式训练恢复。
 
 groups:
   - id: anatomy
@@ -289,3 +290,36 @@ groups:
           - 区分暂存完成与写出完成
           - 快照一致性和主机预算
           - 坏存档、发布记录与回读
+
+  - id: training-recovery
+    title: 分布式训练恢复
+    blurb: 从一次真实的 CPU 双进程故障注入开始，检查换机后的状态、游标和样本顺序，再用二十轮对照研究通信与存档的重叠。
+    pages:
+      - id: elastic-restart
+        title: 从训练进程退出到第一次更新，恢复时间该算到哪里
+        minutes: 30
+        points:
+          - 拆开故障检测、恢复与追平
+          - 核对重放样本与最终动量
+          - 从单机实验迁移到多节点
+      - id: reshard-layout
+        title: 存档时四个分片，恢复只剩三台机器，该让谁读哪几行
+        minutes: 30
+        points:
+          - 源布局与目标布局
+          - 缺口、重叠和相对偏移
+          - 按区间读取与整块读取
+      - id: sampler-recovery
+        title: 预取已经读到第三十六条，为什么恢复还要从第十二条开始
+        minutes: 30
+        points:
+          - 区分已读取、已更新与已保存
+          - 更换工作者数量后重建批次
+          - 控制重复、丢弃与随机增强
+      - id: checkpoint-contention
+        title: 梯度归约变慢，存档等待却缩短了：二十次双进程联测
+        minutes: 30
+        points:
+          - 两档通信与两档写入
+          - 公开二十次观测和复算
+          - 跨节点重测的对照条件

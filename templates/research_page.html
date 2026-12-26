@@ -52,10 +52,13 @@
         {% if page.verified %}<p class="muted small">本页内容于 {{ page.verified }} 对照以上资料整理；引用具体数字前请回到一手来源核对。</p>{% endif %}
       </section>
       {% endif %}
-      {% if page.see_also_links or page.routes %}
+      {% if page.see_also_links or page.routes or page.frontier %}
       <section class="refs rs-seealso">
         <h2>相关页面</h2>
         <ul class="postlist">
+          {% if page.frontier %}
+          <li><span class="muted small">前沿实验</span><a href="{{ page.frontier.url }}">{{ page.frontier.title }}</a></li>
+          {% endif %}
           {% for route in page.routes %}
           <li><span class="muted small">LLM 全书</span><a href="{{ sec_url(route.lesson) }}">{{ route.lesson.label }} {{ route.lesson.title }}</a></li>
           <li><span class="muted small">论文路线</span><a href="{{ base }}/article/#{{ route.anchor }}">{{ route.title }}</a></li>

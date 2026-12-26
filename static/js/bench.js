@@ -2,6 +2,48 @@
 // an independent check at the defaults. Inputs always use the displayed units.
 (() => {
   const models = {
+    'restart-drill': {
+      controls: [['目标步数',[100,150,200],100],['存档步数',[10,20,30,40,50],40],['故障步数',[55,60,70,80,90],60]],
+      run(steps, snap, fault) {
+        const replay = fault-snap;
+        return ['步', [['已经落盘',snap],['需要重放',replay],['尚未执行',steps-fault]],
+          '恢复后两个进程分别从样本 '+snap*16+' 和 '+(snap*16+1)+' 继续。共重放 '+replay*16+' 条样本，累计执行 '+(steps+replay)+' 次更新。这里仅预演样本顺序。', steps];
+      }
+    },
+    'voice-replay': {
+      controls: [['音频帧长',[10,20,40],20,'ms'],['检测延迟',[0,15,45,90,150],45,'ms'],['播放缓冲',[0,10,40,80,300],40,'ms']],
+      run(frame, detect, buffer) {
+        const align = t => Math.ceil(t/frame)*frame;
+        const start = 1120+buffer+align(100);
+        const stop = Math.min(start+align(600),align(1433+detect)+buffer);
+        return ['ms', [['首音等待',start-1000],['残余播放',stop-Math.max(start,1433)],['未连续交付',3*frame]],
+          '合成回放在第 '+stop+' 毫秒停下。'+(start>1433?'用户打断时第一声还没响。':'')+'重连时第 5 帧缺失，已收到的第 6 帧也得等待。'];
+      }
+    },
+    'judge-panel': {
+      controls: [['每题尝试次数',[1,2,3,4],2]],
+      run(k) {
+        // Manual success counts from the eight paired tasks in judge-panel.py.
+        const tasks = [[4,4],[2,3],[2,0],[2,2],[1,2],[3,4],[1,0],[0,1]];
+        const all = n => {
+          let p=1;
+          for (let j=0;j<k;j++) p*=Math.max(0,n-j)/(4-j);
+          return p;
+        };
+        const any = n => 1-all(4-n);
+        const mean = (i,metric) => tasks.reduce((s,pair)=>s+metric(pair[i]),0)*100/tasks.length;
+        // Enumerate all possible ordered resamples of the four task groups.
+        const delta = tasks.map(([a,b])=>any(b)-any(a));
+        const groups = [0,2,4,6].map(i=>(delta[i]+delta[i+1])/2);
+        let draws=[0];
+        for (let i=0;i<4;i++) draws=draws.flatMap(s=>groups.map(d=>s+d/4));
+        draws.sort((a,b)=>a-b);
+        const quantile = q => Number((100*draws[Math.floor(q*(draws.length-1))]).toFixed(2));
+        return ['%', [['旧版至少一次',mean(0,any)],['新版至少一次',mean(1,any)],
+          ['旧版每次成功',mean(0,all)],['新版每次成功',mean(1,all)]],
+          '按人工标签枚举四组任务的 256 种有放回抽样。覆盖率差值（新减旧）的中间 95% 范围为 '+quantile(.025)+' 至 '+quantile(.975)+' 个百分点。下载脚本用随机抽样近似。',100];
+      }
+    },
     'weight-stream': {
       controls: [['分块数', [1,2,4,8,16,32,64], 8], ['每块开销', [0,5,10,25,50,100,200], 25, 'ms']],
       run(n, ms) {

@@ -11,7 +11,7 @@ tags: [地图, 读法, 版本基线]
 
 ## 一条请求会经过什么
 
-不管你用哪个引擎，一次请求走的都是同一条路：文本进来，分词成 token id，预填充阶段一次前向把提示词的 KV 算出来，解码阶段每步前向多出一个 token，采样后流式返回。
+先看普通的文本自回归请求。文本经过分词得到编号，预填充阶段计算提示词的缓存，解码阶段逐步预测新的词元，采样后流式返回。遇到持续到达的音频和画面，还要核对输入的时间范围与准备进度。
 
 {{fig:map-hero|一条请求的旅程，以及本专题的三个层次：引擎怎么实现、关键技术、跑在什么机器上。}}
 
@@ -21,17 +21,18 @@ tags: [地图, 读法, 版本基线]
 2. **关键技术**——PagedAttention、连续批处理、分块预填充、前缀缓存、量化、投机解码（MTP、DFlash、DSpark）、PD 分离。
 3. **跑在什么机器上**——GPU/NPU、显存、互联、供电散热。这部分在[算力服务器]({{base}}/project/ai-servers/)专题展开，本专题只在需要时链接过去。
 
-## 十组内容与依赖关系
+## 十一组内容与依赖关系
 
-专题一共 10 组、76 页。下图给出主线和各组的先修关系。
+专题一共 11 组、78 页。下图给出主线和各组的先修关系。
 
-{{fig:map-groups-deps|十组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组用于选型与排障，第 10 组验证生成结果。}}
+{{fig:map-groups-deps|十一组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组用于选型与排障，第 10 组验证生成结果，第 11 组处理实时语音与图像。}}
 
 - **第 1 组 先把账算清楚（6 页）**：所有页面的前提。后面每一条优化都要回答「它省的是显存还是时间、省在哪一段」，答案只能回到这一组。
 - **第 2–5 组 四个引擎（33 页）**：vLLM、vLLM-Ascend、llama.cpp、DeepInfer。彼此是并列的参照关系，不是先后顺序：读完 vLLM 再看 llama.cpp 的取舍，最容易看出「哪些设计是模型决定的、哪些是硬件决定的」。
 - **第 6–8 组 关键技术（28 页）**：投机解码、PD 分离、横切技术（KV 进阶、注意力内核、MLA、量化、MoE、通信、服务化、评测）。第 8 组末尾有四个可复算的案例，分别检验[分块归约]({{base}}/project/llm-inference/online-softmax/)、[副本路由]({{base}}/project/llm-inference/cache-routing/)、[语法掩码]({{base}}/project/llm-inference/grammar-decoding/)与[适配器写回]({{base}}/project/llm-inference/adapter-batching/)。
 - **第 9 组 实战与选型（4 页）**：决策树、部署清单、排障、最小实验。这一组将前面的结论整理为实际操作步骤。
 - **第 10 组 生成与缓存正确性（5 页）** 通过五个反例检查[批量输入]({{base}}/project/llm-inference/padding-mask/)、[滑动窗口]({{base}}/project/llm-inference/rope-window/)、[束搜索]({{base}}/project/llm-inference/beam-parents/)、[序列评分]({{base}}/project/llm-inference/sequence-scoring/)与[混合缓存]({{base}}/project/llm-inference/hybrid-kv/)。
+- **第 11 组 多模态流式推理（2 页）** 从[字幕积压]({{base}}/project/llm-inference/streaming-chunks/)追踪到[音视频同步]({{base}}/project/llm-inference/modality-clock/)，再用[语音事件回放]({{base}}/project/voice-replay/)验证实际交付边界。
 
 读法建议：不必按组号顺序读。先在第 1 组把两本账算清，再挑一个与你硬件相同的引擎组，按需要读关键技术，最后用第 9 组做选型，用第 10 组验证优化前后的正确性。
 
@@ -88,7 +89,7 @@ tags: [地图, 读法, 版本基线]
 
 硬件以 NVIDIA A100/H100 与昇腾 910B/950 两类为例，具体参数在各页标注。凡是没有核实到一手来源的数字，页面会写明是量级估计，不写成结论。
 
-## 十个问题 → 对应页面
+## 十一个问题 → 对应页面
 
 先找到自己的问题，再决定读哪几页。
 
@@ -104,8 +105,9 @@ tags: [地图, 读法, 版本基线]
 | 8 | DeepInfer 作为 DeepSeek 的生产栈，和 vLLM 是什么关系？ | [deepinfer-overview]({{base}}/project/llm-inference/deepinfer-overview/) → deepinfer-vs-vllm |
 | 9 | 给我一堆卡和一个模型，我该怎么选引擎、怎么调参、怎么验收？ | [decision-tree]({{base}}/project/llm-inference/decision-tree/) → deploy-checklist、troubleshooting、lab |
 | 10 | 开启批量、滑窗或前缀缓存后，为什么输出变了？ | [padding-mask]({{base}}/project/llm-inference/padding-mask/) → rope-window、hybrid-kv、beam-parents、sequence-scoring |
+| 11 | 实时字幕为什么越来越晚，模型看到的是哪一帧？ | [streaming-chunks]({{base}}/project/llm-inference/streaming-chunks/) → [modality-clock]({{base}}/project/llm-inference/modality-clock/) |
 
-{{fig:map-question-index|十个问题到入口页的索引：一个问题通常读一到两页就能回答，展开页按需再看。}}
+{{fig:map-question-index|十一个问题到入口页的索引：一个问题通常读一到两页就能回答，展开页按需再看。}}
 
 同一个问题往往横跨两本账：问题 2（显存）的另一半答案在问题 1（时间）里——算完显存，下一步就落到 [Roofline]({{base}}/project/llm-inference/roofline/)。这也是第 1 组被放在最前面的原因。
 

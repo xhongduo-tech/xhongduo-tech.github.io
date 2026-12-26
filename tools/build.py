@@ -25,6 +25,7 @@ from pygments.formatters import HtmlFormatter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from study import annotate as add_studies
+from close_reads import load_close_reads
 from papers import ARXIV, EDITIONS, load_guides, source_index
 from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
@@ -267,7 +268,10 @@ class Site:
                     guide['study'] = source['study']
         self.guides_by_chapter = {ch.id: [] for ch in self.chapters}
         indexed = {item['id']: item for item in self.paper_sources}
-        for g in self.guides:
+        self.reviews = load_close_reads(self.paper_sources)
+        self.library = self.guides + self.reviews
+        self.reviews_by_slug = {g['slug']: g for g in self.reviews}
+        for g in self.library:
             for cid in indexed[g['source_id']]['chapters']:
                 self.guides_by_chapter[cid].append(g)
         self.articles = self.load_essays("articles")
@@ -470,10 +474,24 @@ class Site:
             ]
         ]
         self.page("index.html", "home.html", path="/", routes=routes,
-                  title="大模型学习手记", guide_count=len(self.guides), topics=self.topics, experiments=self.projects, entries=self.recommendations(written))
+                  title="大模型学习手记", guide_count=len(self.library), topics=self.topics, experiments=self.projects, entries=self.recommendations(written))
 
         # 书：封面与目录 → 章首页 → 每一小节（已写的是正文，未写的是大纲占位页）
-        self.page("book/index.html", "book_index.html", title=self.bk["title"], path="/book/")
+        frontiers = yaml.safe_load((CONTENT / "frontiers.yml").read_text(encoding="utf-8"))
+        for group in frontiers:
+            group["lab_title"] = labs[group["lab"]]["title"]
+            for number, anchor, title, paper, _, project, _ in group["cases"]:
+                section = self.by_label[number]
+                if not section.note or f'id="{anchor}"' not in section.note["html"]:
+                    raise ValueError(f"找不到前沿实验 {number} #{anchor}")
+                study = studies[project]
+                target = self.sec_url(section) + "#" + anchor
+                study["frontier"] = dict(title=title, url=target)
+                if paper in self.reviews_by_slug:
+                    self.reviews_by_slug[paper]["frontier"] = dict(title=title, url=target, study=study)
+        self.frontiers = frontiers
+        self.page("book/index.html", "book_index.html", title=self.bk["title"], path="/book/",
+                  frontiers=frontiers)
         self.page("book/pdf/index.html", "pdf.html", title="导出 PDF", path="/book/pdf/", noindex=True)
         for i, ch in enumerate(self.chapters):
             self.page(
@@ -520,7 +538,7 @@ class Site:
         # 读论文
         self.write("papers.json", json.dumps(self.paper_sources, ensure_ascii=False, separators=(",", ":")))
         self.page("article/index.html", "articles.html", title="论文精读", items=self.articles,
-                  guides=self.guides, source_count=len(self.paper_sources), paths=self.paths, path="/article/",
+                  guides=self.library, review_count=len(self.reviews), source_count=len(self.paper_sources), paths=self.paths, path="/article/",
                   studies=[p['study'] for p in self.paper_sources if p.get('study')])
         for source in self.paper_sources:
             if 'reading' not in source:
@@ -529,11 +547,15 @@ class Site:
             labels = {1: ['首页']}
             for label, number in reading['marks'].items():
                 labels.setdefault(number, []).append(label)
+            context = dict(source=source, self_read=True, jumps=sorted(labels.items()),
+                           guide=dict(reading, acl=source['id'].startswith('https://aclanthology.org/')),
+                           related=[c for c in self.chapters if c.id in source['chapters']])
             self.page(f"article/source/{reading['slug']}/index.html", "source.html",
-                      title=source['title'] + " · 原文自读", source=source, noindex=True,
-                      guide=dict(reading, acl=source['id'].startswith('https://aclanthology.org/')),
-                      self_read=True, jumps=sorted(labels.items()),
-                      related=[c for c in self.chapters if c.id in source['chapters']])
+                      title=source['title'] + " · 原文自读", noindex=True, **context)
+            review = self.reviews_by_slug.get(reading['slug'])
+            if review:
+                self.page(f"article/{review['slug']}/index.html", "source.html",
+                          title=review["question"], review=review, **context)
         for i, g in enumerate(self.guides):
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True,
@@ -638,6 +660,14 @@ class Site:
                 for n, p in enumerate(s.points, 1):
                     idx.append({"t": p.text, "u": self.url(f"/book/{s.slug}/#n{n:02d}"), "k": "点",
                                 "s": f"{c.id} {c.title} › {s.title}" + (" · 正文" if s.note else " · 大纲")})
+        for group in self.frontiers:
+            for number, anchor, title, *_ in group["cases"]:
+                idx.append({"t": title, "u": self.sec_url(self.by_label[number])+"#"+anchor,
+                            "k": "案例", "s": f"前沿实验 · {number} {group['title']}"})
+        for r in self.reviews:
+            idx.append({"t": r["question"], "k": "精读", "s": r["topic"] + " · 专题精读",
+                        "u": self.url(f"/article/{r['slug']}/"),
+                        "x": " ".join([r["title"], r["authors"], r["slug"], r["overview_text"], r["quiz"]])})
         for route in self.paths:
             idx.append({"t": route["title"], "k": "路线",
                         "u": self.url(f"/article/#{route['anchor']}"),
@@ -682,7 +712,7 @@ class Site:
         urls = ["/", "/book/", "/article/", "/project/"]
         urls += [f"/book/{c.slug}/" for c in self.chapters]
         urls += [f"/book/{s.slug}/" for s in self.sections if s.note]
-        urls += [f"/article/{p['slug']}/" for p in self.articles + self.guides]
+        urls += [f"/article/{p['slug']}/" for p in self.articles + self.library]
         urls += [f"/project/{p['slug']}/" for p in self.projects]
         urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md") if p.stem != "home"]
         for topic in self.topics:

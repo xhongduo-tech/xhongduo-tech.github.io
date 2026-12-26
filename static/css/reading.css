@@ -389,3 +389,24 @@ body .page .notes h2.bookcase::before {
   .chapter .pager a { font-size:.86rem; }
   .page .exercise-toggle { min-height:34px; padding:.35rem .6rem; }
 }
+
+.advanced-study + .advanced-study { margin-top:2.35rem }
+.advanced-study .atlas-row { margin-bottom:1rem }
+.advanced-study .serial { margin-right:.75rem; }
+.advanced-study .atlas-row a,.advanced-lesson a { display:flex; align-items:center; gap:.5rem; font-size:.9rem; line-height:1.7 }
+.advanced-lesson { display:grid; grid-template-columns:minmax(0,1fr) 13rem 10rem; gap:1.5rem; padding:1rem .2rem; border-top:1px solid var(--line) }
+.advanced-lesson a { color:var(--dim); }
+.advanced-lesson a:first-child { align-items:baseline; font-size:1rem; color:var(--fg); font-weight:550; }
+.advanced-lesson a:hover { color:var(--acc); text-decoration:none; }
+.advanced-lesson span { color:var(--acc); font:500 .85rem var(--mono); min-width:4rem; }
+@media(max-width:880px) {
+  .advanced-lesson { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem 1rem; }
+  .advanced-lesson a:first-child { grid-column:1/-1; }
+  .advanced-lesson a:not(:first-child) { font-size:.84rem; }
+  .advanced-study .atlas-row { gap:.5rem; align-items:baseline; }
+  .advanced-study .atlas-row h2 { font-size:1.05rem; }
+  .advanced-study .atlas-row a { font-size:.8rem; gap:.25rem; }
+  .advanced-study .atlas-row svg:first-child { display:none; }
+  .atlas-nav:has([href="#frontiers"]) { overflow-x:auto; gap:.4rem; justify-content:space-between; }
+  .atlas-nav:has([href="#frontiers"]) a { flex-shrink:0; font-size:clamp(.74rem,3.65vw,.86rem); }
+}

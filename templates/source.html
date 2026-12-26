@@ -1,16 +1,21 @@
 {% extends "base.html" %}
 {% set page_kind = "paper" %}
-{% set description = source.study.question %}
+{% set description = review.sections[0].text if review else source.study.question %}
 {% block body %}
 <main id="main" class="desk" data-doc="{{ guide.slug }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
   <header class="desk-title">
+    {% if review %}
+    <a href="{{ base }}/article/?depth=专题">‹ 专题精读</a>
+    <h1>{{ review.question }}</h1>
+    {% else %}
     <a href="{{ base }}/article/?source-q={{ guide.slug|urlencode }}#sources">‹ 来源索引</a>
     <h1>原文自读 <span>· {{ source.topic }}</span></h1>
+    {% endif %}
     <a href="{{ source.url }}" target="_blank" rel="noopener">出版信息 ↗</a>
   </header>
   <div class="panes">
     {% include "pdf_panel.html" %}
-    <section aria-label="自读问题与逐页笔记">
+    <section aria-label="{{ '专题精读' if review else '自读问题' }}与逐页笔记">
       <div class="desk-tools">
         <span id="source-position"></span>
         <button id="write-memo">记一笔</button>
@@ -21,11 +26,28 @@
           <div>{{ source.priority }}　·　{{ source.study.kind }}　·　{{ source.first_author }}</div>
           <strong lang="en">{{ source.title }}</strong>
           {% if guide.acl %}<small>原件未修改 · <a href="{{ source.url }}">ACL Anthology</a> · <a href="{{ base }}/static/acl/README.md">署名与许可</a></small>{% endif %}
-          {% if source.guide %}<p><a class="companion" href="{{ base }}/article/{{ guide.slug }}/">阅读本站{{ source.depth }}精读与批注 →</a></p>{% endif %}
+          {% if review %}
+          <small>{{ source.topic }}　·　{{ guide.slug }}{% if 'arxiv.org' in guide.pdf %}v{{ guide.pdf.split('v')[-1] }}{% endif %}　·　{{ guide.pages }} 页</small>
+        </header>
+        <div class="close-read">
+          {% for part in review.sections %}
+          <section>
+            <button type="button" data-page="{{ part.page }}" aria-label="{{ part.label }}，查看原文第 {{ part.page }} 页">{{ '%02d'|format(loop.index) }}　{{ part.label }} <span>原文 P.{{ part.page }} ↗</span></button>
+            <p>{{ part.text }}</p>
+          </section>
+          {% endfor %}
+          <details class="review-quiz">
+            <summary><b>自测</b>{{ review.quiz }}</summary>
+            <p>{{ review.answer }}</p>
+          </details>
+        </div>
+          {% else %}
+          {% if source.guide %}<p><a class="companion" href="{{ base }}/article/{{ guide.slug }}/">阅读本站{{ source.depth }}精读 →</a></p>{% endif %}
           <h2>{{ source.prompt }}</h2>
           <p>{{ source.study.question }}</p>
           <a href="{{ base }}/article/{{ source.study.primer }}/">前置精读　{{ source.study.name }} →</a>
         </header>
+        {% endif %}
         <section class="source-jumps">
           <h2>原文定位</h2>
           <p class="small muted">以下位置由章节和图表标记自动识别。页码从 PDF 首页起算。</p>
@@ -33,10 +55,12 @@
             {% for page, labels in jumps %}<button data-page="{{ page }}">{{ labels|join(' / ') }} · P.{{ page }}</button>{% endfor %}
           </nav>
         </section>
+        {% if not review %}
         <details open class="source-example">
           <summary>怎样核对这类研究</summary>
           {% include "study_example.html" %}
         </details>
+        {% endif %}
         <section>
           <h2><label for="page-memo" id="page-title">逐页笔记</label></h2>
           <div class="note-prompts" role="group" aria-label="插入笔记提示">
@@ -49,7 +73,16 @@
           <nav class="jump" id="memo-pages" aria-label="写过笔记的页"></nav>
         </section>
         <section class="afterword">
+          {% if review and review.frontier %}
+          <h2>动手复核</h2>
+          <a href="{{ review.frontier.url }}">全书实验　{{ review.frontier.title }}</a>
+          <a href="{{ base }}{{ review.frontier.study.url }}">工程实战　{{ review.frontier.study.title }}</a>
+          {% endif %}
           <h2>继续对读</h2>
+          {% if review %}
+          <p>{{ source.study.question }}</p>
+          <a href="{{ base }}/article/{{ source.study.primer }}/">前置精读　{{ source.study.name }} →</a>
+          {% endif %}
           <a href="{{ base }}/article/?group={{ source.study.group|urlencode }}#sources">查看同组 {{ source.study.size }} 条来源 →</a>
           {% for c in related %}<a href="{{ base }}/book/{{ c.slug }}/">{{ c.id }}　{{ c.title }}</a>{% endfor %}
         </section>

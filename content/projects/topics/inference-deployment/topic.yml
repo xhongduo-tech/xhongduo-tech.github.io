@@ -7,7 +7,7 @@ prereq: [ai-servers, llm-inference]
 started: 2026-12-23
 updated: 2026-12-26
 summary: 知道算法怎么实现、机器长什么样之后，剩下的问题是「怎么把它跑起来并扛住线上流量」。这个专题按平台逐个走完部署、调优、验收与运维。
-tags: [部署, NVIDIA, 昇腾, K8s, 端侧, 云, 验收]
+tags: [部署, NVIDIA, 昇腾, K8s, 端侧, 云, 验收, 实时语音, 智能体评测]
 questions:
   - 在 NVIDIA 服务器上，从零到能对外服务要几步？
   - 昇腾服务器的部署流程和 GPU 有什么不同？容易踩哪些坑？
@@ -15,13 +15,15 @@ questions:
   - 端侧设备上怎么部署？什么时候不值得？
   - 云上托管与自建怎么选？
   - 上线前怎么验收？压测怎么做才可信？
+  - 实时语音被打断或断线以后，用户实际听到了什么？
+  - 模型和验证器都在更新，如何判断智能体长期表现？
 scope:
   - 以可执行步骤为主：每页给出命令、配置与检查点，而不是只讲原则。
   - 版本与镜像以 2026 年 12 月的公开版本为准；具体命令请结合你的环境验证。
   - 性能数字是示例量级，不是承诺值；验收以你自己的压测为准。
 src: "[vLLM 部署文档](https://docs.vllm.ai/) · [vLLM-Ascend 文档](https://docs.vllm.ai/projects/ascend/en/latest/) · [llama.cpp 文档](https://github.com/ggml-org/llama.cpp/tree/master/docs) · [Kubernetes GPU 调度](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/)"
 hero: topic-map
-hero_caption: 八组内容覆盖四条部署路线、在线服务、灰度验证和故障恢复。
+hero_caption: 十组内容覆盖四条部署路线、在线服务、故障恢复、实时语音交付和智能体长期评测。
 
 groups:
   - id: prepare
@@ -270,3 +272,48 @@ groups:
           - 操作层级与尝试编号
           - 并行时间与父子跨度
           - 用量去重和缺失核账
+
+  - id: live-audio
+    title: 实时语音交付
+    blurb: 回放用户开口、助手停下与重新连接的时序，区分首包和首音、缺失和暂存、收到和真正听到。
+    pages:
+      - id: voice-barge
+        title: 用户已经开口纠正，旧回答还会播放多久
+        minutes: 30
+        points:
+          - 首包与首音延迟
+          - 取消边界和已提交音频
+          - 静音、回声与迟到响应
+      - id: audio-resume
+        title: 重连后丢了两个音频包，为什么最后三帧都没听见
+        minutes: 30
+        points:
+          - 连续游标和最大编号
+          - 尾部缺失与过期补包
+          - 重连、重新生成和会话状态
+
+  - id: agent-audit
+    title: 智能体长期评测
+    blurb: 用同一份八任务清单交叉判卷，区分覆盖和重复成功，按来源分组估计变化范围，并核对业务构成。
+    pages:
+      - id: judge-crossover
+        title: 评委也换了，智能体通过率提高的二十五个百分点归谁
+        minutes: 30
+        points:
+          - 保留两份模型输出和两版评分器
+          - 按照人工标签核对误判
+          - 分解版本变化和交互
+      - id: agent-coverage
+        title: 四次都能成功，和四次里能成功一次，分别值多少
+        minutes: 30
+        points:
+          - 从单题四次结果计数组合
+          - 对比覆盖与重复可靠性
+          - 候选筛选和真实重试成本
+      - id: drift-audit
+        title: 每月重跑同一批任务，怎样分清能力退化、题目变难和评委漂移
+        minutes: 30
+        points:
+          - 保留固定产物与滚动样本
+          - 配对成组重采样
+          - 业务构成和持续复核

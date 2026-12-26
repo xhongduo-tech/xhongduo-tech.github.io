@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const {doc, hash, pages} = $('main').dataset;
 const key = 'xhd.source.'+doc+'.'+hash;
 const field = $('page-memo');
-const jumps = document.querySelector('.source-jumps nav');
+const menus = document.querySelectorAll('.source-jumps nav, .close-read, #memo-pages');
 let current = 1, initial = 1;
 const notes = new Map();
 try {
@@ -33,7 +33,7 @@ function onPage(p) {
   field.value = notes.get(p) || '';
   $('page-title').textContent = '第 '+p+' 页笔记';
   $('source-position').textContent = 'P.'+p+' / '+pages;
-  for (const b of jumps.querySelectorAll('button')) {
+  for (const b of document.querySelectorAll('.source-jumps [data-page], .close-read [data-page]')) {
     b.setAttribute('aria-current',String(Number(b.dataset.page)===p));
   }
   noteLinks();
@@ -87,7 +87,7 @@ const turn = createViewer({
   onPage, onBrowse:p => turn(p), markPage:()=>{},
   focusArea:()=> $('viewer').scrollTo(0,0)
 });
-for (const menu of [jumps,$('memo-pages')]) menu.onclick = e => {
+for (const menu of menus) menu.onclick = e => {
   const target = e.target.closest('button[data-page]');
   if (target) turn(Number(target.dataset.page));
 };

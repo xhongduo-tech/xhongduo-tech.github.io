@@ -27,6 +27,23 @@
   {% for x,y,w in [(19,18,114),(19,38,28),(49,58,28),(79,78,28)] %}
   <rect x="{{ x }}" y="{{ y }}" width="{{ w }}" height="11" rx="2" fill="currentColor" fill-opacity="{{ 0.8 if loop.first else 0.27 }}"/>
   {% endfor %}<path d="M48 31V95M78 51V95M108 70V95" stroke-dasharray="3 3" opacity=".6"/>
+{% elif item.art == 'restart-drill' %}
+  <path d="M52 17V90M110 17V90" stroke-dasharray="3 4" opacity=".55"/>
+  <path d="M16 32H103M52 76H140l-6-6m6 6-6 6M110 44Q110 54 102 54H60Q52 54 52 65" stroke-width="2"/>
+  <rect x="47" y="27" width="10" height="10" fill="currentColor"/>
+  <path d="M104 26l12 12m0-12-12 12" stroke-width="2"/>
+  <circle cx="52" cy="76" r="5" fill="var(--tile)" stroke-width="2"/>
+{% elif item.art == 'voice-replay' %}
+  <path d="M99 15V94M130 15V94" stroke-dasharray="3 4"/>
+  {% for h in [4,9,17,11,27,38,24,12,18,30,19,15,23,9,17,8,4,2] %}
+  <path d="M{{ 18+loop.index0*7 }} {{ 54-h }}v{{ h*2 }}" stroke-width="4" stroke-linecap="round" opacity="{{ 1 if loop.index<=12 else 0.35 }}"/>
+  {% endfor %}
+{% elif item.art == 'judge-panel' %}
+  {% for y in [29,79] %}
+  <path d="M38 {{ y }}H118M38 {{ y }}L118 {{ 108-y }}" stroke-width="1.7" stroke-dasharray="4 3"/>
+  <circle cx="28" cy="{{ y }}" r="10" fill="currentColor" fill-opacity=".24"/>
+  <rect x="118" y="{{ y-10 }}" width="20" height="20" rx="4" fill="currentColor" fill-opacity=".55"/>
+  {% endfor %}
 {% elif item.art == 'weight-stream' %}
   {% for i in range(4) %}
   <rect x="{{ 19+i*27 }}" y="27" width="24" height="17" rx="2" fill="currentColor" fill-opacity=".13"/>

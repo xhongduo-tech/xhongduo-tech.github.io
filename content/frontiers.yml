@@ -1,0 +1,20 @@
+- title: 分布式训练与恢复
+  lab: restart-drill
+  cases:
+    - [7.7.3, overlap, 后台存档为什么拖慢下一次同步, '2612.28227', 上下文并行, ai-servers/checkpoint-contention, 存档争用]
+    - [7.9.3, replay, 四个进程只回来两个，训练从哪里接, '2604.21428', 弹性预训练, ai-servers/sampler-recovery, 样本重放]
+    - [7.11.5, quorum, 四张卡还亮着，能否凑出一份完整模型, '1910.02054', ZeRO 分片, ai-servers/reshard-layout, 重新分片]
+- title: 实时推理与音视频
+  lab: voice-replay
+  cases:
+    - [9.10.2, fork-point, 只留两份状态，该删掉最老的那份吗, '2612.18060', 动态缓存精度, llm-inference/hybrid-kv, 混合缓存]
+    - [11.6.3, audio-replay, 断线后重连，最后一个音节还在吗, '2604.04847', 全双工语音, inference-deployment/audio-resume, 断点续播]
+    - [11.7.1, frame-arrival, 拍到了关键帧，回答时能用上吗, '2612.27970', 视频时间定位, llm-inference/modality-clock, 音画时钟]
+    - [11.10.2, jitter, 新一轮声音变慢，监控曲线为何很平, '2410.00037', Moshi 对话, inference-deployment/voice-barge, 打断延迟]
+- title: 智能体长期评测
+  lab: judge-panel
+  cases:
+    - [10.13.5, first-failure, 第五步越来越稳，整单却越来越难交, '2606.29537', 长任务评测, inference-deployment/agent-coverage, 任务覆盖]
+    - [12.6.4, judge-drift, 助手退步了，还是评委换了把尺子, '2606.13685', 评委可靠性, inference-deployment/judge-crossover, 交叉判分]
+    - [12.7.2, paired-orders, 多对四次，这份改善能带到下个月吗, 'P18-1128', 显著性检验, inference-deployment/paired-canary, 配对回放]
+    - [15.1.2, traffic-mix, 两类请求都进步，总分为什么降了, '2611.15911', 模型路由, inference-deployment/drift-audit, 漂移审计]

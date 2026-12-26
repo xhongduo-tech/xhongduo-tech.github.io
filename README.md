@@ -116,7 +116,13 @@ subtitle: 一句话
 
 推送到 `main` 即触发 `.github/workflows/deploy.yml`。首次需在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
 
+## 前沿实验
+
+[全书前沿实验](https://xhongduo-tech.github.io/book/#frontiers)将 11 个书中问题与论文证据、工程文章和动手实验对应起来。分组与目标见 [frontiers.yml](content/frontiers.yml)，各实验的复核记录见[书稿索引](docs/BOOK_FRONTIERS.md)。
+
 ## 维护论文精读
+
+[专题精读稿](content/close-reads/)沿用来源索引中固定的 PDF 版本。字段和离线核对方法见[专题精读的页码与稿件](docs/PAPER_ANNOTATIONS.md#专题精读的页码与稿件)。
 
 [原文自读与笔记](https://xhongduo-tech.github.io/article/?study=all#sources)支持按页跳转、逐页保存笔记和导出带原文页码的 Markdown 文件。笔记只保存在当前浏览器，按文献和版本隔离。自读页的教学算例用于练习读表、推导和对照方法，不计入独立精读稿。固定版本、页数、文件摘要与定位见 [source-pages.json](content/source-pages.json)。
 
@@ -130,6 +136,6 @@ subtitle: 一句话
 
 [逐段精读](https://xhongduo-tech.github.io/article/?depth=full) 由 `scope` 字段标识，逐篇写明正文、附录、公式、图表和排除项。逐段稿须附 `experiment`，选段稿可独立补充此字段，说明教学对照中的控制变量、预期结果与适用范围。把可运行代码放进 `implementation`，并在注释中列出所需依赖。构建仅检查 Python 语法，发布前需在本地核对断言和输出。后续研究以 `sources_extra` 列出题名 `title` 和原文链接 `url`。
 
-[来源分组](content/source-topics.yml) 用来源标识记录专题问题和阅读优先级。[题名数据](content/source-titles.json) 记录仅有原文的条目，取自 arXiv 的 Atom 接口以及 ACL Anthology、PMLR 页面中的引用元数据。书内简称与关联章号仍从各章资料区读取。补充新来源时，先按作者和完整题名核查会议版与预印本，在 `tools/papers.py` 的 `EDITIONS` 中登记已确认的映射。精读稿上线后按稿件的固定版本显示标题。[优先拓展](https://xhongduo-tech.github.io/article/?level=priority)收录优先阅读的拓展论文。[优先来源](https://xhongduo-tech.github.io/article/?queue=priority#sources)包括核心与优先拓展，可从[仅自读](https://xhongduo-tech.github.io/article/?status=no#sources)查阅尚未配套精读的原文，另列[已撤回来源](https://xhongduo-tech.github.io/article/?status=withdrawn#sources)。
+[来源分组](content/source-topics.yml) 用来源标识记录专题问题和阅读优先级。[题名数据](content/source-titles.json) 记录来源索引的题名和作者，取自 arXiv 的 Atom 接口以及 ACL Anthology、PMLR 页面中的引用元数据。书内简称与关联章号仍从各章资料区读取。补充新来源时，先按作者和完整题名核查会议版与预印本，在 `tools/papers.py` 的 `EDITIONS` 中登记已确认的映射。精读稿上线后按稿件的固定版本显示标题。[优先拓展](https://xhongduo-tech.github.io/article/?level=priority)收录优先阅读的拓展论文。[优先来源](https://xhongduo-tech.github.io/article/?queue=priority#sources)包括核心与优先拓展，可从[专题精读](https://xhongduo-tech.github.io/article/?depth=专题)查看按页定位的方法、证据、边界与自测，另列[已撤回来源](https://xhongduo-tech.github.io/article/?status=withdrawn#sources)。
 
 [对读任务](content/source-tasks.yml) 把进阶和专题来源按可比较的问题编组。每组填写问题 `task`、类型 `kind`、前置精读文件主名 `primer` 和来源标识列表 `papers`。列表首项用作分享链接的组标识。补写精读后保留原分组和首项，让[已配精读的对读来源](https://xhongduo-tech.github.io/article/?study=all&status=yes#sources)仍可按同一问题查阅。发布前运行 `python tools/paper_progress.py` 更新各卷、阅读次序和对读任务的覆盖情况。

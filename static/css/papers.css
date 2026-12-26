@@ -302,3 +302,23 @@ body[data-page=paper]>.footer { display:none }
 .source-reader .note-prompts { display:flex; gap:.5rem; flex-wrap:wrap; margin:.6rem 0; }
 .source-reader .note-prompts button { padding:.32rem .7rem; font:500 .84rem/1.4 var(--sans); color:var(--dim); cursor:pointer; }
 .source-reader .note-prompts button:hover { color:var(--acc); background:var(--acc-bg); border-color:var(--acc-dim); }
+
+/* Themed readings use physical pages. Keep claims and their page buttons together. */
+.close-read section button {
+  display:flex; width:100%; align-items:baseline; justify-content:space-between;
+  background:transparent; padding:.35rem 0; border:0; color:var(--acc);
+  font:600 .87rem/1.5 var(--sans); cursor:pointer;
+}
+.close-read button span { font:500 .8rem/1.6 var(--mono); color:var(--dim); }
+.close-read button:is(:hover,[aria-current=true]) span { color:var(--acc); text-decoration:underline; text-underline-offset:.25em; }
+.close-read :is(section,details) p { margin:.4rem 0 .3rem; font:1em/1.95 var(--reading-font,var(--serif)); overflow-wrap:anywhere; }
+.review-quiz summary { line-height:1.7; font-weight:550; cursor:pointer; }
+.review-quiz summary b { margin-right:.65rem; color:var(--acc); font-size:.85em; }
+.close-read details p { border-left:2px solid var(--acc); padding-left:.85rem; }
+
+.source-reader .foreword small { display:block; color:var(--dim); font: .8rem/1.65 var(--sans); margin-top:.45rem; }
+@media (max-width:900px) {
+  .desk:has(.close-read) .desk-title { height:auto; min-height:2.8rem; padding:.35rem 0; }
+  .desk:has(.close-read) h1 { white-space:normal; overflow-wrap:anywhere; line-height:1.45; font-size:.94rem; }
+  .desk:has(.close-read) .panes { height:calc(100dvh - var(--bar) - 4rem); }
+}
