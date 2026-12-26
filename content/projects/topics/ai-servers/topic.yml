@@ -20,7 +20,7 @@ scope:
   - 不替代厂商手册：选型与采购前请回到官方规格书核对。
 src: "[NVIDIA 数据中心产品页](https://www.nvidia.com/en-us/data-center/) · [华为昇腾官网](https://www.hiascend.com/) · [NVLink 与 NVSwitch 文档](https://developer.nvidia.com/nvlink) · [InfiniBand 贸易协会](https://www.infinibandta.org/)"
 hero: topic-map
-hero_caption: 七组内容从机箱、互联与集群规划走向验收，最后用四个可复算的案例检验硬件判断。
+hero_caption: 八组内容从机箱、互联与集群规划走向硬件验收，最后通过五个案例复现主机与集群故障。
 
 groups:
   - id: anatomy
@@ -249,3 +249,43 @@ groups:
           - GPU 实例与计算实例
           - 可用起点和跨度
           - 碎片诊断与调度约束
+
+  - id: host-diagnostics
+    title: 主机与集群故障诊断
+    blurb: 从单机 CPU 限速、存储排队、跨架链路与内存回收查起，最后让一份异步分布式检查点真正经得起恢复。
+    pages:
+      - id: cpu-quota
+        title: GPU 每隔一会儿就空转：从 cpu.max 找到容器的时间配额
+        minutes: 30
+        points:
+          - 读懂逻辑核与带宽配额
+          - 多线程共享同一时间预算
+          - 对齐计数器和推理时间线
+      - id: io-depth
+        title: 模型加载只跑到盘速的一半：用队列深度还原 I/O 并行度
+        minutes: 30
+        points:
+          - 请求大小、完成时间与在途数
+          - fio 目标深度与实际深度
+          - 把存储吞吐换成启动时间
+      - id: fabric-hotspots
+        title: 四条上行只用满一条：区分网络收敛、路径碰撞和接收端拥塞
+        minutes: 30
+        points:
+          - 机架边界和同向带宽
+          - 大流占用分布与尾部风险
+          - 端口、路径和接收端的反证
+      - id: memory-pressure
+        title: 还没触发 OOM，服务已经不可用：读懂主机内存压力
+        minutes: 30
+        points:
+          - 主机内存与显存分开记账
+          - memory.high 和 memory.max
+          - 用 PSI 识别回收停顿
+      - id: async-checkpoint
+        title: 异步分布式存档：提交、暂存和可恢复之间隔了几步
+        minutes: 30
+        points:
+          - 区分暂存完成与写出完成
+          - 快照一致性和主机预算
+          - 坏存档、发布记录与回读

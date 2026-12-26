@@ -1,6 +1,6 @@
 // Separate promises let a quick catalogue query overtake a cold annotation fetch.
 const indexes = new Map();
-const scopes = { book:['章','节','点','案例'], paper:['精读','论文'], lab:['项目','专题','研究','要点','实验'], notes:['批注'] };
+const scopes = { book:['章','节','点','案例'], paper:['精读','论文','路线'], lab:['项目','专题','研究','要点','实验'], notes:['批注'] };
 let last;
 self.onmessage = async ({data:{query, scope, id, base}}) => {
   last = id;
@@ -26,7 +26,7 @@ self.onmessage = async ({data:{query, scope, id, base}}) => {
     matches.sort((a,b) => b.score-a.score);
     const rows = matches.slice(0,40).map(({row:{t,k,s,u,x}}) => {
       const pos = x?.toLowerCase().indexOf(words[0]) ?? -1;
-      if (scope === 'notes' && pos >= 0) s += '　' + (pos > 20 ? '…' : '') + x.slice(Math.max(0,pos-20), pos+55);
+      if ((scope === 'notes' || (k === '精读' && !t.toLowerCase().includes(words[0]))) && pos >= 0) s += '　' + (pos > 20 ? '…' : '') + x.slice(Math.max(0,pos-20), pos+55);
       return {t,k,s,u};
     });
     postMessage({id,words,rows,total:matches.length});

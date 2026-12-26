@@ -3,7 +3,7 @@ title: 专题地图与读法
 summary: 这个专题按「先算账 → 再看引擎 → 最后看关键技术」展开；每页给出源码位置、论文出处或可复算的数字。
 src: "[vLLM 源码](https://github.com/vllm-project/vllm) · [vLLM-Ascend 源码](https://github.com/vllm-project/vllm-ascend) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [Mooncake](https://github.com/kvcache-ai/Mooncake) · [DeepInfer](https://openlm.ai/deepinfer/)"
 verified: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-26
 math: false
 see_also: [ai-servers/accelerator-card, inference-deployment/deploy-planning]
 tags: [地图, 读法, 版本基线]
@@ -21,18 +21,19 @@ tags: [地图, 读法, 版本基线]
 2. **关键技术**——PagedAttention、连续批处理、分块预填充、前缀缓存、量化、投机解码（MTP、DFlash、DSpark）、PD 分离。
 3. **跑在什么机器上**——GPU/NPU、显存、互联、供电散热。这部分在[算力服务器]({{base}}/project/ai-servers/)专题展开，本专题只在需要时链接过去。
 
-## 九组内容与依赖关系
+## 十组内容与依赖关系
 
-专题一共 9 组、71 页。组与组之间不是并列的章节，而是有依赖的：
+专题一共 10 组、76 页。下图给出主线和各组的先修关系。
 
-{{fig:map-groups-deps|九组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组把它们收成选型、参数、排障与实验。}}
+{{fig:map-groups-deps|十组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组用于选型与排障，第 10 组验证生成结果。}}
 
 - **第 1 组 先把账算清楚（6 页）**：所有页面的前提。后面每一条优化都要回答「它省的是显存还是时间、省在哪一段」，答案只能回到这一组。
 - **第 2–5 组 四个引擎（33 页）**：vLLM、vLLM-Ascend、llama.cpp、DeepInfer。彼此是并列的参照关系，不是先后顺序：读完 vLLM 再看 llama.cpp 的取舍，最容易看出「哪些设计是模型决定的、哪些是硬件决定的」。
 - **第 6–8 组 关键技术（28 页）**：投机解码、PD 分离、横切技术（KV 进阶、注意力内核、MLA、量化、MoE、通信、服务化、评测）。第 8 组末尾有四个可复算的案例，分别检验[分块归约]({{base}}/project/llm-inference/online-softmax/)、[副本路由]({{base}}/project/llm-inference/cache-routing/)、[语法掩码]({{base}}/project/llm-inference/grammar-decoding/)与[适配器写回]({{base}}/project/llm-inference/adapter-batching/)。
-- **第 9 组 实战与选型（4 页）**：决策树、部署清单、排障、最小实验。它不引入新概念，只把前面的结论压成能执行的东西。
+- **第 9 组 实战与选型（4 页）**：决策树、部署清单、排障、最小实验。这一组将前面的结论整理为实际操作步骤。
+- **第 10 组 生成与缓存正确性（5 页）** 通过五个反例检查[批量输入]({{base}}/project/llm-inference/padding-mask/)、[滑动窗口]({{base}}/project/llm-inference/rope-window/)、[束搜索]({{base}}/project/llm-inference/beam-parents/)、[序列评分]({{base}}/project/llm-inference/sequence-scoring/)与[混合缓存]({{base}}/project/llm-inference/hybrid-kv/)。
 
-读法建议：不必按组号顺序读。先在第 1 组把两本账算清，再挑一个与你硬件相同的引擎组，按需要读关键技术，最后用第 9 组做选型和验证。
+读法建议：不必按组号顺序读。先在第 1 组把两本账算清，再挑一个与你硬件相同的引擎组，按需要读关键技术，最后用第 9 组做选型，用第 10 组验证优化前后的正确性。
 
 ## 术语与符号约定
 
@@ -87,9 +88,9 @@ tags: [地图, 读法, 版本基线]
 
 硬件以 NVIDIA A100/H100 与昇腾 910B/950 两类为例，具体参数在各页标注。凡是没有核实到一手来源的数字，页面会写明是量级估计，不写成结论。
 
-## 九个问题 → 对应页面
+## 十个问题 → 对应页面
 
-专题的主线就是九个问题（取自 `topic.yml` 的 `questions`）。先找到自己的问题，再决定读哪几页：
+先找到自己的问题，再决定读哪几页。
 
 | # | 问题 | 入口 → 展开 |
 | --- | --- | --- |
@@ -102,18 +103,20 @@ tags: [地图, 读法, 版本基线]
 | 7 | PD 分离为什么会出现？Splitwise、DistServe、Mooncake 各自的做法有什么不同？ | [pd-why]({{base}}/project/llm-inference/pd-why/) → splitwise、distserve、mooncake |
 | 8 | DeepInfer 作为 DeepSeek 的生产栈，和 vLLM 是什么关系？ | [deepinfer-overview]({{base}}/project/llm-inference/deepinfer-overview/) → deepinfer-vs-vllm |
 | 9 | 给我一堆卡和一个模型，我该怎么选引擎、怎么调参、怎么验收？ | [decision-tree]({{base}}/project/llm-inference/decision-tree/) → deploy-checklist、troubleshooting、lab |
+| 10 | 开启批量、滑窗或前缀缓存后，为什么输出变了？ | [padding-mask]({{base}}/project/llm-inference/padding-mask/) → rope-window、hybrid-kv、beam-parents、sequence-scoring |
 
-{{fig:map-question-index|九个问题到入口页的索引：一个问题通常读一到两页就能回答，展开页按需再看。}}
+{{fig:map-question-index|十个问题到入口页的索引：一个问题通常读一到两页就能回答，展开页按需再看。}}
 
 同一个问题往往横跨两本账：问题 2（显存）的另一半答案在问题 1（时间）里——算完显存，下一步就落到 [Roofline]({{base}}/project/llm-inference/roofline/)。这也是第 1 组被放在最前面的原因。
 
-## 三条阅读路线
+## 四条阅读路线
 
 按你的目的挑一条，不必从头读到尾：
 
 1. **快速上手（8 页）**：[一次请求的生命周期]({{base}}/project/llm-inference/lifecycle/) → [指标与 SLA]({{base}}/project/llm-inference/metrics/) → [显存账本]({{base}}/project/llm-inference/memory-ledger/) → [Roofline]({{base}}/project/llm-inference/roofline/) → [演进史]({{base}}/project/llm-inference/history/) → [PagedAttention]({{base}}/project/llm-inference/paged-attention/) → [调度器]({{base}}/project/llm-inference/scheduler/) → [选型决策树]({{base}}/project/llm-inference/decision-tree/)。读完能回答「慢在哪、该选谁」。
 2. **深入引擎**：第 2 组 vLLM 全部页面，加 [vLLM-Ascend 架构]({{base}}/project/llm-inference/vllm-ascend-arch/) 与 [llama.cpp 的量化家族]({{base}}/project/llm-inference/quantization-families/)。适合要改代码、定位内核问题的人。
 3. **关键技术**：第 6 组投机解码、第 7 组 PD 分离、第 8 组横切技术。适合已经跑通服务、想再压成本与延迟的人。
+4. **输出回归**。先固定提示与逐词参照，再到第 10 组查找第一个偏离的位置。第一步先查预测列，跨窗口再查逻辑坐标，切换分支时追踪父行，复用前缀前核对各层状态。
 
 ## 30 分钟速读路线
 

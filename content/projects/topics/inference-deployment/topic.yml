@@ -21,7 +21,7 @@ scope:
   - 性能数字是示例量级，不是承诺值；验收以你自己的压测为准。
 src: "[vLLM 部署文档](https://docs.vllm.ai/) · [vLLM-Ascend 文档](https://docs.vllm.ai/projects/ascend/en/latest/) · [llama.cpp 文档](https://github.com/ggml-org/llama.cpp/tree/master/docs) · [Kubernetes GPU 调度](https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/)"
 hero: topic-map
-hero_caption: 七组内容从准备和四条部署路线走到验收，再演练流式响应、准入、扩容与排空。
+hero_caption: 八组内容覆盖四条部署路线、在线服务、灰度验证和故障恢复。
 
 groups:
   - id: prepare
@@ -230,3 +230,43 @@ groups:
           - 端点状态与应用接单条件
           - 钩子、终止信号和退出期限
           - 流式请求的逐条对账
+
+  - id: release-verification
+    title: 发布验证与故障恢复
+    blurb: 用直方图与同题回放决定灰度范围，模拟在线重试和离线中断，最后拆解一次智能体调用的耗时与费用。
+    pages:
+      - id: histogram-slo
+        title: 两台副本的 P95 能平均吗？用直方图重建服务达标率
+        minutes: 30
+        points:
+          - 先聚合计数再求分位
+          - 桶内插值的不确定性
+          - 超时与逻辑请求分母
+      - id: paired-canary
+        title: 同样从九成升到九成一，为什么一次值得灰度，另一次要先排查
+        minutes: 30
+        points:
+          - 保留配对关系
+          - 精确双侧检验与效应大小
+          - 从离线回放走向灰度
+      - id: retry-budget
+        title: 一次请求为何执行了二十七次？给重试设置共同截止时间
+        minutes: 30
+        points:
+          - 重试次数相乘的条件
+          - 截止时间与随机退避
+          - 结果未知与重复执行
+      - id: batch-resume
+        title: 十万条离线推理中途断电，重跑时从哪里继续
+        minutes: 30
+        points:
+          - 任务身份与运行版本
+          - 事务提交前后的故障
+          - 按输入清单核对交付
+      - id: agent-traces
+        title: 智能体只回答一次，为什么账单有三次模型调用
+        minutes: 30
+        points:
+          - 操作层级与尝试编号
+          - 并行时间与父子跨度
+          - 用量去重和缺失核账

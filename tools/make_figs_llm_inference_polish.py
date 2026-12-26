@@ -20,8 +20,8 @@ OUT = Path(__file__).resolve().parent.parent / "content" / "projects" / "topics"
 # ---------------------------------------------------------------- map
 
 def map_groups_deps():
-    f = Fig("map-groups-deps", 720, 370, "九组内容与依赖关系")
-    f.add(text(20, 26, "九组内容与依赖关系：先算账 → 四个引擎 → 关键技术 → 实战", "tb"), step=0)
+    f = Fig("map-groups-deps", 720, 420, "十组内容与依赖关系")
+    f.add(text(20, 26, "十组内容与依赖关系：先算账 → 四个引擎 → 关键技术 → 实战与验证", "tb"), step=0)
     f.add(box(20, 42, 680, 40, "① 先把账算清楚：map · lifecycle · metrics · memory-ledger · roofline · history（6 页）", "cb"), step=1)
     f.add(arrow(360, 84, 360, 100, "map-groups-deps", "i"), step=1)
     row2 = [("② vLLM 深入\n12 页", "cb"), ("③ vLLM-Ascend\n7 页", "cw"),
@@ -34,14 +34,15 @@ def map_groups_deps():
         f.add(box(30 + i * 225, 178, 210, 56, lab, cls), step=6 + i)
     f.add(arrow(360, 236, 360, 252, "map-groups-deps", "i"), step=9)
     f.add(box(20, 254, 680, 44, "⑨ 实战与选型：decision-tree · deploy-checklist · troubleshooting · lab（4 页）", "ca"), step=10)
-    f.add(text(20, 328, "第 1 组是公共账本；②–⑤ 是四个引擎实现，⑥–⑧ 是关键技术，⑨ 把它们收成选型、参数、排障与实验。", "ts td"), step=11)
-    f.add(text(20, 352, "可以跳读：先算账 → 挑一个引擎组 → 按需要读关键技术 → 最后读实战组。", "ts td"), step=11)
+    f.add(arrow(360, 300, 360, 316, "map-groups-deps", "i"), step=11)
+    f.add(box(20, 318, 680, 44, "⑩ 生成与缓存正确性：批量生成 · 旋转位置 · 束搜索 · 序列评分 · 混合缓存（5 页）", "cp"), step=11)
+    f.add(text(20, 390, "选型可以先看第 9 组。遇到加速后输出变化，直接查第 10 组的逐步对照实验。", "ts td"), step=11)
     f.save(OUT, anim=True)
 
 
 def map_question_index():
-    f = Fig("map-question-index", 720, 490, "九个问题到入口页的索引")
-    f.add(text(20, 26, "九个问题 → 入口页（问题取自 topic.yml 的 questions）", "tb"), step=0)
+    f = Fig("map-question-index", 720, 536, "十个问题到入口页的索引")
+    f.add(text(20, 26, "十个问题 → 对应入口与延伸阅读", "tb"), step=0)
     rows = [
         ("一次请求中间发生哪几步、卡在哪", ["lifecycle · metrics"]),
         ("显存里装了什么，KV 为何常比权重还大", ["memory-ledger · roofline"]),
@@ -52,13 +53,14 @@ def map_question_index():
         ("PD 分离为何出现，三种做法有何不同", ["pd-why · splitwise · distserve", "mooncake"]),
         ("DeepInfer 与 vLLM 是什么关系", ["deepinfer-overview · deepinfer-vs-vllm"]),
         ("一堆卡一个模型：怎么选、怎么调、怎么验收", ["decision-tree · deploy-checklist", "troubleshooting · lab"]),
+        ("开启批量、滑窗或前缀缓存后，为什么输出变了", ["padding-mask · rope-window · hybrid-kv", "beam-parents · sequence-scoring"]),
     ]
     for i, (q, pages) in enumerate(rows):
         y = 44 + i * 44
         f.add(box(20, y, 320, 34, q, "c0", size=11.5, label_cls="ts tb"), step=1 + i)
         f.add(arrow(344, y + 17, 358, y + 17, "map-question-index", "i"), step=1 + i)
         f.add(lines(366, y + 13, pages, "ts td", "", 15), step=1 + i)
-    f.add(text(20, 456, "入口页只是最短路径；每个问题在正文里还有展开页，见页尾的 see_also 与正文链接。", "ts td"), step=11)
+    f.add(text(20, 505, "从入口页开始读，按需查看页尾的相关研究和正文链接。", "ts td"), step=11)
     f.save(OUT, anim=True)
 
 

@@ -27,19 +27,18 @@
           <strong lang="en">{{ guide.title }}</strong>
           {% if guide.acl %}<small><a href="{{ guide.source }}/">ACL Anthology 原文</a> © {{ guide.year }} ACL · <a href="https://creativecommons.org/licenses/{{ guide.license }}/">CC {{ guide.license|replace('/', ' ')|upper }}</a> · 原文件未修改</small>{% endif %}
           {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
-          {% if guide.overview %}
           <p class="paper-claims">{% for text,i in guide.overview %}{{ text }}{% if i is not none %}<sup><a href="#note-{{ guide.notes[i].id }}" data-jump="{{ i }}" aria-label="原文第 {{ guide.notes[i].page }} 页，{{ guide.notes[i].heading }}" title="{{ guide.notes[i].ref }} · {{ guide.notes[i].heading }}">{{ i+1 }}</a></sup>{% endif %}{% endfor %}</p>
-          {% else %}
-          <p>{{ guide.intro }}</p>
-          {% endif %}
           <div class="reading-switch" role="group" aria-label="批注范围">
             <button data-route="key" aria-pressed="true">重点 {{ guide.landmarks|length }}</button>
             <button data-route="all" aria-pressed="false">全部批注 {{ guide.notes|length }}</button>
           </div>
           <details class="primer"><summary>读前准备与标注说明</summary>
-            {% if guide.overview %}<p>{{ guide.intro }}</p>{% endif %}
+            <nav class="evidence" aria-label="导读原文页码">原文对照
+              {% for page,i in guide.evidence %}<a href="#note-{{ guide.notes[i].id }}" data-jump="{{ i }}" title="{{ guide.notes[i].heading }}">第 {{ page }} 页</a>{% endfor %}
+            </nav>
+            <p>{{ guide.intro }}</p>
             <p>{{ guide.primer }}</p>
-            <p class="scope">{% if guide.overview %}导读中的角标对应原文旁的批注编号。{% else %}重点根据本篇推导位置与批注类型自动选取。{% endif %}编号按全文顺序排列。点页边角标查看解读，点「标注」可切回干净原文。</p>
+            <p class="scope">导读角标对应全文批注编号，页码按 PDF 文件顺序计算。点页边角标查看解读，点「标注」可切回干净原文。</p>
             {% if guide.scope %}<p class="scope"><b>逐段精读</b>　{{ guide.scope }}</p>{% endif %}
           </details>
           <nav class="jump" aria-label="阅读捷径">

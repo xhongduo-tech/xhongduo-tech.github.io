@@ -255,6 +255,9 @@ class Site:
                     'route': path, 'position': i + 1, 'why': why,
                     'next': path['sequence'][i + 1] if i + 1 < len(path['sequence']) else None,
                 })
+        missing = {g['slug'] for g in self.guides} - self.routes_by_paper.keys()
+        if missing:
+            raise ValueError(f"精读稿尚未编入阅读路线 {sorted(missing)}")
         self.paper_sources = source_index(self.chapters, self.guides)
         for source in self.paper_sources:
             if source.get('guide'):
@@ -430,6 +433,16 @@ class Site:
         self.env.globals["sec_url"] = self.sec_url
 
         self.topics = load_topics(self.base, render_markdown, annotate_code)
+        # Bind the same reading route at all three entry points.
+        studies = {f"{t['slug']}/{p['id']}": p for t in self.topics for p in t['pages'] if p['written']}
+        section_routes = {}
+        for route in self.paths:
+            if 'section' in route or 'research' in route:
+                section = self.by_label[route['section']]
+                study = studies[route['research']]
+                route.update(lesson=section, study=study)
+                section_routes.setdefault(section.label, []).append(route)
+                study.setdefault('routes', []).append(route)
         written = [s for s in self.sections if s.note]
         first = written[0] if written else self.sections[0]
         self.env.globals["first_read"] = self.sec_url(first)
@@ -479,6 +492,7 @@ class Site:
             self.page(
                 f"book/{sec.slug}/index.html", "section.html",
                 title=f"{sec.label} {sec.title}", chapter=ch, sec=sec, note=note,
+                routes=section_routes.get(sec.label, []),
                 prev_s=self.sections[i - 1] if i else None,
                 next_s=self.sections[i + 1] if i + 1 < len(self.sections) else None,
                 path=f"/book/{sec.slug}/",
@@ -624,9 +638,14 @@ class Site:
                 for n, p in enumerate(s.points, 1):
                     idx.append({"t": p.text, "u": self.url(f"/book/{s.slug}/#n{n:02d}"), "k": "点",
                                 "s": f"{c.id} {c.title} › {s.title}" + (" · 正文" if s.note else " · 大纲")})
+        for route in self.paths:
+            idx.append({"t": route["title"], "k": "路线",
+                        "u": self.url(f"/article/#{route['anchor']}"),
+                        "s": f"论文精读 · {len(route['sequence'])} 篇",
+                        "x": " ".join(g["name"] for g, _ in route["sequence"])})
         for g in self.guides:
             idx.append({"t": g["name"]+" · "+g["question"],"u": self.url(f"/article/{g['slug']}/"),
-                        "k":"精读","s":g["track"],"x":" ".join([g["title"], g["authors"], g["slug"]])})
+                        "k":"精读","s":g["track"],"x":" ".join([g["title"], g["authors"], g["slug"], g["overview_text"]])})
             for note in g["notes"]:
                 idx.append({"t": note["heading"], "k": "批注",
                             "u": self.url(f"/article/{g['slug']}/#note-{note['id']}"),

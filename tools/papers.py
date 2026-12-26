@@ -19,41 +19,42 @@ EDITIONS = {
 TRACKS = ('基础方法', '模型架构', '预训练', '对齐与推理', '系统工程', '检索与应用', '多模态', '评测与安全')
 
 
-def key_annotations(g, overview):
-    """Editorial summaries cite stable note IDs. Other guides use a short, reproducible route."""
+def load_highlights():
+    """Reject duplicate paper IDs and fields before YAML can overwrite them."""
+    class GuideLoader(yaml.SafeLoader):
+        def construct_mapping(self, node, deep=False):
+            data = super().construct_mapping(node, deep=deep)
+            if len(data) != len(node.value):
+                raise ValueError(f'paper-highlights.yml 第 {node.start_mark.line+1} 行起有重复键')
+            return data
+
+    return yaml.load((ROOT / 'content/paper-highlights.yml').read_text(encoding='utf-8'),
+                     Loader=GuideLoader)
+
+
+def key_annotations(g, review):
+    """Use the editor's citations and the worked example as the reading route."""
     notes = g['notes']
     positions = {n['id']: i for i, n in enumerate(notes)}
-    if overview:
-        # Split after each claim so that every marker has its own source link.
-        segments = re.split(r'\[(\d+)\]', overview)
-        ids = [int(pin) for pin in segments[1::2]]
-        if (not ids or not set(ids) <= positions.keys()
-                or any('[' in s or ']' in s for s in segments[::2])):
-            raise ValueError(f"{g['slug']} 导读的原文锚点有误")
-        g['overview'] = [(s, positions[int(segments[i*2+1])] if i < len(ids) else None)
-                         for i, s in enumerate(segments[::2])]
-        # Keep the derivation shortcut inside the compact reading route.
-        selected = {positions[pin] for pin in ids} | {g['focus_index']}
-    else:
-        # The worked derivation is a human-selected anchor in every guide. Do not
-        # fabricate a result or a caveat for papers that have no matching note.
-        selected = {g['focus_index']}
-        for kinds in [('问题','概念'), ('实验',), ('边界',), ('方法','图解','公式'), ('图解','概念','方法')]:
-            if len(selected) == 5:
-                break
-            available = [i for i,n in enumerate(notes) if n['kind'] in kinds and i not in selected]
-            if not available:
-                continue
-            def priority(i):
-                n = notes[i]
-                # Prefer an explicit figure/table for evidence and avoid appendix
-                # boilerplate. Use source order as a final, stable tie-break.
-                ref = n['ref']
-                return ('附录' in ref or '参考文献' in ref or '致谢' in ref,
-                        kinds.index(n['kind']),
-                        n['kind'] == '实验' and not re.search(r'[图表]\s*\d', ref),
-                        n['page'] in {notes[j]['page'] for j in selected}, i)
-            selected.add(min(available, key=priority))
+    if not isinstance(review, dict) or not isinstance(review.get('text'), str):
+        raise ValueError(f"{g['slug']} 缺少独立导读")
+    segments = re.split(r'\[([1-9]\d*)\]', review['text'])
+    ids = [int(pin) for pin in segments[1::2]]
+    g['overview_text'] = ''.join(segments[::2]).strip()
+    if (not g['overview_text'] or len(set(ids)) < 3 or not set(ids) <= positions.keys()
+            or any('[' in s or ']' in s for s in segments[::2])):
+        raise ValueError(f"{g['slug']} 导读的原文锚点有误")
+    g['overview'] = [(s, positions[ids[i]] if i < len(ids) else None)
+                     for i, s in enumerate(segments[::2])]
+    selected = {positions[pin] for pin in ids}
+    evidence = {}
+    for i in sorted(selected):
+        evidence.setdefault(notes[i]['page'], i)
+    if (review.get('pages') != list(evidence)
+            or not all(type(page) is int for page in review['pages'])):
+        raise ValueError(f"{g['slug']} 导读证据页与角标不符，应为 {list(evidence)}")
+    g['evidence'] = list(evidence.items())
+    selected.add(g['focus_index'])
     g['landmarks'] = sorted(selected)
     for i, n in enumerate(notes):
         n['key'] = i in selected
@@ -64,7 +65,7 @@ def key_annotations(g, overview):
 
 
 def load_guides(chapters):
-    highlights = yaml.safe_load((ROOT / 'content/paper-highlights.yml').read_text(encoding='utf-8'))
+    highlights = load_highlights()
     ids = {ch.id for ch in chapters}
     guides = []
     for path in sorted((ROOT / 'content/papers').glob('*.yml')):

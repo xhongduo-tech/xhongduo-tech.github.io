@@ -28,6 +28,13 @@
           {% for g in note.guides %}<a href="{{ base }}/article/{{ g.slug }}/"><strong>{{ g.name }}</strong> · {{ g.question }}</a>{% endfor %}
         </section>
         {% endif %}
+        {% for route in routes %}
+        <nav class="source-notes" aria-label="延伸阅读与实践">
+          <div class="fn-title">延伸阅读与实践</div>
+          <a href="{{ base }}/article/#{{ route.anchor }}"><strong>论文路线</strong> · {{ route.title }}</a>
+          <a href="{{ base }}{{ route.study.url }}"><strong>工程复算</strong> · {{ route.study.title }}</a>
+        </nav>
+        {% endfor %}
         {% if note.meta.get('ran') %}<footer class="edition-note">本节代码验证环境　{{ note.meta.ran }}</footer>{% endif %}
       </section>
       {% else %}

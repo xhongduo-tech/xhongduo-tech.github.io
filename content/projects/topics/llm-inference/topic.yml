@@ -5,7 +5,7 @@ status: done
 order: 2
 started: 2026-12-23
 updated: 2026-12-26
-summary: 把「让大模型跑得快、跑得省、跑得稳」拆开讲透：先算清显存和时间的账，再钻进四个主流推理引擎的实现，最后把 MTP、DSpark、DFlash、PD 分离这些关键技术一个个展开。
+summary: 把「让大模型跑得快、跑得省、跑得稳」拆开讲透：先算清显存和时间的账，再钻进四个主流推理引擎的实现，接着分析投机解码和 PD 分离，最后核验生成与缓存是否正确。
 tags: [推理引擎, vLLM, vLLM-Ascend, llama.cpp, DeepInfer, 投机解码, PD 分离, KV cache]
 hero: topic-landscape
 hero_caption: 三个专题的依赖关系，以及贯穿它们的四本账：显存、时间、互联、成本。
@@ -19,6 +19,7 @@ questions:
   - PD 分离为什么会出现？Splitwise、DistServe、Mooncake 各自的做法有什么不同？
   - DeepInfer 作为 DeepSeek 的生产栈，和 vLLM 是什么关系？
   - 给我一堆卡和一个模型，我该怎么选引擎、怎么调参、怎么验收？
+  - 开启批量、滑窗或前缀缓存后，为什么输出变了？
 scope:
   - 讲实现思路与迭代改进点，不只罗列参数；关键结论给出源码位置、论文出处，或可复算的数字。
   - 以 2026 年 12 月的公开版本为准；涉及版本差异的地方单独标注，不把旧版本行为写成现状。
@@ -616,3 +617,43 @@ groups:
           - 用纯 NumPy 复现批处理与分页 KV 的核心行为
           - 复算本专题的关键数字
           - 把它接到真实引擎上的下一步
+
+  - id: generation-correctness
+    title: 生成与缓存正确性
+    blurb: 把批量生成、旋转位置、候选分支与评分逐步对齐，再用穷举验证混合缓存可以跳过哪段前缀。
+    pages:
+      - id: padding-mask
+        title: 短提示单独能答，放进批次却答错了：最后一列是谁
+        minutes: 30
+        points:
+          - 有效键和预测列各管什么
+          - 左右填充的索引区别
+          - 批量生成与单条回归
+      - id: rope-window
+        title: 滑动窗口一回绕，注意力为什么就错了
+        minutes: 30
+        points:
+          - 滚动缓存与逻辑时间
+          - 旋转后的相对角度
+          - 跨边界回归与重新定位
+      - id: beam-parents
+        title: 束搜索的父索引：为什么两条候选会共用一段错误历史
+        minutes: 30
+        points:
+          - 从候选编号还原父行
+          - 重复父节点与缓存所有权
+          - 按真实路径回溯分数
+      - id: sequence-scoring
+        title: 同一道选择题，为什么三种打分会选出三个答案
+        minutes: 30
+        points:
+          - 前缀概率与停止条件
+          - 目标错位与上下文边界
+          - 处理前分数与候选排序
+      - id: hybrid-kv
+        title: 混合 KV 缓存：全局层命中八格，窗口层命中十一格，为什么只能跳过五格
+        minutes: 30
+        points:
+          - 缓存分组与独立淘汰
+          - 从两个方向寻找共同前缀
+          - 页大小与状态检查点

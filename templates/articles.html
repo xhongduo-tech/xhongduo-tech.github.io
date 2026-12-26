@@ -22,6 +22,12 @@
       <li data-key="{{ paper.slug }} {{ paper.title }}"><a href="{{ base }}/article/{{ paper.slug }}/"><small>{{ paper.year }}</small> {{ paper.name }}</a><span>{{ why }}</span></li>
     {% endfor %}
     </ol>
+    {% if route.study %}
+    <nav class="route-links" aria-label="延伸阅读与实践">
+      <a href="{{ sec_url(route.lesson) }}"><b>全书 {{ route.lesson.label }}</b>{{ route.lesson.title }}</a>
+      <a href="{{ base }}{{ route.study.url }}"><b>工程复算</b>{{ route.study.title }}</a>
+    </nav>
+    {% endif %}
   </details>
   {% endfor %}
 </section>
@@ -44,7 +50,7 @@
   </aside>
   <div class="library-results">
   <div class="guide-search">
-    <label class="atlas-query">{{ icon('search') }}<input type="search" placeholder="搜索论文、作者、问题或编号" aria-label="搜索精读" id="guide-q"></label>
+    <label class="atlas-query">{{ icon('search') }}<input type="search" placeholder="搜索论文、导读、作者或编号" aria-label="搜索精读" id="guide-q"></label>
     <select aria-label="专题" id="track"><option value="">全部专题</option>{% for t in guides|map(attribute='track')|unique %}<option>{{ t }}</option>{% endfor %}</select>
     <select aria-label="批注范围" id="depth"><option value="">批注范围</option><option>逐段</option><option>选段</option></select>
     <select aria-label="阅读层次" id="level"><option value="">全部层次</option><option>核心</option><option value="priority">优先拓展</option><option value="拓展">全部拓展</option></select>
@@ -58,7 +64,7 @@
   </div>
   <ol class="guide-list">
     {% for g in guides %}
-    <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-depth="{{ '逐段' if g.scope else '选段' }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-priority="{{ g.priority }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }}">
+    <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-depth="{{ '逐段' if g.scope else '选段' }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-priority="{{ g.priority }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }} {{ g.overview_text }}">
       <a href="{{ base }}/article/{{ g.slug }}/">
         <span class="guide-id">{{ '%03d'|format(loop.index) }}</span>
         <div class="guide-body">
