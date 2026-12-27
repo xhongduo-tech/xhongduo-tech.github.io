@@ -54,15 +54,18 @@ const copy = $('copy-impl');
 if (copy) {
   const block = $('impl-block'), dialog = $('impl-detail'), expand = $('expand-impl');
   const pre = block.querySelector('pre');
+  let position;
   $('wrap-impl').onclick = e => {
     e.currentTarget.setAttribute('aria-pressed', String(pre.classList.toggle('wrapped')));
   };
   expand.onclick = () => {
     if (dialog.open) return dialog.close();
+    position = [pane.scrollTop, pre.scrollLeft, pre.scrollTop];
     dialog.append(block);
     expand.textContent = '关闭';
     expand.removeAttribute('aria-haspopup');
     dialog.showModal();
+    pre.scrollTo(position[1],position[2]);
     pre.focus({preventScroll:true});
   };
   dialog.onclose = () => {
@@ -70,6 +73,8 @@ if (copy) {
     expand.textContent = '放大';
     expand.setAttribute('aria-haspopup', 'dialog');
     expand.focus({preventScroll:true});
+    pane.scrollTop = position[0];
+    pre.scrollTo(position[1],position[2]);
   };
 }
 if (copy) copy.onclick = async () => {
@@ -93,7 +98,14 @@ function focusArea() {
   const [x,y,w,h] = boxOf(current);
   const axis = (start,size,total,visible) =>
     start*total/100 - Math.max(14,(visible - size*total/100)/2);
-  viewer.scrollTo(axis(x,w,sheet.clientWidth,viewer.clientWidth),axis(y,h,sheet.clientHeight,viewer.clientHeight));
+  let top = axis(y,h,sheet.clientHeight,viewer.clientHeight);
+  // The caption on a tall figure may be below the first screen of the box.
+  const mark = sheet.querySelector('.highlight[aria-current=true][data-localized]');
+  if (mark && $('zoom').value === 'area') {
+    const offset = parseFloat(mark.style.getPropertyValue('--badge-offset')) || 0;
+    top = Math.max(top,mark.offsetTop + offset + 42 - viewer.clientHeight);
+  }
+  viewer.scrollTo(axis(x,w,sheet.clientWidth,viewer.clientWidth),top);
 }
 // A PDF label is a better anchor than an arbitrary corner of a large diagram.
 // Only use a detected caption when its number, column and neighbourhood agree.
@@ -111,6 +123,8 @@ function captionPositions() {
   return positions;
 }
 const caption = $('paper-caption');
+const hover = matchMedia('(hover:hover)');
+const touch = matchMedia('(pointer:coarse)');
 function showCaption(i) {
   const visible = $('marks').getAttribute('aria-pressed') === 'true' && pageOf(i)===page;
   caption.hidden = !visible;
@@ -153,8 +167,8 @@ function markPage() {
     if (label) b.dataset.localized = 'true';
     if (h > 16) b.dataset.large = '';
     b.style.cssText = 'left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';
-    const badgeWidth = Math.max(22, b.dataset.num.length*7+6);
-    const badgeHeight = width < 500 ? 19 : 22;
+    const badgeWidth = Math.max(touch.matches ? 26 : 22, b.dataset.num.length*7+6);
+    const badgeHeight = touch.matches ? 25 : width < 500 ? 19 : 22;
     const left = side==='right' ? Math.min(width-badgeWidth-1,x1+2) : Math.max(1,x0-badgeWidth-2);
     const ideal = Math.max(1,Math.min(height-badgeHeight-1,label?.y ?? y0));
     const top = [ideal, ...occupied[side].flatMap(t => [t+badgeHeight+2,t-badgeHeight-2])]
@@ -172,8 +186,12 @@ function markPage() {
     b.title = (i+1)+' · '+n.dataset.ref+' · '+n.querySelector('h2').textContent;
     b.setAttribute('aria-label',b.title);
     b.setAttribute('aria-current',String(i===current));
-    b.onmouseenter = b.onfocus = () => showCaption(i);
-    b.onmouseleave = b.onblur = () => showCaption(current);
+    b.onfocus = () => showCaption(i);
+    b.onblur = () => showCaption(current);
+    if (hover.matches) {
+      b.onmouseenter = b.onfocus;
+      b.onmouseleave = b.onblur;
+    }
     b.onclick = () => readNote(i);
     fragment.append(b);
   }

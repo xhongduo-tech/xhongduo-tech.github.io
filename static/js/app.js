@@ -191,9 +191,19 @@
     input.placeholder = scope === 'notes' ? '搜索论文批注正文…' : '搜索章节、论文、项目…';
     input.focus(); search();
   }
+  // iOS 软键盘只改变可视视口，100dvh 仍可能包含键盘。页面缩放时保留系统平移。
+  const visual = window.visualViewport;
+  function fitSearch() {
+    if (!visual || visual.scale !== 1) return;
+    overlay.style.setProperty('--visible-height',visual.height + 'px');
+    overlay.style.setProperty('--keyboard-offset',visual.offsetTop + 'px');
+  }
   function openSearch() {
     if ($('dialog[open]') || document.documentElement.classList.contains('rd-on')) return;
     input.value = '';
+    fitSearch();
+    visual?.addEventListener('resize',fitSearch);
+    visual?.addEventListener('scroll',fitSearch);
     overlay.showModal(); setScope('all');
   }
   $('#open-search').onclick = openSearch;
@@ -202,7 +212,11 @@
     if (e.target === overlay || e.target.closest('a')) overlay.close();
     if (e.target.dataset.scope) setScope(e.target.dataset.scope);
   };
-  overlay.onclose = () => { clearTimeout(timer); request++; };
+  overlay.onclose = () => {
+    visual?.removeEventListener('resize',fitSearch);
+    visual?.removeEventListener('scroll',fitSearch);
+    clearTimeout(timer); request++;
+  };
   input.addEventListener('input', search);
   input.addEventListener('keydown', e => {
     if (e.isComposing) return;

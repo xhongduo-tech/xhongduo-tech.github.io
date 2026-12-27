@@ -120,16 +120,16 @@ def memory_ledger_bar():
 
 
 def memory_kv_shape():
-    f = Fig("memory-kv-shape", 720, 300, "一层 KV cache 的形状，以及 MHA、GQA、MLA 的差别")
+    f = Fig("memory-kv-shape", 720, 348, "一层 KV cache 的形状，以及 MHA、GQA、MLA 的差别")
     f.add(text(20, 30, "一层的 KV cache：2（K 和 V）× KV 头数 × 序列长度 × 头维", "tb"), step=0)
-    f.add(text(20, 58, "K", "ts tb") + grid(40, 66, 4, 6, 26, 16, lambda r, c: "ca", gap=2, label_fn=lambda r, c: None), step=1)
-    f.add(text(20, 148, "V", "ts tb") + grid(40, 156, 4, 6, 26, 16, lambda r, c: "cb", gap=2), step=2)
+    f.add(text(20, 58, "K", "ts tb") + grid(40, 66, 4, 4, 40, 16, lambda r, c: "ca", gap=2, label_fn=lambda r, c: None), step=1)
+    f.add(text(20, 148, "V", "ts tb") + grid(40, 156, 4, 4, 40, 16, lambda r, c: "cb", gap=2), step=2)
     f.add(text(220, 96, "每一行 = 一个 token 的 K（4 个头）", "ts td"), step=2)
     f.add(text(220, 116, "每加一个 token，就多一行", "ts td"), step=2)
-    f.add(text(20, 208, "同样是 32 层、头维 128、fp16，每 token 每层要存多少？", "tb"), step=3)
+    f.add(text(20, 252, "同样是 32 层、头维 128、fp16，每 token 每层要存多少？", "tb"), step=3)
     rows = [("MHA 32 头", 16.0, "cb"), ("GQA 8 头", 4.0, "ca"), ("MLA 512+64 维", 1.13, "cp")]
     for i, (name, kb, cls) in enumerate(rows):
-        y = 222 + i * 24
+        y = 266 + i * 24
         f.add(text(150, y + 13, name, "ts", "e") + rect(160, y, kb * 18, 16, cls, 3)
               + text(160 + kb * 18 + 8, y + 13, f"{kb} KiB / 层 / token", "ts td"), step=4 + i)
     f.save(OUT, anim=True)

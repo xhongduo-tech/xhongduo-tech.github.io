@@ -7,10 +7,35 @@
   const toc = root.querySelector('#rs-toc'), rail = root.querySelector('.rail');
   const controls = strip.querySelectorAll('[data-panel]');
   const compact = matchMedia('(max-width:1180px)');
-  const phone = matchMedia('(max-width:820px)');
+  const phone = matchMedia('(max-width:820px), (max-width:1180px) and (max-height:500px) and (pointer:coarse)');
   const label = root.querySelector('h1').textContent.trim();
+  // On iOS the software keyboard shrinks the visual viewport, not necessarily the layout viewport.
+  const view = window.visualViewport;
+  function fitPanel() {
+    if (!panel.open || !view || view.scale > 1.01) return;
+    panel.style.setProperty('--rs-visible', Math.round(view.height)+'px');
+    panel.style.setProperty('--rs-bottom', Math.max(0, innerHeight-view.height-view.offsetTop)+'px');
+  }
+  for (const field of root.querySelectorAll('input[type=search]')) {
+    field.addEventListener('keydown', event => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        field.blur();
+      } else if (event.key === 'Escape' && field.value) {
+        event.preventDefault();
+        field.value = '';
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+    });
+  }
   function center(list, current) {
-    if (current) list.scrollTop += current.getBoundingClientRect().top - list.getBoundingClientRect().top - list.clientHeight * .35;
+    if (!current) return;
+    const box = list.getBoundingClientRect(), item = current.getBoundingClientRect();
+    const head = list.querySelector('.rs-find')?.offsetHeight || 0;
+    if (item.top < box.top + head || item.bottom > box.bottom) {
+      list.scrollTop += item.top - box.top - head - Math.max(0,(list.clientHeight - head - item.height) / 2);
+    }
   }
   function locate() {
     if (toc && !phone.matches) center(toc, toc.querySelector('[aria-current]'));
@@ -46,7 +71,7 @@
   locate();
   function refresh() {
     if (!compact.matches || panel.open) return;
-    const stuck = strip.getBoundingClientRect().top <= 1;
+    const stuck = strip.getBoundingClientRect().top <= (parseFloat(getComputedStyle(strip).top) || 0) + 1;
     strip.classList.toggle('pinned', stuck);
     if (!stuck) return;
     const current = rail.querySelector('li:not([hidden]) a.active');
@@ -72,12 +97,41 @@
         refresh();
       };
       panel.showModal();
+      fitPanel();
+      view?.addEventListener('resize',fitPanel);
+      view?.addEventListener('scroll',fitPanel);
       const list = side.firstElementChild;
       const active = list.querySelector('[aria-current="page"],a.active');
       center(list, active?.getClientRects().length ? active : null);
     };
   }
-  panel.onclose = () => restore?.();
+  panel.onclose = () => {
+    view?.removeEventListener('resize',fitPanel);
+    view?.removeEventListener('scroll',fitPanel);
+    restore?.();
+  };
+  // Only the handle tracks the drag. Native scrolling, swipe-back and pinch remain available on the list.
+  const head = panel.querySelector('.rs-drawer-head');
+  let drag;
+  head.onpointerdown = e => {
+    if (!e.isPrimary || e.pointerType !== 'touch' || e.target.closest('button') || view?.scale > 1.01) return;
+    drag = {id:e.pointerId,start:e.clientY};
+    head.setPointerCapture(e.pointerId);
+  };
+  head.onpointermove = e => {
+    if (drag?.id !== e.pointerId) return;
+    panel.style.transform = 'translateY('+Math.max(0,e.clientY-drag.start)+'px)';
+  };
+  head.onpointerup = e => {
+    if (drag?.id !== e.pointerId) return;
+    if (e.clientY - drag.start > Math.min(90,panel.clientHeight * .23)) panel.close();
+    panel.style.removeProperty('transform');
+    drag = null;
+  };
+  head.onlostpointercapture = () => {
+    panel.style.removeProperty('transform');
+    drag = null;
+  };
   panel.onclick = event => {
     if (event.target.closest('button,a')) panel.close();
     else if (event.target === panel) {

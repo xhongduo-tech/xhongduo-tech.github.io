@@ -91,7 +91,7 @@ body[data-page=paper]>.footer { display:none }
   --scale-round-x:1px; --scale-round-y:1px; --min-font-size:1;
 }
 .original-text :is(span,br) {
-  color:transparent; position:absolute; cursor:text; user-select:text; white-space:pre;
+  color:transparent; position:absolute; cursor:text; -webkit-user-select:text; user-select:text; white-space:pre;
   transform-origin:0 0; font-size:calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height,0px));
   transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(calc(1 / var(--min-font-size)));
 }
@@ -335,12 +335,20 @@ body[data-page=paper]>.footer { display:none }
 #impl-detail::backdrop { background:#080f1f99 }
 #impl-detail #impl-block { display:grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr); max-height:92dvh }
 #impl-detail pre { font-size:1rem; overscroll-behavior:contain }
-@media(max-width:900px) {
+@media(max-width:900px), (max-width:1100px) and (max-height:540px) and (pointer:coarse) {
   .desk[data-view] {
     display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr); width:100%;
-    flex:none; height:calc(100dvh - var(--bar) - 1px - env(safe-area-inset-bottom, 0px)); min-height:16rem;
+    flex:none; height:calc(100dvh - var(--bar) - 1px - var(--safe-bottom)); min-height:16rem;
   }
+  .desk[data-view] .original { container-type:inline-size }
+  .desk[data-view] :is(#impl-detail,#finder,#memo) {
+    max-width:calc(100vw - var(--safe-left) - var(--safe-right) - 1rem);
+    max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1rem);
+    inset:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
+  .desk[data-view] #impl-detail #impl-block { max-height:min(92dvh,calc(100dvh - var(--safe-top) - var(--safe-bottom) - 1rem)) }
   .desk[data-view] .desk-title { height:auto; gap:.55rem; padding:.28rem .55rem; min-height:2.8rem }
+  .desk[data-view] .desk-title h1 span,.desk[data-view] .desk-title a:last-child { display:none }
   .desk[data-view] .desk-title>a:first-child { padding:.2rem 0; background:none; font-size:.8rem }
   .desk[data-view] .desk-title h1 { font-size:.92rem; white-space:nowrap; min-width:0 }
   .desk .foreword .review-title { display:block; font:650 1.15em/1.5 var(--sans); margin:.45em 0; border:0; padding:0 }
@@ -356,8 +364,18 @@ body[data-page=paper]>.footer { display:none }
   .desk[data-view=pdf] .panes>section:last-child,.desk[data-view=notes] .original { visibility:hidden; pointer-events:none }
   .desk[data-view=notes] .original { height:44% }
   .desk[data-view=pdf] .panes>section:last-child { height:56% }
-  .desk[data-view] .desk-tools { scrollbar-width:thin; padding-block:.24rem }
+  .desk[data-view] .desk-tools { scrollbar-width:thin; padding-block:.24rem; overscroll-behavior-x:contain }
   .desk[data-view] .desk-tools :is(button,select,input) { min-height:2.2rem }
+  .desk[data-view] .desk-tools select {
+    -webkit-appearance:none; appearance:none; height:2.2rem;
+    padding-right:1.15rem; text-overflow:ellipsis;
+    background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+    background-position:calc(100% - 10px) 52%,calc(100% - 6px) 52%;
+    background-size:4px 4px; background-repeat:no-repeat;
+  }
+  .desk :is(button,a,select) { touch-action:manipulation }
+  .desk #impl-block pre,.desk .annotation-scroll .katex { overscroll-behavior-x:contain; -webkit-user-select:text }
+  .desk #impl-block pre:not(.wrapped) { white-space:pre; overflow-x:auto; overflow-wrap:normal }
   .desk[data-view] #page-num { font-size:1rem; width:2.45rem }
   .desk #page-memo,.desk #memo-body,.desk #find-query { font-size:1rem }
   .desk[data-view] #zoom { width:4.18rem }
@@ -367,9 +385,33 @@ body[data-page=paper]>.footer { display:none }
   .desk[data-view] .paper-lab { padding:.65rem }
   .desk[data-view] .paper-lab div>div { grid-template-columns:minmax(0,6em) minmax(2em,1fr) minmax(4em,auto); gap:.3em }
   .desk[data-view] #paper-status { padding:.8rem; margin:0 auto; font-size:.9rem }
+  .desk[data-editing] :is(#memo,#finder)[open] {
+    position:fixed; top:calc(var(--input-top) + var(--safe-top) + .5rem); bottom:auto; margin:0 auto;
+    max-height:calc(var(--input-height) - var(--safe-top) - 1rem); overflow:auto; padding:.75rem;
+  }
+  .desk[data-editing] #memo textarea { height:clamp(5rem,calc(var(--input-height)*.38),12rem) }
+  .desk[data-editing] #memo h2 { font-size:1rem; margin:.35rem 0 }
+  .desk[data-editing] #found-notes { max-height:max(6rem,calc(var(--input-height) - 13rem)) }
+  .desk[data-editing=page-memo] .panes {
+    position:fixed; z-index:25; inset:calc(var(--input-top) + var(--safe-top)) var(--safe-right) auto var(--safe-left);
+    height:calc(var(--input-height) - var(--safe-top)); grid-template:minmax(0,1fr) / minmax(0,1fr); background:var(--bg);
+  }
+  .desk[data-editing=page-memo] .panes>section { grid-area:1/1 }
+  .desk[data-editing=page-memo] .original { visibility:hidden }
+  .desk[data-editing=page-memo] #page-memo { height:min(12rem,calc(var(--input-height) - var(--safe-top) - 4.5rem)) }
 }
-@media(max-width:900px) and (min-width:620px) and (max-height:540px) {
+@container (max-width:330px) {
+  .desk[data-view] .original #local span { display:none }
+  .desk[data-view] .original .desk-tools { gap:3px; padding-inline:.2rem; font-size:.72rem }
+}
+@media(max-width:900px) and (min-width:550px) and (max-height:540px),
+      (min-width:901px) and (max-width:1100px) and (max-height:540px) and (pointer:coarse) {
+  .desk[data-view] { min-height:12rem }
   .desk[data-view=both] .panes { grid-template:minmax(0,1fr) / repeat(2,minmax(0,1fr)); gap:1px; background:var(--line) }
+  .desk[data-view=both][data-editing=page-memo] .panes { grid-template-columns:minmax(0,1fr) }
   .desk[data-view=both] .panes>section { background:var(--bg) }
   .desk[data-view=pdf] .panes>section:last-child,.desk[data-view=notes] .original { height:auto }
+  .desk[data-view] .desk-tools { font-size:.76rem; gap:.28rem; padding:.24rem .3rem }
+  .desk[data-view] .desk-tools :is(button,input,select) { min-width:1.6rem; padding-left:.22rem }
+  .desk[data-view] .desk-tools button { padding-right:.22rem }
 }

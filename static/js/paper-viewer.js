@@ -1,5 +1,5 @@
 // Keep both panes mounted, including their scroll offsets and unsaved input.
-const compact = matchMedia('(max-width:900px)');
+const compact = matchMedia('(max-width:900px), (max-width:1100px) and (max-height:540px) and (pointer:coarse)');
 const desk = document.getElementById('main');
 const views = document.querySelectorAll('.paper-views button');
 function layout(mode) {
@@ -15,6 +15,34 @@ export function revealPane(mode, target) {
   }
 }
 
+// iOS shrinks the visual viewport while keeping the layout viewport at full
+// height. Ignore pinch zoom and ordinary toolbar movement.
+const visual = window.visualViewport;
+if (visual) {
+  let pending;
+  function fitInput() {
+    pending = 0;
+    const field = document.activeElement;
+    if (!compact.matches || visual.scale > 1.05 || innerHeight - visual.height < 100 ||
+        !field?.matches('#memo-body,#find-query,#page-memo')) {
+      delete desk.dataset.editing;
+      return;
+    }
+    desk.dataset.editing = field.id;
+    desk.style.setProperty('--input-top', visual.offsetTop+'px');
+    desk.style.setProperty('--input-height', visual.height+'px');
+    if (field.id === 'page-memo') {
+      const pane = field.closest('.annotation-scroll');
+      pane.scrollTop += field.getBoundingClientRect().top - pane.getBoundingClientRect().top - 8;
+    }
+  }
+  const schedule = () => { pending ||= requestAnimationFrame(fitInput); };
+  visual.addEventListener('resize',schedule);
+  visual.addEventListener('scroll',schedule);
+  desk.addEventListener('focusin',schedule);
+  desk.addEventListener('focusout',schedule);
+}
+
 // One rendering and version-checking path for annotated and independent reading.
 export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   const $ = id => document.getElementById(id);
@@ -22,14 +50,20 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   const doc = $('main').dataset.doc, count = Number($('main').dataset.pages);
   const url = $('pdf-link').href;
   let pdf, TextLayer, task, revision = 0, loadId = 0, page = 1;
+  function clearPage() {
+    const canvas = sheet.querySelector('canvas');
+    if (canvas) canvas.width = canvas.height = 0;
+    sheet.replaceChildren();
+    delete sheet.dataset.stamp;
+  }
   function message(s) {
     status.textContent = s;
     status.hidden = !s;
   }
-  function center() {
+  function center(width = viewer.clientWidth, height = viewer.clientHeight) {
     if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/') || !sheet.clientHeight) return;
-    return [(viewer.scrollLeft+viewer.clientWidth/2)/sheet.clientWidth,
-            (viewer.scrollTop+viewer.clientHeight/2)/sheet.clientHeight];
+    return [width >= sheet.clientWidth ? .5 : (viewer.scrollLeft+width/2)/sheet.clientWidth,
+            height >= sheet.clientHeight ? .5 : (viewer.scrollTop+height/2)/sheet.clientHeight];
   }
   async function render(anchor) {
     if (!pdf) return;
@@ -38,7 +72,7 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       const note = desk.querySelector('.annotation[aria-current=true]');
       const w = Number(note?.dataset.box?.split(',')[2]);
       // 居中时两边各留出一个页边角标，窄屏下也能点回中文解读。
-      const gutter = Math.max(22, (note?.dataset.id?.length || 0) * 7 + 6) + 5;
+      const gutter = Math.max(26, (note?.dataset.id?.length || 0) * 7 + 6) + 5;
       const available = 100 * (1 - 2 * gutter / Math.max(1, viewer.clientWidth));
       zoom = w && Number(note.dataset.page) === page ? Math.min(4, Math.max(1, available / w)) : 1;
     }
@@ -50,23 +84,36 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
     if (sheet.dataset.stamp === stamp) { markPage(); if (!anchor) focusArea(); return; }
     // Keep the current page visible during a resize. Never retain another page's pins.
     if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/')) {
-      sheet.replaceChildren();
-      delete sheet.dataset.stamp;
+      clearPage();
     }
+    let canvas;
     try {
       const pg = await pdf.getPage(page);
       if (id !== revision) return;
       const scale = width/pg.getViewport({scale:1}).width;
       const viewport = pg.getViewport({scale});
-      const ratio = Math.min(Math.max(1.5,devicePixelRatio),2.5,Math.sqrt(14000000/(width*viewport.height)));
-      const canvas = document.createElement('canvas');
+      // Match a Retina display at normal zoom, but cap the backing store for
+      // high zoom and immediately release discarded canvases on page changes.
+      const ratio = Math.min(Math.max(1.5,devicePixelRatio),3,4096/Math.max(width,viewport.height),
+                             Math.sqrt(12000000/(width*viewport.height)));
+      canvas = document.createElement('canvas');
       canvas.width = Math.ceil(width*ratio);
       canvas.height = Math.ceil(viewport.height*ratio);
+      canvas.style.height = viewport.height+'px';
       canvas.setAttribute('aria-label','原文第 '+page+' 页');
-      task = pg.render({canvasContext:canvas.getContext('2d'), viewport,transform:[ratio,0,0,ratio,0,0]});
+      let context = canvas.getContext('2d',{alpha:false});
+      if (!context) {
+        canvas.width = Math.ceil(canvas.width/2);
+        canvas.height = Math.ceil(canvas.height/2);
+        context = canvas.getContext('2d',{alpha:false});
+      }
+      if (!context) throw Error('canvas');
+      task = pg.render({canvasContext:context, viewport,
+                        transform:[canvas.width/width,0,0,canvas.height/viewport.height,0,0]});
       await task.promise;
       if (id !== revision) return;
       message('');
+      clearPage();
       sheet.style.width = width+'px';
       sheet.dataset.stamp = stamp;
       const layer = document.createElement('div');
@@ -79,12 +126,18 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       else focusArea();
       // Keep the canvas and annotations usable even on scanned or malformed pages.
       try {
+        const initialY = viewer.scrollTop;
         const text = new TextLayer({textContentSource:pg.streamTextContent(),container:layer,viewport});
         await text.render();
-        if (id === revision) markPage();
+        if (id === revision) {
+          markPage();
+          if (!anchor && $('zoom').value === 'area' && viewer.scrollTop === initialY) focusArea();
+        }
       } catch { layer.remove(); }
     } catch (e) {
       if (id === revision) message('本页显示失败，请点「原文」对照本页。');
+    } finally {
+      if (canvas && !canvas.isConnected) canvas.width = canvas.height = 0;
     }
   }
   function turn(p) {
@@ -101,12 +154,20 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   $('page-num').onchange = e => onBrowse(e.target.value);
   $('page-num').onkeydown = e => { if (e.key==='Enter') e.target.blur(); };
   $('zoom').onchange = () => render($('zoom').value === 'area' ? undefined : center());
-  let viewerWidth = 0;
+  let viewerWidth = 0, viewerHeight = 0;
   new ResizeObserver(() => {
-    if (viewer.clientWidth !== viewerWidth) {
-      viewerWidth = viewer.clientWidth;
-      render(center());
+    const width = viewer.clientWidth, height = viewer.clientHeight;
+    if (width !== viewerWidth) {
+      render($('zoom').value === 'area' ? undefined : center(viewerWidth,viewerHeight));
+    } else if (height < viewerHeight && viewerHeight-height > 90 && sheet.dataset.stamp) {
+      // Returning from the full page to a split view can hide the active mark.
+      const mark = sheet.querySelector('.highlight[aria-current=true]');
+      const offset = parseFloat(mark?.style.getPropertyValue('--badge-offset')) || 0;
+      const y = mark && mark.offsetTop + offset - viewer.scrollTop;
+      if (mark && y + 25 >= height && y < viewerHeight) focusArea();
     }
+    viewerWidth = width;
+    viewerHeight = height;
   }).observe(viewer);
   async function openPaper(file) {
     const id = ++loadId;
@@ -114,7 +175,7 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
     task?.cancel();
     const old = pdf;
     pdf = null;
-    sheet.replaceChildren();
+    clearPage();
     message(file ? '正在打开本地文件…' : '正在读取论文原文…');
     const timer = setTimeout(() => {
       if (id===loadId) message('加载较慢，可点「原文」下载 '+doc+'，再用「本地 PDF」打开。');

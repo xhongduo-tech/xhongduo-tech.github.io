@@ -9,7 +9,7 @@
   <aside class="sidebar" aria-label="专题目录">
     <div class="sidebar-in" id="rs-toc">
       <div class="rs-find" hidden>
-        <input type="search" aria-label="搜索本专题文章" placeholder="查找本专题 {{ topic.written }} 篇文章">
+        <input type="search" enterkeyhint="search" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="搜索本专题文章" placeholder="查找本专题 {{ topic.written }} 篇文章">
         <output></output>
       </div>
       <a class="rs-back" href="{{ base }}/project/{{ topic.slug }}/">← {{ topic.title }}</a>

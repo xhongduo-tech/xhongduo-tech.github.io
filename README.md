@@ -66,9 +66,16 @@ python tools/audit_manuscript.py # 检查节间链接、来源、环境、输出
 python tools/verify_notes.py     # 仅对可信的本地稿件运行，会执行带 ran 的 Python 示例
 python tools/build.py           # 构建到 dist/，自动检查链接和索引
 python tools/check_links.py      # 可选，单独复查已生成的站点
-python -m pip install -r requirements-pdf.txt  # 仅在本机导出时需要
+python -m pip install -r requirements-pdf.txt  # 本地导出或运行 WebKit 阅读检查
 python tools/make_pdf.py        # （可选）生成 dist/llm-book.pdf，需要本机有 Chrome 且能联网加载 KaTeX
 python -m http.server -d dist 8000
+```
+
+本地站点启动后，可在另一个终端执行以下检查。测试使用 WebKit 模拟 iPhone 的尺寸、触控和安全区，检查代码换行、插图与公式双击缩放、宽表格、PDF 分屏和项目目录。需要联网加载 KaTeX 和 PDF.js。系统键盘、浏览器工具栏及屏幕旋转动画还需在真机核对。
+
+```bash
+python -m playwright install webkit
+python tools/check_mobile_reading.py
 ```
 
 ## 字体

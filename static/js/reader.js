@@ -160,6 +160,7 @@
   /* ── 显示：把某个单元放进舞台 ── */
   const setX = (flow, spread) => { flow.style.transform = `translateX(${-spread * S.g.n * S.g.step}px)`; };
   function mount(u, spread) {
+    pin = null;
     S.cur = u;
     if (S.mode === 'scroll') { els.sheet.replaceChildren(u.flow); u.flow.style.transform = ''; }
     else { els.view.replaceChildren(u.flow); u.spread = clamp(spread, 0, spreadsOf(u) - 1); setX(u.flow, u.spread); }
@@ -429,6 +430,7 @@
   async function setMode(m) {
     if (m === S.mode || !S.cur || S.busy) return;
     const a = visibleBlock();
+    pin = null;
     S.mode = m; setPref('xhd.reader.mode', m); R.dataset.mode = m;
     syncMode();
     const c = S.cur;
@@ -496,7 +498,7 @@
     if (S.cur && S.mode === 'flip') return anchor();
     const flow = S.cur?.flow || article;
     if (!flow) return;
-    const top = S.cur ? els.scroll.getBoundingClientRect().top : $('.crumbrow', article).getBoundingClientRect().bottom;
+    const top = scrollOrigin();
     // 图注的最后几个像素可能仍露在工具栏下，优先记住正在读的题目。
     for (const task of $$('.study-task[open]',flow)) {
       const rect = task.getBoundingClientRect();
@@ -504,10 +506,9 @@
     }
     return blocks(flow).find(el => el.getBoundingClientRect().bottom > Math.max(0, top) + 12);
   }
-  function currentPosition() {
+  function currentPosition(el = visibleBlock()) {
     const flow = S.cur?.flow || article;
     if (!flow) return 0;
-    const el = visibleBlock();
     const list = blocks(flow);
     const index = list.indexOf(el);
     if (!el) return list.length - 1;
@@ -515,11 +516,40 @@
     const anchor = el.closest('figure,li,p,h2') || $('h2,p,figure,summary',el);
     return Math.max(0, list.indexOf(anchor));
   }
+  // Safari 旋转屏幕后常会保留旧的像素位置。按正文块和块内进度重排，
+  // 而不是按整页高度折算，避免长代码、表格前后的阅读位置大幅漂移。
+  let pin, pinTimer;
+  function scrollOrigin() {
+    return S.cur ? els.scroll.getBoundingClientRect().top : $('.crumbrow',article).getBoundingClientRect().bottom;
+  }
+  function pinScroll(el) {
+    if (!el || (S.cur && S.mode === 'flip') || pinTimer) return;
+    const rect = el.getBoundingClientRect();
+    const offset = rect.top - scrollOrigin();
+    pin = {el, offset, h:rect.height, w:innerWidth, atStart:(S.cur ? els.scroll.scrollTop : scrollY) < 1};
+  }
+  addEventListener('resize', () => {
+    if (!pin || (pin.w === innerWidth && !pinTimer)) return;
+    clearTimeout(pinTimer);
+    pinTimer = setTimeout(() => {
+      pinTimer = 0;
+      if (!pin || (S.open && (!S.cur || S.mode !== 'scroll')) || !(S.cur?.flow || article)?.contains(pin.el)) return;
+      const {el, offset, h, atStart} = pin;
+      const rect = el.getBoundingClientRect();
+      if (rect.height && !atStart) {
+        const y = offset < 0 && h ? offset * rect.height / h : offset;
+        (S.cur ? els.scroll : window).scrollBy({top:rect.top - scrollOrigin() - y, behavior:'instant'});
+      }
+      pinScroll(el);
+    }, 150);
+  });
   function savePosition() {
     const flow = S.cur?.flow || article;
     if (!flow || (S.open && !S.cur)) return;
     const key = positionKey(S.cur ? slugOf(S.cur.i) : currentSlug);
-    const index = currentPosition();
+    const el = visibleBlock();
+    pinScroll(el);
+    const index = currentPosition(el);
     setPref(key, index);
     // 答案已打开时，跨模式重排后仍停在这道题上。
     setPref(key + '.answer', blocks(flow)[index]?.closest('details[open]') ? index : '');
@@ -527,7 +557,7 @@
   let saveTimer;
   function scheduleSave() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(savePosition, 350);
+    saveTimer = setTimeout(savePosition, 160);
   }
   addEventListener('pagehide',savePosition);
   function restoreBlock(flow, index) {
@@ -670,6 +700,51 @@
     els.toc.classList.remove('open');
   }
 
+  // 移动 WebKit 的多栏排版中，原生滚动层偶尔变为空白。只替代这些容器的拖动，
+  // 代码、表格可以沿横轴滑动，超高的外层图文容器仍可沿纵轴阅读。
+  function bindColumnPan() {
+    if (!CSS.supports('font: -apple-system-body') || !matchMedia('(pointer:coarse)').matches) return;
+    const boxes = 'pre,.codehilite,.media-strip,.table-wrap,.math-inline,.math-display,.study-figure,.study-task,.admonition,.callout,.fig';
+    function scrollers(target) {
+      let x, y;
+      for (let box = target.closest(boxes); box && box !== S.cur?.flow; box = box.parentElement) {
+        if (!box.matches(boxes)) continue;
+        if (box.scrollWidth > box.clientWidth + 1) x ||= box;
+        if (box.scrollHeight > box.clientHeight + 1) y ||= box;
+      }
+      return {x, y};
+    }
+    els.book.addEventListener('keydown', e => {
+      if (!e.key.startsWith('Arrow') || !e.target.matches(boxes) || e.defaultPrevented) return;
+      const {x, y} = scrollers(e.target);
+      if (x && ['ArrowLeft','ArrowRight'].includes(e.key)) x.scrollLeft += e.key === 'ArrowLeft' ? -44 : 44;
+      else if (y && ['ArrowUp','ArrowDown'].includes(e.key)) y.scrollTop += e.key === 'ArrowUp' ? -44 : 44;
+      else return;
+      e.preventDefault();
+    });
+    let drag;
+    els.book.addEventListener('pointerdown', e => {
+      drag = null;
+      if (!e.isPrimary || e.pointerType === 'mouse' || e.target.closest('button,a,input,select,textarea,.w-mount')) return;
+      const {x, y} = scrollers(e.target);
+      if (x || y) drag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, x, y, left:x?.scrollLeft, top:y?.scrollTop};
+    });
+    els.book.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId || !window.getSelection()?.isCollapsed) return;
+      const dx = drag.sx - e.clientX, dy = drag.sy - e.clientY;
+      if (Math.abs(dx) + Math.abs(dy) < 5) return;
+      if (drag.x) drag.x.scrollLeft = drag.left + dx;
+      if (drag.y) drag.y.scrollTop = drag.top + dy;
+      drag.moved = true;
+    });
+    els.book.addEventListener('pointercancel', () => { drag = null; });
+    return e => {
+      const moved = drag?.id === e.pointerId && drag.moved;
+      drag = null;
+      return moved;
+    };
+  }
+
   /* ── DOM ── */
   function build() {
     R = document.createElement('div');
@@ -749,6 +824,7 @@
     });
     els.scroll.addEventListener('scroll', () => { if (S.cur) paint(); }, { passive: true });
     // 触摸 / 鼠标拖拽翻页
+    const endPan = bindColumnPan();
     let sx = 0, sy = 0, sid = null, st = 0, lastSwipe = -Infinity;
     els.book.addEventListener('click',e => {
       if (e.detail && performance.now() - lastSwipe < 320) { e.preventDefault(); e.stopPropagation(); }
@@ -759,6 +835,7 @@
       sid = e.pointerId; sx = e.clientX; sy = e.clientY; st = Date.now();
     });
     els.book.addEventListener('pointerup', e => {
+      if (endPan?.(e)) { sid = null; lastSwipe = performance.now(); return; }
       if (sid !== e.pointerId) return; sid = null;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (!document.getSelection()?.isCollapsed || Date.now() - st > 850) return;
@@ -842,6 +919,7 @@
     const index = currentPosition();
     savePosition();
     clearTimeout(saveTimer);
+    pin = null;
     S.open = false; S.busy = false; R.classList.remove('loading'); closeToc(); mo?.disconnect();
     if (document.fullscreenElement) document.exitFullscreen?.();
     R.hidden = true; document.documentElement.classList.remove('rd-on');

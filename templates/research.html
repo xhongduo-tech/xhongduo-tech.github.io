@@ -59,7 +59,7 @@
     </section>
     {% endif %}
     <div class="group-filter" hidden>
-      <label>{{ icon("search",18) }}<input type="search" id="group-q" placeholder="查找本专题的 {{ topic.written }} 篇研究" aria-label="查找本专题"></label>
+      <label>{{ icon("search",18) }}<input type="search" enterkeyhint="search" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" id="group-q" placeholder="查找本专题的 {{ topic.written }} 篇研究" aria-label="查找本专题"></label>
       <button type="button" id="rs-compact" aria-pressed="false">收起摘要</button>
     </div>
     <p class="muted small" id="group-status" role="status"></p>

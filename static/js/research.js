@@ -47,13 +47,14 @@
   W.kvcache = (m) => {
     const st = { kind: 'gqa', L: 32, H: 8, d: 128, S: 4096, B: 8, bytes: 2, P: 8, cap: 80, c: 512, rope: 64 };
     const side = h('div', { class: 'w-side wide' });
+    const heads = row('KV 头数', slider(1, 64, 1, st.H, v => { st.H = v; render(); }));
+    const dimension = row('头维 d', slider(64, 256, 64, st.d, v => { st.d = v; render(); }));
+    const compressed = row('压缩维 c', slider(128, 1024, 64, st.c, v => { st.c = v; render(); }));
     const body = h('div', { class: 'w-body' },
       h('div', { class: 'w-side' },
         row('注意力', select([['gqa', 'GQA（分组查询）'], ['mha', 'MHA（多头）'], ['mla', 'MLA（压缩潜变量）']], st.kind, v => { st.kind = v; render(); })),
         row('层数 L', slider(1, 120, 1, st.L, v => { st.L = v; render(); })),
-        row('KV 头数', slider(1, 64, 1, st.H, v => { st.H = v; render(); })),
-        row('头维 d', slider(64, 256, 64, st.d, v => { st.d = v; render(); })),
-        row('压缩维 c', slider(128, 1024, 64, st.c, v => { st.c = v; render(); })),
+        heads, dimension, compressed,
         row('序列长度', slider(7, 17, 1, 12, v => { st.S = Math.pow(2, v); render(); }, v => String(2 ** v))),
         row('并发请求', slider(1, 512, 1, st.B, v => { st.B = v; render(); })),
         row('缓存精度', select([['2', 'fp16 / bf16（2 字节）'], ['1', 'fp8 / int8（1 字节）'], ['0.5', 'int4（0.5 字节）']], '2', v => { st.bytes = +v; render(); })),
@@ -61,6 +62,8 @@
         row('显存上限 GiB', slider(8, 192, 8, st.cap, v => { st.cap = v; render(); }))),
       side);
     const render = () => {
+      heads.hidden = dimension.hidden = st.kind === 'mla';
+      compressed.hidden = st.kind !== 'mla';
       const perTok = st.kind === 'mla' ? st.L * (st.c + st.rope) * st.bytes : 2 * st.L * st.H * st.d * st.bytes;
       const perReq = perTok * st.S, total = perReq * st.B, weights = st.P * 1e9 * 2;
       const capB = st.cap * 1024 * 1024 * 1024, used = total + weights;

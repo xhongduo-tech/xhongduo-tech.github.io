@@ -10,7 +10,7 @@
         </select>
         {% if not self_read %}<button id="marks" title="显示或隐藏页边角标和选中区域" aria-pressed="true">标注</button>{% endif %}
         <a href="{% if guide.acl %}{{ base }}/static/acl/{{ guide.slug }}.pdf{% else %}{{ guide.pdf }}{% endif %}" id="pdf-link" target="_blank" rel="noopener">原文 ↗</a>
-        <button id="local" title="从本机打开同一版 PDF，文件不会上传">本地 PDF</button>
+        <button id="local" aria-label="打开本地 PDF" title="从本机打开同一版 PDF，文件不会上传">本地<span> PDF</span></button>
         <input type="file" accept="application/pdf" hidden id="file">
       </div>
       <div id="viewer" tabindex="0" aria-label="原文画布，可滚动查看">
