@@ -5,11 +5,11 @@ points:
   - 正确性怎么验
   - 性能验收的指标与口径
   - 压测模型与工具
-src: "[vLLM bench serve 源码](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py) · [基准指标实现](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/lib/utils.py) · [批不变推理文档](https://github.com/vllm-project/vllm/blob/main/docs/features/batch_invariance.md) · [批不变基准脚本](https://github.com/vllm-project/vllm/blob/main/benchmarks/benchmark_batch_invariance.py) · [DistServe 论文](https://arxiv.org/pdf/2401.09670) · [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)"
+src: "[vLLM bench serve 源码](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py) · [基准指标实现](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/lib/utils.py) · [批不变推理文档](https://github.com/vllm-project/vllm/blob/main/docs/features/batch_invariance.md) · [批不变基准脚本](https://github.com/vllm-project/vllm/blob/main/benchmarks/benchmark_batch_invariance.py) · [DistServe 论文](https://arxiv.org/pdf/2401.09670) · [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness) · [压测 CLI](https://docs.vllm.ai/en/latest/cli/bench/serve/) · [自助抽样与区间](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html) · [分位数插值](https://numpy.org/doc/stable/reference/generated/numpy.percentile.html)"
 verified: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 math: true
-ran: Python 3.14
+ran: Python 3.12
 see_also: [inference-deployment/case-studies, inference-deployment/nvidia-tuning, inference-deployment/rollout, llm-inference/benchmarking, llm-inference/deploy-checklist, llm-inference/metrics, llm-inference/vllm-perf, inference-deployment/deploy-planning]
 tags: [验收, 正确性, 确定性, goodput, 压测, P99]
 ---
@@ -158,17 +158,17 @@ VLLM_BENCH_MODEL="<你的模型>" VLLM_BENCH_TP_SIZE=1 VLLM_BENCH_NUM_TRIALS=3 \
 
 `vllm bench serve` 支持把 SLO 直接交给工具：`--goodput ttft:... tpot:... e2el:...`（`vllm/benchmarks/serve.py:738-760`；键只能是 `ttft`、`tpot`、`e2el`，单位毫秒，帮助文本注明概念来自 DistServe）。工具逐请求判断，只有给出的条件**全部**满足才计入 `good_completed`，最后输出 `request_goodput = good_completed / dur_s`（`serve.py:860`）。
 
-一个容易忽略的实现细节：输出长度 ≤ 1 的请求，TPOT 被当作 0 参与 goodput 判定（`serve.py:727` 的注释）。所以别拿超短输出做验收样本——否则单 token 请求会白送进「达标」。
+对输出长度不超过一个 token 的成功请求，工具将 TPOT 按 0 参与 goodput 判定。这类请求仍需满足其他条件。报告里单列首个 token 即结束的比例，并用包含多次解码的样本专门验收生成节奏。
 
 ### 口径二：开环、有限到达率、固定长度分布
 
-`--request-rate` 默认是 `inf`（`serve.py:17` 的用法说明与参数定义），意思是**所有请求在 0 时刻一起发出**。它测的是突发，不是稳态。验收至少跑两个点：低负载（看延迟本身有没有恶化）与目标负载（看排队、goodput）。
+`--request-rate` 默认是 `inf`（`serve.py:17` 的用法说明与参数定义），表示不主动等待下一个到达时刻，并发限制和客户端自身能力仍会影响真实发送。它测的是突发，不是稳态。验收至少跑两个点：低负载（看延迟本身有没有恶化）与目标负载（看排队、goodput）。
 
 长度分布同理。`--dataset-name` 支持 `random`、`sharegpt`、`custom`、`prefix_repetition` 等（`vllm/benchmarks/datasets/datasets.py:1652`）。共享长前缀（系统提示、RAG 上下文）的场景，用 `prefix_repetition` 才测得出前缀缓存的真实收益；用 `random` 会低估。
 
 ### 口径三：分位数要配样本量
 
-要报 P99，需要多少条请求？一个可复算的下界：想以 95% 把握至少打到一个落在 P99 分位以上的样本，需要
+假设延迟来自同一个连续分布，每次独立抽样。一次没有进入最慢 1% 的概率为 0.99，连续 n 次都错过的概率是它的 n 次方。若只要求有 95% 的概率**至少看见一次**这个尾部，需要
 
 $$ n \ge \frac{\ln(1-C)}{\ln q} = \frac{\ln 0.05}{\ln 0.99} \approx 299 $$
 
@@ -189,27 +189,48 @@ P99.5  n >= 598
 P99.9  n >= 2995
 ```
 
-{{fig:acceptance-samplesize|四档分位需要的请求数：P99 要 299 条，P99.9 要 2995 条。重尾的延迟分布里，分位数越靠后越由极少数请求决定，样本不够就是在拿一两条请求编故事。}}
+{{fig:acceptance-samplesize|独立抽样假设下，至少命中一次最慢 1% 需要 299 条才能有 95% 把握。这个数字没有给出 P99 的估计精度。}}
 
-`--num-prompts` 的默认值是 1000（`serve.py:18` 的用法说明），恰好够报 P99 与 P99.5 的交界，报 P99.9 不够。要报 P99.9 就把请求数提到 3000 以上，或者干脆只报 P99 并在记录里写清口径。
+把验收要求稍微改一改：同样抽 299 次，能有多少把握看见十个尾部事件？若二项随机变量 $X$ 记录尾部样本数，则 $P(X\ge k)=1-P(X<k)$。用有限项求和，无需随机模拟：
+
+```python
+from math import comb
+
+def chance(n, k, p=.01):
+    miss = sum(comb(n, j) * p**j * (1-p)**(n-j) for j in range(k))
+    return 1 - miss
+
+for n in (299, 1000, 2000):
+    print(n, f"至少 1 条 {chance(n, 1):.2%}，至少 10 条 {chance(n, 10):.2%}")
+```
+
+```output
+299 至少 1 条 95.05%，至少 10 条 0.10%
+1000 至少 1 条 100.00%，至少 10 条 54.27%
+2000 至少 1 条 100.00%，至少 10 条 99.52%
+```
+
+即便看见十条，也没有统一的误差保证。若长尾都来自同一个热租户、同一次扩容或同一批请求，样本之间还存在相关性。先留存时间、租户与批次，再按相对独立的窗口或会话组重采样，并在独立时段复跑。毫秒取整造成大量并列时，严格超过 P99 的概率也未必恰好为 1%。
 
 ### 口径四：预热与探测
 
-`--num-warmups` 默认 0；它发出的预热请求会带一个唯一的 `cache_salt`，目的就是**不把前缀缓存预热给正式压测**（`serve.py:1917` 的帮助文本；实现见 `_with_unique_cache_salt`）。不预热，第一次请求要付 CUDA graph 捕获与权重首次访问的成本；带了 salt，测出来才是「没有缓存命中」时的真实 TTFT。
+[vLLM 的预热参数说明](https://docs.vllm.ai/en/latest/cli/bench/serve/)列出一个重要回退路径。工具尝试给预热请求加唯一的 `cache_salt`，若无一成功并遇到 400 或 422 拒绝，可不带 salt 重试。即便盐值生效，正式样本彼此共享前缀仍会命中。记录引擎启动状态、预热请求是否被接受和正式阶段实际命中率，才能区分编译预热与缓存收益。
 
 `--probe-request-rate` 默认 0；它会在主负载之外按给定速率发**单 token 的探测请求**，绕过 `--max-concurrency`，延迟单独统计（`serve.py:1903` 的帮助文本与 `:1141-1157` 的实现）。用途是把主负载对无关请求的拖慢量出来：多租户共卡、混部、有旁路任务时，这个数字比主负载自己的 P99 更能说明用户体验。
 
 ## 第三关：压测模型与验收命令
 
-工具只有一个：`vllm bench serve`。顶层的 `benchmarks/benchmark_serving.py` 已经废弃——它现在只打印一段「请改用 vllm bench serve」的指引然后 `sys.exit(1)`，别再用它。
+以下使用 `vllm bench serve`。先保存本地版本与 `--help`，尤其核对指标名称和逐请求字段。固定长度随机数据用来隔离引擎变化；通过这一关后，还要用真实长度、共享前缀、终止策略和突发节奏复测。
 
 {{fig:acceptance-pipeline|验收流水线：定口径 → 预热 → 主负载 → 探测 → 判定与归档。每一步都有检查点，任何一步缺数据，结论都不可复算。}}
 
-### 一条能当证据的命令
+### 控制变量的基准命令
+
+假设服务在本机 8000 端口，模型别名为 `chat`，环境变量 `TOKENIZER_DIR` 指向与服务同版的分词器目录。该命令只展示压测配置，下文数字均为独立的合成例子。
 
 ```bash
 vllm bench serve \
-  --model chat --host 127.0.0.1 --port 8000 \
+  --model chat --tokenizer "$TOKENIZER_DIR" --host 127.0.0.1 --port 8000 \
   --dataset-name random --random-input-len 1024 --random-output-len 128 --seed 7 \
   --num-prompts 1000 --request-rate 20 --burstiness 1.0 --max-concurrency 128 \
   --ignore-eos --num-warmups 8 \
@@ -224,8 +245,8 @@ vllm bench serve \
 - **`--request-rate 20`**：有限到达率，开环。想找「吞吐不再涨、延迟开始陡增」的拐点，加 `--ramp-up-strategy linear --ramp-up-start-rps 2 --ramp-up-end-rps 30`；线性与指数两种爬坡在 `serve.py:478-500`。
 - **`--burstiness 1.0`**：泊松到达。小于 1 更突发，大于 1 更均匀（帮助文本在 `serve.py:520-540`；实现用伽马分布采样，`:576-580`）。
 - **`--max-concurrency 128`**：客户端闸门，默认 `None`。设了它，超过闸门的请求会在客户端排队，服务端看到的队列就不是真实的——所以验收里要么不设，要么设得足够高并说明。
-- **`--num-prompts 1000`**：够报 P99（需 299 条以上）。
-- **`--ignore-eos`**：不让模型提前停，否则输出变短、吞吐「变高」。代价是输出长度被钉死在 128，与真实分布不同——真实长度用 `--dataset-name sharegpt --sharegpt-output-len ...` 或 `custom`。
+- **`--num-prompts 1000`**：计划发送 1000 条。若超时或失败，分别列出实际完成数与删失数。
+- **`--ignore-eos`**：在这组受控请求中忽略 EOS，减少实际输出长度变化带来的干扰。代价是输出长度被钉死在 128，与真实分布不同——真实长度用 `--dataset-name sharegpt --sharegpt-output-len ...` 或 `custom`。
 - **`--goodput`**：把 SLO 交给工具判定，输出 `Request goodput (req/s)`。
 - **`--save-result --save-detailed`**：逐请求结果存档。没有它，后面复算与画尾部分布都做不了。
 
@@ -234,24 +255,26 @@ vllm bench serve \
 阈值不写死在命令里，也不写死在页面里——它来自 SLO。把 SLO 与判定规则一起写成一份配置，评审时只看它：
 
 ```yaml
-# accept/slo-chat.yaml（示例写法；数值按你的 SLO 填，不是推荐值）
+# accept/slo-chat.yaml（教学假设）
 service: chat
 slo:
-  ttft_ms: 800          # 来自产品目标：交互式对话能等多久
+  ttft_ms: 800
   tpot_ms: 30
-  e2el_ms: 20000        # 可选：超长输出给一个总时长上限
+  itl_ms: 90
 gate:
-  absolute:  goodput >= 基线 goodput * 0.98     # 不劣于基线 2%
-  tail:      p99_ttft <= slo.ttft_ms and p99_itl <= slo.tpot_ms
-  stability: |run1 - run2| <= noise_band        # 同配置重跑两次的差
-  health:    preemptions == 0 and http_5xx == 0
+  absolute_req_s: 18.0
+  relative_floor: 0.98
+  rerun_gap_req_s: 1.5
+  max_failures: 0
 ```
 
-绝对门槛回答「能不能上」，相对门槛回答「这次改动有没有变差」。两者必须一起看，否则会出现「基线本来就很差、改动后也达标」的放行。
+上面把 TPOT 和 ITL 分开。TPOT 先在每条请求内部平均，再跨请求取分位数。ITL 保留每一段间隔，长回答贡献更多样本。这里假定一段响应恰好对应一个 token，若服务会合并发送，应改用可见事件的间隔并重新定阈值。
 
 ## 从逐请求结果复算判定
 
-`--save-detailed` 存的逐请求结果（ttft、tpot、itl、e2el）是验收判定的原始依据。下面用一段合成数据把三件事走完：算 goodput、算 P99、用 bootstrap 看 P99 自己抖多大。最后一条最容易被忽略：**如果 P99 的置信区间上界跨过 SLO 线，说明样本量还不够下结论，该加请求而不是加结论**。
+核对结果文件前，先把计划到达数、发送数、成功数、错误和超时数对上。检查 `--save-detailed` 保存的实际字段、数组长度、失败标志和时间单位，尤其注意秒与毫秒的换算。仅按成功样本计算的尾延迟必须和失败率一起展示。
+
+下面生成 1000 条相互独立的合成记录，假定观测时长 50 秒，每条都有输出。对每条记录同时检查两个目标，分母用请求数得到达标率，用时间得到达标吞吐。再对首包延迟做百分位自助抽样，区间只反映当前样本在这种抽样假设下的不确定度。
 
 ```python
 import random
@@ -271,60 +294,56 @@ def pct(xs, p):
 
 ttfts = [t for t, _ in rows]
 ok = sum(1 for t, p in rows if t <= SLO_TTFT and p <= SLO_TPOT)
-print(f"goodput 占比 {ok}/{len(rows)} = {ok / len(rows):.1%}"
-      f"（SLO ttft<={SLO_TTFT:.0f} ms、tpot<={SLO_TPOT:.0f} ms）")
-print(f"P50 TTFT {pct(ttfts, 50):.0f} ms，P99 TTFT {pct(ttfts, 99):.0f} ms")
-
-# bootstrap：把样本重抽 2000 次，看 P99 自己抖多大
+print(f"联合达标率 {ok/len(rows):.1%}，达标吞吐 {ok/50:.2f} 请求/秒")
+print(f"首包 P50 {pct(ttfts, 50):.0f} ms，P99 {pct(ttfts, 99):.0f} ms")
 random.seed(11)
 p99s = []
 for _ in range(2000):
     sample = [ttfts[random.randrange(len(ttfts))] for _ in range(len(ttfts))]
     p99s.append(pct(sample, 99))
-p99s.sort()
 lo, hi = pct(p99s, 2.5), pct(p99s, 97.5)
-print(f"P99 的 95% 置信区间：{lo:.0f} – {hi:.0f} ms（宽度 {hi - lo:.0f} ms）")
-print(f"区间上界 {hi:.0f} ms " + ("> SLO，样本量还不配下结论" if hi > SLO_TTFT else "<= SLO，可以下结论"))
+print(f"P99 百分位法 95% 区间 {lo:.0f} 至 {hi:.0f} ms")
 ```
 
 ```output
-goodput 占比 856/1000 = 85.6%（SLO ttft<=800 ms、tpot<=30 ms）
-P50 TTFT 344 ms，P99 TTFT 799 ms
-P99 的 95% 置信区间：713 – 843 ms（宽度 130 ms）
-区间上界 843 ms > SLO，样本量还不配下结论
+联合达标率 85.6%，达标吞吐 17.12 请求/秒
+首包 P50 344 ms，P99 799 ms
+P99 百分位法 95% 区间 713 至 843 ms
 ```
 
-三种门槛写成函数，评审时直接读它的输出：
+点估计 799 ms 只比目标小 1 ms，区间跨过 800 ms。**达标吞吐已经低于 18 请求/秒**。即使补样后能把首包区间收窄，仍要处理达标吞吐不足。重采样也不会凭空补回在客户端超时就被丢弃的慢请求。
+
+### 把能否放行变成可跑的反例
+
+再看一组独立的合成发布记录。候选吞吐高于基线，平均生成节奏也合格，但用户仍可能看到长停顿。用配置中的各项分别检查。
 
 ```python
-def gate(candidate, baseline, noise_band, slo):
-    """三道门槛：绝对（进 SLO）、相对（不劣于基线）、稳定性（重跑差在带内）。"""
+def gate(row, baseline):
     checks = {
-        "绝对：P99 进 SLO": candidate["p99_ttft"] <= slo["ttft"] and candidate["p99_itl"] <= slo["tpot"],
-        "相对：不劣于基线 2%": candidate["goodput"] >= baseline["goodput"] * 0.98,
-        "稳定：重跑差在噪声带内": abs(candidate["goodput"] - candidate["rerun_goodput"]) <= noise_band,
+        "绝对吞吐": min(row["rate"], row["repeat"]) >= 18,
+        "相对吞吐": min(row["rate"], row["repeat"]) >= baseline * .98,
+        "重跑波动": abs(row["rate"] - row["repeat"]) <= 1.5,
+        "首包": row["p99_ttft"] <= 800,
+        "平均间隔": row["p99_tpot"] <= 30,
+        "逐段停顿": row["p99_itl"] <= 90,
+        "失败": row["failures"] == 0,
     }
-    return all(checks.values()), checks
+    return [k for k, passed in checks.items() if not passed]
 
-
-slo = {"ttft": 800, "tpot": 30}
-baseline = {"goodput": 18.2, "p99_ttft": 1200, "p99_itl": 28}
-candidate = {"goodput": 21.0, "p99_ttft": 760, "p99_itl": 27, "rerun_goodput": 20.4}
-
-passed, checks = gate(candidate, baseline, noise_band=1.5, slo=slo)
-for k, v in checks.items():
-    print(f"{'通过' if v else '不通过'}  {k}")
-print("总体判定：", "接受" if passed else "拒绝并回退")
+candidate = dict(rate=19.2, repeat=18.9, p99_ttft=760,
+                 p99_tpot=27, p99_itl=135, failures=0)
+for variant in (candidate, dict(candidate, p99_itl=70),
+                dict(candidate, p99_itl=70, failures=1)):
+    print(gate(variant, baseline=18.2) or "通过")
 ```
 
 ```output
-通过  绝对：P99 进 SLO
-通过  相对：不劣于基线 2%
-通过  稳定：重跑差在噪声带内
-总体判定： 接受
+['逐段停顿']
+通过
+['失败']
 ```
 
-注意基线那条：它的 P99 TTFT 是 1200 ms，本来就破 SLO。绝对门槛只对候选生效，基线只用来做相对比较——把基线也拿去撞绝对门槛，会让你误以为「没有能上线的配置」。
+第一组只有逐段停顿未通过，应定位最长间隔对应的批次与抢占。第二组只改变这项便能通过示例规则，第三组引入一次失败又被拦下。这是对判定逻辑的单元测试，不能证明某次上线能消除卡顿。真实验收还要把正确性、样本完整性与区间是否跨线作为前置条件。
 
 ## 可执行的验收清单
 
@@ -336,7 +355,7 @@ print("总体判定：", "接受" if passed else "拒绝并回退")
 | 4 | 确定性（按需） | `VLLM_BATCH_INVARIANT=1` 跑两遍 | 逐 token 相同；记录吞吐代价 |
 | 5 | 低负载基线 | `--request-rate` 取目标值的 1/4 | 延迟没有异常抬升 |
 | 6 | 目标负载 | 开环、目标 QPS、真实长度分布 | goodput 过绝对与相对门槛 |
-| 7 | 尾部分布 | 读 P99 TTFT / P99 ITL、抢占计数 | 进 SLO；`vllm:num_preemptions` 为 0 |
+| 7 | 尾部分布 | 读 P99 TTFT / P99 ITL、抢占计数 | 核对独立阈值，关联抢占记录 |
 | 8 | 邻居噪声（多租户） | `--probe-request-rate` | 探测延迟在可接受范围 |
 | 9 | 归档 | `--save-result --save-detailed` | 命令、参数、数据、SLO 齐全 |
 
@@ -347,9 +366,9 @@ print("总体判定：", "接受" if passed else "拒绝并回退")
 1. **只跑一条短 prompt 对齐就宣布「输出一致」**。样本量和采样设置都不够。
 2. **拿贪心解码在 batch=1 下比，却对比 batch=32 的生产流量**。没开批不变时，这个对比本身不成立。
 3. **把 `--request-rate` 默认值当成稳态**。默认 `inf` 是所有请求同一时刻发出。
-4. **用 100 条请求报 P99**。报的其实是「第 2 大的那条」。
+4. **用 100 条请求报 P99**。线性插值法只依赖最大的两个样本，单个异常就可能改变结论。
 5. **忘了 `--num-warmups`**。第一次请求的 CUDA graph 捕获与权重首访被算进了延迟。
-6. **用 `--ignore-eos` 又不说明输出长度**。输出短了，吞吐好看，但与真实流量不是一回事。
+6. **用 `--ignore-eos` 又不说明输出长度**。抑制 EOS 可能让回答更长，必须与真实停止策略分开报告。
 7. **换了量化只跑性能**。三条正确性路径里最贵的那条被跳过了。
 8. **验收环境与生产环境不一致**。卡型、驱动、后端、张量并行度任一不同，数字就不可搬。
 9. **阈值写死成数字**。没有 SLO 来源的阈值，换业务就失效；评审也无法判断它是不是拍脑袋。

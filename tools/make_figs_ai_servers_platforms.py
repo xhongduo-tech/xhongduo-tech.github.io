@@ -416,109 +416,94 @@ def edge_workstations_decode():
 
 def storage_io_tiers():
     n = "storage-io-tiers"
-    f = Fig(n, 720, 330, "三类存储：带宽、延迟与共享方式")
+    f = Fig(n, 720, 322, "测三类存储时，先固定输入与缓存状态")
     cols = [
         (20, "本地 NVMe 盘", "cb", [
-            "带宽：单盘 Gen4 ~7，Gen5 ~14 GB/s",
-            "延迟：几十到几百微秒",
-            "共享：只属于这一台机器",
-            "适合：镜像层、单机缓存、KV 落盘",
+            "同一分片清单，换新进程。",
+            "先读冷文件，再读热文件。",
+            "记录盘读取与进程读取。",
+            "另计首次分发与校验成本。",
         ]),
         (250, "并行文件系统", "ca", [
-            "带宽：每客户端受网卡限制，",
-            "  400G 网卡理论上限 50 GB/s",
-            "延迟：百微秒到毫秒级",
-            "适合：多机同时读同一份权重",
-            "  例：3FS 180 节点聚合约 6.6 TiB/s",
+            "固定每个客户端的读量。",
+            "增加同时启动的客户端。",
+            "看出口总量与最晚完成者。",
+            "聚合吞吐不能当单机带宽。",
         ]),
-        (480, "对象存储（S3 类）", "cp", [
-            "带宽：单连接约 0.1 GB/s 量级，",
-            "  并发 Range GET 才能堆起来",
-            "延迟：首个字节 10–100 ms 量级",
-            "适合：归档、模型仓库、跨区分发",
+        (480, "对象存储", "cp", [
+            "同一区域，同一个对象。",
+            "整对象与分段并发作对照。",
+            "记录各段的首字节与重试。",
+            "核对接收量和有效字节。",
         ]),
     ]
     for x, title, cls, rows in cols:
         f.add(box(x, 30, 215, 44, title, cls))
-        f.add(frame(x, 86, 215, 140, "量级"))
-        f.add(lines(x + 10, 118, rows, "ts td", "", 20))
-    f.add(rect(20, 246, 680, 66, "c0", 6))
-    f.add(text(36, 272, "一句话：延迟看「首个字节」，带宽看「并行度」。冷启动读权重同时吃这两项。", "ts td"))
-    f.add(text(36, 294, "数字均为量级估计（微秒/毫秒/GB/s），实际取决于盘、网络与文件系统配置。", "ts td"))
+        f.add(frame(x, 86, 215, 132, "第一组对照"))
+        f.add(lines(x + 12, 127, rows, "ts td", "", 22))
+    f.add(rect(20, 236, 680, 66, "c0", 6))
+    f.add(text(36, 262, "例如 3FS 公布的约 6.6 TiB/s 来自数百个客户端共同读取。", "ts tb"))
+    f.add(text(36, 284, "单台只用一张 200 Gbit/s 网卡时，即使跑满线速，读取 140 GB 也至少要 5.6 秒。", "ts td"))
     f.save(OUT)
 
 
 def storage_io_amplification():
     n = "storage-io-amplification"
-    f = Fig(n, 720, 300, "多机同时加载的放大效应：140 GB 的模型 × N 个节点")
-    f.add(text(200, 30, "存储总共要读出的数据量（TB）", "ts tb"))
-    rows = [
-        ("1 个节点", 0.14, "0.14 TB"),
-        ("8 个节点", 1.12, "1.12 TB"),
-        ("64 个节点", 8.96, "8.96 TB"),
-    ]
-    for i, (lab, v, txt) in enumerate(rows):
-        row_bar(f, 46 + i * 40, lab, v, 9.0, txt, "ca" if i < 2 else "cw", x0=200, w=360)
-    f.add(text(200, 176, "如果每个节点都从存储读一遍（未命中页缓存）", "ts td"))
-    f.add(rect(20, 200, 680, 80, "c0", 6))
-    f.add(text(36, 226, "两条对策", "tb"))
-    f.add(text(36, 252, "1. 节点内：先让一份文件进页缓存，多个本地 rank 共享（vLLM 的 prefetch 就是这么做的）。", "ts td"))
-    f.add(text(36, 272, "2. 跨节点：分片读取（每个 rank 只读自己要的）或分时错峰，避免同时打满存储出口。", "ts td"))
+    f = Fig(n, 720, 310, "每台冷读一整份时，共享存储出口的交付量")
+    f.add(text(200, 30, "每份 140 GB，节点之间不共享本地缓存", "ts tb"))
+    for i, count in enumerate((1, 8, 64)):
+        size = count * 140 / 1000
+        row_bar(f, 46 + i * 40, f"{count} 个完整副本", size, 9.0, f"{size:.2f} TB",
+                "ca" if i < 2 else "cw", x0=200, w=360)
+    f.add(text(200, 176, "图中只统计权重数据，不含重试、协议和元数据。", "ts td"))
+    f.add(rect(20, 200, 680, 94, "c0", 6))
+    f.add(text(36, 226, "换一种分工，机器数不变，字节数会变", "tb"))
+    f.add(text(36, 252, "八台机器各自装载一整份，存储共交付 1120 GB。错峰可以降低并发，不能消掉这些字节。", "ts td"))
+    f.add(text(36, 274, "八台机器分担一份，每台只读取 17.5 GB，存储共交付 140 GB，与图中第一行相同。", "ts td"))
     f.save(OUT)
 
 
 def storage_io_path():
     n = "storage-io-path"
-    f = Fig(n, 720, 360, "模型文件到显存的路径，以及每个位置上的旋钮")
-    f.add(box(20, 30, 150, 56, "存储", "cb", sub="对象 / 并行 FS / 本地盘"))
+    f = Fig(n, 720, 344, "普通文件读取与不同策略的作用范围")
+    f.add(box(20, 30, 150, 56, "存储", "cb", sub="共享或本地文件"))
     f.add(arrow(172, 58, 207, 58, n, "i"))
-    f.add(box(210, 30, 190, 56, "节点页缓存（RAM）", "ca", sub="同一节点所有 rank 共享"))
+    f.add(box(210, 30, 190, 56, "节点页缓存", "ca", sub="同机同文件有机会复用"))
     f.add(arrow(402, 58, 437, 58, n, "i"))
-    f.add(box(440, 30, 120, 56, "各 rank", "cw", sub="只取自己的分片"))
+    f.add(box(440, 30, 120, 56, "进程", "cw", sub="按需取张量"))
     f.add(arrow(562, 58, 597, 58, n, "i"))
-    f.add(box(600, 30, 100, 56, "GPU 显存", "cp", sub="HBM"))
+    f.add(box(600, 30, 100, 56, "设备", "cp", sub="GPU 显存"))
     knobs = [
-        (20, "runai_streamer", "从 S3/GCS/Azure 直接流式读 safetensors，不必先落整份盘"),
-        (250, "prefetch", "文件系统是 NFS/Lustre/WekaFS 且模型 ≤ 90% 可用内存时自动开启"),
-        (480, "eager", "整份文件读进 CPU 内存再切张量，躲开网络文件系统随机读"),
+        (20, "prefetch", ["提前把文件读入页缓存。", "核对预取范围和有效范围。"]),
+        (250, "eager", ["在主机内存中读完整个文件。", "核对最大分片和进程并发。"]),
+        (480, "sharded_state", ["按预先准备的分片读取。", "核对分片与目标并行布局。"]),
     ]
-    for x, t, d in knobs:
-        f.add(box(x, 122, 215, 34, t, "cb"))
-        f.add(text(x + 4, 174, d[:20], "ts td"))
-        if len(d) > 20:
-            f.add(text(x + 4, 192, d[20:], "ts td"))
-    f.add(rect(20, 220, 680, 124, "c0", 6))
-    f.add(text(36, 246, "另外四个容易忽略的点", "tb"))
-    f.add(text(36, 272, "· EP 过滤：MoE 开了专家并行时，非本地专家的张量在「读盘之前」就被跳过。", "ts td"))
-    f.add(text(36, 294, "· 文件 shuffle：每个 rank 按自己的序打乱分片顺序，减少同时抢同一个文件。", "ts td"))
-    f.add(text(36, 316, "· 加载完释放页缓存：release_weight_page_cache 用 POSIX_FADV_DONTNEED 还回内存。", "ts td"))
-    f.add(text(36, 336, "· sharded_state：预先按 TP/PP 切好的分片，每个 rank 只读自己那份。", "ts td"))
+    for x, title, rows in knobs:
+        f.add(box(x, 120, 215, 36, title, "cb"))
+        f.add(lines(x + 8, 180, rows, "ts td", "", 20))
+    f.add(rect(20, 226, 680, 98, "c0", 6))
+    f.add(text(36, 252, "两台各读半份，合计需要 8 块。每台先预取一整份，就要交付 16 块。", "tb"))
+    f.add(text(36, 278, "预取有时通过顺序读取减少等待，却可能让更多字节经过网络。两项都要测。", "ts td"))
+    f.add(text(36, 302, "上图不涵盖直接 I/O、独立流式加载器或常驻设备权重映射。", "ts td"))
     f.save(OUT)
 
 
 def storage_io_read_time():
     n = "storage-io-read-time"
-    f = Fig(n, 720, 310, "加载 140 GB 模型要多久：带宽决定一切")
-    rows = [
-        ("本地 8×NVMe Gen5（约 80 GB/s）", 1.75, "1.8 s", "ca"),
-        ("节点 400G 网卡（50 GB/s）", 2.8, "2.8 s", "ca"),
-        ("本地 8×NVMe Gen4（约 28 GB/s）", 5.0, "5.0 s", "cb"),
-        ("节点 100G 网卡（12.5 GB/s）", 11.2, "11.2 s", "cb"),
-        ("对象存储单流（0.1 GB/s）", 1400.0, "1400 s（约 23 分钟）", "cw"),
-    ]
-
-    x0, span = 228, 336  # 标签列右对齐基准 x0-10，给最长标签留出左侧余量
-
-    def sx(t):
-        return x0 + span * (math.log10(t) - math.log10(1)) / (math.log10(2000) - math.log10(1))
-
-    f.add(text(20, 30, "横轴对数刻度：加载 140 GB 所需秒数", "ts td"))
-    for i, (lab, t, txt, cls) in enumerate(rows):
-        y = 50 + i * 46
-        f.add(text(x0 - 10, y + 16, lab, "ts", "e"))
-        f.add(rect(x0, y, max(2.0, sx(t) - x0), 22, cls, 3))
-        f.add(text(min(sx(t) + 6, 620), y + 16, txt, "ts td"))
-    f.add(text(20, 290, "算例：140 GB ÷ 有效带宽。实际还要加上解析、拷卡、后处理与编译，见下一页。", "ts td"))
+    f = Fig(n, 720, 310, "不同有效带宽下，单机接收 140 GB 需要多久")
+    x0, span = 170, 382
+    f.add(text(20, 30, "假设有效速率不变。时间轴为对数刻度，从 1 秒起。", "ts td"))
+    for i, bw in enumerate((80, 50, 25, 10, 2)):
+        y = 50 + i * 42
+        t = 140 / bw
+        w = span * math.log10(t) / 2
+        f.add(text(x0 - 10, y + 16, f"{bw} GB/s", "ts tb", "e"))
+        f.add(rect(x0, y, w, 22, "ca" if i < 3 else "cw", 3))
+        f.add(text(x0 + w + 8, y + 16, f"{t:g} 秒", "ts td"))
+    for val in (1, 10, 100):
+        x = x0 + span * math.log10(val) / 2
+        f.add(text(x, 264, f"{val} 秒", "ts td", "m"))
+    f.add(text(20, 294, "客户端接收下界还要与共享出口的交付下界比较，取其中较长的一个。", "ts td"))
     f.save(OUT)
 
 
@@ -526,110 +511,79 @@ def storage_io_read_time():
 
 def checkpoint_loading_stages():
     n = "checkpoint-loading-stages"
-    f = Fig(n, 720, 376, "加载分几步：每一步的耗时量级与能否重叠")
+    f = Fig(n, 720, 316, "把启动分为六类工作，检查哪些时间互相包含")
     stages = [
-        ("① 解析", "index / 文件头", "毫秒", "cb"),
-        ("② 读分片", "磁盘或网络 → 页缓存", "秒–分钟", "cb"),
-        ("③ 拷入显存", "H2D，逐张量", "秒", "ca"),
-        ("④ 权重后处理", "量化 / 转置 / 融合", "秒–分钟", "ca"),
-        ("⑤ 图捕获与编译", "CUDA graph / compile", "秒–分钟", "cw"),
-        ("⑥ 显存剖析与 KV", "实测峰值、分配 KV", "秒", "c0"),
+        ("解析", "文件清单与张量索引", "cb"),
+        ("读分片", "磁盘或网络到主机", "cb"),
+        ("拷入显存", "主机到目标设备", "ca"),
+        ("权重后处理", "重排、量化或融合", "ca"),
+        ("编译与图捕获", "检查缓存和捕获规格", "cw"),
+        ("显存剖析与分配", "测峰值，核对 KV 块数", "c0"),
     ]
-    for i, (t, s, d, cls) in enumerate(stages):
-        col, row = i % 3, i // 3
-        x, y = 20 + col * 240, 40 + row * 76
-        f.add(box(x, y, 200, 54, t, cls, sub=s))
-        f.add(text(x + 100, y + 68, d, "ts tb", "m"))
-        if col:
-            f.add(arrow(x - 34, y + 27, x - 6, y + 27, n, "i"))
-    f.add(rect(20, 198, 680, 92, "c0", 6))
-    f.add(text(36, 224, "可以重叠的两对", "tb"))
-    f.add(text(36, 250, "· ② 与 ③：prefetch / 多线程把「下一片」读进页缓存的同时，当前片已经在拷进显存。", "ts td"))
-    f.add(text(36, 272, "· ④ 与 ③：逐张量加载的流水线里，张量落到卡上立刻做后处理，不必等整份模型就位。", "ts td"))
-    f.add(text(20, 326, "不可重叠的瓶颈：⑤ 编译与图捕获，以及 ⑥ 的显存剖析——它们要等全部权重就位才开始。", "ts td"))
-    f.add(text(20, 352, "量级说明：总时长 = ② 的 I/O 时间 + ④⑤⑥ 的串行尾巴；大模型上尾巴常占一半以上。", "ts td"))
+    for i, (title, subtitle, cls) in enumerate(stages):
+        x, y = 20 + (i % 3) * 240, 28 + (i // 3) * 76
+        f.add(box(x, y, 200, 58, title, cls, sub=subtitle))
+    f.add(rect(20, 184, 680, 108, "c0", 6))
+    f.add(text(36, 210, "两种容易重复计算的时间", "tb"))
+    f.add(text(36, 240, "并行执行时，读取下一片与拷贝上一片可以同时发生。重叠的区间只能算一次。", "ts td"))
+    f.add(text(36, 268, "若剖析阶段触发首次编译，外层计时已经包含该次编译。先核对两个计时器的起止点。", "ts td"))
     f.save(OUT)
 
 
 def checkpoint_loading_formats():
     n = "checkpoint-loading-formats"
-    f = Fig(n, 720, 340, "safetensors 与 GGUF：两种「能 mmap 的权重文件」")
-    # safetensors panel
-    f.add(text(20, 30, "safetensors（Hugging Face 分片）", "tb"))
-    f.add(rect(20, 42, 70, 40, "cb", 3) + text(55, 66, "头长度", "ts", "m"))
-    f.add(rect(94, 42, 240, 40, "cw", 3) + text(214, 66, "JSON 头：张量名 → 偏移/形状/dtype", "ts", "m"))
-    f.add(text(340, 66, "…", "ts"))
-    st_files = ["model-00001-of-00010.safetensors", "model-00002-of-00010.safetensors", "…"]
-    for i, s in enumerate(st_files):
-        f.add(rect(20, 94 + i * 32, 314, 26, "ca" if i < 2 else "c0", 3) + text(32, 112 + i * 32, s, "ts"))
-    f.add(text(20, 204, "同一目录里每个分片都自带头；索引 weight_map 指明张量在哪个分片。", "ts td"))
-    f.add(bracket(20, 334, 240, "mmap：张量按文件偏移直接映射，按需读", cls="lnd", up=True))
-    # GGUF panel
-    f.add(text(390, 30, "GGUF（llama.cpp 单文件）", "tb"))
-    f.add(rect(390, 42, 80, 40, "cb", 3) + text(430, 66, "magic/版本", "ts", "m"))
-    f.add(rect(474, 42, 90, 40, "cw", 3) + text(519, 66, "KV 元数据", "ts", "m"))
-    f.add(rect(568, 42, 110, 40, "cp", 3) + text(623, 66, "张量信息表", "ts", "m"))
-    f.add(rect(390, 94, 300, 30, "ca", 3) + text(540, 114, "对齐填充 → 张量数据区（alignment 通常 32 字节）", "ts", "m"))
-    f.add(text(390, 156, "KV 元数据里有超参、分词器；", "ts td"))
-    f.add(text(390, 176, "张量信息里有名字、形状、类型、相对数据区的偏移。", "ts td"))
-    f.add(text(390, 196, "数据区按 alignment 对齐，mmap 才能把张量指针", "ts td"))
-    f.add(text(390, 214, "直接指到文件偏移。", "ts td"))
-    f.add(bracket(390, 678, 240, "mmap：整个文件映射进地址空间，分页按需装载", cls="lnd", up=True))
-    f.add(rect(20, 254, 680, 68, "c0", 6))
-    f.add(text(36, 280, "共同点：读一个张量只需两次定位——先读头（小），再按偏移读数据（大）。", "ts td"))
-    f.add(text(36, 302, "差别：safetensors 天然按张量分片、跨 TP 容易；GGUF 把元数据与全部张量装进一个文件。", "ts td"))
+    f = Fig(n, 720, 316, "两种文件格式的偏移基准")
+    f.add(text(20, 28, "safetensors，本文的 136 字节小文件", "tb"))
+    for x, w, name, cls in [(20, 108, "头长度 8 B", "cb"), (132, 264, "JSON 头 112 B", "cw"),
+                            (400, 148, "张量 a，8 B", "ca"), (552, 148, "张量 b，8 B", "cp")]:
+        f.add(box(x, 42, w, 38, name, cls))
+    f.add(text(20, 104, "数据区起点是 120。张量 b 的相对区间为 [8, 16)，文件区间为 [128, 136)。", "ts td"))
+    f.add(text(20, 146, "GGUF，每个文件都要先定位自己的数据区", "tb"))
+    for x, w, name, cls in [(20, 108, "文件头", "cb"), (132, 150, "键值元数据", "cw"),
+                            (286, 148, "张量信息", "cw"), (438, 110, "对齐填充", "c0"),
+                            (552, 148, "张量数据区", "ca")]:
+        f.add(box(x, 160, w, 38, name, cls))
+    f.add(text(20, 222, "张量偏移相对于对齐后的数据区。填充可能为零，拆分模型还要核对分片编号。", "ts td"))
+    f.add(rect(20, 246, 680, 54, "c0", 6))
+    f.add(text(36, 268, "分区框宽仅作示意。文件数据对齐与操作系统的映射粒度是两个约束。", "ts td"))
+    f.add(text(36, 288, "映射成功只能说明可以访问相应地址，不能用来判断文件是否已全部读入。", "ts td"))
     f.save(OUT)
 
 
 def checkpoint_loading_strategies():
     n = "checkpoint-loading-strategies"
-    f = Fig(n, 720, 330, "vLLM 的加载方式：读什么、谁读、内存代价")
+    f = Fig(n, 720, 326, "vLLM v0.35.0 的读取方式和复核要点")
     rows = [
-        ("lazy（默认）", "mmap 逐张量读", "低", "本地盘、常规启动"),
-        ("eager", "整份文件读进 CPU 内存", "高（= 模型大小）", "NFS/Lustre/WekaFS 等网络文件系统"),
-        ("prefetch", "后台线程先灌页缓存", "高（页缓存）", "网络或高延迟存储，想缩短首读"),
-        ("multi-thread", "多线程整文件 load", "中", "分片多、本地盘快，CPU 核够"),
-        ("sharded_state", "每 rank 只读自己的分片", "低", "预切好的 TP/PP 分片，省掉全量读"),
-        ("runai_streamer", "对象存储流式读", "低", "权重放 S3/GCS/Azure，不落整份盘"),
-        ("ipc_cache", "从本机常驻进程映射", "低（显存外部）", "反复重启推理引擎、要求秒级起来"),
+        ("默认策略", "映射，可自动预取", "检测到 NFS 时检查容量阈值与日志"),
+        ("lazy", "按需映射读取", "显式指定后关闭上述自动预取"),
+        ("eager", "主机读入整份文件", "逐文件估算峰值，还要计入并发"),
+        ("prefetch", "提前读入页缓存", "核对多读的字节与减少的等待"),
+        ("sharded_state", "读取预分片文件", "检查分片布局与张量并行度是否匹配"),
+        ("runai_streamer", "流式读 safetensors", "测首段到达、重试和实际交付量"),
+        ("ipc_cache", "映射常驻设备权重", "另计缓存进程的启动时间和显存"),
     ]
-    table_rows(f, 20, 28, 680, ["load_format / 策略", "读路径", "主机内存代价", "什么时候用"],
-               rows, [0, 170, 330, 460], rh=34)
-    f.add(text(20, 306, "共同点：无论哪种方式，最后都要把张量拷进显存；差别在「读」这一段能不能并行、能省多少。", "ts td"))
+    table_rows(f, 20, 28, 680, ["配置", "路径", "需要复核的条件"], rows, [0, 162, 350], rh=34)
+    f.add(text(20, 304, "前四行是普通 safetensors 的读取策略。后三行是不同的加载器。", "ts td"))
     f.save(OUT)
 
 
 def checkpoint_loading_coldstart():
     n = "checkpoint-loading-coldstart"
-    f = Fig(n, 720, 310, "冷启动时间怎么拆，以及首 token 延迟由什么组成")
-    segs = [
-        ("冷启动（页缓存空）", [("读盘 10 s", 10, "cb"), ("后处理 2 s", 2, "cw"),
-                            ("编译与图捕获 20 s", 20, "cp"), ("KV 剖析 3 s", 3, "c0")]),
-        ("热启动（页缓存命中）", [("读 1.4 s", 1.4, "cb"), ("后处理 2 s", 2, "cw"),
-                              ("编译与图捕获 20 s", 20, "cp"), ("KV 剖析 3 s", 3, "c0")]),
-        ("常驻权重缓存（ipc_cache）", [("映射+后处理 2.3 s", 2.3, "cw"),
-                                 ("图捕获 20 s", 20, "cp"), ("KV 剖析 3 s", 3, "c0")]),
-    ]
-    scale = 420 / 35.5
-    y = 44
-    for name, parts in segs:
-        f.add(text(12, y + 4, name, "ts tb"))
-        x = 172
-        for lab, v, cls in parts:
-            w = v * scale
-            if w > 30:  # 要画标签的分段，宽度至少放得下「估算文字 + 两侧留白」
-                w = max(w, tw(lab, 11.5) + 8)
-            f.add(rect(x, y, w, 30, cls, 3))
-            if w > 30:
-                f.add(text(x + w / 2, y + 20, lab, "ts", "m"))
-            x += w
-        total = sum(v for _, v, _ in parts)
-        f.add(text(x + 6, y + 20, f"合计 {total:g} s", "ts tb"))
-        y += 62
-    f.add(legend(20, 240, [("cb", "读盘/读内存"), ("ca", "拷入显存"), ("cw", "后处理"),
-                          ("cp", "编译与图捕获"), ("c0", "显存剖析")], gap=120))
-    f.add(text(20, 278, "冷启动到热启动只省 8.6 秒，图捕获仍占 20 秒：要压首 token 延迟，先量一量每一段。", "ts td"))
-    f.add(text(20, 300, "数字是 70B fp16（140 GB）、8 卡节点、NVMe 约 14 GB/s 的算例；编译与图捕获为量级估计。", "ts td"))
+    f = Fig(n, 720, 312, "等分十片，读和拷重叠后服务多久就绪")
+    f.add(text(20, 28, "每片 14 GB，合计拷卡带宽 50 GB/s。右侧是总时间。", "tb"))
+    for i, rate in enumerate((14, 80, 100)):
+        y = 54 + i * 54
+        r, c = 14/rate, 14/50
+        move = r + c + 9 * max(r, c)
+        f.add(text(104, y + 20, f"{rate} GB/s", "ts tb", "e"))
+        x = 116
+        for val, cls in [(move, "cb"), (2, "ca"), (20, "cp"), (3, "cw")]:
+            f.add(rect(x, y, val * 13, 30, cls, 0))
+            x += val * 13
+        f.add(text(x + 10, y + 20, f"{move + 25:.3f} 秒", "ts tb"))
+    f.add(legend(20, 224, [("cb", "读与拷合计"), ("ca", "后处理 2 秒"), ("cp", "编译与捕获 20 秒"), ("cw", "显存剖析 3 秒")], gap=164))
+    f.add(text(20, 264, "把读带宽从 80 提到 100 GB/s，搬运从 2.975 秒降至 2.940 秒。", "ts td"))
+    f.add(text(20, 288, "此时拷卡工位持续忙碌，只有等第一片的时间缩短。这里没有计入下载、初始化或排队。", "ts td"))
     f.save(OUT)
 
 

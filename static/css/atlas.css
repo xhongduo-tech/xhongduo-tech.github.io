@@ -80,6 +80,26 @@ body { --w-wide: 74rem; --ice: #d5e6ff; --surface:#fff; --accent-2:#087568; --ac
 .serial { color:var(--acc); font:500 .85rem var(--mono); }
 #paths ol { margin-left:2.1rem; color:var(--dim); }
 #paths li a { font-weight:600; }
+#paths .route-practice {
+  max-width:43rem; padding:.85rem 1rem .4rem; background:var(--bg-2); border-radius:9px;
+  font-size:1rem; line-height:1.85; overflow-wrap:anywhere; color:var(--text-ink);
+}
+#paths .route-practice strong { color:var(--dim); font-size:.84rem; }
+#paths .route-practice p { margin:.22rem 0 .65rem; }
+#paths .route-practice summary {
+  min-height:44px; justify-content:space-between; padding:.4rem 0; color:var(--link); font-size:.9rem;
+}
+#paths .route-links { display:grid; gap:.4rem; margin-top:.5rem; }
+#paths .route-links a { grid-template-columns:6.5rem minmax(0,1fr); overflow-wrap:anywhere; }
+@media (pointer:coarse) {
+  .atlas-view input[type=search], .atlas-view .guide-search :is(input,select),
+  #paths input,#notes input,#toc-part { font-size:16px; min-height:44px; }
+  #paths .route-links a { min-height:44px; align-items:center; }
+}
+@media (max-width:520px) {
+  #paths .route-links { padding:.2rem 0 .3rem .8rem; }
+  #paths .route-links a { grid-template-columns:minmax(0,1fr); align-content:center; }
+}
 .source-links { margin:1rem 0; }
 #sources .guide-search { padding-bottom:1.25rem; border-bottom:1px solid var(--line); }
 #source-list > div > a:first-child { font-weight:600; font-size:1.02rem; }

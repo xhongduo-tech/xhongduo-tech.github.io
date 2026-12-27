@@ -1,4 +1,4 @@
-import {createViewer, revealPane} from './paper-viewer.js';
+import {createViewer, revealPane, rememberURL} from './paper-viewer.js';
 
 const $ = id => document.getElementById(id);
 const {doc, hash, pages} = $('main').dataset;
@@ -38,7 +38,7 @@ function onPage(p) {
   }
   noteLinks();
   try { localStorage.setItem(key+'.page',p); } catch {}
-  history.replaceState(null,'','#page='+p);
+  rememberURL('#page='+p);
 }
 field.oninput = () => {
   const text = field.value;
@@ -83,10 +83,56 @@ $('write-memo').onclick = () => {
   field.focus({preventScroll:true});
   field.scrollIntoView({block:'center'});
 };
-const turn = createViewer({
-  onPage, onBrowse:p => turn(p), markPage:()=>{},
-  focusArea:()=> $('viewer').scrollTo(0,0)
-});
+// Digit lookup is opt-in. Keep the original selectable and restore the user's
+// previous magnification on ordinary page navigation.
+let match, previousZoom;
+function clearLookup() {
+  match?.removeAttribute('aria-current');
+  match = null;
+  if (previousZoom) $('zoom').value = previousZoom;
+  previousZoom = null;
+}
+$('zoom').addEventListener('change', () => { previousZoom = null; });
+function markPage() {
+  const sheet = $('sheet');
+  sheet.querySelector('.literal-hit')?.remove();
+  if (!match) return;
+  const [left,top,width,height] = match.dataset.box.split(',').map(x => x+'%');
+  const hit = document.createElement('div');
+  hit.className = 'literal-hit';
+  hit.setAttribute('aria-hidden','true');
+  Object.assign(hit.style,{left,top,width,height});
+  sheet.append(hit);
+}
+function focusArea() {
+  const viewer = $('viewer'), hit = $('sheet').querySelector('.literal-hit');
+  if (!hit) return viewer.scrollTo(0,0);
+  const r = hit.getBoundingClientRect(), area = viewer.getBoundingClientRect();
+  viewer.scrollBy(r.left + r.width/2 - area.left - viewer.clientWidth/2,
+                  r.top + r.height/2 - area.top - viewer.clientHeight/2);
+}
+const renderPage = createViewer({onPage, onBrowse:p => turn(p), markPage, focusArea});
+function turn(p) {
+  clearLookup();
+  renderPage(p);
+}
+const lookup = document.querySelector('.literal-lookup');
+if (lookup) lookup.onclick = e => {
+  const link = e.target.closest('a[data-box]');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  revealPane('pdf',$('viewer'));
+  match?.removeAttribute('aria-current');
+  match = link;
+  match.setAttribute('aria-current','true');
+  const zoom = $('zoom');
+  if (zoom.value === '1') {
+    previousZoom = zoom.value;
+    const width = $('viewer').clientWidth;
+    zoom.value = width < 430 ? '4' : width < 680 ? '3' : '2';
+  }
+  renderPage(Number(link.hash.slice(6)));
+};
 for (const menu of menus) menu.onclick = e => {
   const target = e.target.closest('button[data-page]');
   if (!target) return;

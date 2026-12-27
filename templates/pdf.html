@@ -11,9 +11,10 @@
       <select id="pdf-scope"><option>载入中…</option></select>
       {% if stats.written < stats.sections %}<label class="pdf-chk"><input type="checkbox" id="pdf-w"> 只含已写成正文的小节</label>{% endif %}
       <button type="button" class="btn" id="pdf-go" disabled>打印 / 另存为 PDF</button>
+      <a class="btn" id="pdf-save" hidden>下载 PDF</a>
     </div>
     <p class="pdf-status" id="pdf-status" role="status">准备中…</p>
-    <p class="muted small">选好范围后，点「打印 / 另存为 PDF」，选择 A4 纸与默认页边距。深入讲解和练习答案会自动展开。互动实验保留静态示例，回到网页可调整参数。</p>
+    <p class="muted small">分章导出时，点「打印 / 另存为 PDF」，选择 A4 纸与默认页边距。深入讲解和练习答案会自动展开。互动实验保留静态示例，回到网页可调整参数。</p>
   </section>
 
   <div id="pdf-doc" data-origin="{{ site.url }}" class="pdf-doc" data-theme="light">

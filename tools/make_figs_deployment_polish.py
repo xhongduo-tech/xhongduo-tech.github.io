@@ -21,23 +21,23 @@ OUT = Path(__file__).resolve().parent.parent / "content" / "projects" / "topics"
 
 def deploy_planning_budget():
     f = Fig("deploy-planning-budget", 720, 340, "TTFT 与 TPOT 的预算拆解")
-    f.add(text(20, 26, "把「800 ms 内看到第一个字、之后每字 ≤ 50 ms」拆成三段：排队、预填充、单次迭代", "tb"), step=0)
+    f.add(text(20, 26, "引擎内的时间预算：首个 token 等待与随后各次生成的平均间隔", "tb"), step=0)
     f.add(text(20, 62, "TTFT", "tb"), step=1)
     f.add(bar(70, 48, 140, 26, "排队等待", "cw"), step=1)
     f.add(bar(210, 48, 210, 26, "预填充（分块，可跨多次迭代）", "ca"), step=1)
     f.add(dot(430, 61, "dotc", 5), step=1)
     f.add(text(452, 65, "首 token：TTFT 在这里结束", "ts td"), step=1)
-    f.add(text(20, 96, "TTFT = 排队 + 预填充：排队来自 Little 定律，预填充来自提示词长度与 prefill 吞吐。", "ts td"), step=2)
+    f.add(text(20, 96, "此处省略入口与传输。对比客户侧首包时间时，要把省略的阶段补回来。", "ts td"), step=2)
     f.add(text(20, 132, "TPOT", "tb"), step=2)
     f.add(dot(70, 128, "dotc", 4), step=2)
     for i in range(6):
         f.add(bar(84 + i * 82, 117, 70, 22, "1 token", "c0"), step=2)
-    f.add(bracket(84, 566, 164, "TPOT = 相邻 token 的时间差 = 一次迭代耗时", up=True), step=3)
-    f.add(text(20, 190, "TPOT 的抖动主要来自分块预填充：预填充块塞进同一次迭代，这一次迭代就变长。", "ts td"), step=3)
+    f.add(bracket(84, 566, 164, "首个 token 后六个间隔的平均值", up=True), step=3)
+    f.add(text(20, 190, "同一次迭代加入预填充块后，某一个间隔可能明显变长。平均值无法显示最长停顿。", "ts td"), step=3)
     f.add(text(20, 224, "动哪个旋钮，动的是哪一段：", "tb"), step=4)
     rows = [
         "· max_num_batched_tokens → 一次迭代塞多少 token，决定预填充块大小与迭代时长",
-        "· max_num_seqs → 同批解码的序列数；它抬高 TPOT，也抬高并发上限",
+        "· max_num_seqs → 限制同一轮处理的序列数，实际组批还受 token 预算限制",
         "· 提示词长度 → 排队里每个请求要占多久预填充时间，也直接推高 KV 占用",
     ]
     for i, r in enumerate(rows):

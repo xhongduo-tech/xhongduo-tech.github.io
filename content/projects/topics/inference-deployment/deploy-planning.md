@@ -5,11 +5,11 @@ points:
   - 把业务需求翻译成推理指标
   - 成本与可用性目标
   - 部署形态的初步选择
-src: "[vLLM 官方文档](https://docs.vllm.ai/) · [vLLM 基准工具](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py) · 容量规划参考见本站「算力服务器」专题的 sizing 页"
+src: "[vLLM 官方文档](https://docs.vllm.ai/) · [vLLM 基准工具](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py) · 容量规划参考见本站「算力服务器」专题的 sizing 页 · [vLLM 分块预填充](https://docs.vllm.ai/en/latest/configuration/optimization/) · [vLLM 压测参数](https://docs.vllm.ai/en/latest/cli/bench/serve/)"
 verified: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-27
 math: true
-ran: Python 3.14
+ran: Python 3.12
 see_also: [ai-servers/sizing, inference-deployment/acceptance, llm-inference/decision-tree, llm-inference/metrics, inference-deployment/nvidia-tuning, ai-servers/cluster-scheduling, inference-deployment/case-studies, inference-deployment/cloud-k8s]
 tags: [需求, SLA, 成本, 可用性, 容量]
 ---
@@ -18,7 +18,7 @@ tags: [需求, SLA, 成本, 可用性, 容量]
 
 部署失败最常见的原因不是技术，而是**需求没定清楚**：没有人说清楚「多快算够快」，于是每个人心里都有一个不同的目标，调参变成来回拉扯。
 
-这一页要产出四个数：**并发、TTFT、TPOT、成本上限**。有了它们，后面的选型、参数、验收都有唯一答案。
+这一页要产出四个数：**并发、TTFT、TPOT、成本上限**。把它们写成可复测的条件，才能比较不同的部署方案。
 
 ## 第一步：把业务需求翻译成推理指标
 
@@ -35,25 +35,21 @@ tags: [需求, SLA, 成本, 可用性, 容量]
 
 ## 第二步：把 TTFT 和 TPOT 拆成时间预算
 
-{{fig:deploy-planning-budget|把两个延迟目标拆成三段：TTFT 由排队与预填充组成，TPOT 是一次迭代的耗时；每个旋钮只动其中一段。}}
+{{fig:deploy-planning-budget|从进引擎到首个 token，要经历等待和预填充。此后每个间隔都可能不同，TPOT 对这些间隔取平均。}}
 
-两个指标不是一回事，拆开之后才知道该调哪里：
+- **首包慢**。入口处理、排队、预填充、返回链路都可能延长 TTFT。先用同一请求的入队和首次采样时间戳拆分。若长提示词几乎都命中缓存，原始输入长度不能直接代表本轮计算量。
+- **后续生成慢**。在一次只生成一个 token 的简单路径中，每请求的 TPOT 近似为多次迭代的平均间隔。单个间隔可能混入分块预填充、调度等待和传输开销。若用户反馈中间停顿，应同时查最大可见间隔，见[指标与 SLA]({{base}}/project/llm-inference/metrics/)。
 
-- **TTFT = 排队 + 预填充。** 排队来自「同时有多少请求在等」，预填充来自「提示词有多少 token」：QPS 不变、提示词从 2K 到 8K，预填充时间翻四倍，排队也跟着涨。
-- **TPOT = 一次迭代的耗时。** 迭代里既要给活跃序列各解码 1 个 token，又要塞进一块预填充，耗时取两者中更慢的那个（口径见 [指标与 SLA]({{base}}/project/llm-inference/metrics/)）。
-
-控制这三段的参数与默认值（vLLM main，2026-12，H100 类在线场景）：
-
-| 参数 | 默认 | 动它会改变哪一段 |
+| 配置项 | 约束 | 实测时要看什么 |
 | --- | --- | --- |
-| `max_num_batched_tokens` | 8192（离线 16384） | 一次迭代能塞多少 token；预填充块越大，迭代越长 |
-| `max_num_seqs` | 1024 | 同批解码的序列数；抬高 TPOT，也抬高并发上限 |
-| `max_model_len` | 从模型配置推导 | 单请求的上下文上界；直接决定 KV 与预填充时间 |
+| `max_num_batched_tokens` | 单次迭代的 token 预算 | 增大预填充块会否拖长已有请求的下一次输出 |
+| `max_num_seqs` | 一次迭代可处理的序列数 | 上限放宽后，有多少序列真的在同批运行 |
+| `max_model_len` | 支持的最大序列长度 | 最长请求能否通过准入，有多少 KV 位置可用 |
 
-前两个默认值来自 `EngineArgs.get_batch_defaults()` 的分档逻辑（`vllm/engine/arg_utils.py:3133`；`vllm/config/scheduler.py:41-43` 的常数只是测试兜底）；`max_model_len` 不在这个函数里，它由 ModelConfig 按模型配置推导（`vllm/config/model.py:288`、`:920`）。分档条件与判读方式在 [单机部署]({{base}}/project/inference-deployment/nvidia-single/) 里逐行讲过。**先在你的环境验证**：这些数字随版本与卡型变化，读你装的那一版源码里这两处即可。
+先记录部署版本和启动日志中的实际取值。下文[分块预填充](https://docs.vllm.ai/en/latest/configuration/optimization/)模拟固定为 8192 个 token、64 条序列，便于检查边界。真实默认值与硬件和引擎版本有关。
 
-!!! warning "把 TTFT 目标定得比一次预填充还短"
-    TTFT 的下限是一条请求的预填充时间：提示词 8000 token、prefill 按 20000 token/s（示例量级）算就要 400 ms；目标写 300 ms 时任何调度都救不了。
+!!! warning "检查不可达的目标"
+    在没有前缀复用的条件下，若预填充上限为每秒 20000 个 token，处理 8000 个至少要 400 ms。此时调度器即便不排队也达不到 300 ms。改变提示词、缓存命中或模型吞吐后再判断。
 
 ## 第三步：成本与可用性
 
@@ -67,43 +63,48 @@ $$\text{每百万 token 成本} = \frac{\text{卡数} \times \text{单卡每小�
 
 可用性要落到两个具体数字上：冗余方式（多副本还是多机）与恢复时间目标。前者决定成本，后者决定架构（要不要会话亲和、要不要 KV 缓存服务）。
 
-## 第四步：从目标 QPS 反推卡数
+## 第四步：先算显存并发，再算服务能力
 
-下面这段代码把「目标 QPS + 长度分布」翻译成并发与卡数，数字是**量级示例**（预填充按 3000 token/s、单流解码按 200 token/s 估，真实值以你的压测为准）：
+某个单卡副本能同时放下 182 条请求，每秒能接 182 条吗？显存槽位的单位是「条」，处理速率的单位是「条/秒」。要把两者联系起来，至少还要知道请求占用槽位的时长。即使内存足够，计算与带宽也会限制可持续的到达率。
+
+下例假设可用于运行时的总量是 80 GiB，扣除权重、激活和预留后，按每 token 128 KiB 分配 KV。假定已有单副本在对应负载下的稳定达标速率和平均驻留时间。这里使用**假设输入**，不代表某张卡的实测性能。
 
 ```python
-def plan(qps, prompt_len, output_len, kv_per_token=131072, card_gib=80,
-         weights_gib=14.9, act_gib=6, reserve_gib=8, util=0.6):
-    """从目标 QPS 反推并发与卡数（量级示例）。"""
-    per_req_gib = kv_per_token * (prompt_len + output_len) / 1024**3
-    kv_pool = card_gib - weights_gib - act_gib - reserve_gib
-    max_conc = int(kv_pool // per_req_gib)              # 单卡并发上限
-    gpu_sec = prompt_len / 3000 + output_len / 200     # 每请求占用 GPU 的时间
-    conc_needed = qps * gpu_sec                        # Little 定律
-    cards = max(1, int(conc_needed / max_conc / util + 0.999))
-    return per_req_gib, max_conc, conc_needed, cards
+from math import ceil
 
+def plan(qps, prompt, output, active_s, pass_rate, target=.8):
+    pool = 80 - 14.9 - 6 - 8
+    kv_gib = (prompt + output) * 128 / 2**20
+    slots = int(pool // kv_gib)
+    if slots < 1:
+        raise ValueError("单请求放不下，要先改并行或上下文配置")
+    # 只计算占用 KV 的时间，不把外部排队时间混进来
+    active = qps * active_s
+    by_memory = ceil(active / slots)
+    by_service = ceil(qps / (target * pass_rate))
+    return slots, active, by_memory, by_service, max(by_memory, by_service)
 
-for qps, p, o in [(2, 2000, 300), (20, 2000, 300), (20, 32000, 500)]:
-    per, mc, need, cards = plan(qps, p, o)
-    print(f"QPS {qps:3d}，提示词 {p:5d}，输出 {o:3d}：每请求 KV {per:5.2f} GiB，"
-          f"单卡并发上限 {mc:3d}，需要并发 {need:6.1f}，按 60% 水位 → {cards} 卡")
+for arrival in (2, 20):
+    print(plan(arrival, 2000, 300, 4.0, 6))
+print(plan(20, 32000, 500, 9.0, 1))
 ```
 
 ```output
-QPS   2，提示词  2000，输出 300：每请求 KV  0.28 GiB，单卡并发上限 182，需要并发    4.3，按 60% 水位 → 1 卡
-QPS  20，提示词  2000，输出 300：每请求 KV  0.28 GiB，单卡并发上限 182，需要并发   43.3，按 60% 水位 → 1 卡
-QPS  20，提示词 32000，输出 500：每请求 KV  3.97 GiB，单卡并发上限  12，需要并发  263.3，按 60% 水位 → 37 卡
+(182, 8.0, 1, 1, 1)
+(182, 80.0, 1, 5, 5)
+(12, 180.0, 15, 25, 25)
 ```
 
-三行里最值得注意的是最后一行：QPS 与前一行相同，只是提示词从 2000 变成 32000，卡数就从个位数跳到三十多张。**长上下文是成本的主要放大器**，它同时推高 KV 占用与每个请求占用 GPU 的时间。
+五列依次是单副本显存槽位、全系统平均活跃数、显存需要的副本数、按达标容量保留 20% 余量所需的副本数，以及两者的较大值。第二行的 80 条活跃请求从内存看能放在一张卡里，但按每副本每秒 6 条、计划使用八成服务能力，至少要 5 个副本。第三行的服务能力和驻留时长也随输入形状变化，不能直接套用短请求的数据。
+
+使用平均活跃数要求系统在稳定区间，输入速率与长期完成速率相符。若队列持续上涨，不能拿过载阶段的驻留时间作稳定估计。这里也未处理负载不均与整机接管，详见[容量规划]({{base}}/project/ai-servers/sizing/)。
 
 ## 第五步：用一段可复算的模拟核对目标
 
 上一个算例只回答「装不装得下」。要回答的是「这个配置下 TTFT P95 会不会破 800 ms、TPOT P95 会不会破 50 ms」——花钱压测之前，先让一个最小模型把队排一遍：
 
 - 一次迭代的总预算 = `max_num_batched_tokens`；活跃序列各占 1 个 token 解码，剩下的按 FIFO 给排队请求做预填充；
-- 迭代耗时 = max(解码耗时, 预填充 token ÷ prefill 吞吐)，预填充完成的请求在本轮末尾出第一个 token；
+- 为了演示充分重叠的乐观边界，假设迭代耗时取解码和预填充两者较大值，预填充完成的请求在本轮末尾出第一个 token；
 - 到达是泊松过程，长度在均值 ±50% 内均匀浮动，固定种子可复现。
 
 ```python
@@ -112,6 +113,9 @@ import random
 
 def simulate(qps, n_req, prompt_mean, out_mean, seed=0, max_num_seqs=64, token_budget=8192,
              prefill_rate=20000.0, decode_base_ms=12.0, decode_ms_per_seq=0.25):
+    if not (1 <= max_num_seqs <= token_budget and n_req and qps > 0
+            and prompt_mean >= 2 and out_mean >= 2 and prefill_rate > 0):
+        raise ValueError("检查序列、token 预算或生成长度")
     rng = random.Random(seed)
     t, arrivals = 0.0, []
     for _ in range(n_req):
@@ -127,37 +131,45 @@ def simulate(qps, n_req, prompt_mean, out_mean, seed=0, max_num_seqs=64, token_b
             i_arr += 1
         budget = token_budget - len(active)          # 解码每个序列占 1 个 token 预算
         prefilled = 0
-        for req in queue:                            # FIFO：剩下的预算给预填充
+        free = max_num_seqs - len(active)
+        for req in queue[:free]:                     # 只给本轮有槽位的请求做预填充
             take = min(req["left"], max(budget, 0))
             req["left"] -= take
             budget -= take
             prefilled += take
+        assert prefilled + len(active) <= token_budget
         dec_ms = decode_base_ms + decode_ms_per_seq * len(active) if active else 0.0
         step_ms = max(dec_ms, prefilled / prefill_rate * 1000)
         if step_ms <= 0:                             # 空闲：跳到下一次到达
-            now = arrivals[min(i_arr, n_req - 1)][0]
+            assert i_arr < n_req and not active and not queue
+            now = arrivals[i_arr][0]
             continue
         now += step_ms / 1000
         for req in active:                           # 解码：各出 1 个 token
             req["first"] = req["first"] or now
             req["last"] = now
             req["out_left"] -= 1
-        fresh = [r for r in queue if r["left"] == 0][: max_num_seqs - len(active)]
+        fresh = [r for r in queue if r["left"] == 0][:free]
         for req in fresh:                            # 预填充完的在本轮末尾出第一个 token
             queue.remove(req)
             req["first"] = req["last"] = now
             req["out_left"] -= 1
         done += [r for r in active + fresh if r["out_left"] <= 0]
         active = [r for r in active + fresh if r["out_left"] > 0]
+        assert len(active) <= max_num_seqs
     ttft = sorted((r["first"] - r["arrive"]) * 1000 for r in done)
-    tpot = sorted((r["last"] - r["first"]) / (r["out"] - 1) * 1000 for r in done)
+    def gap(r):
+        return (r["last"] - r["first"]) * 1000 / (r["out"] - 1)
+    tpot = sorted(gap(r) for r in done if r["out"] > 1)
     span = max(r["last"] for r in done)
-    ok = lambda r: ((r["first"] - r["arrive"]) * 1000 <= 800
-                    and (r["last"] - r["first"]) / (r["out"] - 1) * 1000 <= 50)
-    pct = lambda xs, q: xs[min(len(xs) - 1, int(q * len(xs)))]
-    total, good = sum(r["out"] for r in done), sum(r["out"] for r in done if ok(r))
-    return pct(ttft, 0.95), pct(tpot, 0.95), total / span, good / span, good / total
-
+    def ok(r):
+        return ((r["first"] - r["arrive"]) * 1000 <= 800
+                and (r["out"] == 1 or gap(r) <= 50))
+    from math import ceil
+    total = sum(r["out"] for r in done)
+    good = sum(r["out"] for r in done if ok(r))
+    p95 = lambda xs: xs[ceil(.95 * len(xs)) - 1] if xs else None
+    return p95(ttft), p95(tpot), total / span, good / span, good / total
 
 for qps, p, o in [(2, 2000, 300), (4, 2000, 300), (6, 2000, 300), (2, 8000, 300), (4, 8000, 300)]:
     t95, tp95, thr, good, ratio = simulate(qps, 60, p, o)
@@ -166,25 +178,26 @@ for qps, p, o in [(2, 2000, 300), (4, 2000, 300), (6, 2000, 300), (2, 8000, 300)
 ```
 
 ```output
-QPS 2、提示词 ~2000、输出 ~300：TTFT P95  215 ms，TPOT P95 20.0 ms，吞吐  479 tok/s，达标 goodput  479 tok/s（100%）
-QPS 4、提示词 ~2000、输出 ~300：TTFT P95  269 ms，TPOT P95 26.8 ms，吞吐  794 tok/s，达标 goodput  794 tok/s（100%）
-QPS 6、提示词 ~2000、输出 ~300：TTFT P95  405 ms，TPOT P95 36.1 ms，吞吐  962 tok/s，达标 goodput  962 tok/s（100%）
-QPS 2、提示词 ~8000、输出 ~300：TTFT P95 2462 ms，TPOT P95 59.4 ms，吞吐  441 tok/s，达标 goodput  107 tok/s（24%）
-QPS 4、提示词 ~8000、输出 ~300：TTFT P95 8922 ms，TPOT P95 107.9 ms，吞吐  524 tok/s，达标 goodput    0 tok/s（ 0%）
+QPS 2、提示词 ~2000、输出 ~300：TTFT P95  201 ms，TPOT P95 19.7 ms，吞吐  479 tok/s，达标 goodput  479 tok/s（100%）
+QPS 4、提示词 ~2000、输出 ~300：TTFT P95  261 ms，TPOT P95 26.7 ms，吞吐  794 tok/s，达标 goodput  794 tok/s（100%）
+QPS 6、提示词 ~2000、输出 ~300：TTFT P95  398 ms，TPOT P95 35.9 ms，吞吐  962 tok/s，达标 goodput  962 tok/s（100%）
+QPS 2、提示词 ~8000、输出 ~300：TTFT P95 2288 ms，TPOT P95 56.6 ms，吞吐  441 tok/s，达标 goodput  107 tok/s（24%）
+QPS 4、提示词 ~8000、输出 ~300：TTFT P95 8824 ms，TPOT P95 107.8 ms，吞吐  524 tok/s，达标 goodput    0 tok/s（ 0%）
 ```
 
-读这五行（数字是**示例量级**，就是这段代码跑出来的）：
+每组 60 条合成请求，P95 取排序后第 57 条，包含突发到达和末尾排空。短提示词从 2 增至 6 QPS，首包 P95 从 201 增至 398 ms。这个小样本全通过，不能据此推断极少见的失败率。
 
-1. **2000 token 提示词，2→6 QPS 全部达标**：TTFT P95 从 215 ms 涨到 405 ms，TPOT P95 从 20.0 ms 涨到 36.1 ms，还有余量。
-2. **提示词换成 8000 token，2 QPS 就破 SLO**：TTFT P95 2462 ms、TPOT P95 59.4 ms 两个都超，吞吐还有 441 tok/s 而达标 goodput 只有 107 tok/s；4 QPS 时 goodput 直接归零——这就是验收要压 SLO 的原因。
+把平均输入长度改为 8000 时，2 QPS 的首包 P95 已达 2288 ms。吞吐仍有 441 token/s，满足两个目标的输出只剩 107 token/s。这里的 24% 按输出长度加权，未必有 24% 的请求通过。再检查 4 QPS 这一行：仅提示词的平均需求就有每秒 32000 token，超过设定的 20000 token/s。有限输入停止后队列终于排空，持续加压时却无法达到稳态。
+
+可再把 `max_num_seqs` 降为 1、将单个提示词加长到超过单轮预算，观察正在解码的请求是否还会被新提示词拖慢。此时新请求必须等待已有请求释放槽位。若仍允许它提前完成预填充，就等于让未获准运行的序列提前使用了算力。
 
 {{fig:deploy-planning-goodput|同一份模拟的五个场景：前一根是输出吞吐，后一根是达标 goodput。长提示词把两者拉开，最右一组直接归零。}}
 
 <details class="deep" markdown="1">
 <summary>这段模拟哪里不像真实引擎？（用之前先知道边界）</summary>
 
-- **没有 attention 随长度变慢**：解码步耗时用 `decode_base_ms + 0.25 × 序列数` 粗估，真实长上下文的 TPOT 只会更差。
-- **没有前缀缓存、抢占、投机解码**：这些大多让真实结果更好，但真实流量的尖峰与超长尾又会把 P95 拉难看。
+- **没有 attention 随长度变慢**：解码步耗时用 `decode_base_ms + 0.25 × 序列数` 粗估，无法预测其他模型、长度和硬件组合下的真实 TPOT。
+- **没有前缀缓存、抢占、投机解码**：前缀命中可能节省工作量，抢占重算则可能使同一条请求更慢。两者不能用一个固定比例抵消。
 
 </details>
 

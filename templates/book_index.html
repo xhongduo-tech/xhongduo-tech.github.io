@@ -87,7 +87,7 @@
     <section class="book-volume" data-vol="{{ v.id }}" id="vol-{{ v.id }}">
       <header>
         <div><span>{{ v.label }}</span><h2>{{ v.title }}</h2></div>
-        <a href="{{ base }}/book/pdf/?v={{ v.id }}" target="_blank" rel="noopener">{{ icon('down',14) }}本卷 PDF</a>
+        <a data-pdf-volume="{{ v.id }}" href="{{ base }}/book/pdf/?v={{ v.id }}" target="_blank" rel="noopener">{{ icon('down',14) }}本卷 PDF</a>
         <p>{{ v.goal }}</p>
       </header>
       {% for part in parts if part.no in v.parts %}

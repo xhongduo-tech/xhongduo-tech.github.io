@@ -1,0 +1,1 @@
+KaTeX 0.16.11 · https://www.npmjs.com/package/katex/v/0.16.11

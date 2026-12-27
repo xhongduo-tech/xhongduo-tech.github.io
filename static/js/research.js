@@ -32,7 +32,23 @@
       output.value = format(Number(input.value));
       input.setAttribute('aria-valuetext', output.value);
     }
-    input.addEventListener('input', () => { sync(); on(Number(input.value)); });
+    // Keep the native thumb / spoken value live, redraw expensive SVGs once per frame.
+    let frame, rendered = input.value;
+    function draw() {
+      frame = 0;
+      if (input.value === rendered) return;
+      rendered = input.value;
+      on(Number(rendered));
+    }
+    input.addEventListener('input', () => {
+      sync();
+      if (!frame) frame = requestAnimationFrame(draw);
+    });
+    input.addEventListener('change', () => {
+      cancelAnimationFrame(frame);
+      sync();
+      draw();
+    });
     sync();
     return [input, output];
   }
@@ -181,7 +197,12 @@
   function initAnim(root = document) {
     const figs = $$('.fig[data-anim]', root).filter(f => !f.classList.contains('armed'));
     if (!figs.length) return;
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('playing'); io.unobserve(e.target); } }), { threshold: .3 });
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        e.target.classList.toggle('in-view', e.isIntersecting);
+        if (e.isIntersecting) e.target.classList.add('playing');
+      }
+    });
     figs.forEach(f => {
       f.classList.add('armed');
       f.append(h('button', { type: 'button', class: 'replay', onclick: () => { f.classList.remove('playing'); void f.offsetWidth; f.classList.add('playing'); } }, '↻ 重播'));
@@ -229,15 +250,24 @@
     if (!btn) return;
     const k = btn.dataset.rsKey;
     const paintBtn = () => { const on = !!st[k]; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed',on); btn.textContent = on ? '✓ 已读（点击取消）' : '标记已读'; };
-    btn.addEventListener('click', () => { if (st[k]) delete st[k]; else st[k] = 1; save(); paintBtn(); paint(); });
+    btn.onclick = () => {
+      if (st[k]) delete st[k]; else st[k] = 1;
+      save();
+      paintBtn();
+      paint();
+    };
     paintBtn();
   }
 
+  function restoreProgress() {
+    try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+    initRead();
+  }
   window.addEventListener('pageshow', event => {
-    if (event.persisted && $('#rs-start')) {
-      try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
-      initRead();
-    }
+    if (event.persisted) restoreProgress();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === KEY || event.key === null) restoreProgress();
   });
   const boot = () => { initAnim(); initWidgets(); initRead(); if (window.xhdFigures) window.xhdFigures(document); };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
@@ -248,7 +278,10 @@
   if (!query) return;
   const compact = document.getElementById('rs-compact');
   const groups = [...document.querySelectorAll('.rs-group')];
-  function filter() {
+  let previous;
+  function filter(event) {
+    if (query.dataset.composing || event.isComposing || previous === query.value) return;
+    previous = query.value;
     const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let count = 0;
     for (const group of groups) {

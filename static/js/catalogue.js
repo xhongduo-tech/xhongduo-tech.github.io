@@ -72,7 +72,8 @@
     button.setAttribute('aria-expanded',open);
     remember();
   };
-  query.oninput = part.onchange = update;
+  bindAtlasFilter(query, () => { overrides = {}; apply(); }, remember);
+  part.onchange = update;
   toggle.onclick = () => { expanded = !expanded; update(); };
   function select(volume, reset) {
     const hash = volume ? '#vol-'+volume : '#toc';

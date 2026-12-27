@@ -18,7 +18,7 @@ notes:
   ref: 图1·重算
   kind: 图解
   heading: 第三项不变，概率却变大了
-  text: 上支路的三个未归一化权重是 0.1、0.2、0.3，除以总和后丙从三成变成五成。下支路为 0.2、0.5、0.3，丙仍占三成。这是示意模型。
+  text: 训练前，甲、乙、丙的权重为 0.4、0.3、0.3，总和为 1。上支路训练后变成 0.1、0.2、0.3，除以新的总和 0.6 后，乙的概率其实从 30% 升到了约 33.3%。丙的权重没动，概率却从 30% 升到 50%。图中两个向下的箭头标的是权重。
 - id: 2
   page: 4
   box:
@@ -40,7 +40,7 @@ notes:
   ref: 式11·两项总量
   kind: 公式
   heading: 惩罚为零仍能改变偏好
-  text: 若原概率为 0.4 和 0.3，改成 0.2 和 0.5，总和不变，顺序却颠倒。单看这个正则项无法判断谁更好。
+  text: 下支路中甲乙两项从 0.4、0.3 改为 0.2、0.5，总和仍为 0.7，惩罚为零。此时丙概率不变还用到了另一个条件，图里只有一个剩余候选。若另有丙和丁，剩余的 0.3 可以在它们之间任意重分，正则项都看不见。
 - id: 4
   page: 4
   box:
@@ -51,7 +51,7 @@ notes:
   ref: 式12·长度处理
   kind: 公式
   heading: “守恒”的量变了
-  text: 实际换成逐词概率几何平均值，缓和长回答概率连乘造成的数值差异。两项分数和相同不保证两条完整序列的联合概率总量不变。
+  text: 式 12 先把每份回答的序列概率开长度次方，再将两项相加。假设甲长一个词元，乙长两个。分数从 0.4、0.3 变成 0.2、0.5，和始终是 0.7。完整回答的概率和却从 $0.4+0.3^2=0.49$ 变为 $0.2+0.5^2=0.45$，少了 0.04。
 - id: 5
   page: 4
   box:
@@ -73,7 +73,7 @@ notes:
   ref: 表1·控长胜率
   kind: 实验
   heading: 提升有多大
-  text: Mistral 上 DPO 从 23.66 到 N-DPO 的 25.48，Llama 上从 21.72 到 24.97。对照同列标准误，别把不同评测版本和原始胜率混用。
+  text: 沿 AlpacaEval 2 的控长胜率列看，Mistral 从 DPO 的 23.66 到 N-DPO 的 25.48。训练中同时引入长度处理和正则项。再看另一组方法，SimPO 为 26.34，N-SimPO 为 26.05，次序反过来了。对照旁边的标准误，不能只靠 0.29 点差距就认定后者变差。
 - id: 7
   page: 8
   box:
@@ -95,7 +95,7 @@ notes:
   ref: 表4·消融
   kind: 实验
   heading: 固定长度处理后再比较
-  text: Mistral 的控长胜率由零正则的 20.21 到 22.10。附录与主表的绝对结果不同，归因时应留在同一消融表内。
+  text: 表 4 两行都先按长度处理，才适合检查正则项。Mistral 的控长胜率从零正则的 20.21 到 22.10，相差 1.89 点。主表中的 N-DPO 是 25.48，不能跨表拿它减去 20.21 来估算正则收益。附录这两行也没有给出各自的标准误。
 - id: 9
   page: 13
   box:
@@ -116,14 +116,14 @@ name: N-DPO 两个候选都掉分，概率去了哪里
 authors: Im、Danieli、Seto 等
 track: 对齐与推理
 question: 模型把乙排到了甲前面，却把最多概率给了从未比较过的丙。怎样约束这种变化？
-intro: 跟着图 1 重算三个候选归一化后的概率。接着比较原始序列概率与按长度处理后的分数，弄清正则项真正守住的量。
-primer: 偏好训练看一对回答之间的差异。若两份回答的概率同时缩小，相对排序仍可能改善，而剩余概率会流向配对之外的回答。
+intro: 图 1 上支路里，偏好标注要求模型多选乙、少选甲，丙从未被提及。训练后乙终于超过甲，最容易被抽到的却是丙。复算三根柱子，先弄清图里哪些数还没有除以总和。
+primer: 一对回答能告诉我们乙比甲好，不能告诉我们乙值不值得比丙更常出现。训练前后都要区分候选的未归一化权重和最终抽到它的概率。只有把同一次计算的所有权重除以它们的总和，两者的变化方向才看得清。
 diagram: 算分~两条回复分别按长度处理|合计~比较策略与参考的两项之和|惩罚~对数偏差平方|训练~叠加到原偏好损失
 derive: 记两份回复的平均对数概率为 a、b，参考分数和为 $S_0$。设 $u=\log(e^a+e^b)-\log S_0$，惩罚 $R=\lambda u^2$。求导得 $\partial R/\partial a=2\lambda u e^a/(e^a+e^b)$，对 b 同理。两项和偏小时梯度下降会提高两项，较大的分数分到更大修正。为避免下溢，可直接用对数求和指数运算。
 quiz: 若两项分数之和从 0.7 变到 0.35，和变到 1.4 时惩罚一样吗？
 answer: 一样，比值为一半或两倍，对数互为相反数。长度归一化后的两项和可以大于一，这组数字无法当成互斥事件概率之和。
-experiment: 复算图 1 中丙的概率，再用差分验证正则项修正方向。
+experiment: 复算图 1 中权重与概率的变化，再用一长一短的回答检验式 12 的惩罚为零能否保证完整序列的概率和不变。最后用中心差分核对梯度方向。
 bridge: DPOP 单独保护胜者，N-DPO 约束两份分数的总和。若偏好对本身质量很差，是否应该留住原来的总量仍取决于未标注候选的质量。
 related: '2404.04475'
-implementation: "from math import exp, log, isclose\ndef penalty(a,b):\n    return log((exp(a)+exp(b))/0.7)**2\na,b = log(0.1),log(0.2)\nassert isclose(0.3/(0.1+0.2+0.3),0.5)\neps = 1e-5\ng = (penalty(a+eps,b)-penalty(a-eps,b))/(2*eps)\nassert isclose(g,2*log(0.3/0.7)/3)\nassert g<0\nprint(g)\n"
+implementation: "from math import exp, log, isclose\n\ndef probabilities(weights):\n    return [v / sum(weights) for v in weights]\n\nbefore = probabilities([.4, .3, .3])\nafter = probabilities([.1, .2, .3])\nassert after[1] > before[1] and isclose(after[2], .5)\nprint(\"图 1 的上支路\", before, after)\n\ndef penalty(a, b):\n    return log((exp(a) + exp(b)) / .7) ** 2\n\n# 教学反例，长度分别为 1 和 2，输入是长度归一化后的分数。\nfor a, b, expected in [(.4, .3, .49), (.2, .5, .45)]:\n    assert penalty(log(a), log(b)) < 1e-25\n    assert isclose(a + b**2, expected)\n    print(\"完整序列的概率和\", a + b**2)\n\na, b = log(.1), log(.2)\neps = 1e-5\ng = (penalty(a + eps, b) - penalty(a - eps, b)) / (2 * eps)\nassert isclose(g, 2 * log(.3 / .7) / 3)\nassert g < 0\nprint(\"对甲的平均对数概率求导\", g)\n"
 focus: “守恒”的量变了

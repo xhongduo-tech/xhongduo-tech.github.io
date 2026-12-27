@@ -1,37 +1,69 @@
-// Separate promises let a quick catalogue query overtake a cold annotation fetch.
+// A catalogue query can overtake a cold annotation download.
 const indexes = new Map();
 const scopes = { book:['章','节','点','案例'], paper:['精读','论文','路线'], lab:['项目','专题','研究','要点','实验'], notes:['批注'] };
 let last;
+
+async function load(base, notes) {
+  if (notes && self.DecompressionStream) {
+    const res = await fetch(base + '/notes-v1.json.gz');
+    if (res.ok) {
+      // Some hosts decode .gz on delivery. Check the bytes before expanding.
+      const blob = await res.blob();
+      const magic = new Uint8Array(await blob.slice(0,2).arrayBuffer());
+      const body = magic[0] === 31 && magic[1] === 139
+        ? blob.stream().pipeThrough(new DecompressionStream('gzip')) : blob;
+      return {groups:await new Response(body).json()};
+    }
+  }
+  const res = await fetch(base + (notes ? '/search.json' : '/catalog.json'));
+  if (!res.ok) throw Error(res.status);
+  return {rows:await res.json()};
+}
+
 self.onmessage = async ({data:{query, scope, id, base}}) => {
   last = id;
-  const file = scope === 'notes' ? 'search.json' : 'catalog.json';
+  const notes = scope === 'notes';
+  if (!indexes.has(notes)) indexes.set(notes,load(base,notes));
+  const loading = indexes.get(notes);
   try {
-    if (!indexes.has(file)) indexes.set(file, fetch(base + '/' + file).then(r => {
-      if (!r.ok) throw Error(r.status);
-      return r.json();
-    }));
-    const index = await indexes.get(file);
+    const index = await loading;
     if (last !== id) return;
     const words = query.toLowerCase().split(/\s+/).sort((a,b) => b.length - a.length);
-    const matches = [];
-    for (const row of index) {
-      if (scope !== 'all' && !scopes[scope].includes(row.k)) continue;
-      const title = row.t.toLowerCase();
-      const text = (row.s + ' ' + (row.x || '')).toLowerCase();
-      if (!words.every(w => title.includes(w) || text.includes(w))) continue;
-      let score = ['章','节','精读','研究','项目','专题'].includes(row.k) ? 2 : 0;
-      for (const word of words) score += title === word ? 12 : title.startsWith(word) ? 7 : title.includes(word) ? 5 : 0;
-      matches.push({row, score});
+    const fold = query.toLowerCase() !== query.toUpperCase() ? v=>v.toLowerCase() : v=>v;
+    const buckets = new Map();
+    let total = 0;
+    function consider(t,k,s,x='',u,paper='',number='') {
+      const title = fold(t), text = fold(x), description = fold(s);
+      let score = ['章','节','精读','研究','项目','专题'].includes(k) ? 2 : 0;
+      for (const w of words) {
+        if (title.includes(w)) score += title === w ? 12 : title.startsWith(w) ? 7 : 5;
+        else if (!text.includes(w) && !description.includes(w) && !fold(paper).includes(w)) return;
+      }
+      total++;
+      // Stable order within a score. No need to sort or retain thousands of hits.
+      if (!buckets.has(score)) buckets.set(score,[]);
+      const bucket = buckets.get(score);
+      if (bucket.length >= 40) return;
+      if (paper) s = paper + ' · ' + s;
+      const pos = text.indexOf(words[0]);
+      if ((notes || (k==='精读' && !title.includes(words[0]))) && pos>=0) {
+        s += '　' + (pos>20?'…':'') + x.slice(Math.max(0,pos-20),pos+55);
+      }
+      bucket.push({t,k,s,u:u+number});
     }
-    matches.sort((a,b) => b.score-a.score);
-    const rows = matches.slice(0,40).map(({row:{t,k,s,u,x}}) => {
-      const pos = x?.toLowerCase().indexOf(words[0]) ?? -1;
-      if ((scope === 'notes' || (k === '精读' && !t.toLowerCase().includes(words[0]))) && pos >= 0) s += '　' + (pos > 20 ? '…' : '') + x.slice(Math.max(0,pos-20), pos+55);
-      return {t,k,s,u};
-    });
-    postMessage({id,words,rows,total:matches.length});
+    if (index.groups) {
+      for (const [url,paper,entries] of index.groups) {
+        for (const [id,heading,ref,text] of entries) consider(heading,'批注',ref,text,url,paper,id);
+      }
+    } else {
+      for (const {t,k,s,x,u} of index.rows) {
+        if (scope === 'all' || scopes[scope].includes(k)) consider(t,k,s,x,u);
+      }
+    }
+    const rows = [...buckets.keys()].sort((a,b)=>b-a).flatMap(score=>buckets.get(score)).slice(0,40);
+    postMessage({id,words,rows,total});
   } catch {
-    indexes.delete(file);
-    postMessage({id,failed:true});
+    if (indexes.get(notes) === loading) indexes.delete(notes);
+    if (last === id) postMessage({id,failed:true});
   }
 };

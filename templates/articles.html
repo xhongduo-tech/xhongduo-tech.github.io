@@ -12,7 +12,7 @@
     ('sources','layers','来源索引',source_count), ('notes','code','推导笔记',items|length)], '论文分区') }}
 <section id="paths" class="reading-paths atlas-view">
   <h2>按技术演进读</h2>
-  <p class="small muted">按问题安排阅读顺序，每篇的「对读与自测」里可以接着读下一步。</p>
+  <p class="small muted">沿一个问题对读几篇论文，再用路线末尾的案例检验理解。案例采用教学示例，论文实测数据请回到原文核对。</p>
   <input type="search" id="route-q" placeholder="搜索路线、论文或问题" aria-label="搜索阅读路线">
   <p id="route-empty" class="small muted" role="status" hidden>没有匹配的路线，试试简称或论文编号。</p>
   {% for route in paths %}
@@ -23,10 +23,21 @@
       <li data-key="{{ paper.slug }} {{ paper.title }}"><a href="{{ base }}/article/{{ paper.slug }}/"><small>{{ paper.year }}</small> {{ paper.name }}</a><span>{{ why }}</span></li>
     {% endfor %}
     </ol>
-    {% if route.study %}
+    {% if route.practice %}
+    <div class="route-practice" id="{{ route.anchor }}-practice">
+      <strong>读后推演 · {{ route.title }}</strong>
+      <p>{{ route.practice.question }}</p>
+      <details>
+        <summary>核对推理与适用条件</summary>
+        <p>{{ route.practice.answer }}</p>
+        <p>{{ route.practice.boundary }}</p>
+      </details>
+    </div>
+    {% endif %}
+    {% if route.lesson %}
     <nav class="route-links" aria-label="延伸阅读与实践">
       <a href="{{ sec_url(route.lesson) }}"><b>全书 {{ route.lesson.label }}</b>{{ route.lesson.title }}</a>
-      <a href="{{ base }}{{ route.study.url }}"><b>工程复算</b>{{ route.study.title }}</a>
+      {% if route.study %}<a href="{{ base }}{{ route.study.url }}"><b>工程实践</b>{{ route.study.title }}</a>{% endif %}
     </nav>
     {% endif %}
   </details>

@@ -39,7 +39,7 @@
 <script src="{{ base }}/static/js/atlas.js" defer></script>
 {% endif %}
 {% if book_reader %}<link rel="stylesheet" href="{{ base }}/static/css/reading.css" media="screen">{% endif %}
-{% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
+{% if math %}<link rel="stylesheet" href="{{ base }}/static/vendor/katex/katex.min.css">{% endif %}
 <link rel="stylesheet" href="{{ base }}/static/css/interface.css" media="screen">
 {% set has_media = book_reader or long_read or page_kind == "research" %}
 {% if has_media %}<link rel="stylesheet" href="{{ base }}/static/css/reading-media.css">{% endif %}
@@ -79,7 +79,10 @@
   <div class="search-box">
     <div class="find-input">
       {{ icon('search',20) }}
-      <input id="search-input" aria-label="关键词" type="text" inputmode="search" placeholder="搜索章节、论文、项目…" autocomplete="off" spellcheck="false" autofocus>
+      <input id="search-input" aria-label="关键词" type="text" inputmode="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" placeholder="搜索章节、论文、项目…" autocomplete="off" spellcheck="false" autofocus>
+      <button type="button" aria-label="收起键盘" id="hide-keyboard">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M6 7h.1M10 7h.1M14 7h.1M18 7h.1M7 12h10M9 19l3 2.5 3-2.5"/></svg>
+      </button>
       <button type="button" aria-label="关闭搜索" id="search-close">{{ icon('close') }}</button>
     </div>
     <div class="find-scopes" role="group" aria-label="搜索范围">
@@ -94,8 +97,8 @@
 </dialog>
 
 {% if math %}
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+<script defer src="{{ base }}/static/vendor/katex/katex.min.js"></script>
+<script defer src="{{ base }}/static/vendor/katex/contrib/auto-render.min.js"
   onload="renderMathInElement(document.querySelector('.prose'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,trust:true,strict:false})"></script>
 {% endif %}
 {% if mermaid %}

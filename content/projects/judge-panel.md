@@ -60,11 +60,19 @@ table = [
     ["D", "0000", "0010", "0000", "0100", "0010", "1010"],
 ]
 if a.input:
-    table = json.loads(a.input.read_text(encoding="utf-8"))
-if not table or any(len(r) != 7 or not isinstance(r[0], str) or
-                    any(len(s) != 4 or set(s) - set("01") for s in r[1:])
-                    for r in table):
-    p.error("invalid panel")
+    try:
+        table = json.loads(a.input.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        p.error(f"cannot read panel: {exc}")
+
+def valid_row(row):
+    return (isinstance(row, list) and len(row) == 7
+            and isinstance(row[0], str) and bool(row[0].strip())
+            and all(isinstance(s, str) and len(s) == 4 and set(s) <= set("01")
+                    for s in row[1:]))
+
+if not isinstance(table, list) or not table or not all(map(valid_row, table)):
+    p.error("每行应为非空组名和六个四位 01 字符串，所有行放在数组中")
 
 def coverage(seq, k):
     return 1 - comb(seq.count("0"), k) / comb(4, k)

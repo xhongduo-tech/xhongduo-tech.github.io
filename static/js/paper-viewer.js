@@ -8,6 +8,45 @@ function layout(mode) {
 }
 for (const b of views) b.onclick = () => layout(b.dataset.pane);
 layout('both');
+// WebKit limits History API writes. Coalesce rapid paging without delaying
+// navigation itself or overwriting an unrelated back/forward navigation.
+let lastWrite = -Infinity, writeTimer;
+export function rememberURL(url) {
+  clearTimeout(writeTimer);
+  const original = location.href;
+  if (new URL(url,original).href === original) return;
+  function write() {
+    if (location.href !== original) return;
+    lastWrite = performance.now();
+    try { history.replaceState(null,'',url); }
+    catch (error) { if (error.name !== 'SecurityError') throw error; }
+  }
+  const delay = lastWrite + 180 - performance.now();
+  if (delay > 0) writeTimer = setTimeout(write,delay);
+  else write();
+}
+
+// Rotation reflows every earlier note. Keep the paragraph at the top in place
+// instead of restoring a pixel offset that now belongs to a different note.
+const reading = desk.querySelector('.annotation-scroll');
+let readingWidth = reading.clientWidth, passage, offset;
+function recordPassage() {
+  if (readingWidth !== reading.clientWidth || desk.dataset.editing) return;
+  const r = reading.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width/2,r.top + 24);
+  if (!reading.contains(hit)) return;
+  passage = hit.closest('p,h2,h3,pre,.worked,.annotation,section,.foreword');
+  if (passage && reading.contains(passage)) offset = passage.getBoundingClientRect().top-r.top;
+  else passage = null;
+}
+reading.addEventListener('scroll',recordPassage,{passive:true});
+new ResizeObserver(() => {
+  if (readingWidth !== reading.clientWidth && !desk.dataset.editing && passage?.offsetHeight) {
+    reading.scrollTop += passage.getBoundingClientRect().top - reading.getBoundingClientRect().top - offset;
+  }
+  readingWidth = reading.clientWidth;
+  recordPassage();
+}).observe(reading);
 export function revealPane(mode, target) {
   if (compact.matches && desk.dataset.view !== 'both' && desk.dataset.view !== mode) {
     layout(mode);
@@ -19,6 +58,9 @@ export function revealPane(mode, target) {
 // height. Ignore pinch zoom and ordinary toolbar movement.
 const visual = window.visualViewport;
 if (visual) {
+  for (const button of desk.querySelectorAll('[data-blur]')) {
+    button.onclick = () => document.getElementById(button.dataset.blur).blur();
+  }
   let pending;
   function fitInput() {
     pending = 0;
@@ -49,8 +91,17 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   const viewer = $('viewer'), sheet = $('sheet'), status = $('paper-status');
   const doc = $('main').dataset.doc, count = Number($('main').dataset.pages);
   const url = $('pdf-link').href;
-  let pdf, TextLayer, task, revision = 0, loadId = 0, page = 1;
+  let pdf, TextLayer, task, textTask, displayed, revision = 0, loadId = 0, page = 1;
+  let deferred = false;
   function clearPage() {
+    textTask?.cancel();
+    textTask = null;
+    // PDF.js retains each visited page's decoded images and operator list.
+    // Keep only the displayed page warm for zoom and rotation.
+    if (displayed && (!pdf || displayed.pageNumber !== page)) {
+      displayed.cleanup();
+      displayed = null;
+    }
     const canvas = sheet.querySelector('canvas');
     if (canvas) canvas.width = canvas.height = 0;
     sheet.replaceChildren();
@@ -67,6 +118,8 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   }
   async function render(anchor) {
     if (!pdf) return;
+    // Safari 在后台可能暂停 PDF.js 所用的动画帧。只保留最后一次翻页请求。
+    if (document.hidden) { deferred = true; return; }
     let zoom = Number($('zoom').value);
     if ($('zoom').value === 'area') {
       const note = desk.querySelector('.annotation[aria-current=true]');
@@ -77,18 +130,19 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       zoom = w && Number(note.dataset.page) === page ? Math.min(4, Math.max(1, available / w)) : 1;
     }
     const width = Math.floor(viewer.clientWidth * zoom);
-    if (!width) return;
+    if (!width) { deferred = true; return; }
+    deferred = false;
     const id = ++revision;
     task?.cancel();
     const stamp = [loadId,page,width].join('/');
-    if (sheet.dataset.stamp === stamp) { markPage(); if (!anchor) focusArea(); return; }
+    if (sheet.dataset.stamp === stamp) { task = null; markPage(); if (!anchor) focusArea(); return; }
     // Keep the current page visible during a resize. Never retain another page's pins.
     if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/')) {
       clearPage();
     }
-    let canvas;
+    let canvas, pg;
     try {
-      const pg = await pdf.getPage(page);
+      pg = await pdf.getPage(page);
       if (id !== revision) return;
       const scale = width/pg.getViewport({scale:1}).width;
       const viewport = pg.getViewport({scale});
@@ -112,8 +166,10 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
                         transform:[canvas.width/width,0,0,canvas.height/viewport.height,0,0]});
       await task.promise;
       if (id !== revision) return;
+      task = null;
       message('');
       clearPage();
+      displayed = pg;
       sheet.style.width = width+'px';
       sheet.dataset.stamp = stamp;
       const layer = document.createElement('div');
@@ -127,19 +183,39 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       // Keep the canvas and annotations usable even on scanned or malformed pages.
       try {
         const initialY = viewer.scrollTop;
-        const text = new TextLayer({textContentSource:pg.streamTextContent(),container:layer,viewport});
-        await text.render();
+        textTask = new TextLayer({textContentSource:pg.streamTextContent(),container:layer,viewport});
+        await textTask.render();
         if (id === revision) {
+          textTask = null;
           markPage();
           if (!anchor && $('zoom').value === 'area' && viewer.scrollTop === initialY) focusArea();
         }
       } catch { layer.remove(); }
     } catch (e) {
-      if (id === revision) message('本页显示失败，请点「原文」对照本页。');
+      if (id === revision) {
+        task = null;
+        message('本页显示失败，请点「原文」对照本页。');
+      }
     } finally {
       if (canvas && !canvas.isConnected) canvas.width = canvas.height = 0;
+      if (pg && pg !== displayed && pg.pageNumber !== page) pg.cleanup();
     }
   }
+  function resume() {
+    if (!pdf || document.hidden || !deferred) return;
+    const samePage = sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/');
+    render(samePage && $('zoom').value !== 'area' ? center() : undefined);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return resume();
+    if (task) {
+      ++revision;
+      task.cancel();
+      task = null;
+      deferred = true;
+    }
+  });
+  window.addEventListener('pageshow', resume);
   function turn(p) {
     page = Math.max(1,Math.min(count,Math.round(Number(p)) || page));
     $('page-num').value = page;
@@ -152,7 +228,7 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   $('page-back').onclick = () => onBrowse(page-1);
   $('page-next').onclick = () => onBrowse(page+1);
   $('page-num').onchange = e => onBrowse(e.target.value);
-  $('page-num').onkeydown = e => { if (e.key==='Enter') e.target.blur(); };
+  $('page-num').onkeydown = e => { if (e.key==='Enter' && !e.isComposing && e.keyCode!==229) e.target.blur(); };
   $('zoom').onchange = () => render($('zoom').value === 'area' ? undefined : center());
   let viewerWidth = 0, viewerHeight = 0;
   new ResizeObserver(() => {
@@ -203,7 +279,7 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       if (id!==loadId) { next.destroy(); return; }
       if (next.numPages!==count) { next.destroy(); throw Error('pages'); }
       pdf = next;
-      message('');
+      message('正在排版原文…');
       render();
     } catch (error) {
       if (id!==loadId) return;

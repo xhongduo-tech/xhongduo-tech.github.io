@@ -57,7 +57,7 @@
     if (!terms.length) beforeSearch = null;
     document.getElementById('topic-result').textContent = results ? '共 ' + results + ' 篇' : '没有匹配的内容，试试其他关键词';
   }
-  input.addEventListener('input', filter);
+  bindAtlasFilter(input, filter);
   window.addEventListener('pageshow', () => {
     filter();
     let read = {};
@@ -102,7 +102,8 @@
     section.open = true;
     requestAnimationFrame(()=>item.scrollIntoView({block:'center',behavior:'instant'}));
   }
-  query.oninput = pending.onchange = filter;
+  bindAtlasFilter(query, filter);
+  pending.onchange = filter;
   document.querySelector('.lab-filter').hidden = false;
   document.querySelector('#labs').addEventListener('change', e => {
     if (e.target.matches('[data-lab]') && pending.checked) filter();

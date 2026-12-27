@@ -20,6 +20,7 @@
       <div class="desk-tools">
         <span id="source-position"></span>
         <button id="write-memo">记一笔</button>
+        <button type="button" data-blur="page-memo">收起键盘</button>
         <button id="export" disabled>导出笔记</button>
       </div>
       <div class="annotation-scroll prose source-reader">
@@ -33,9 +34,17 @@
         </header>
         <div class="close-read">
           {% for part in review.sections %}
-          <section>
+          <section{% if part.page not in review.sections[:loop.index0]|map(attribute='page') %} id="page={{ part.page }}"{% endif %}>
             <button type="button" data-page="{{ part.page }}" aria-label="{{ part.label }}，查看原文第 {{ part.page }} 页">{{ '%02d'|format(loop.index) }}　{{ part.label }} <span>原文 P.{{ part.page }} ↗</span></button>
             <p>{{ part.text }}</p>
+            {% if part.matches %}
+            <nav class="literal-lookup" aria-label="在原文第 {{ part.page }} 页查找数字">
+              <span>页内查找</span>
+              {% for value,box in part.matches.items() %}
+              <a href="#page={{ part.page }}" data-box="{{ box|join(',') }}" aria-label="在原文第 {{ part.page }} 页定位 {{ value }}">{{ value }}</a>
+              {% endfor %}
+            </nav>
+            {% endif %}
           </section>
           {% endfor %}
           <details class="review-quiz">

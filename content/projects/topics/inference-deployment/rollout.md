@@ -7,9 +7,9 @@ points:
   - 变更记录
 src: "[vLLM 在线服务文档](https://github.com/vllm-project/vllm/blob/main/docs/serving/online_serving/README.md) · [sleep 模式文档](https://github.com/vllm-project/vllm/blob/main/docs/features/sleep_mode.md) · [vLLM bench serve 源码](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py) · [Kubernetes Deployment 回滚](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment) · [Nginx ngx_http_mirror_module](https://nginx.org/en/docs/http/ngx_http_mirror_module.html)"
 verified: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-27
 math: true
-ran: Python 3.14
+ran: Python 3.12
 see_also: [ai-servers/failure-domain, ai-servers/monitoring, inference-deployment/acceptance, inference-deployment/case-studies, inference-deployment/nvidia-production, llm-inference/benchmarking, llm-inference/metrics, inference-deployment/cloud-managed]
 tags: [上线, 灰度, 影子流量, 回滚, 变更记录, 版本]
 ---
@@ -66,7 +66,7 @@ print("只换镜像：", only_img, "同一版本？", base == only_img)
 
 ### 版本标识要贴在三个地方
 
-1. **部署注解**：`metadata.annotations.version-id`。回滚时对得上；
+1. **部署注解**：`spec.template.metadata.annotations.version-id` 随 Pod 模板保存。仅写在 Deployment 顶层不足以标识实际运行的副本；
 2. **响应头**：网关给每个响应加一个版本头（或者只在内部探针响应里加），灰度时才能按版本分组看指标；
 3. **变更记录**：见本页最后一节。
 
@@ -248,7 +248,7 @@ livenessProbe:
 
 按严重程度分三级，先做最轻的：
 
-1. **停在当前档位**：把候选权重降回 0，流量 100% 回基线。几十秒，不重启任何东西。适合「不确定是不是候选的问题」。
+1. **暂停放量并撤回候选流量**：把候选权重降回 0，流量 100% 回基线。确认基线有足够容量，再验证流量切换已经生效。适合「不确定是不是候选的问题」。
 2. **回滚到上一版本 ID**：编排层回退（Kubernetes 的 `rollout undo`，或把部署里的 manifest 换回旧版本）。适合「确认是这次变更引起的」。
 3. **摘流并重启**：进程级故障（OOM、CUDA 错误、死锁）。先摘流再重启，别让带病实例继续接流量。
 
@@ -278,7 +278,7 @@ kubectl rollout status deployment/vllm-chat
 
 # 验证：镜像 digest 与版本 ID 都回到旧值，而不是只看「重启成功」
 kubectl get deployment vllm-chat -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
-kubectl get deployment vllm-chat -o jsonpath='{.metadata.annotations.version-id}{"\n"}'
+kubectl get deployment vllm-chat -o jsonpath='{.spec.template.metadata.annotations.version-id}{"\n"}'
 ```
 
 !!! warning "回滚后要把三件事做完"
@@ -293,17 +293,23 @@ kubectl get deployment vllm-chat -o jsonpath='{.metadata.annotations.version-id}
 模板（示例，复制到你的变更库里改）：
 
 ```yaml
-version:  v2026-12-24-a            # 四元组哈希，与部署注解一致
+version:  v2026-12-24-a            # 示例发布名，映射至不可变版本与 Pod 模板
 change:   kv cache fp8 + max_num_seqs 1024 -> 512
 why:      长 prompt 混跑时 ITL 的 P99 破线
 evidence: acceptance-2026-12-24.json   # 命令、参数、seed、输出都在里面
-slo:      ttft:800 tpot:30
+slo:      {ttft_ms: 800, tpot_ms: 30, itl_ms: 40}
 before:   goodput 18.2  p99_itl 46 ms  preempt 0
 after:    goodput 21.0  p99_itl 27 ms  preempt 0
 canary:   1% 30min / 5% 30min / 25% 1h / 50% 2h / 100%
-rollback: k8s rollout undo deploy/vllm-chat -> v2026-12-20-c
-owner:    @alice   approved: @bob
+rollback: kubectl rollout undo deployment/vllm-chat --to-revision=12
+target_version: v2026-12-20-c
+owner:    "@alice"
+approved: "@bob"
 ```
+
+这里的 12 是教学假设。用 `kubectl rollout history deployment/vllm-chat --revision=12` 核对目标 Pod 模板与发布记录，再确认环境、命名空间和操作权限。[回滚命令](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_undo/)接收数字修订号，发布系统里的业务版本名不能直接传给它。
+
+**一次看起来成功的回滚**。假设修订 12 和 13 都挂载同一个路径 `/models/current`，发布时覆盖了该目录的权重。退回 12 可以恢复旧参数，却仍可能加载新权重，因为 [Deployment 回滚只恢复 Pod 模板](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-a-deployment)。演练时复核容器内生效的权重清单、分词器和模板版本，再用固定请求比较行为。若权重采用不可变路径并保留旧版本，回退才有明确的目标。
 
 字段的取舍规则：
 

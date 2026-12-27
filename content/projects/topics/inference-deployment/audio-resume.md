@@ -3,11 +3,11 @@ title: 重连后丢了两个音频包，为什么最后三帧都没听见
 summary: 对一段带乱序、重复与缺口的语音响应逐帧回放，分别维护接收、连续交付和实际播放的位置，再判断一次重连能否继续原回答。
 points:
   - 连续游标和最大编号
-  - 尾部缺失与过期补包
+  - 从相邻统计报告识别过期补包
   - 重连、重新生成和会话状态
 src: "[RFC 3550 的时间戳和序列号](https://www.rfc-editor.org/rfc/rfc3550) · [WebRTC 的接收与丢失掩蔽统计](https://www.w3.org/TR/webrtc-stats/) · [Web Audio 的播放时钟](https://www.w3.org/TR/webaudio-1.0/)"
-verified: 2026-12-26
-updated: 2026-12-26
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
 ran: Python 3.12.16
 see_also: [inference-deployment/voice-barge, inference-deployment/stream-contract, inference-deployment/retry-budget, llm-inference/modality-clock]
@@ -88,6 +88,42 @@ assert replay(first+more, 2)[0] == 8
 例如第 5 帧原定在第 100 毫秒播放，允许等二十毫秒，直到第 150 毫秒才到。若第 120 毫秒已经用掩蔽数据越过该位置，日志应同时记录原始内容晚到和播放端已使用替代内容。WebRTC 中的 concealedSamples 表示接收侧需要合成的样本，silentConcealedSamples 是其中静音一类。它们可以帮助解释听感，却不能自动告诉你丢失了哪个语义单位。
 
 关键数值、时间或地址的处理还需要内容层面的校验。即使只缺二十毫秒，也可能造成用户误解。若无法确认一句重要内容是否完整传达，可以显示同一份文字结果或明确重新朗读整段。不要将从半个词开始的残片拼到下一轮回答上。
+
+## 丢包数回落，掩蔽率却上升
+
+假设上个窗口末尾统计报告中的丢包估计为 2，本次变为 1。这个负差值能否抵掉本次已播放的掩蔽样本？[WebRTC 接收统计](https://www.w3.org/TR/webrtc-stats/#dom-rtcinboundrtpstreamstats)里，`packetsLost` 是按接收情况推算的包数，值本身甚至可能为负。迟到、重复或补回的包可以改变估计，已经过去的播放时刻却无法重来。
+
+用四列合成读数演练。依次是 `totalSamplesReceived`、`concealedSamples`、`silentConcealedSamples` 和 `packetsLost`。第一列**已经包含**被掩蔽的样本，第三列又是第二列的子集。这里先按会话、接收统计对象和同步源标识切分记录，再按报告时间递增取相邻两次。若重建连接后换了流，第一份新记录只用来建立起点。
+
+```python
+def interval(old, new):
+    a, b = old
+    c, d = new
+    if a != c or any(x is None for x in (*b, *d)):
+        return None
+    n, hidden, silent, lost = [y - x for x, y in zip(b, d, strict=True)]
+    if not (0 <= silent <= hidden <= n and n > 0):
+        return None
+    return lost, f"{hidden / n:.1%}", f"{silent / n:.1%}"
+
+stream = ("call7", "inbound3", 101)
+before = (stream, (48000, 480, 240, 2))
+after = (stream, (96000, 2880, 1200, 1))
+print(interval(before, after))
+print(interval(after, (("call7", "inbound4", 102), (144000, 3000, 1500, 0))))
+print(interval(after, (stream, (48000, 0, 0, 0))))
+assert interval(after, after) is None
+assert interval(before, (stream, (96000, 2880, None, 1))) is None
+```
+```output
+(-1, '5.0%', '2.0%')
+None
+None
+```
+
+这一个窗口新增 48000 个样本，其中 2400 个被掩蔽，960 个被归入静音掩蔽。两项都以全部新增样本为分母，分别占 5% 和 2%。若问“掩蔽中多少是静音”，分母改成 2400，结果才是 40%。丢包估计下降一包，不能据此减去任何一段声音。仅靠这组计数也无法区分过期、重复或其他原因，需要回看序号、接收时刻和播放期限。
+
+后两行分别换了流和重置了计数。两次都不给比例，避免重连后的第一秒凭空变好。代码对缺字段采取整行不报的保守做法。若仅缺静音计数，实际仪表盘还可单独保留总掩蔽率，注明缺少细分。不同窗口汇总时，把有效的分子和分母各自相加再相除，同时列出被排除的窗口数。
 
 ## 最后一帧没有到，怎样知道它曾经存在
 

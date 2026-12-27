@@ -1,15 +1,15 @@
 ---
 title: 部署清单与调参速查
-summary: 上线前把四层检查做完；调参按显存 → 批 → 延迟目标 → 验证的顺序走，一次只动一类参数，用同一压测口径比 goodput。
+summary: 先核对模型、环境、参数和回滚条件，再把同一百条请求交给两套配置。候选多通过八条，为什么单位时间内的达标请求反而减少？
 points:
   - 上线前的检查项
   - 每个参数的含义与推荐起点
   - 变更后的回归验证
-src: "[vLLM 配置源码](https://github.com/vllm-project/vllm/blob/main/vllm/config/) · [引擎参数解析](https://github.com/vllm-project/vllm/blob/main/vllm/engine/arg_utils.py) · [vLLM 部署文档](https://docs.vllm.ai/)"
-verified: 2026-12-23
-updated: 2026-12-24
+src: "[vLLM 配置源码](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/) · [引擎参数解析](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/engine/arg_utils.py) · [vLLM 部署文档](https://docs.vllm.ai/) · [v0.35.0 请求级门槛与汇总](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/benchmarks/serve.py)"
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
-ran: Python 3.14
+ran: Python 3.12.16
 see_also: [inference-deployment/nvidia-tuning, llm-inference/memory-ledger, llm-inference/metrics, llm-inference/vllm-perf, inference-deployment/acceptance, inference-deployment/nvidia-production, inference-deployment/nvidia-single, llm-inference/troubleshooting]
 tags: [部署, 调参, 清单, 显存, 批大小]
 ---
@@ -21,7 +21,7 @@ tags: [部署, 调参, 清单, 显存, 批大小]
 **模型层**
 
 - 权重来源与哈希（优先 safetensors，避免 pickle 带来的执行风险）。
-- 分词器与 chat template 必须与训练一致。错了不会报错，只会静默掉质量。
+- 保存分词器、特殊词元和对话模板版本。用同一段多轮输入比对词元编号和停止位置。模板不匹配可能显式报错，也可能静默改变输出。
 - 先定一个可复现的精度基线，再谈量化。
 
 **环境层**
@@ -32,7 +32,7 @@ tags: [部署, 调参, 清单, 显存, 批大小]
 
 **参数层**
 
-- 显存预算、批参数、分块预填充与抢占开关，见下表。
+- 记录实际可用 KV 块数、批参数和分块预填充设置。给最慢请求留一份调度与抢占记录。
 
 **观测与回滚层**
 
@@ -42,25 +42,25 @@ tags: [部署, 调参, 清单, 显存, 批大小]
 
 ## 参数速查
 
-以 2026 年 12 月 main 分支的源码为准（`vllm/config/` 与 `vllm/engine/arg_utils.py`）：
+以下以 [vLLM v0.35.0](https://github.com/vllm-project/vllm/tree/v0.35.0/vllm/config) 的普通 CUDA 文本生成路径为例。表中是分档与解析的初值，启动后还要核对实际生效配置。
 
 | 参数 | 默认值 | 作用 | 调它解决什么 |
 | --- | --- | --- | --- |
 | `gpu_memory_utilization` | `None` → 可扩展 KV 时 1.0，否则 0.92 | 显存预算 | 启动 OOM；想给 KV 多留一些 |
-| `max_model_len` | 由模型配置推导 | 单请求最长上下文 | KV 预留过大、并发上不去 |
+| `max_model_len` | 由模型配置推导 | 单请求输入与输出总长度上限 | 能否接下最长请求，按最长请求估算要占多少块 |
 | `block_size` | 64（后端可按内核要求调整） | KV 块粒度 | 内部碎片；内核兼容性 |
 | `max_num_seqs` | 按档：1024 或 256 | 单步最大序列数 | 吞吐与尾延迟的平衡 |
 | `max_num_batched_tokens` | 按档：16384 / 8192 / 2048 | 单步 token 预算 | 预填充与解码谁优先 |
 | `max_num_active_seqs` | `None` | RUNNING 准入上限（必须 ≤ `max_num_seqs`） | 只想压小解码批、不动 runner 容量 |
 | `max_num_queued_reqs` | `None` | 在途请求上限，超限返回 503 | 排队失控、延迟被拖垮 |
-| `enable_prefix_caching` | `True` | 前缀复用 | 多轮对话省预填充 |
+| `enable_prefix_caching` | 视模型支持情况 | 前缀复用 | 共享提示能否减少预填充 |
 | `cache_dtype`（KV） | `auto`（可设 fp8） | KV 精度 | 提并发、降 KV 字节 |
 | `long_prefill_token_threshold` | 0（关闭） | 长预填充封顶 | 尾延迟尖峰 |
-| `enable_chunked_prefill` | `True` | 分块预填充 | TTFT 与 TPOT 的冲突 |
-| `pp_microbatch_min_tokens` | 4096 | 流水线并行每步预填充下限 | 流水线气泡 |
+| `enable_chunked_prefill` | 视模型支持情况 | 分块预填充 | 长输入与解码批之间的竞争 |
+| `pp_microbatch_min_tokens` | 4096 | 流水线并行预填充分块策略的下限参数 | 平衡各阶段工作，不能让不存在的输入凑满一块 |
 
 !!! hint "批参数的默认值不是写死的"
-    `vllm/config/scheduler.py` 里的 `DEFAULT_MAX_NUM_SEQS = 128`、`DEFAULT_MAX_NUM_BATCHED_TOKENS = 2048` 只是测试用的兜底值。真正生效的默认值由 `EngineArgs.get_batch_defaults()` 按显存与使用场景分档：显存 ≥160 GiB 的卡用 16384 / 1024；≥70 GiB 且不是 A100 的卡（如 H100、H200）离线 16384、在线 8192，序列数 1024；其余卡离线 8192、在线 2048，序列数 256。源码注释还专门提到：给 A100 设很大的 `max_num_batched_tokens` 反而会掉吞吐。
+    [vllm/config/scheduler.py](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/scheduler.py) 中的兜底值 128 条序列、2048 个词元不代表在线服务一定用这一组。引擎会先结合设备和使用场景查表，再考虑分块、模型长度与性能模式。
 
 ## 按卡分档的推荐起点
 
@@ -69,17 +69,17 @@ tags: [部署, 调参, 清单, 显存, 批大小]
 | 卡与显存档 | 在线 batched_tokens | 在线 seqs | 离线 batched_tokens | 离线 seqs |
 | --- | --- | --- | --- | --- |
 | ≥ 160 GiB（B200 / B300） | 16384 | 1024 | 16384 | 1024 |
-| ≥ 70 GiB 且非 A100（H100 / H200） | 8192 | 1024 | 16384 | 1024 |
-| 其余（A100 80G、24 GiB 卡） | 2048 | 256 | 8192 | 256 |
+| 70 至不足 160 GiB，排除 A100、计算能力 12.1 | 8192 | 1024 | 16384 | 1024 |
+| 其余（含 A100 80 GB 和 GB10 的 12.1 分支） | 2048 | 256 | 8192 | 256 |
 
 {{fig:deploy-checklist-tiers|分档默认值：三档卡各自的在线 / 离线 token 预算与序列数；A100 被单独排在最小一档，源码注释写明给它设大 token 预算反而掉吞吐。}}
 
-在这条起点的上或下怎么挪，有一条经验性路线（**经验判断，不是源码默认**，用你的压测口径确认）：
+用 API 启动服务时查在线列，用 `LLM` 类直接生成时查离线列。第一档线上线下相同，不应再统一乘二。表中的 GiB 按设备实际可见字节换算，不能把型号里的十进制 GB 数字原样填入。
 
-- **在线低延迟对话**（TPOT 20–30 ms 量级）：`max_num_batched_tokens` 用默认档甚至再压一档（H100 在线 8192 → 4096），换 ITL 的尾部；`max_num_seqs` 按「不破 SLO 的并发」设，通常远小于默认的 1024。
-- **在线高吞吐**（TTFT、ITL 都宽松）：`max_num_batched_tokens` 往 16384 走（A100 除外），`max_num_seqs` 留默认 1024，让 KV 块数成为真正的上限。
-- **离线批处理**：用在线档的 2–4 倍——上游的离线档本身就是这么给的（A100 8192 vs 2048、H100 / H200 16384 vs 8192）；并发拉满，只看 goodput。
-- **长上下文**（`max_model_len` ≥ 32K）：先看启动日志里 `Maximum concurrency for M tokens per request` 那行；它小于目标并发时，优先减 `max_model_len` 或开 KV 量化，而不是加 `max_num_seqs`。
+- **在线低延迟对话。** 使用原始参数作为基线，降低一档单步词元预算，观察长输入遇到解码请求时的最坏停顿。代价可能是长输入要多等几轮。
+- **在线高吞吐。** 分别记录每轮调度的序列数和词元数。若前者没有碰到上限，扩大序列槽位未必有用。
+- **离线批处理。** 固定任务清单、输出要求和设备时长，比较完成份数、有效词元与失败数。不能把离线生成速度当作线上达标容量。
+- **长上下文。** 启动日志按最大长度折算的并发数，回答的是每条都用到上限时能放多少份。如果把 128K 改为 16K，数字可能提高八倍。只要可用块数和实际占用未变，同一批 4K 请求就不会凭空多出容量。[单卡案例]({{base}}/project/inference-deployment/nvidia-single/)给出逐块核算。
 
 ## 每个参数：改大了会怎样、改小了会怎样
 
@@ -89,21 +89,21 @@ tags: [部署, 调参, 清单, 显存, 批大小]
 
 | 参数 | 调大 | 调小 | 怎么定 |
 | --- | --- | --- | --- |
-| `max_num_batched_tokens` | 单步 token 多：预填充吞吐涨、ITL 尖峰更大、启动更易 OOM（临时缓冲与 LoRA 等静态缓冲按它分配，`vllm/config/scheduler.py` 第 367–373 行有注释） | 步数多、权重读取的占比上升，吞吐降，但 ITL 更平稳 | 在线从默认档起；A100 别手动拉大（PR #17885） |
-| `max_num_seqs` | runner 槽位多（per-request 缓冲与 CUDA graph 的 padded 缓冲按它分配），能接下更多解码请求，但要 KV 块装得下 | 解码批小、吞吐降、排队变长 | 它同时是 `max_num_active_reqs` 的默认值；不是并发上限 |
-| `max_num_active_seqs` | 放到与 `max_num_seqs` 相等即失去意义 | 只压 RUNNING 准入、不动 runner 容量；并发被限、排队变长 | 想「少放解码、多留预填充」时用；必须 ≤ `max_num_seqs`（`scheduler.py` 第 492–496 行校验） |
+| `max_num_batched_tokens` | 单步能容纳更多预填充，也可能拉长解码等待、抬高临时缓冲峰值 | 长提示分更多轮，可能降低其他请求的最长间隔 | 分开测两类长度分布及混合负载 |
+| `max_num_seqs` | 允许更多序列同轮计算，部分缓冲也会增大 | 可能缩短单步时间，但增大排队 | 每轮调度上限，与 HTTP 在途总量不同 |
+| `max_num_active_seqs` | 允许更多请求进入运行态 | 收紧准入而不缩小原本的执行槽位 | 不超过 max_num_seqs，未设时跟随后者 |
 | `max_num_queued_reqs` | 在途队列堆得更长：TTFT 变差，但 503 少 | 超限直接返回 503：保护延迟但会丢流量 | 按可接受的排队时延定，看 503 计数 |
-| `long_prefill_token_threshold` | 长预填充不被封顶：TTFT 好、ITL 尖峰风险大 | 长请求被切得更碎：它自己的 TTFT 变长，别人的 ITL 更稳 | 默认 0（关）；只在有别的请求时生效（`scheduler.py` 的 `_effective_long_prefill_threshold`） |
+| `long_prefill_token_threshold` | 正阈值越大，允许一条长提示一次处理更多 | 正阈值越小，通常需要更多轮 | 0 表示禁用；还要检查分块开关、竞争请求和自适应阈值 |
 
 **显存与 KV 参数**
 
 | 参数 | 调大 | 调小 | 怎么定 |
 | --- | --- | --- | --- |
-| `gpu_memory_utilization` | 留给 KV 的多、并发高；风险是其它进程或 profiler 估算偏差导致运行期 OOM | 少给 KV，并发降 | 默认 `None`（可扩展 KV 时 1.0，否则 0.92）；启动日志会打印维持原 KV 容量的建议值 |
+| `gpu_memory_utilization` | 可能扩大设备预算，也可能挤占其他作业所需余量 | 限制执行器可用空间 | 显式指定 kv_cache_memory_bytes 时另按字节预算定容 |
 | `max_model_len` | 单请求天花板高，但「按最长序列算的并发」下降 | 长请求被拒（超出上下文） | 按业务最长上下文设，别照抄模型配置上限 |
 | `block_size` | 元数据少、块表短，内部碎片大 | 碎片小，块表长、块头开销大 | 默认 64；改之前看注意力后端对块大小的约束 |
-| `kv_cache_dtype`（`--kv-cache-dtype`，配置字段 `cache_dtype`） | fp8 时 KV 字节减半、并发上限约翻倍，代价是精度 | `auto` / bf16：精度好、显存紧 | 先跑精度基线再开，用同一回归口径验证 |
-| `enable_prefix_caching` | 命中率高时省下整段预填充 | 关掉省哈希与共享块的开销，但每个请求都要重算 | 默认 `True`；多轮对话与共享系统提示词时别关 |
+| `kv_cache_dtype` | 从双字节改 FP8 可减半主体字节 | 选择模型原生精度作对照 | 同时查可用块数、缩放因子、实际精度和速度 |
+| `enable_prefix_caching` | 开启后可复用匹配的前缀块 | 关闭后为每个请求重新计算 | 用同一组前缀和打乱的对照各测一次 |
 
 !!! warning "别把它们当独立旋钮"
     `max_num_seqs`、`max_num_batched_tokens`、`gpu_memory_utilization` 是一起生效的：KV 块不够时，`max_num_seqs` 再大也会被抢占顶回来；token 预算太大时，单步时间会把 TPOT 抬上去。所以次序才是「先显存 → 再批 → 再延迟目标」。
@@ -119,7 +119,7 @@ tags: [部署, 调参, 清单, 显存, 批大小]
 3. **延迟目标**：P99 达标，抢占计数接近 0。
 4. **验证**：同一口径下 goodput 上升，才算改对。
 
-反过来调（先压延迟再扩批）几乎总会得到一个「指标都好看但吞吐很低」的配置。
+预先写下保留条件。若目标是把尾部停顿压到 30 毫秒，在相同资源与到达率下，即使每秒多交付一条，停顿越线也要回退。若目标是降低资源成本，还要固定有效产出与质量再比较成本。
 
 ## 变更后的回归验证
 
@@ -132,64 +132,73 @@ tags: [部署, 调参, 清单, 显存, 批大小]
 5. **记四个数**：goodput、P99 TTFT、P99 ITL、显存水位；命令与输出一起存下来。
 6. **判定**：goodput 升且 P99 ITL 不破 SLO 才留下；否则回退，并把拒绝理由写进变更记录。
 
-goodput 是唯一能把「吞吐」与「延迟」合成一个数的指标：请求完成且 TTFT、TPOT、E2EL 都不超 SLO 才算「好」。口径就在 `vllm/benchmarks/serve.py`：用 `--goodput ttft:300 tpot:20` 这样的键值对传阈值（第 2007–2015 行，帮助文本注明参考 DistServe 论文），工具逐请求判定后打印 `Request goodput (req/s)`。下面用一个合成分布（示例数字，量级估计）看一次对比：
+[vLLM v0.35.0 的 goodput 汇总](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/benchmarks/serve.py)按成功请求逐项核对已指定的门槛。`--goodput ttft:300 tpot:20` 表示首个有效响应段不超过 300 毫秒，后续词元的平均耗时不超过 20 毫秒。它不检查最长停顿，也没有设置端到端限制。输出只有一个词元时，工具对此项按零计。若产品要求正文完整，需要另外检查停止原因和文本。
+
+来做一次会改变选择的回放。以下一百条请求从第 0 毫秒开始，每隔 50 毫秒一条。都成功结束，假设每段对应一个词元。每项记录是首段等待和后续各段的间隔，单位为毫秒。第 100 条只有首段，基线等 550 毫秒，候选等 1550 毫秒。客户端没有并发限流，全程计时到最后一条完成。
 
 ```python
-import random
+from math import ceil
 
-random.seed(7)                        # 固定种子，任何人重跑都一样
-TTFT_SLO, ITL_SLO = 300.0, 20.0       # ms
-base = [(random.lognormvariate(5.2, 0.35), random.lognormvariate(2.3, 0.30)) for _ in range(1000)]
-cand = [(t * 0.96, i * 1.04) for t, i in base]   # 候选：TTFT 好 4%，ITL 差 4%
+normal = (250, [16]*5)
+base = ([normal]*89 + [(350, [16]*5)]*4 + [(240, [24]*5)]*4
+        + [(100, [])]*2 + [(550, [])])
+candidate = ([normal]*88 + [(240, [8, 8, 8, 8, 64])]*9
+             + [(100, [])]*2 + [(1550, [])])
 
-def report(name, rows):
-    ok = sum(1 for ttft, itl in rows if ttft <= TTFT_SLO and itl <= ITL_SLO)
-    print(f"{name}：达标 {ok}/{len(rows)} = {ok / len(rows):.1%}（goodput 口径，阈值 ttft {TTFT_SLO:.0f} / itl {ITL_SLO:.0f} ms）")
+def report(rows):
+    assert len(rows) == 100
+    good = 0
+    end = 0
+    intervals = []
+    for i, (ttft, gaps) in enumerate(rows):
+        tpot = sum(gaps)/len(gaps) if gaps else 0
+        good += ttft <= 300 and tpot <= 20
+        end = max(end, i*50 + ttft + sum(gaps))
+        intervals.extend(gaps)
+    p99 = sorted(intervals)[ceil(.99*len(intervals))-1]
+    print(good, "合格", end/1000, "秒", round(good*1000/end, 2),
+          "条/秒，P99 间隔", p99, "毫秒")
+    return good, end, p99
 
-report("基线", base)
-report("候选", cand)
+old = report(base)
+new = report(candidate)
+assert old == (91, 5500, 24)
+assert new == (99, 6500, 64)
 ```
-
 ```output
-基线：达标 907/1000 = 90.7%（goodput 口径，阈值 ttft 300 / itl 20 ms）
-候选：达标 916/1000 = 91.6%（goodput 口径，阈值 ttft 300 / itl 20 ms）
+91 合格 5.5 秒 16.55 条/秒，P99 间隔 24 毫秒
+99 合格 6.5 秒 15.23 条/秒，P99 间隔 64 毫秒
 ```
 
-两行数字看的是「哪个方向丢的请求更多」。示例里候选把 TTFT 拉好 4%、把 ITL 拉差 4%，goodput 略升所以按规则留下；但换成 ITL 更紧的 SLO，同样的改法就会降。这正是 goodput 比「吞吐」更适合做回归判据的原因：它不会让一个把尾延迟拖崩的「吞吐提升」蒙混过关。
+最后一条在 4.95 秒发出，两版都没过首段门槛，但整轮的结束时刻相差一秒。候选多通过八条，仍没能补偿这一秒的等待。第二个问题藏在那九条长停顿里。每条平均只用 19.2 毫秒，恰好能过 20 毫秒门槛，最后一次停顿却长达 64 毫秒。若事先要求 P99 间隔不超过 30 毫秒，候选还违反了第二项约束。
+
+此处 P99 用向上取整的排序名次，工具用 NumPy 分位数；本例在相邻名次处取值一致。把最后一条的等待改回 550 毫秒重跑，达标速率将反超基线，长停顿问题仍在。做这个改动时要一起更新末行对结束时刻的断言。
 
 ## 复算：默认批参数怎么分档
 
+用[引擎源码](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/engine/arg_utils.py)的前两道判断写成最小函数。这里直接给检测值，省略了其他平台、吞吐模式、并行策略、模型上限和显式覆盖。最后两行合成相同的 120 GiB 设备，只改变检测到的计算能力，检验为什么仅凭容量不够。
+
 ```python
-def batch_defaults(device_gib, device_name, usage):
-    """复现 vLLM 的分档默认批参数（vllm/engine/arg_utils.py 的 get_batch_defaults）。"""
-    name = device_name.lower()
-    if device_gib >= 160:
-        tokens = {"offline": 16384, "online": 16384}
-        seqs = 1024
-    elif device_gib >= 70 and "a100" not in name:
-        tokens = {"offline": 16384, "online": 8192}
-        seqs = 1024
-    else:
-        tokens = {"offline": 8192, "online": 2048}
-        seqs = 256
-    return tokens[usage], seqs
+def initial(gib, name, capability):
+    if gib >= 160:
+        return (16384, 1024), (16384, 1024)
+    if gib >= 70 and "a100" not in name.lower() and capability != (12,1):
+        return (8192, 1024), (16384, 1024)
+    return (2048, 256), (8192, 256)
 
-
-for gib, name in [(180, "B200"), (80, "H100"), (80, "A100"), (24, "RTX 4090")]:
-    for usage in ("offline", "online"):
-        t, s = batch_defaults(gib, name, usage)
-        print(f"{name:9s} {gib:3d} GiB {usage:7s}：max_num_batched_tokens={t:5d}，max_num_seqs={s}")
+for args in [(160, "甲", (10,0)), (70, "乙", (9,0)),
+             (80, "A100", (8,0)), (24, "丙", (8,9)),
+             (120, "对照", (12,0)), (120, "对照", (12,1))]:
+    online, offline = initial(*args)
+    print(args, "在线", online, "离线", offline)
 ```
-
 ```output
-B200      180 GiB offline：max_num_batched_tokens=16384，max_num_seqs=1024
-B200      180 GiB online ：max_num_batched_tokens=16384，max_num_seqs=1024
-H100       80 GiB offline：max_num_batched_tokens=16384，max_num_seqs=1024
-H100       80 GiB online ：max_num_batched_tokens= 8192，max_num_seqs=1024
-A100       80 GiB offline：max_num_batched_tokens= 8192，max_num_seqs=256
-A100       80 GiB online ：max_num_batched_tokens= 2048，max_num_seqs=256
-RTX 4090   24 GiB offline：max_num_batched_tokens= 8192，max_num_seqs=256
-RTX 4090   24 GiB online ：max_num_batched_tokens= 2048，max_num_seqs=256
+(160, '甲', (10, 0)) 在线 (16384, 1024) 离线 (16384, 1024)
+(70, '乙', (9, 0)) 在线 (8192, 1024) 离线 (16384, 1024)
+(80, 'A100', (8, 0)) 在线 (2048, 256) 离线 (8192, 256)
+(24, '丙', (8, 9)) 在线 (2048, 256) 离线 (8192, 256)
+(120, '对照', (12, 0)) 在线 (8192, 1024) 离线 (16384, 1024)
+(120, '对照', (12, 1)) 在线 (2048, 256) 离线 (8192, 256)
 ```
 
 ## 常见误区
@@ -198,6 +207,6 @@ RTX 4090   24 GiB online ：max_num_batched_tokens= 2048，max_num_seqs=256
 2. **同时改三个参数。** 出了问题不知道是哪一个造成的。
 3. **只看吞吐不看 P99。** 吞吐涨了、尾延迟崩了，用户体验是变差的。
 4. **用默认批参数跑生产。** 默认值是分档给的起点，不是为你的负载调好的。
-5. **忘了 503 也是一个信号。** `max_num_queued_reqs` 触顶说明容量不够，而不是「参数太小」。
+5. **只看返回码。** 有 503 先查拒绝发生在哪一层，再比对 API 在途上限、预填充预算和实际排队时间。门槛过低与当前容量不足都可能造成拒绝。
 
 下一步：[常见故障与排查]({{base}}/project/llm-inference/troubleshooting/) 把上面每一步的失败模式讲清楚。

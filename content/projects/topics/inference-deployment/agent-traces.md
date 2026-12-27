@@ -5,9 +5,9 @@ points:
   - 操作层级与尝试编号
   - 并行时间与父子跨度
   - 用量去重和缺失核账
-src: "[OpenTelemetry 追踪概念](https://opentelemetry.io/docs/concepts/signals/traces/) · [GenAI 语义约定仓库](https://github.com/open-telemetry/semantic-conventions-genai) · [原属性注册表及迁移说明](https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/)"
-verified: 2026-12-26
-updated: 2026-12-26
+src: "[OpenTelemetry 追踪概念](https://opentelemetry.io/docs/concepts/signals/traces/) · [GenAI v0.1.0 属性表](https://github.com/open-telemetry/semantic-conventions-genai/blob/v0.1.0/model/gen-ai/registry.yaml) · [原属性注册表及迁移说明](https://opentelemetry.io/docs/specs/semconv/registry/attributes/gen-ai/)"
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
 ran: Python 3.12.16
 see_also: [inference-deployment/retry-budget, inference-deployment/cloud-cost, inference-deployment/histogram-slo, inference-deployment/stream-contract]
@@ -16,7 +16,7 @@ tags: [OpenTelemetry, 智能体, 分布式追踪, 成本]
 
 ## 一条看起来算不平的记录
 
-用户让智能体查两份库存，再整理成一段答复。界面只显示一个问题和一个答案。后端记录了三次模型请求、两次工具执行，五段耗时相加超过了用户等待时间。仪表盘上的模型费用却比按最终答案估算的高了一倍多。
+用户让智能体查两份库存，再整理成一段答复。界面只显示一个问题和一个答案。后端记录了三次模型请求、两次工具执行，五段耗时相加超过了用户等待时间。仪表盘上的总费用却比只按最后一次模型调用估算的高了一倍多。
 
 先把一次用户任务拆开。模型第一次负责安排查询。两个工具可以并行。智能体拿到结果后第二次调用模型准备组织答案，等到超时。稍作等待后，重试拿到了最终结果。一次任务里有两个逻辑模型步骤，其中第二个执行了两次。**用户任务数、逻辑步骤数、实际尝试数和计费记录数可以各不相同。**
 
@@ -28,7 +28,7 @@ tags: [OpenTelemetry, 智能体, 分布式追踪, 成本]
 
 OpenTelemetry 的 GenAI 语义约定已经迁到独立仓库。接入时固定所用的约定版本、采集库版本与映射规则。不同版本的属性名和覆盖范围可能变化，不能假定某个自动采集库一定给出完整的计费信息。
 
-例如，可以按所用版本检查 `gen_ai.operation.name` 中的 `invoke_agent` 与 `execute_tool`，用 `gen_ai.request.model` 和 `gen_ai.response.model` 区分请求的模型与实际响应的模型。模型用量可检查 `gen_ai.usage.input_tokens` 和 `gen_ai.usage.output_tokens`。这些字段帮助统一读法，费用仍要由实际服务协议和价格版本决定。
+以下按独立仓库 v0.1.0 的属性表核对。可以检查 `gen_ai.operation.name` 中的 `invoke_agent` 与 `execute_tool`，用 `gen_ai.request.model` 和 `gen_ai.response.model` 区分请求的模型与实际响应的模型。模型用量可检查 `gen_ai.usage.input_tokens` 和 `gen_ai.usage.output_tokens`。这些字段帮助统一读法，费用仍要由实际服务协议和价格版本决定。
 
 应用侧还要能回答三件事。某次尝试属于哪个业务步骤，哪一次是重试，以及哪条供应商记录对应这次实际调用。示例使用简化的步骤名、尝试序号和调用编号。它们是教学数据的本地列名，并非要求所有采集器都必须输出的标准字段。
 
@@ -62,7 +62,9 @@ records = [
 ]
 unique = {}
 for rid, *data in records:
-    assert unique.setdefault(rid, data) == data
+    if rid in unique and unique[rid] != data:
+        raise ValueError(f"{rid} 的两份用量记录不一致")
+    unique[rid] = data
 
 def cost(i, o):
     return (D(i) * 2 + D(o) * 6) / 1000
@@ -93,6 +95,41 @@ assert total == D("4.54") and covered == 1170
 还要看用量字段之间是否存在包含关系。若某供应商报告的总输入已经包含缓存读取部分，且缓存按较低单价计费，就应从总输入里先扣出这部分，再按缓存价计算。输出中若已含推理词元，也不能再把同一数量按总价重复加一次。遇到按时间、请求、批次或最低消费计费的服务，需要另外建规则。
 
 衡量一次重试的代价也有两种口径。按序号统计第二次尝试本身花费 2.08。若比较的是第一次就成功的理想路径，且假定成功调用费用保持不变，额外浪费的是失败尝试的 0.60。一个描述重试流量，另一个估计避免首次失败可能节省的成本。后者依赖反事实假设，不能拿来直接替代实际付款。
+
+## 读缓存、写缓存和推理词元能否再加一遍
+
+再算一笔独立的合成账。按上文锁定版本，`gen_ai.usage.input_tokens` 应包含各模态和缓存部分，`gen_ai.usage.cache_read.input_tokens` 与 `gen_ai.usage.cache_write.input_tokens` 各自描述其中一部分。`gen_ai.usage.output_tokens` 应包括推理词元。应用要先验证采集器有没有按约定换算，尤其是供应方返回的“输入”原本就排除了缓存读取的情况。
+
+假定本次输入总数 1000，里面有 400 个缓存读和 100 个缓存写，读写互不重叠。输出 200，含 80 个推理词元。假定普通输入、缓存读、缓存写每千词元分别计 2、0.5、3 个单位，输出统一计 6 个单位。以下只讨论这个价目表，未规定任何平台必须这样收费。
+
+```python
+from decimal import Decimal as D
+
+def billed(total, read, write, output, thinking):
+    counts = (total, read, write, output, thinking)
+    if any(v is None for v in counts):
+        return "待核对"
+    if min(counts) < 0 or read + write > total or thinking > output:
+        return "字段冲突"
+    ordinary = total - read - write
+    rate = ordinary * 2 + read * D("0.5") + write * 3 + output * 6
+    return rate / 1000
+
+print("分开定价", billed(1000, 400, 100, 200, 80))
+print("重复加总", (1000*2 + 400*D("0.5") + 100*3 + (200+80)*6) / 1000)
+print(billed(1000, None, 100, 200, 80))
+print(billed(1000, 950, 100, 200, 80))
+```
+```output
+分开定价 2.7
+重复加总 4.18
+待核对
+字段冲突
+```
+
+正确账单里，500 个普通输入计 1，读写两项计 0.2 和 0.3，输出计 1.2。重复加总会多算五百个普通输入和八十个推理词元的价款，高估 1.48 个单位。若再按文本和图片分栏，同一个缓存命中的文本词元可能同时出现在模态、缓存和总量三行。三行都能解释这笔费用，却不能直接求和。
+
+程序选择缺少任一细分字段就暂缓核账。若合同中所有输出单价相同，仅缺推理明细仍能算清总价，但无法完成推理占比审计。相反，若计费还区分缓存保存时长或不同模态的单价，即使上面五个数字齐全，也不能据此结算。每次对账应保留字段映射、计价版本和原始单位。
 
 ## 验收时先用一条完整轨迹
 

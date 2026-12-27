@@ -93,19 +93,40 @@
   function initReading() {
     const bar = $('#read-bar i'), pct = $('#read-pct'), art = $('.article .prose');
     if (!bar || !art) return;
-    const tick = () => {
+    let frame, percent;
+    function paint() {
+      frame = 0;
       const r = art.getBoundingClientRect(), h = r.height - innerHeight * .6;
       const p = Math.max(0, Math.min(1, -r.top / Math.max(h, 1)));
-      bar.style.width = (p * 100).toFixed(1) + '%';
-      if (pct) pct.textContent = Math.round(p * 100) + '%';
-    };
-    addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); tick();
+      bar.style.transform = 'scaleX(' + p + ')';
+      if (pct && percent !== Math.round(p * 100)) {
+        percent = Math.round(p * 100);
+        pct.textContent = percent + '%';
+      }
+    }
+    const tick = () => { frame ||= requestAnimationFrame(paint); };
+    addEventListener('scroll', tick, { passive: true });
+    addEventListener('resize', tick);
+    addEventListener('pageshow', tick);
+    new ResizeObserver(tick).observe(art);
+    tick();
   }
 
   /* 全站搜索。批注索引按需载入，在后台线程中排序。 */
   const overlay = $('#search'), input = $('#search-input'), list = $('#search-results');
   const status = $('#find-status');
-  let scope = 'all', worker, timer, request = 0, sel = -1;
+  let scope = 'all', worker, timer, releaseTimer, request = 0, sel = -1, composing = false;
+  // 批注全文有独立的大索引。短时重复搜索保留缓存，长时间阅读或离开页面时释放。
+  function releaseIndex() {
+    clearTimeout(releaseTimer);
+    worker?.terminate();
+    worker = null;
+  }
+  addEventListener('pagehide', () => {
+    clearTimeout(timer);
+    if (overlay.open) overlay.close();
+    releaseIndex();
+  });
   const suggestions = {
     all: ['注意力', 'KV cache', 'Transformer', '量化', '部署'],
     book: ['1.1 线性代数', '因果掩码', '模型评测', '推理引擎'],
@@ -159,6 +180,7 @@
     choose(0);
   }
   function search() {
+    if (composing || !overlay.open) return;
     clearTimeout(timer);
     const id = ++request, query = input.value.trim();
     list.replaceChildren(); sel = -1;
@@ -177,8 +199,9 @@
       if (!worker) {
         worker = new Worker(BASE + '/static/js/find.js');
         worker.onmessage = receive;
-        worker.onerror = () => {
-          worker.terminate(); worker = null;
+        worker.onerror = e => {
+          if (e.currentTarget !== worker) return;
+          releaseIndex();
           status.textContent = '无法启动搜索，请刷新页面重试。';
         };
       }
@@ -193,34 +216,57 @@
   }
   // iOS 软键盘只改变可视视口，100dvh 仍可能包含键盘。页面缩放时保留系统平移。
   const visual = window.visualViewport;
+  let fitFrame;
   function fitSearch() {
-    if (!visual || visual.scale !== 1) return;
-    overlay.style.setProperty('--visible-height',visual.height + 'px');
-    overlay.style.setProperty('--keyboard-offset',visual.offsetTop + 'px');
+    fitFrame = 0;
+    if (!visual || visual.scale > 1.05) return;
+    const height = Math.round(visual.height);
+    const keyboard = innerHeight - height > 90;
+    overlay.toggleAttribute('data-keyboard',keyboard);
+    overlay.toggleAttribute('data-compact',keyboard && height < 210);
+    overlay.style.setProperty('--visible-height',height + 'px');
+    overlay.style.setProperty('--keyboard-offset',Math.max(0,Math.round(visual.offsetTop)) + 'px');
   }
+  const scheduleFit = () => { fitFrame ||= requestAnimationFrame(fitSearch); };
   function openSearch() {
     if ($('dialog[open]') || document.documentElement.classList.contains('rd-on')) return;
+    clearTimeout(releaseTimer);
     input.value = '';
     fitSearch();
-    visual?.addEventListener('resize',fitSearch);
-    visual?.addEventListener('scroll',fitSearch);
+    visual?.addEventListener('resize',scheduleFit);
+    visual?.addEventListener('scroll',scheduleFit);
+    addEventListener('resize',scheduleFit);
     overlay.showModal(); setScope('all');
   }
   $('#open-search').onclick = openSearch;
+  $('#hide-keyboard')?.addEventListener('click', () => input.blur());
   $('#search-close').onclick = () => overlay.close();
   overlay.onclick = e => {
     if (e.target === overlay || e.target.closest('a')) overlay.close();
     if (e.target.dataset.scope) setScope(e.target.dataset.scope);
   };
   overlay.onclose = () => {
-    visual?.removeEventListener('resize',fitSearch);
-    visual?.removeEventListener('scroll',fitSearch);
+    if (overlay.open) return;
+    visual?.removeEventListener('resize',scheduleFit);
+    visual?.removeEventListener('scroll',scheduleFit);
+    removeEventListener('resize',scheduleFit);
+    cancelAnimationFrame(fitFrame);
+    composing = false;
     clearTimeout(timer); request++;
+    if (worker) releaseTimer = setTimeout(releaseIndex,30000);
   };
-  input.addEventListener('input', search);
+  input.addEventListener('compositionstart', () => {
+    composing = true;
+    clearTimeout(timer); request++;
+  });
+  input.addEventListener('compositionend', () => { composing = false; search(); });
+  input.addEventListener('input', e => { if (!e.isComposing) search(); });
   input.addEventListener('keydown', e => {
-    if (e.isComposing) return;
+    if (composing || e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') { e.preventDefault(); overlay.close(); return; }
+    if (e.key === 'Enter' && overlay.hasAttribute('data-keyboard')) {
+      e.preventDefault(); input.blur(); return;
+    }
     if (!list.querySelector('a')) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault(); choose(sel + (e.key === 'ArrowDown' ? 1 : -1));

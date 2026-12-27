@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import gzip
 import html
 import json
 import re
@@ -89,7 +90,12 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
     def restore(m: re.Match) -> str:
         raw = html.escape(stash[int(m.group(1))], quote=False)
         cls = "math-display" if raw.startswith("$$") else "math-inline"
-        return f'<span class="{cls}">{raw}</span>'
+        math = f'<span class="{cls}">{raw}</span>'
+        punctuation = m.group(2)
+        # WebKit 允许在行内滚动盒之后换行，可能使紧跟公式的句读落到行首。
+        if punctuation and cls == "math-inline":
+            return f'<span class="math-run">{math}{punctuation}</span>'
+        return math + punctuation
 
     def fig_html(m: re.Match) -> str:
         kind, name, cap = figs[int(m.group(1))]
@@ -107,7 +113,7 @@ def render_markdown(text: str, figdir: Path | None = None) -> tuple[str, list[di
 
     out = re.sub(r"<table>.*?</table>", r'<div class="table-wrap">\g<0></div>', out, flags=re.S)
     out = re.sub(r"<p>XFIGPH(\d+)XFIGPH</p>", fig_html, out)
-    out = re.sub(r"XMATHPH(\d+)XMATHPH", restore, out)
+    out = re.sub(r"XMATHPH(\d+)XMATHPH([，。！？、：；）】」』]*)", restore, out)
     return out, md.toc_tokens
 
 
@@ -284,6 +290,22 @@ class Site:
             sec.note = self.load_section(sec)
         for chapter in self.chapters:
             chapter.source_groups = group_sources(chapter)
+        questions = set()
+        for route in self.paths:
+            title = route["title"]
+            exercise = route.get("practice") or {}
+            for field in ("question", "answer", "boundary"):
+                if not isinstance(exercise.get(field), str) or not exercise[field].strip():
+                    raise ValueError(f"阅读路线「{title}」缺少练习字段 {field}")
+            question = exercise["question"].strip()
+            if question in questions:
+                raise ValueError(f"阅读路线「{title}」练习与其他路线重复")
+            questions.add(question)
+            lesson = self.by_label.get(route.get("section"))
+            if not lesson or not lesson.note:
+                raise ValueError(f"阅读路线「{title}」没有有效的书稿小节")
+            if "research" in route and not (CONTENT / "projects/topics" / f"{route['research']}.md").is_file():
+                raise ValueError(f"阅读路线「{title}」找不到对应工程专题")
 
     # ---- helpers
     def assign_volumes(self) -> None:
@@ -442,11 +464,12 @@ class Site:
         studies = {f"{t['slug']}/{p['id']}": p for t in self.topics for p in t['pages'] if p['written']}
         section_routes = {}
         for route in self.paths:
-            if 'section' in route or 'research' in route:
-                section = self.by_label[route['section']]
+            section = self.by_label[route['section']]
+            route['lesson'] = section
+            section_routes.setdefault(section.label, []).append(route)
+            if 'research' in route:
                 study = studies[route['research']]
-                route.update(lesson=section, study=study)
-                section_routes.setdefault(section.label, []).append(route)
+                route['study'] = study
                 study.setdefault('routes', []).append(route)
         written = [s for s in self.sections if s.note]
         first = written[0] if written else self.sections[0]
@@ -488,8 +511,8 @@ class Site:
                 study = studies[project]
                 target = self.sec_url(section) + "#" + anchor
                 study["frontier"] = dict(title=title, url=target)
-                if paper in self.reviews_by_slug:
-                    self.reviews_by_slug[paper]["frontier"] = dict(title=title, url=target, study=study)
+                reading = self.reviews_by_slug.get(paper) or self.guides_by_id[paper]
+                reading["frontier"] = dict(title=title, url=target, study=study)
         self.frontiers = frontiers
         self.page("book/index.html", "book_index.html", title=self.nav["book"]["label"], path="/book/",
                   frontiers=frontiers)
@@ -606,6 +629,14 @@ class Site:
         # 全量索引保留批注的永久链接。常规搜索只需目录、要点和内容摘要。
         self.write("catalog.json", json.dumps([r for r in rows if r["k"] != "批注"],
                                               ensure_ascii=False, separators=(",", ":")))
+        # Group by paper so each repeated URL, paper name and field name is stored once.
+        # Keep search.json as a compatible fallback for older browsers and external tools.
+        groups = [[self.url(f"/article/{g['slug']}/#note-"), g["name"],
+                   [[n["id"], n["heading"], f"第 {n['page']} 页 · {n['ref']}", n["text"]]
+                    for n in g["notes"]]] for g in self.guides]
+        payload = json.dumps(groups, ensure_ascii=False, separators=(",", ":")).encode()
+        (DIST / "notes-v1.json.gz").write_bytes(gzip.compress(payload, compresslevel=6, mtime=0))
+        self.write("editions.json", "{}")  # make_pdf.py 校验成功后填入可下载的册目和大小
         self.write("reader.json", json.dumps(self.reader_manifest(), ensure_ascii=False, separators=(",", ":")))
         self.write("feed.xml", self.feed())
         self.write("sitemap.xml", self.sitemap())
@@ -616,6 +647,15 @@ class Site:
 
     def syntax_css(self) -> str:
         light = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
+        # 深化浅色代码块的数字、类型名、注释等前景色，保留原有的语法分组。
+        inks = {
+            "#40A070": "#156A51", "#0E84B5": "#08668A", "#BB60D5": "#8A419F",
+            "#60A0B0": "#47646D", "#60ADD5": "#126385", "#70A0D0": "#365F92",
+            "#00A000": "#166924", "#D55537": "#AD3820", "#C65D09": "#994807",
+            "#F00": "#B62929", "#888": "#576271", "#BBB": "#636C7E",
+            "#4070A0": "#345F8A", "#517918": "#48680C",
+        }
+        light = re.sub(r"(?<= color: )#[A-Fa-f0-9]+", lambda m: inks.get(m[0].upper(), m[0]), light)
         dark = HtmlFormatter(style="github-dark").get_style_defs('[data-theme="dark"] .codehilite')
         return f"/* generated */\n{light}\n{dark}\n"
 
@@ -675,7 +715,8 @@ class Site:
             idx.append({"t": route["title"], "k": "路线",
                         "u": self.url(f"/article/#{route['anchor']}"),
                         "s": f"论文精读 · {len(route['sequence'])} 篇",
-                        "x": " ".join(g["name"] for g, _ in route["sequence"])})
+                        "x": " ".join(g["name"] for g, _ in route["sequence"]) + " " +
+                             route.get("practice", {}).get("question", "")})
         for g in self.guides:
             idx.append({"t": g["name"]+" · "+g["question"],"u": self.url(f"/article/{g['slug']}/"),
                         "k":"精读","s":g["track"],"x":" ".join([g["title"], g["authors"], g["slug"], g["overview_text"]])})

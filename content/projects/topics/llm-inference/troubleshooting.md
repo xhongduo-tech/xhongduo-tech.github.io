@@ -1,15 +1,15 @@
 ---
 title: 常见故障与排查
-summary: 排查的第一原则是先定位阶段再动参数；显存、吞吐、尾延迟、精度四类问题各有一条最短路径。
+summary: 三条请求没有交叠，为什么压测工具显示峰值并发为三？从原始时间戳还原并发、停顿和失败，再用运行日志排查显存、吞吐和精度。
 points:
   - 显存不足、吞吐上不去、尾延迟高
   - 精度异常与输出漂移
   - 排查顺序与工具
-src: "[vLLM 引擎与配置源码](https://github.com/vllm-project/vllm) · [vLLM 基准工具](https://github.com/vllm-project/vllm/blob/main/vllm/benchmarks/serve.py) · [批不变性基准](https://github.com/vllm-project/vllm/blob/main/benchmarks/benchmark_batch_invariance.py)"
-verified: 2026-12-23
-updated: 2026-12-24
+src: "[v0.35.0 在线基准的实际统计](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/benchmarks/serve.py) · [KV 容量](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/core/kv_cache_utils.py) · [运行指标](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/v1/metrics/loggers.py) · [批不变性](https://docs.vllm.ai/en/v0.35.0/features/batch_invariance/) · [NVIDIA SMI 指标定义](https://docs.nvidia.com/deploy/nvidia-smi/index.html)"
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
-ran: Python 3.14
+ran: Python 3.12.16
 see_also: [llm-inference/deploy-checklist, llm-inference/metrics, llm-inference/quantization, llm-inference/vllm-perf, inference-deployment/nvidia-single, llm-inference/ascend-tuning]
 tags: [排障, OOM, 吞吐, 尾延迟, 精度]
 ---
@@ -22,34 +22,37 @@ tags: [排障, OOM, 吞吐, 尾延迟, 精度]
 
 ## 先看什么、再看什么：三步
 
-进来先别动参数。按固定顺序看三处，多数问题在第二步就能定位：
+以下按 vLLM v0.35.0 的 CUDA 生成服务讨论，其他后端要核对实际日志。先留存故障窗口的请求标识、服务版本、启动参数与客户端记录。重启后再想找抢占变化或某批请求的时序，证据可能已经消失。
 
-{{fig:troubleshooting-first-look|排查顺序：先读启动日志的三行，再读 bench serve 的输出分段，最后看系统态；启动日志决定「能不能起来、能开多少并发」，bench 输出决定「慢在哪一段」，系统态决定「是不是卡在硬件外面」。}}
+{{fig:troubleshooting-first-look|把引擎看到的容量、客户端经历的时间和系统负载联系到同一轮请求上。缺少某一项时，记录还不能排除哪些原因。}}
 
-**第一步：启动日志的三行。** 引擎启动时会打印整份显存账本，先看这三行：
+**第一步，读启动日志。**
 
-- `Available KV cache memory: X GiB`（`vllm/v1/worker/gpu_worker.py` 第 970 行）：减去权重与实测激活峰值后，真正划给 KV 的量。它比「显存 × `gpu_memory_utilization`」小，差额就是权重 + 峰值激活 + 保留。
-- `GPU KV cache size: N tokens, Maximum concurrency for M tokens per request: Kx`（`vllm/v1/core/kv_cache_utils.py` 第 1201 行起）：N 是块池能装的 token 数，M 是 `max_model_len`，K 是「按最长请求算」的并发上限。K 远小于目标并发时，先减 `max_model_len` 或开 KV 量化，别去调 `max_num_seqs`。
-- `Chunked prefill is enabled with max_num_batched_tokens=...`（`vllm/config/scheduler.py` 第 431 行）与 `Using X attention backend out of potential backends: [...]`（`vllm/platforms/cuda.py` 第 538 行）：确认分块预填充开着、注意力后端不是回退到的通用实现。
+- `Available KV cache memory` 在使用对应定容流程时显示可用于 KV 的预算。不同缓存路径的报告时机与字段可以不同。再核对最终块数和设备上真实可用空间。
+- `GPU KV cache size` 和 `Maximum concurrency for M tokens per request` 描述缓存池与给定长度下的容量估计。若目标请求通常远短于 M，按实际长度和块粒度重新核算。若每一条都真的需要 M 个位置，把上限改小会拒掉它们。
+- 查 `Chunked prefill is enabled` 与 `Using ... attention backend` 等提示，确认引擎用了哪条路径。日志能说明选中了什么，哪一种更快需要同一负载下的对照。
 
-**第二步：bench serve 的输出分段。** 见下面「判读 vllm bench serve 的输出」一节。
+**第二步，核对请求。** 先看实际送出、成功、失败和超时数，再按请求标识对照客户端等名额、首段等待、每段间隔和结束状态。若网关主动断开，服务端成功与客户端成功可能不一致。
 
-**第三步：系统态。** 看三件事：显存是否贴着上限（贴顶意味着 KV 没余量，下一步就是抢占或 OOM）、SM 频率有没有掉（降频会让同样配置忽快忽慢）、有没有别的进程在抢卡。常用命令：
+**第三步，分开看设备与引擎。** 一台测试机上可对照两条只读命令。第二条要求服务已经在本机开放指标端点；若有多个实例，保留标签逐个分析。
 
-- NVIDIA：`nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu,clocks.sm,clocks.mem --format=csv -l 1`，或 `nvidia-smi dmon -s um` 看时间序列。
-- 昇腾：`npu-smi info` 看芯片利用率与显存；具体子命令随 CANN 版本变化，先 `npu-smi --help` 确认（**未核实**具体字段名）。
+```bash
+nvidia-smi --query-gpu=index,uuid,memory.used,memory.total,utilization.gpu --format=csv
+curl -fsS http://127.0.0.1:8000/metrics |
+  grep -E '^vllm:(kv_cache_usage_perc|num_requests_waiting|num_requests_running|num_preemptions_total)([ {]|$)'
+```
 
-一条必须记住的判读：**解码阶段 GPU 利用率低是正常的**。解码每步只算一个 token，受显存带宽限制（见 [Roofline]({{base}}/project/llm-inference/roofline/)），利用率三四十个百分点也可能是满载。把 GPU util 当成「跑没跑满」的唯一判据，会把调参方向带偏；看步时间与带宽更可靠。
+`nvidia-smi` 的 GPU 利用率是采样窗口内至少有一个内核执行的时间占比。90% 不能直接换算成九成算力或九成带宽。显存使用量还包括已分给引擎的空闲块。`vllm:kv_cache_usage_perc` 采用 0 到 1 的比例，0.8 表示约 80%。看抢占用计数器的时间增量，若进程已重启，先按进程生命周期分段。昇腾等其他平台需用本机工具做同类交叉检查，字段名和采样周期不能照搬。
 
 ## 显存不足：启动期还是运行期
 
 {{fig:troubleshooting-oom|启动期 OOM 与运行期 OOM 的两条排查路径：一条查固定开销，一条查随并发增长的部分。}}
 
-**启动期 OOM** 是固定开销太大：权重 + 激活峰值 + 预留。对策按代价从低到高：降 `gpu_memory_utilization`、降 `max_model_len`、换更小的量化档位。
+**启动期。** 先看失败发生在权重装入、激活剖析、KV 分配还是图捕获。若连权重本身都装不下，调小设备内存预算无法让权重变小。先确认卡与分片没有放错，再比较分片、量化或更小模型。若只在特定预填充形状或捕获阶段失败，保留原命令，只改单步词元预算或捕获路径中的一项，复核峰值。
 
-**运行期 OOM** 是随并发增长的那部分失控：KV 涨得比预期快。对策：降 `max_num_seqs`（或用 `max_num_active_seqs` 只压 RUNNING 准入）、开 KV 量化（`cache_dtype` 设 fp8）、换 MLA 结构的模型、检查是否有请求绕过准入塞进超长提示词。
+**运行期。** 同时取设备显存、KV 占用、抢占增量和实际运行形状。若设备用量很高，KV 却有大量余块，先查非 KV 临时张量、图形状、适配器切换或外部进程。若可用块耗尽且抢占随长输入增加，限制同时在运行的请求，再回放同一批输入。抢占是引擎尝试释放块的动作，与一次设备分配失败有区别。
 
-判断方法很直接：看启动日志里的 KV cache 容量数字，再看运行时的显存曲线。前者决定「能不能起来」，后者决定「能撑多久」。
+一个反例是设备显存始终保持 75 GiB 已用，但 KV 占用从 0.2 涨到 0.95。假设引擎已经预分配 40 GiB 池，池内使用量就从 8 GiB 涨到 38 GiB。这 30 GiB 差值不会再次出现在设备分配曲线上。
 
 ## 吞吐上不去的五个原因
 
@@ -57,33 +60,33 @@ tags: [排障, OOM, 吞吐, 尾延迟, 精度]
 
 1. **批太小。** 看每一步的**实际**批大小，而不是配置值——`max_num_seqs` 是上限，不是实际值。
 2. **注意力后端不是最优。** 启动日志会打印选中的后端；不兼容通常在启动期报错，但「能跑但不是最快」也会慢。
-3. **并行方式不对。** 张量并行跨机器走 IB/RoCE，比机内 NVLink 慢一个量级；能放机内就不要跨机。
-4. **CPU 侧卡住。** 分词、去分词、请求序列化都在 API 进程里，CPU 满了 GPU 会等。
-5. **前缀缓存命中率低。** 命中率低意味着每个请求都在重算预填充，看指标里的缓存命中计数。
+3. **通信占时。** 固定每次集合调用的消息大小与卡数，检查拓扑、单向发送量和实际调用时间，再看有多少与计算重叠。跨机并不自动给出某个固定的减速倍数。
+4. **CPU 侧卡住。** 对齐分词、格式转换、调度、发送间隔和设备空档。用已经分词的相同输入作对照，注意同时核对输入编号。
+5. **前缀复用不及预期。** 比较同一窗口查询词元和命中词元的增量，区分本来没有相同前缀、块无法命中和先前缓存已被逐出。
 
 ## 尾延迟尖峰
 
-ITL 的尖峰几乎总是这四个来源之一：
+先分清停顿出现的位置。若慢在首个事件之前，查客户端等待、入口排队、预填充和第一段网络传输。若正文已经开始，才去看后续片段间隔。一个新请求加入等待队列，不能单独解释某条正在输出的请求停了三秒。
 
-- **排队**：到达比处理快，看排队长度。
-- **长提示词**：一个长预填充把整批解码卡住，分块预填充与 `long_prefill_token_threshold` 就是为它准备的。
-- **抢占**：显存不够时把请求挤出去重算或换出，看抢占计数。
-- **KV 传输**：PD 分离部署时跨节点搬 KV 的抖动。
+- **长提示词。** 将尖峰与该步实际预填充量对齐。固定到达次序，降低单步预填充量，看另一条正在解码的请求是否少等了。
+- **抢占。** 看尖峰是否与抢占增量、缓存告急和随后重算同时出现。
+- **跨机搬运。** 在预填充和解码分离的服务上查 KV 传输起止。首段若已由预填充侧发出，交接可能影响下一段；等交接完才发首段的实现会把等待放到 TTFT。
+- **输出缓冲。** 在服务直连和网关转发两端分别记录相邻流式事件。若引擎持续生成而网关每隔一秒成批发送，改内核参数解决不了这段停顿。
 
-TPOT 是均值，会把尖峰抹平，所以排查尾延迟必须看 ITL 的分位数。
+整轮 ITL 分位数把长输出的更多间隔一起计入。若关心用户是否遇到过长停顿，还要先对每条请求取最大间隔，再统计超出业务门槛的请求比例。
 
 ## 精度异常与输出漂移
 
 按「先排除最容易错的」排序：
 
-1. **chat template 与分词器**。最高频的坑，而且不报错。
-2. **量化**。权重量化与 KV 量化都会掉精度；先关掉量化跑一遍基线，再逐项打开。
+1. **对话模板和分词器。** 先核对实际输入的词元编号、截断位置、特殊词元及停止原因。
+2. **量化。** 分别改变权重精度和 KV 精度，记录同一组任务的能力差异与异常样本。
 3. **采样参数**。温度、top-p、惩罚项、随机种子。
-4. **批不变性**。同一个请求在不同批大小下数值结果可能不同——批内矩阵乘的分块方式不同造成的。vLLM 提供 `VLLM_BATCH_INVARIANT=1` 批不变模式（要求 NVIDIA GPU 计算能力 ≥ 9.0），让结果不随批的组成变化；仓库里 `benchmarks/benchmark_batch_invariance.py` 专门测它的性能开销。做严格回归或复现实验时，这是必须打开的开关。
+4. **批不变性。** 固定输入、解码策略和环境，只换同批请求。若输出不同，定位首次分叉并查看当步两个候选分数。在支持的环境中可再以 `VLLM_BATCH_INVARIANT=1` 做诊断对照。[v0.35.0 的平台表](https://docs.vllm.ai/en/v0.35.0/features/batch_invariance/)列出计算能力至少 8.0 的 NVIDIA GPU 等平台，仍需核对模型、内核与并行方式。生产未启用时保留原路径的回归，不能以另一种执行模式代替它。
 
 ## 工具箱
 
-- `vllm bench serve`：TTFT、TPOT、ITL、吞吐、goodput 一次齐；支持开环 `--request-rate`、`--max-concurrency`、旁路探测 `--probe-request-rate`、带 `cache_salt` 的预热 `--num-warmups`。
+- `vllm bench serve` 支持目标发送速率、客户端并发上限和旁路探针，显式传入 `--goodput` 才会报告达标速率。
 - `--profile`：配合 profiler 看内核级时间分布。
 - 启动日志：KV cache 容量、注意力后端、批参数分档结果。
 - 运行指标：排队长度、抢占计数、前缀缓存命中、显存水位。
@@ -91,80 +94,99 @@ TPOT 是均值，会把尖峰抹平，所以排查尾延迟必须看 ITL 的分�
 
 ## 判读 vllm bench serve 的输出
 
-`vllm bench serve` 按固定顺序打印三段（`vllm/benchmarks/serve.py` 第 1355–1399 行与第 1566–1569 行）：吞吐段、延迟段（TTFT / TPOT / ITL / E2EL）、逐请求明细。读法如下：
+先看汇总，再读 `--save-result --save-detailed` 保存的逐请求记录。默认终端输出没有替你列出每条请求的明细。尤其要查 [v0.35.0 的 calculate_metrics](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/benchmarks/serve.py) 怎样计算 `max_concurrent_requests`。
 
-{{fig:troubleshooting-bench-readout|bench serve 三段输出怎么读：吞吐段先看每并发出流与 Peak concurrent，延迟段看 TTFT 与 ITL 的 P99/均值比，最后做自洽性检查。}}
+{{fig:troubleshooting-bench-readout|三个请求先后完成，起止区间不重叠，但都碰到了同一个一秒桶。按秒触及的请求数与瞬时在途数含义不同。}}
 
-用输出里的数字把几件事算出来（示例数字，量级估计）：
+该版本先取成功请求，以其中最早的开始时刻为起点分成一秒桶。每个请求从开始所属桶到结束所属桶都给计数加一，包括结束所在的桶。取最大的桶计数。下面让三条成功请求先后执行，每条用 150 毫秒。以毫秒为单位，区间左闭右开。瞬时并发用开始和结束事件扫描，恰好同刻时先结束再开始。
 
 ```python
-# 一次压测的 bench serve 摘要（示例数字，量级估计）
-out_tok_s, req_s, peak_conc = 1850.0, 3.4, 24        # 并发峰值冲到 24
-ttft_mean, ttft_p99 = 210.0, 410.0                    # ms
-tpot_mean, itl_mean, itl_p99 = 14.0, 14.5, 52.0       # ms
-print(f"每并发输出吞吐：{out_tok_s / peak_conc:.1f} tok/s")
-print(f"平均每个请求输出：{out_tok_s / req_s:.0f} token")
-print(f"TTFT P99 / Mean = {ttft_p99 / ttft_mean:.2f}  → > 2 说明排队或长预填充占了大头")
-print(f"ITL P99 / Mean = {itl_p99 / itl_mean:.2f}  → > 3 说明解码被抢占或长预填充打断")
-print(f"TPOT {tpot_mean} ms vs ITL 均值 {itl_mean} ms：差得远说明有停顿被均值抹平")
-```
+from collections import Counter
 
+def two_peaks(windows):
+    if not windows:
+        return None, None
+    origin = min(a for a,b in windows)
+    touched = Counter()
+    events = []
+    for a,b in windows:
+        assert a < b
+        touched.update(range((a-origin)//1000, (b-origin)//1000+1))
+        events.extend([(a, 1), (b, -1)])
+    active = peak = 0
+    for t,delta in sorted(events):
+        active += delta
+        peak = max(peak, active)
+    assert active == 0
+    return max(touched.values()), peak
+
+for times in [[(0,150), (200,350), (400,550)],
+              [(0,150), (50,200), (100,250)],
+              [(0,1000), (1000,1100)], []]:
+    print(two_peaks(times))
+```
 ```output
-每并发输出吞吐：77.1 tok/s
-平均每个请求输出：544 token
-TTFT P99 / Mean = 1.95  → > 2 说明排队或长预填充占了大头
-ITL P99 / Mean = 3.59  → > 3 说明解码被抢占或长预填充打断
-TPOT 14.0 ms vs ITL 均值 14.5 ms：差得远说明有停顿被均值抹平
+(3, 1)
+(3, 3)
+(2, 1)
+(None, None)
 ```
 
-判读规则（阈值是量级判断，不是硬标准）：
+前两行的工具峰值都是 3，实际瞬时峰值分别是 1 和 3。第三行还有一个落在秒边界的结束事件。照上述版本的实现，同一个桶算进了刚结束和刚开始的两条。空输入无法估出并发。我们用该发布包的统计函数和合成成功记录也复核了前三行的桶峰值，未启动推理服务。
 
-- **Peak concurrent requests 远小于 `max_num_seqs`**：压测的到达率不够，瓶颈在客户端不在引擎——先加并发或提高 `--request-rate` 再看。
-- **TTFT 的 P99 ÷ 均值 > 2**：排队（排队长度在涨）或长预填充（看分块预填充是否开着、`long_prefill_token_threshold` 是否压住了）。这两者要分开验证，规则见 [调度器]({{base}}/project/llm-inference/scheduler/)。
-- **ITL 的 P99 ÷ 均值 > 3**：解码被抢占（看抢占计数）、长预填充切得不够碎，或 PD 分离时 KV 传输抖动。TPOT 是均值，会把这类尖峰抹平，所以尾延迟必须看 ITL 的分位数。
-- **吞吐段还有两个提示**：`Request goodput (req/s)` 只有传了 `--goodput` 才打印；`Output token throughput` 与 `Peak output token throughput` 的差反映突发性，两者都不表示配置错误。
+这个差异会影响两个判断。第一，不能把每秒总输出直接除以桶峰值，称为每个用户的单流速率。第二，桶峰值不能和调度器的单步序列上限直接相减。客户端开始和结束之间还可能有等待，失败请求也被该汇总排除。若要问“服务端当时跑了几条”，需要引擎的运行态记录。
+
+另一个反例不涉及抢占。请求甲有一次 10 毫秒的后续间隔，请求乙有九次 30 毫秒的间隔。每条都匀速且一段一个词元，逐请求 TPOT 的均值为 20 毫秒，所有 ITL 汇总的均值却是 28 毫秒。两数不同只因分母不同，不能据此断定有异常停顿。
 
 ## 一个可运行的诊断脚本
 
+假设首段 P95 目标为 300 毫秒，后续间隔 P99 目标为 20 毫秒。先把观测和判断分开。程序只报告越线项，不依据 P99 与均值的比值猜出唯一故障。假定所有记录都有明确终态，失败请求单列，延迟输入单位是毫秒。分位数用相邻排序值线性插值，与 NumPy 默认算法一致。
+
 ```python
-def diagnose(ttfts, itls, slo_ttft=300, slo_itl=20):
-    """给定一次压测的样本，判断瓶颈落在哪一类。"""
-    def pct(xs, p):
-        xs = sorted(xs)
-        k = (len(xs) - 1) * p / 100
-        lo, hi = int(k), min(int(k) + 1, len(xs) - 1)
-        return xs[lo] + (xs[hi] - xs[lo]) * (k - lo)
+def percentile(xs, p):
+    if not xs:
+        return None
+    xs = sorted(xs)
+    k = (len(xs)-1)*p/100
+    lo = int(k)
+    hi = min(lo+1, len(xs)-1)
+    return xs[lo] + (xs[hi]-xs[lo])*(k-lo)
 
-    mean_itl = sum(itls) / len(itls)
-    p99_itl = pct(itls, 99)
-    p95_ttft = pct(ttfts, 95)
-    verdict = []
-    if p95_ttft > slo_ttft:
-        verdict.append("排队或预填充：看排队长度与长提示词")
-    if p99_itl > 3 * mean_itl:
-        verdict.append("解码被打断：看抢占计数与长预填充")
-    if mean_itl > slo_itl:
-        verdict.append("解码本身慢：看批大小、量化与注意力后端")
-    return verdict or ["指标都在目标内"]
+def inspect(rows):
+    passed = [(t,g) for ok,t,g in rows if ok]
+    failed = len(rows)-len(passed)
+    ttft = percentile([t for t,g in passed], 95)
+    itl = percentile([v for t,g in passed for v in g], 99)
+    print("失败", failed, "首段 P95", ttft, "间隔 P99", itl)
+    for name, value, target in [("首段",ttft,300), ("间隔",itl,20)]:
+        if value is None:
+            print(name, "没有样本")
+        elif value > target:
+            print(name, "超过门槛")
 
-
-ttfts = [180, 210, 190, 240, 320, 205, 190, 410]
-itls = [12, 11, 13, 12, 48, 12, 11, 13, 12, 10, 55, 12]
-for line in diagnose(ttfts, itls):
-    print("→", line)
+inspect([(True, 200, [10]*9+[25])]*10)
+inspect([(True, 180, []), (False, None, [])])
+inspect([(False, None, [])])
 ```
-
 ```output
-→ 排队或预填充：看排队长度与长提示词
+失败 0 首段 P95 200.0 间隔 P99 25.0
+间隔 超过门槛
+失败 1 首段 P95 180.0 间隔 P99 None
+间隔 没有样本
+失败 1 首段 P95 None 间隔 P99 None
+首段 没有样本
+间隔 没有样本
 ```
+
+第一组的平均间隔只有 11.5 毫秒，P99 为 25 毫秒，未达到平均值的三倍也已经超标。第二组只有一条单段成功请求，没有后续间隔。第三组全部失败。把后两组空分布报成 0 毫秒，反而会给坏服务打高分。真实回放还要保留失败前已输出的文字和中断位置，并按请求核算验收比例。
 
 ## 多机与 PD 分离场景的额外故障
 
 单机排查完，再往上加两层网络，故障面会明显变大：
 
 - **集合通信初始化失败。** NCCL（NVIDIA）或 HCCL（昇腾）建链失败通常表现为启动卡住或直接退出。先看网卡与 rail 是否配对、IB/RoCE 链路是否 up、环境变量是否指向了正确的网卡。
-- **KV 传输超时或重试。** PD 分离时预填充侧把 KV 推给解码侧，传输抖动会直接变成 ITL 尖峰。看传输队列长度与重试计数；必要时先退回混合部署，确认是传输问题还是调度问题。
-- **两个池的比例失调。** 预填充池太小会让解码池空等（TTFT 变差），太大又会让解码侧显存吃紧。先用压测测出两阶段的单位成本，再按比例配。
+- **KV 传输超时或重试。** 分开看源端准备、拷贝、目标端排队与首段发送时间，再对照同一输入在混合服务上的表现。
+- **两个池的比例失调。** 预填充供给不足时解码池会等；预填充供给超过下游能力时，积压位置还取决于准入方式和在途缓存放在哪一侧。
 - **故障域放大。** 一台机器掉线会连带它上面的 KV 与在跑的请求。看故障域划分与恢复策略，参考 [故障域与降级]({{base}}/project/ai-servers/failure-domain/)。
 
 ## 怎么写一份能复用的排查记录
@@ -175,9 +197,9 @@ for line in diagnose(ttfts, itls):
 | --- | --- | --- |
 | 症状 | 哪个指标、什么形状 | ITL P99 是均值的 5 倍，集中在长提示词请求 |
 | 假设 | 你认为的原因 | 长预填充阻塞了同批的解码 |
-| 动作 | 只改一处 | 打开分块预填充并设 `long_prefill_token_threshold` |
+| 动作 | 只改一处 | 保持分块已开启，只降低 long_prefill_token_threshold |
 | 结果 | 同一口径下的前后对比 | ITL P99 从 55 ms 降到 18 ms，goodput 下降 4% |
-| 结论 | 留下还是回退 | 留下，并把阈值写进部署清单 |
+| 结论 | 是否满足预先写好的验收条件 | 若要求达标速率不降，则回退；若允许下降 5% 换取 P99 低于 20 毫秒，独立复跑再判断 |
 
 五栏写下来，下一次同样的症状就能直接查表。
 
@@ -186,7 +208,7 @@ for line in diagnose(ttfts, itls):
 1. **先调参数再看指标。** 参数改动会掩盖原始症状。
 2. **用 TPOT 排查尾延迟。** 它是均值，尖峰被抹平了。
 3. **把 OOM 一律当成「显存不够」。** 可能是预留、碎片，也可能是超长提示词绕过准入。
-4. **精度问题先怀疑模型。** 多半是模板或量化。
-5. **做严格回归却没开批不变性。** 同一个请求换个批大小结果就变，回归结论不成立。
+4. **只保留最终回答。** 缺少实际输入与停止原因，就很难区分模板变化和计算偏差。
+5. **把诊断配置直接当生产验收。** 若为定位问题临时切换了内核或执行模式，还要回到目标配置复测。
 
 下一步：[最小可运行实验]({{base}}/project/llm-inference/lab/) 用纯 NumPy 把分页 KV 与连续批处理跑一遍。

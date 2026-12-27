@@ -1,7 +1,9 @@
 """Check local links, anchors and generated indexes after building the site."""
 from __future__ import annotations
 
+import gzip
 import json
+from itertools import zip_longest
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -18,10 +20,17 @@ class Page(HTMLParser):
         super().__init__()
         self.ids = set()
         self.links = set()
+        self.pdf_pages = 0
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "main" and attrs.get("data-doc"):
+            self.pdf_pages = int(attrs["data-pages"])
+        # source.js accepts a physical page even when no review points to it.
+        # Annotated editions use #note-N instead, so only register source.js pages.
+        if tag == "script" and (attrs.get("src") or "").endswith("/static/js/source.js"):
+            self.ids.update(f"page={i}" for i in range(1, self.pdf_pages + 1))
         if attrs.get("id"):
             self.ids.add(attrs["id"])
         for attr in ("href", "src"):
@@ -59,8 +68,17 @@ def check_links():
     for name, page in pages.items():
         for link in page.links:
             check(name, link)
-    for row in json.loads((DIST / "search.json").read_text()):
+    catalog = json.loads((DIST / "search.json").read_text())
+    for row in catalog:
         check("/search.json", row["u"])
+    with gzip.open(DIST / "notes-v1.json.gz", "rt", encoding="utf-8") as stream:
+        groups = json.load(stream)
+    compact = ({"t": title, "k": "批注", "s": f"{paper} · {ref}", "u": url+str(number), "x": text}
+               for url, paper, notes in groups for number, title, ref, text in notes)
+    original = (row for row in catalog if row["k"] == "批注")
+    for a, b in zip_longest(compact, original):
+        if a != b:
+            raise ValueError(f"批注索引与全文不一致 {(a or b)['u']}")
     for name in ("feed.xml", "sitemap.xml"):
         ElementTree.parse(DIST / name)
     if errors:

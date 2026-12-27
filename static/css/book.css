@@ -283,6 +283,14 @@
 .fig svg .handle { fill: color-mix(in srgb, var(--acc) 30%, var(--paper)); stroke: var(--acc); stroke-width: 2.5; cursor: grab; }
 .fig svg .handle:hover, .fig svg .handle:focus { fill: color-mix(in srgb, var(--acc) 55%, var(--paper)); outline: none; }
 .fig svg .handle.drag { cursor: grabbing; }
+.vector-plot { position:relative; max-width:460px; margin:auto; }
+.rd[data-mode=flip] .vector-plot { max-width:min(460px, calc(var(--Hc) * .50666)); }
+.vector-hit {
+  position:absolute; width:44px; height:44px; transform:translate(-50%, -50%);
+  touch-action:pinch-zoom; cursor:grab; border-radius:50%; user-select:none;
+}
+.vector-hit:active { cursor:grabbing; }
+@media print { .vector-hit { display:none; } }
 .fig svg .tcell { transition: transform .8s cubic-bezier(.6, .05, .25, 1); }
 .fig svg .tcell.hl rect { stroke: var(--ink); stroke-width: 2.5; }
 .bc-in { max-width: 28rem; }

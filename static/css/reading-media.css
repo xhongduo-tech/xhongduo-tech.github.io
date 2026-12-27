@@ -71,7 +71,7 @@
   }
   .media-frame .media-open { color:var(--link); background:var(--acc-bg); }
   .table-wrap:not(.is-wide) > .media-open { display:none; }
-  .math-display .media-strip { cursor:zoom-in; }
+  .math-display .media-strip { cursor:zoom-in; overflow-y:hidden; }
   .math-display:not(.is-wide) > .media-open {
     position:absolute; right:0; opacity:0; pointer-events:none;
   }
@@ -91,7 +91,12 @@
     margin:0; overflow:visible; position:relative;
   }
   .prose :is(.math-display,.math-inline) .katex { font-size:1.08em; }
-  .prose .math-inline { position:relative; }
+  .prose .math-inline { position:relative; padding-block:.2em; margin-block:-.2em; }
+  .prose .math-run { display:inline-flex; max-width:100%; align-items:center; vertical-align:middle; }
+  .prose .math-run .math-inline { min-width:0; }
+  /* 表内各列一起移动，避免在一个单元格内再次横向滚动。 */
+  .prose .media-strip table .math-inline { max-width:none; overflow:visible; }
+  .prose .media-strip table .math-run { max-width:none; }
 
   /* 同一个原生弹窗用于图、表、公式、代码。缩放不影响页面和阅读偏好。 */
   html:has(.figure-view[open]) { overflow:hidden; }
@@ -151,9 +156,13 @@
     .figure-view > header { gap:0; padding:.32rem .3rem .32rem .8rem; }
     .figure-view .media-viewport { flex:1; display:flex; }
     .figure-view .media-sheet { flex:none; padding:.9rem; margin-block:auto; }
-    .figure-view[data-kind=code] .media-sheet { margin-block:0; }
+    .figure-view[data-kind=code] .media-sheet { align-self:flex-start; min-height:100%; margin-block:0; }
     .figure-view .media-sheet.fig { margin:auto; padding:.3rem; }
     .figure-view .copy { padding-inline:.25rem; }
+  }
+  @media (pointer:coarse) {
+    /* 保留浏览器从屏幕边缘前进、后退的能力。 */
+    .prose :is(pre,.media-strip,.math-inline,.fig),.media-viewport { overscroll-behavior-x:auto; }
   }
   @media (max-height:480px) and (orientation:landscape) {
     .figure-view > header { padding-block:0; }

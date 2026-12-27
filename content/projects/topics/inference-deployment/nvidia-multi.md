@@ -1,297 +1,207 @@
 ---
 title: 单机多卡与多机：并行配置
-summary: 张量并行切每层权重、流水线并行切层，两者对通信的要求差一个数量级。这一页给出单机多卡与多机（mp 与 Ray）的启动脚本、NCCL 环境变量、把链路走对与走错的判据，以及一份启动前后都能勾的检查点。
+summary: 两台八卡服务器上，TP 为 8、PP 为 2，到底启动多少个工作进程？把通信模型、每台机器的启动参数、实际链路与同负载验收逐项对齐。
 points:
   - 张量并行与流水线并行的配置
   - 多机需要什么网络条件
   - 启动脚本与检查点
-src: "[并行与扩展文档](https://github.com/vllm-project/vllm/blob/main/docs/serving/parallelism_scaling.md) · [分布式部署排错](https://github.com/vllm-project/vllm/blob/main/docs/serving/distributed_troubleshooting.md) · [NCCL 环境变量](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html) · [NVIDIA 拓扑工具 nvidia-smi topo](https://docs.nvidia.com/deploy/nvidia-smi/index.html)"
-verified: 2026-12-23
-updated: 2026-12-23
+src: "[并行与扩展文档](https://github.com/vllm-project/vllm/blob/v0.35.0/docs/serving/parallelism_scaling.md) · [分布式部署排错](https://github.com/vllm-project/vllm/blob/v0.35.0/docs/serving/distributed_troubleshooting.md) · [NCCL 环境变量](https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html) · [NVIDIA 拓扑工具 nvidia-smi topo](https://docs.nvidia.com/deploy/nvidia-smi/index.html) · [vLLM v0.35.0 并行组配置](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/parallel.py) · [nccl-tests 口径](https://github.com/NVIDIA/nccl-tests/blob/master/doc/PERFORMANCE.md)"
+verified: 2026-12-27
+updated: 2026-12-27
 math: true
-ran: Python 3.14
+ran: Python 3.12.16
 see_also: [inference-deployment/nvidia-single, inference-deployment/nvidia-production, inference-deployment/nvidia-tuning, inference-deployment/env-basics, llm-inference/parallelism, llm-inference/parallel-comm, ai-servers/nvlink-nvswitch, ai-servers/infiniband-roce]
 tags: [张量并行, 流水线并行, NCCL, InfiniBand, RoCE, 多机, vLLM]
 ---
 
-## 先问三个问题：真的需要并行吗
+## 哪个瓶颈值得再借八张卡
 
-单卡跑通之后（见 [单机部署]({{base}}/project/inference-deployment/nvidia-single/)），加卡的理由只有三类，每一类对应不同的切法：
+一台八卡服务器上已经有一份能工作的服务。再借一台，最容易踩的坑是把所有新卡都塞进同一份模型，然后只看总吞吐有没有上涨。若单台已经能放下权重与目标上下文，两台各自起一个副本同样值得测。两种方案都用了十六张卡，能解决的问题不同。
 
-1. **装不下**：权重 + 激活在一张卡上放不下，或 KV 池小到只能放一两条请求。→ 切权重，用张量并行（TP）；一张卡放不下整个模型就再叠流水线并行（PP）。
-2. **一个实例的 KV 不够**：权重装得下，但并发一上来就排队、抢占。→ 优先加副本（横向扩展，不动模型）；要单实例更大 KV，才用 TP 把权重摊薄。
-3. **想要更低的 TPOT**：解码受权重读取的带宽限制，TP 把权重分到多张卡，每张卡读的字节变少。→ 但每层都要做集合通信，通信能不能藏在计算里决定收益。
+| 现场现象 | 第一组对照 | 什么结果会改变判断 |
+| --- | --- | --- |
+| 单卡无法装载模型 | 单机内按层或张量切分 | 单机仍装不下，继续测跨机分层 |
+| 单条长请求放不下 | 固定最长输入，核对每卡 KV 余量 | 多加完整副本仍无法容纳同一条长请求 |
+| 单请求能完成，高峰时排队 | 两个八卡副本与一个十六卡实例 | 如果主要时间在排队，独立副本可能更划算 |
+| 空载解码已经太慢 | 单机比较张量并行度 2、4、8 | 集合通信可能抵消分摊权重读取的好处 |
 
-vLLM 官方文档给的选型起点很直接（`docs/serving/parallelism_scaling.md`）：单卡装得下就用单卡；单机装得下多卡用 TP；单机装不下就 TP 乘 PP——例如 2 节点 × 8 卡，`--tensor-parallel-size 8 --pipeline-parallel-size 2`。这条建议背后的理由是通信量，下面先把它算清楚，再谈命令。
+下面固定 vLLM v0.35.0、每个工作进程一张 GPU、一个数据并行副本，预填充上下文并行度为 1。假定两台机器各有八张可用卡。使用支持流水线并行的 [Qwen3 实现](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/model_executor/models/qwen3.py)举例，目录 `/models/qwen3-32b` 要换成已核验的本地快照。命令用于目标集群验收，本文没有在十六张卡上跑过该模型。
 
-## TP 与 PP 切的不是同一个东西
+## 先排座位，再数通信
 
-{{fig:nvidia-multi-topology|左边 TP=4：每层权重切四份、每层结束一次集合通信；右边 PP=2：按层切两半、只在边界传一次激活。}}
+{{fig:nvidia-multi-topology|左边演示四路张量并行，右边演示两段流水线。图中采用普通稠密层的计算路径，未包含专家路由、序列并行和额外同步。}}
 
-**张量并行（TP）**：把每层的权重按列或按行切到多张卡，每张卡算一部分，算完做一次 all-reduce 把结果拼回来。vLLM 用的是 Megatron-LM 那套 TP 算法（`docs/serving/parallelism_scaling.md` 引的是 arXiv:1909.08053）。它的性质是：**每一层、每一个 token 都要通信**。所以 TP 的通信量随 token 数线性涨、随层数线性涨，延迟藏在每层计算后面才有收益。
+**张量并行。** 同层矩阵由多个进程一起计算。普通 [Megatron 风格](https://arxiv.org/abs/1909.08053)的稠密模型前向中，注意力输出投影和前馈下投影分别需要汇总部分结果。本页按每层两次 all-reduce 估算。若使用归约分散、算子融合、专家并行或其他实现，应从实际调用跟踪重建次数。
 
-**流水线并行（PP）**：把层切成连续几段，每张卡/每个节点只放一段，边界上把激活传给下一个 stage。通信量小得多（每个 micro-batch 一次点对点），代价是**气泡**：同一时刻只有一个 stage 在算，要凑够 micro-batch 才能把流水线填满。源码里对应的旋钮是 `--pp-microbatch-min-tokens`（`vllm/config/scheduler.py:124`，默认 4096）：PP 下每步预填充的 token 上限下限被它托住，注释说这个上限由“未缓存的预填充积压 ÷ stage 数”算出来再向上取整——这就是在跟气泡做交易。
+**流水线并行。** 每段承担一部分层，激活从一段交给下一段。同一份输入前后有依赖，但不同微批可以交叠。假设两段各花 5 毫秒、传递免费，两份独立微批依次进入。第 5 至 10 毫秒内，第一段处理第二份，第二段处理第一份，合计 15 毫秒即可完成两份。若只有一个请求且下个词元依赖当前输出，就未必有第二份工作填空。扩充流水线的代价也可能出在阶段不均衡。
 
-**两个硬约束**，报错都很直白：
-
-- TP 必须整除注意力头数：`Total number of attention heads (32) must be divisible by tensor parallel size (3).`（`vllm/config/model.py:1726`）。所以 TP 只能取头数的因数；PP 没有这条，可以各 stage 层数不均。
-- 没有 NVLink 的机器上，TP 的集合通信很贵，文档建议“在目标并发下对比 TP 与 PP 的吞吐与延迟”，而不是默认 TP 更好（`docs/serving/parallelism_scaling.md` 的 tip）。
-
-## 复算：TP 的通信量有多贵
-
-拿一个 32 层、隐藏维 4096、bf16 的模型（7B～8B 量级）做量级估算。按标准 Megatron 式 TP，每层在 attention 之后、MLP 之后各有一次 all-reduce；ring all-reduce 的每卡通信量是 $\frac{2(N-1)}{N} \times \text{数据量}$（$N$ 为 TP 大小）：
+**工作进程总数。** 在上述限制下，`world_size` 等于张量并行度乘流水线并行度。两台主机是安放这组进程的地方，不能再把节点数乘一遍。下面用连续编号做一份预期布局，只有在后端实际按这种规则排放时才能直接套用。
 
 ```python
-# 量级估算：TP 的 all-reduce 流量（ring all-reduce：2(N-1)/N × 数据量）
-N, hidden, layers, bpe = 8, 4096, 32, 2          # TP=8、隐藏维 4096、32 层、bf16
-per_ar = 2 * (N - 1) / N * hidden * bpe          # 一次 all-reduce 每 token 的字节数
-per_token = per_ar * 2 * layers                  # 每层 2 次：attention 与 MLP 各一次
-print(f"每 token 的 TP 集合通信量：{per_token} 字节 ≈ {per_token/1024:.0f} KiB")
+from collections import Counter
 
-links = [("NVLink 4（900 GB/s 量级）", 900e9), ("IB NDR 单端口（约 50 GB/s）", 50e9), ("25G 以太（3.1 GB/s）", 3.1e9)]
-for name, bw in links:
-    for batch in (1, 256, 8192):
-        ms = per_token * batch / bw * 1000
-        print(f"  {name:26s} 本步 {batch:5d} token：通信约 {ms:8.2f} ms")
+def plan(tp, pp, hosts, local_cards):
+    world = tp * pp
+    if min(tp, pp, hosts, local_cards) <= 0 or world != hosts * local_cards:
+        raise ValueError("本例要求各节点等量且所有卡都参与")
+    stages = [list(range(i * tp, (i+1) * tp)) for i in range(pp)]
+    placement = [dict(Counter(rank // local_cards for rank in stage))
+                 for stage in stages]
+    exchanges = [(j, j+tp) for j in range(world-tp)]
+    cross = sum(a // local_cards != b // local_cards for a,b in exchanges)
+    return world, placement, cross
+
+print("八路两段", plan(8, 2, 2, 8))
+print("十六路一段", plan(16, 1, 2, 8))
+print("四路四段", plan(4, 4, 2, 8))
+assert plan(8, 2, 2, 8)[0] == 16
 ```
-
 ```output
-每 token 的 TP 集合通信量：917504.0 字节 ≈ 896 KiB
-  NVLink 4（900 GB/s 量级）      本步     1 token：通信约     0.00 ms
-  NVLink 4（900 GB/s 量级）      本步   256 token：通信约     0.26 ms
-  NVLink 4（900 GB/s 量级）      本步  8192 token：通信约     8.35 ms
-  IB NDR 单端口（约 50 GB/s）      本步     1 token：通信约     0.02 ms
-  IB NDR 单端口（约 50 GB/s）      本步   256 token：通信约     4.70 ms
-  IB NDR 单端口（约 50 GB/s）      本步  8192 token：通信约   150.32 ms
-  25G 以太（3.1 GB/s）           本步     1 token：通信约     0.30 ms
-  25G 以太（3.1 GB/s）           本步   256 token：通信约    75.77 ms
-  25G 以太（3.1 GB/s）           本步  8192 token：通信约  2424.58 ms
+八路两段 (16, [{0: 8}, {1: 8}], 8)
+十六路一段 (16, [{0: 8, 1: 8}], 0)
+四路四段 (16, [{0: 4}, {0: 4}, {1: 4}, {1: 4}], 4)
 ```
 
-读这张表要注意三行代表的三种负载：
+每行依次是进程总数、各段在两台主机各用了几张卡、按相同张量分片编号交接时跨主机的流水线配对数。第一行两组 TP 都留在机内，八对流水线邻居跨机。第二行跨机流水线配对为零，却把十六个进程放进同一个跨机 TP 组。第三行四段中只有中间的边界跨机。这个配对数无法直接当成数据包数量，运行时还可能发送残差或做额外广播。
 
-- **batch=1**：一条请求单独解码。通信在千分之一毫秒到十分之几毫秒，TP 的通信几乎全藏在计算里——这就是“单流解码加 TP 能降 TPOT”的原因。
-- **batch=256**：256 条请求一起解码（每步 256 个 token）。NVLink 上 0.26 ms，IB NDR 上约 4.7 ms。如果 TPOT 目标是 20 ms，跨机 TP 的通信已经吃掉约四分之一。
-- **batch=8192**：一个满的预填充步（H100 在线默认预算就是 8192，见 `vllm/engine/arg_utils.py:3133` 的分档）。跨机 IB 上仅集合通信就约 150 ms，25G 以太上两秒多——**预填充是跨机 TP 最痛的场景**，这解释了为什么长上下文场景宁愿用 PP 或数据并行。
+## 小批看固定开销，大批看可用带宽
 
-这张表是“把集合通信单独拎出来”的量级估计，不含协议开销、握手延迟与带宽利用率，也不是任何实测值；真实数值以 `vllm bench serve` 与 NCCL 日志为准。但它足以回答选型问题：**跨机 TP 需要 IB/RoCE 级别的互联；只有以太网就不要跨机 TP。**
+另取一个假想的 32 层稠密模型，隐藏维 4096、BF16。TP 为 8。每步处理 $b$ 个位置，一次归约的逻辑消息为 $S=b\times4096\times2$ 字节。环形 all-reduce 每个进程发送的总量是 $2(N-1)S/N$，接收另有一份。下面用**单方向有效发送带宽**，不能直接把双向峰值填进来。
 
-## 单机多卡：一条命令，后端由规则选
+假设每次集合调用有 6 微秒固定开销，随消息增长的部分用两档假想有效带宽估算。固定开销按整次调用计算，已经涵盖本例假定的环内多轮启动。各次完全串行、不与计算重叠。
 
-{{fig:nvidia-multi-launch|三种启动方式：单机多卡、多机 mp（head + headless）、多机 Ray。每条命令后面写明了要看的检查点。}}
+```python
+tp, layers, hidden = 8, 32, 4096
+calls = 2 * layers
+factor = 2 * (tp - 1) / tp
+for batch in [1, 256, 8192]:
+    payload = batch * hidden * 2
+    sent = calls * payload * factor
+    print("位置", batch, "每卡发送 KiB", int(sent / 1024))
+    for bw in (300, 30):
+        startup = calls * 6 / 1000
+        transfer = 1000 * sent / (bw * 1e9)
+        print(bw, "GB/s", round(transfer, 4), "加上启动", round(transfer + startup, 4))
+assert calls * hidden * 2 * factor == 896 * 1024
+```
+```output
+位置 1 每卡发送 KiB 896
+300 GB/s 0.0031 加上启动 0.3871
+30 GB/s 0.0306 加上启动 0.4146
+位置 256 每卡发送 KiB 229376
+300 GB/s 0.7829 加上启动 1.1669
+30 GB/s 7.8294 加上启动 8.2134
+位置 8192 每卡发送 KiB 7340032
+300 GB/s 25.054 加上启动 25.438
+30 GB/s 250.5398 加上启动 250.9238
+```
 
-单机多卡就是一条命令：
+每次只处理一个位置时，每卡共发送 896 KiB，64 次固定开销已经占 0.384 毫秒。带宽提高十倍也不能将总通信时间缩短十倍。一次处理 8192 个位置时，仅单次归约的逻辑消息就有 64 MiB，结论发生变化。这里的 8192 是**同一步实际处理的位置数**。一个 8192 词元的长提示若被切成四步，需要分别计算四次的启动和传输。
+
+要把假设换成测量值，可以在独占测试机上复现 [NVIDIA nccl-tests](https://github.com/NVIDIA/nccl-tests) 的本机测试。以下命令假定已按环境编译好测试程序并位于仓库根目录。先看校验错误，再读 8 KiB、2 MiB、64 MiB 附近对应的时间。
 
 ```bash
-vllm serve /models/qwen3-32b --tensor-parallel-size 8
+./build/all_reduce_perf -b 8K -e 64M -f 2 -g 8
 ```
 
-不需要写 `--distributed-executor-backend`。源码里后端的默认值是按规则选的（`vllm/config/parallel.py` 的 `distributed_executor_backend` 字段注释）：
+使用实测单次调用时间就直接乘次数，不再另加 6 微秒。若只读带宽，`algbw` 用逻辑消息作分子，`busbw` 已乘归约系数，不能拿放大过的字节数再除以 `algbw`。一条单机命令只覆盖本机八卡。多机要编译支持 MPI 的版本并通过调度器在各机安排进程，复核实际参与的卡数、进程绑定和流量路径。[集合通信验收]({{base}}/project/ai-servers/collective-audit/)给出逐条对照方法。
 
-- 单张 GPU → `uni`；
-- CUDA 且 `nnodes > 1` → `mp`（multiprocessing）；
-- CUDA 且 `nnodes = 1`：如果请求的 world size 超过本机卡数，**直接报错**，要 Ray 得显式选 `ray`；
-- 在 Ray placement group 里、或 `data_parallel_backend` 是 `ray` 时 → `ray`；
-- 其余 → `mp`。
+## 单机、两机和 Ray 的启动边界
 
-单机要注意的不是命令，而是**卡之间的互联**。8 卡 SXM 机器一般在同一个 NVLink 域里，TP=8 在域内通信；PCIe 机型上的卡间通信走 PCIe 桥，带宽低一个量级，这时文档建议对比 TP 与 PP，别照搬“TP 越大越好”。卡间到底是 NVLink 还是 PCIe，用一条命令就能看到：
+{{fig:nvidia-multi-launch|同一模型的三种启动拓扑。单机对照只启动一个服务。多机 mp 在每个节点启动一次。Ray 先建集群，再提交服务。}}
+
+单机基线假设八张卡足够，先查拓扑，再明确使用本机多进程。
 
 ```bash
 nvidia-smi topo -m
+vllm serve /models/qwen3-32b --served-model-name chat \
+  --host 127.0.0.1 --tensor-parallel-size 8 --distributed-executor-backend mp
 ```
 
-看 `topo -m` 表里的两两关系：`NV#` 表示同一 NVLink 域，`PIX` / `PXB` 是 PCIe 同桥/同交换，`PHB` 是同 CPU，`SYS` 是跨 NUMA。拓扑的含义与 NVLink/NVSwitch 的结构见 [NVLink 与 NVSwitch]({{base}}/project/ai-servers/nvlink-nvswitch/)，PCIe 那一条见 [PCIe 与 CXL]({{base}}/project/ai-servers/pcie-cxl/)。
+看 `topo -m` 的本机路径。`NV#` 表示经由相应数量的 NVLink，`PIX` 与 `PXB` 分别经过一个、多个 PCIe 交换机，`PHB` 经过 PCIe 主桥，`SYS` 经过本机 NUMA 节点间互联。**SYS 不是另一台服务器。** 确定跨机通信还要查各个进程所在主机、绑定的设备和实际数据通道。
 
-## 多机：mp 后端的两个进程组
-
-多机 mp 模式的要求是：每个节点各起一条命令，只有 rank 0 对外提供 HTTP，其余加 `--headless`。flag 与默认值（`vllm/config/parallel.py:507-516`）：
-
-| flag | 默认 | 说明 |
-| --- | --- | --- |
-| `--nnodes` | 1 | 节点数 |
-| `--node-rank` | 0 | 本节点编号（0 是 head） |
-| `--master-addr` | `127.0.0.1` | rank 0 的地址，多机必须显式给 |
-| `--master-port` | 29501 | 分布式 rendezvous 端口 |
-
-rank 0 上：
-
-```bash
-vllm serve /models/ds-v4 --tp 8 --pp 2 --nnodes 2 --node-rank 0 --master-addr 10.0.0.1
-```
-
-rank 1（其它节点）上：
-
-```bash
-vllm serve /models/ds-v4 --tp 8 --pp 2 --nnodes 2 --node-rank 1 --master-addr 10.0.0.1 --headless
-```
-
-几个容易漏的点：
-
-- **`--headless` 不能省**。worker 不加它就会自己起一个 API server，于是 8000 端口重复监听、日志里出现两套“Uvicorn running”，客户端打到哪个节点全靠运气。
-- **`--master-addr` 必须是 rank 0 上其它节点能连到的地址**，不是 `127.0.0.1`、也不是容器内网地址。
-- **模型路径与镜像必须在所有节点上一致**。文档原话是 “Ensure that every node provides an identical execution environment, including the model path and Python packages”，并推荐用容器镜像来保证一致（`docs/serving/parallelism_scaling.md`）。每台机器各下一份权重时，用同一份哈希校验，别只对文件名。
-- **master_port 与 HTTP 端口都要通**。多机 mp 的 rendezvous 走 master_port（默认 29501），服务走 8000；防火墙只开一个是不够的。
-- **`VLLM_HOST_IP`**：多机与数据并行下用来决定本机上报哪个 IP（`vllm/envs.py:14`，`vllm/utils/network_utils.py:54` 起读取）。节点有多块网卡时，不设它就会出现“master 找得到别人、别人连不上 master”的现象，典型报错是 `Error: No available node types can fulfill resource request`（`docs/serving/distributed_troubleshooting.md` 里对 Ray 的描述，根因相同：选错了 IP）。
-
-## 多机：Ray 后端
-
-多机也可以用 Ray 调度。文档给了辅助脚本 `examples/ray_serving/run_cluster.sh`（`docs/serving/parallelism_scaling.md`）：head 节点跑 `--head`，worker 节点跑 `--worker`，每个节点用 `-e VLLM_HOST_IP=<本机 IP>` 指定自己上报的地址；脚本里的命令要一直开着，关掉 shell 集群就散。Ray 是可选依赖，要先 `pip install ray`。
-
-```bash
-# head 节点
-bash run_cluster.sh vllm/vllm-openai <HEAD_IP> --head /path/to/models -e VLLM_HOST_IP=<HEAD_IP>
-# 每个 worker 节点
-bash run_cluster.sh vllm/vllm-openai <HEAD_IP> --worker /path/to/models -e VLLM_HOST_IP=<WORKER_IP>
-# 然后在任意节点的容器里：
-ray status && ray list nodes
-vllm serve /models/ds-v4 --tp 8 --pp 2 --distributed-executor-backend ray
-```
-
-两个安全/运维要点，文档都写明了：
-
-- **`VLLM_HOST_IP` 要设在内网地址上**。文档的 warning 是很重的话：这条链路上流量不加密，端点交换的数据格式“若被对手拿到网络访问权，可以执行任意代码”。所以多机集群必须是隔离网段。
-- **环境变量要在建集群时传**（`-e NCCL_SOCKET_IFNAME=eth0` 这类），才会传播到所有节点；只在某个 shell 里 export，只影响本机（`docs/serving/distributed_troubleshooting.md` 的建议）。
-
-## 多机网络条件与 NCCL 环境变量
-
-跨节点 TP 的性能几乎完全由互联决定。需要准备的东西按顺序是：
-
-1. **物理层**：IB 或 RoCE。文档建议 TP 用 InfiniBand 这类高速网卡；示例是在启动脚本里追加 `--privileged -e NCCL_IB_HCA=mlx5`（`docs/serving/parallelism_scaling.md`）。RoCE 的配置（PFC、ECN、VLAN）属于网络侧，超出本页范围，互联层面的原理见 [InfiniBand 与 RoCE]({{base}}/project/ai-servers/infiniband-roce/)。
-2. **GPUDirect RDMA**：网卡直接读写 GPU 显存，绕过 CPU 与系统内存。文档要求容器具备 `IPC_LOCK` capability 并挂载 `/dev/shm`（`docs/serving/parallelism_scaling.md` 的 “Enabling GPUDirect RDMA”）。Docker 的写法：
-   ```bash
-   docker run --gpus all --ipc=host --shm-size=16G -v /dev/shm:/dev/shm vllm/vllm-openai:v0.35.0 ...
-   ```
-   K8s 里对应 `securityContext.capabilities.add: ["IPC_LOCK"]` 与一个 `emptyDir: {medium: Memory}` 挂在 `/dev/shm`。这两条不配，跑是能跑，但很可能悄悄回退到 TCP（下面有判据）。
-3. **环境变量**：常用的一组，含义都出自 NCCL 官方环境变量文档：
-
-| 变量 | 作用 | 什么时候设 | 常见错法 |
-| --- | --- | --- | --- |
-| `NCCL_SOCKET_IFNAME` | 指定引导/控制面走哪块网卡 | 多网卡主机几乎必设 | 设成不存在的网卡名或管理网卡：挂住或极慢 |
-| `NCCL_IB_HCA` | 指定用哪些 IB/RoCE 设备（如 `mlx5_0`） | 有多张 IB 卡，或要用 RoCE 时 | 写了前缀不匹配的设备名 |
-| `GLOO_SOCKET_IFNAME` | `gloo` 后端的网卡（CPU 侧控制面） | 与上一项成对设置 | 只设 NCCL 不设 GLOO，仍然走错网卡 |
-| `NCCL_DEBUG` | `INFO` / `TRACE` 打开日志 | 排查与首次验收时 | 长期留在 `TRACE`：日志暴涨、性能受影响 |
-| `NCCL_IB_DISABLE` | 设为 `1` 强制不用 IB | 只在隔离排障时临时用 | 环境里被别处设成 1，导致回退 TCP |
-| `VLLM_HOST_IP` | 本机对内上报的地址 | 多机/DP，多网卡时必设 | 设成公网或不可达地址 |
-
-4. **别照抄旧文章的 `NCCL_CUMEM_ENABLE=0`**。vLLM 文档说明了这段历史：0.4.3～0.10.1.1 为了绕开旧 NCCL 的内存开销 bug 会设这个变量，外部进程连 vLLM 也要跟着设；NCCL 2.22.3 修掉之后这个覆盖被移除了。现在的镜像钉的是 NCCL 2.32.3（`docker/Dockerfile:81`），不需要它。另一条相关经验：`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` 配 NCCL < 2.32.3 会与 CUDA graph 注册冲突（文档给了 `NCCL_GRAPH_REGISTER=0` 或升级 NCCL 两个选项）——镜像里 NCCL 已经 ≥ 2.32.3，这属于旧环境的坑。
-
-## 怎么确认通信真的走对了链路
-
-{{fig:nvidia-multi-nccl|四步确认：看拓扑 → 开 NCCL 日志 → 找关键字 → 判读。走对了是 NET/IB/GDRDMA，回退了是 NET/Socket。}}
-
-判据只有一行日志。文档给的验证方法（`docs/serving/parallelism_scaling.md` 的 “Confirm GPUDirect RDMA operation”）：
-
-```bash
-NCCL_DEBUG=TRACE vllm serve /models/ds-v4 --tp 8 --pp 2 --nnodes 2 --node-rank 0 --master-addr 10.0.0.1 2>&1 | grep -i 'via NET/'
-```
-
-- 看到 `[send] via NET/IB/GDRDMA`：NCCL 走的是 InfiniBand 且开了 GPUDirect RDMA，这是要的状态。
-- 看到 `[send] via NET/Socket`：NCCL 回退成 TCP socket。跨机 TP 在这种链路上基本没有意义——回到上一节的算例，8192 token 的预填充步仅通信就要几秒。
-
-回退到 Socket 的排查顺序（从最常见到最少见）：
-
-1. `NCCL_SOCKET_IFNAME` / `VLLM_HOST_IP` 指错网卡 → 在同一块网卡上做 rendezvous。
-2. 环境里有 `NCCL_IB_DISABLE=1`（镜像、CI 模板、旧脚本都可能带进来）→ 打出来核对：`docker exec <容器> env | grep NCCL`。
-3. 容器里没有 IB 设备：`ls /dev/infiniband` 为空 → 容器没有 `--privileged` 或没映射设备，或宿主没装 `ibverbs` 提供者 / RDMA 设备没插好。宿主机上 `ibstat`、`ibv_devices` 先确认设备存在。
-4. 没有 `IPC_LOCK` 或 `/dev/shm` 太小 → GPUDirect RDMA 不可用。
-5. 网卡固件/驱动版本不匹配 → 属于主机侧问题，找系统管理员。
-
-**硬件本身通不通**，要单独测一次。vLLM 文档给的最小做法是：写一个只做一次 all-reduce 并校验结果的测试脚本，用 `NCCL_DEBUG=TRACE torchrun --nproc-per-node=<GPU 数> test.py`（单机）或 `torchrun --nnodes 2 ...`（多机）跑（`docs/usage/troubleshooting.md`）。脚本内容这里**未核实**，实践中常用 `nccl-tests` 里的 `all_reduce_perf`（外部仓库，本页未打开核对）。如果测试脚本本身挂住或崩溃，文档的建议很直接：通常是硬件/驱动问题，`NCCL_P2P_DISABLE=1` 这类变量只能当临时绕过，长期还是修硬件。
-
-## 一份能落地的多机启动脚本
-
-把上面的东西收拢成一个脚本（先在你的环境里把变量改对再跑）：
+以下两机示例用 [v0.35.0 的完整参数名](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/engine/arg_utils.py)。该版本提供的短选项是 `-tp` 和 `-pp`，只有一个连字符。`--node-rank` 是节点序号，不是全局进程编号。两个节点要在同一个隔离且可信的网络内，分别把 `HEAD_IP` 设为主节点地址，`VLLM_HOST_IP` 设为各自可达地址，`NODE_RANK` 依次取 0 和 1。事先核对权重、分词器、驱动兼容性、镜像摘要和可见设备。
 
 ```bash
 #!/usr/bin/env bash
-# 两节点、每节点 8 卡：TP=8、PP=2。在每台机器上各跑一次，NODE_RANK 取 0/1。
 set -euo pipefail
-
-MODEL=/models/ds-v4
-HEAD_IP=${HEAD_IP:?先 export HEAD_IP=<rank0 的内网 IP>}
-NODE_RANK=${NODE_RANK:?先 export NODE_RANK=0 或 1}
-IMAGE=vllm/vllm-openai:v0.35.0
-
-export NCCL_DEBUG=INFO
-export NCCL_SOCKET_IFNAME=eth0        # 管理网卡，按节点实际网卡名改
-export NCCL_IB_HCA=mlx5_0             # IB/RoCE 设备名，按 ibv_devices 输出的前缀改
-export GLOO_SOCKET_IFNAME=eth0
-export VLLM_HOST_IP=$(hostname -I | awk '{print $1}')
-
-ARGS=(
-  "$MODEL"
-  --served-model-name chat
-  --tensor-parallel-size 8 --pipeline-parallel-size 2
-  --nnodes 2 --node-rank "$NODE_RANK"
-  --master-addr "$HEAD_IP" --master-port 29501
-)
-[ "$NODE_RANK" = "0" ] || ARGS+=(--headless)
-
-exec docker run --rm --gpus all --network host --ipc=host --shm-size=16G \
-  --cap-add IPC_LOCK \
-  -v /models:/models:ro \
-  -v /var/lib/vllm-cache:/root/.cache/vllm \
-  -e NCCL_DEBUG -e NCCL_SOCKET_IFNAME -e NCCL_IB_HCA -e GLOO_SOCKET_IFNAME -e VLLM_HOST_IP \
-  "$IMAGE" "${ARGS[@]}"
+: "${HEAD_IP:?设置主节点地址}"
+: "${VLLM_HOST_IP:?设置本节点分布式通信地址}"
+: "${NODE_RANK:?设置节点序号}"
+case "$NODE_RANK" in
+    0) [[ "$VLLM_HOST_IP" == "$HEAD_IP" ]] || exit 2 ;;
+    1) [[ "$VLLM_HOST_IP" != "$HEAD_IP" ]] || exit 2 ;;
+    *) echo "两节点只能用 0 或 1" >&2; exit 2 ;;
+esac
+export VLLM_HOST_IP
+args=(/models/qwen3-32b --served-model-name chat
+      --distributed-executor-backend mp
+      --tensor-parallel-size 8 --pipeline-parallel-size 2
+      --nnodes 2 --node-rank "$NODE_RANK"
+      --master-addr "$HEAD_IP" --master-port 29501)
+if [[ "$NODE_RANK" == 0 ]]; then
+    args+=(--host 127.0.0.1 --port 8000)
+else
+    args+=(--headless)
+fi
+exec docker run --rm --gpus all --network host --shm-size=16g \
+  --mount type=bind,src=/models/qwen3-32b,dst=/models/qwen3-32b,readonly \
+  -v qwen3-compile:/root/.cache/vllm -e VLLM_HOST_IP \
+  -e NCCL_DEBUG -e NCCL_SOCKET_IFNAME -e GLOO_SOCKET_IFNAME \
+  vllm/vllm-openai:v0.35.0 "${args[@]}"
 ```
 
-这段脚本里每个决定都有原因：`--network host` 让 `master_port` 与 HTTP 端口在节点间可达；`--cap-add IPC_LOCK` 与 `--shm-size` 是 GPUDirect RDMA 的要求；`-v .../.cache/vllm` 让第二次启动复用编译产物；`--headless` 只给 worker；`NCCL_DEBUG=INFO` 足够看走哪条链路，不用一上来就 `TRACE`。
+这是 Linux 主机网络下的基础配置，用于先验证两个节点能否加入同一作业。它没有映射 RDMA 设备，也不宣称已启用 GPU 直连。脚本假定主节点使用同一内网地址做会合和分布式通信，主节点 HTTP 只监听本机，后续从主节点验收。第二台用 `--headless`，不另开 API。两个不同主机各监听 8000 并不会天然端口冲突，但这样会违背这里单入口的部署计划。
 
-## 检查点：启动前与启动后
+会合地址与 HTTP 是两条路径。29501 是这里指定的会合端口。先排查占用，再在作业启动后确认所有进程完成会合。两台机器互相能访问一个 HTTP 端口，不等于 Gloo、NCCL 等通信所需的网络通路都已具备。vLLM 的分布式通信不能直接放在不可信网络中，`--network host` 也不提供隔离。不要为排障临时向公网开放集群。
 
-{{fig:nvidia-multi-checkpoints|左边是每台机器启动前都要过一遍的六项，右边是启动后要看的六个数。把这张表写成脚本，不过就不发流量。}}
-
-启动前（每台都要过）：
-
-1. 镜像 digest、驱动版本一致——用 `docker image inspect --format '{{.Id}}' <镜像>` 与 `nvidia-smi --query-gpu=driver_version --format=csv` 对齐。
-2. 模型路径、文件数、哈希一致；每台尽量放本地盘（文档提醒共享文件系统可能很慢，`docs/usage/troubleshooting.md`）。
-3. `NCCL_SOCKET_IFNAME` 指的那块网卡存在、有 IP；`VLLM_HOST_IP` 是内网可达地址。
-4. `master_port`（默认 29501）与 8000 在两个方向都通（`nc -vz <HEAD_IP> 29501` 这类检查）。
-5. `/dev/shm` 在容器里够大（`df -h /dev/shm`），`IPC_LOCK` 已加。
-6. 暴露的 IB/RoCE 设备能在容器里看到（`ls /dev/infiniband`）。
-
-启动后（看这几个数）：
-
-1. 每个 rank 的 `GPU KV cache size` 一致——不一致说明某台卡的有空闲显存不同（有遮挡进程），会导致调度按最小者来的浪费。
-2. 日志里的 world size 与 `TP × PP × 节点数` 对上（2 节点 × 8 卡、TP=8 PP=2 应是 16 个 worker，但 `world_size` 的呈现方式随后端不同，对着日志里每个 rank 的 `world_size=` 读）。
-3. `/health_generate` 返回 200（不是只看 `/health`：`/health_generate` 会让每个 rank 确认能跑一次前向，`docs/serving/online_serving/README.md`）。
-4. NCCL 日志里出现 `via NET/IB/GDRDMA`，没有 `NET/Socket`。
-5. 一次同口径压测：与单机 TP=8 的 goodput/延迟对比，确认多机真的划得来（口径见 [调参实战]({{base}}/project/inference-deployment/nvidia-tuning/)）。
-6. 日志里没有 preemption 警告；出现就按 [调参实战]({{base}}/project/inference-deployment/nvidia-tuning/) 的顺序处置。
-
-## 多卡/多机之后：怎么判断并行划不划算
-
-三种配置（TP=8 单机、TP=4 单机、TP=8+PP=2 两机）不要凭“卡多应该更快”来选，用同一口径比：
+若改走 Ray，按[官方建群步骤](https://docs.vllm.ai/en/v0.35.0/serving/parallelism_scaling/)先在每台节点启动带 Ray 依赖的容器。`run_cluster.sh` 的第四个位置参数是 Hugging Face 家目录，不会自动把任意宿主机模型目录映射成 `/models`。另行在每个节点挂载同一路径，逐节点传入自己的 `VLLM_HOST_IP`。确认节点和 GPU 都齐全后，只在一个容器里启动服务。
 
 ```bash
-# 对每个配置各跑一次，口径完全相同：数据集、长度、到达率、客户端并发、SLO 都不变
+ray status
+ray list nodes
+vllm serve /models/qwen3-32b --served-model-name chat --host 127.0.0.1 \
+  --tensor-parallel-size 8 --pipeline-parallel-size 2 \
+  --distributed-executor-backend ray
+```
+
+## 传输路径到底经过哪里
+
+{{fig:nvidia-multi-nccl|只判断同一进程对的数据通道。会合使用套接字与数据经由 RDMA 可以同时发生，一条日志不能代表整个作业。}}
+
+首次诊断可在两端启动前设置 `NCCL_DEBUG=INFO`，需要逐通道细节时在短时受控复测中切到 `TRACE`。记录进程、主机、对端、通道和消息尺寸。示例日志中若对应发送路径写着 `via NET/IB/GDRDMA`，说明这条路径使用 NCCL 的 IB 传输与 GPU 直连。物理层究竟是 InfiniBand 还是 RoCE，再核对网卡和端口。`via NET/Socket` 表示该数据路径走套接字。控制面出现 Socket 字样并不能单独证明数据回退。
+
+| 检查项 | 如何取证 | 哪个结论还不能下 |
+| --- | --- | --- |
+| IP 接口 | 核对 `NCCL_SOCKET_IFNAME`，需要精确匹配时用 `export NCCL_SOCKET_IFNAME='=ens5'` | 选了 IP 接口不代表选中了 RDMA 端口 |
+| Gloo 进程组 | 逐节点核对 `GLOO_SOCKET_IFNAME` 对应的本地接口 | 两台主机不要求同名网卡 |
+| RDMA 设备 | 查容器可见设备、驱动与端口。按需把 `NCCL_IB_HCA` 显式传进容器 | `mlx5_1` 是前缀，可能还选中 `mlx5_10`。限定端口可用 `=mlx5_1:1` |
+| GPU 直连 | 核对页锁定权限、共享内存、驱动与实际发送通道 | 增加 `IPC_LOCK` 或看到设备文件都不能单独证明生效 |
+| 临时开关 | 核对 `NCCL_IB_DISABLE` 等诊断变量，保存原值并在对照后恢复 | 一次绕过生效不等于定位到硬件损坏 |
+
+例如漏掉 RDMA 设备映射时，基本服务可能仍能通过探针。接着应把容器内外同一组卡、同一消息尺寸的通信结果放在一起，先排查映射、权限、网络和库版本的差异，再比较目标服务的首词元与逐词元延迟。不要用全特权容器掩盖到底缺了哪项资源。
+
+## 十六张卡是否值得保留
+
+{{fig:nvidia-multi-checkpoints|先核对节点底稿，再查实际拓扑和生成结果。容量、带宽与服务质量分别留证据。}}
+
+在主节点上依次确认 `/health`、`/health_generate`、`/v1/models` 和固定问答，详见[单卡验收]({{base}}/project/inference-deployment/nvidia-single/)。核对十六个工作进程的角色、每个 TP 组是否跨机和各阶段实际占用。流水线两段可能分别承担嵌入、输出投影或不同层数，单看某张卡的空闲显存不能推出整个实例的有效 KV 容量。
+
+再按[该版压测参数](https://docs.vllm.ai/en/v0.35.0/cli/bench/serve/)运行同负载对照。客户端要能读取对应的分词器。这里用模型目录指明分词器来源，用服务别名指明请求的模型。随机数据集和固定输出长度用于性能对比，不能检验业务回答质量。
+
+```bash
 vllm bench serve \
-  --model chat --host <服务地址> --port 8000 \
+  --model /models/qwen3-32b --served-model-name chat \
+  --host 127.0.0.1 --port 8000 --seed 17 \
   --dataset-name random --random-input-len 1024 --random-output-len 128 \
   --num-prompts 1000 --request-rate 20 --max-concurrency 128 --ignore-eos \
   --percentile-metrics ttft,tpot,itl --metric-percentiles 99,95 \
-  --goodput ttft:2000 tpot:30
+  --goodput ttft:2000 tpot:30 --save-result --save-detailed
 ```
 
-读法（`vllm bench serve` 的参数含义见 [性能调优与基准测试]({{base}}/project/llm-inference/vllm-perf/)）：
+一次只启用一套服务配置，固定请求清单、预热过程和统计口径。先看客户端真实发出多少请求，再同时报告完成、失败和满足首词元及平均后续词元门槛的速率。单独核对 ITL 尾部，平均后续间隔合格仍可能有长停顿。若实际发送速率已经被客户端并发上限压低，无从证明服务器能接下目标负载。
 
-- **goodput 是主指标**：同时满足 TTFT 与 TPOT 的请求占比与速率。并行让吞吐涨了但 TPOT 破了 SLO，goodput 可能反而跌。
-- **看 P99 的 ITL**：并行带来的集合通信抖动最直接地反映在 ITL 的尾部，而不是均值。
-- **固定客户端并发**（`--max-concurrency`）：客户端不限并发时，你测的是服务端的排队，不同配置之间不可比。
-- **每档跑两次**：两次差异大于你想比较的差值，就加 `--num-prompts` 再跑。
-
-从“并行”到“生产”还差几件事：镜像怎么分层、探针怎么配、指标看哪几个、怎么滚动升级与回滚。见 [生产化]({{base}}/project/inference-deployment/nvidia-production/)。
-
-## 常见误区
-
-1. **跨机 TP 但没有 IB/RoCE**。算例里 8192 token 的预填充步在 25G 以太上仅通信就要两秒多——先确认走的是 NET/IB/GDRDMA，再谈优化。
-2. **worker 忘了 `--headless`**。两个节点都起 HTTP，看起来“都起来了”，实际是两套端点在抢同一个端口。
-3. **`--master-addr` 沿用默认 `127.0.0.1`**。单机没事，多机连不上；默认值见 `vllm/config/parallel.py:507`。
-4. **一台权重换了、一台没换**。最像“玄学”的挂住来源；用哈希校验，别用文件大小。
-5. **把 `NCCL_DEBUG=TRACE` 留在生产**。日志量与性能都有代价，验证完就关掉。
-6. **照抄旧版 NCCL 变量**（`NCCL_CUMEM_ENABLE=0` 或 `NCCL_P2P_DISABLE=1`）：前者是 NCCL < 2.22.3 的历史补丁，后者只是硬件问题时的临时绕过。
-7. **以为 TP 越大 TPOT 一定越低**。到通信占比超过计算收益后，TP 越大越慢；单机上 TP=2/4/8 都要实测。
-8. **用默认端口跑多租户**。`--api-key` 只保护 `/v1` 等前缀，且多机流量不加密（文档 warning），别把集群暴露在不可信网络。
+举个算账反例。八卡实例每秒完成 12 条达标请求，十六卡实例做到 18 条。单实例速率提高一半，每卡却从 1.5 降到 1.125 条。若八卡已经能满足最长请求，下一轮还要实测两个副本经负载均衡后的达标吞吐。共享队列、缓存局部性和流量偏斜都可能使两份副本偏离简单翻倍。若八卡根本装不下目标请求，则应在同样具备交付能力的配置间比较。以上数字仅用于说明决策口径。
 
 ## 下一步
 

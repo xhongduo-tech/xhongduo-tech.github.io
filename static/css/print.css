@@ -83,6 +83,11 @@
 @media screen {
   .pdf-page { width: 100%; min-width: 0; }
   .pdf-row select { max-width: min(100%,22rem); }
+  .pdf-row [hidden], #pdf-doc[hidden] { display: none; }
+}
+@media screen and (pointer: coarse), screen and (max-width: 680px) {
+  .pdf-row select { font-size: max(16px, 1rem); height: 44px; min-width: 0; }
+  .pdf-row .btn { min-height: 44px; }
 }
 @media screen and (max-width: 680px) {
   .pdf-doc { padding: 1rem; }

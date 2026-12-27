@@ -130,23 +130,23 @@ def cloud_managed_lockin():
 # ---------------------------------------------------------------- cloud-k8s
 
 def cloud_k8s_yaml_annot():
-    f = Fig("cloud-k8s-yaml-annot", 720, 360, "一份能跑起来的推理 Pod YAML：资源、探针与共享内存")
-    f.add(text(20, 26, "一份能跑起来的 YAML：把 GPU、宿主内存、启动探针与就绪探针一次写对", "tb"), step=0)
+    f = Fig("cloud-k8s-yaml-annot", 720, 360, "单卡推理容器的配置节选：资源、探针与共享内存")
+    f.add(text(20, 26, "单卡配置节选：GPU、宿主内存、启动探针与就绪探针", "tb"), step=0)
     f.add(rect(16, 44, 356, 268, "c0", 5), step=1)
     code = [
         "resources:",
         '  requests:',
         '    cpu: "8"          # 宿主 CPU',
         '    memory: 32Gi      # 分词/采样/缓存',
-        '    nvidia.com/gpu: "2"  # 必须 = limits',
+        '    nvidia.com/gpu: "1"  # 必须 = limits',
         '  limits:',
         '    cpu: "16"',
         '    memory: 64Gi',
-        '    nvidia.com/gpu: "2"',
+        '    nvidia.com/gpu: "1"',
         "startupProbe:",
         "  httpGet: {path: /health, port: 8000}",
         "  periodSeconds: 10",
-        "  failureThreshold: 60  # 等模型加载",
+        "  failureThreshold: 30  # 等模型加载",
         "readinessProbe:",
         "  httpGet: {path: /health_generate, port: 8000}",
         "  timeoutSeconds: 30    # 大于 timeout_s",
@@ -154,10 +154,10 @@ def cloud_k8s_yaml_annot():
     for i, s in enumerate(code):
         f.add(text(28, 64 + i * 16, s, "ts td"), step=2 + i)
     notes = [
-        (66, "① GPU 只写 limits；requests 不写时取 limits 值，写了必须与 limits 相等。"),
-        (128, "② GPU 是整数独占：多卡拓扑靠节点标签 + 整机独占，调度器只数数量。"),
+        (66, "① GPU 要写 limits。requests 省略时沿用同一数值。"),
+        (128, "② GPU 资源按整数申请。是否独占要看设备插件的配置。"),
         (190, "③ CPU/内存 request 别省：分词、采样、权重加载都吃宿主内存。"),
-        (252, "④ 启动窗口 = periodSeconds × failureThreshold，要大于加载 + 编译 + 余量。"),
+        (252, "④ 启动探针从容器启动后计时。拉取容器镜像不在此窗口内。"),
         (310, "⑤ /health 管活；/health_generate 管就绪，探针超时要大于 timeout_s。"),
     ]
     for i, (y, s) in enumerate(notes):
@@ -173,10 +173,10 @@ def cloud_k8s_sharing():
         f.add(text(x, 52, s, "ts tb"), step=1)
     f.add(line(16, 60, 704, 60, "lnd"), step=1)
     rows = [
-        ("独占整卡", "显存、算力、故障全隔离", "nvidia.com/gpu: N", "在线推理、TP 多卡、有 SLO"),
+        ("独占整卡", "整卡独占，共用主机故障域", "nvidia.com/gpu: N", "在线推理、TP 多卡、有 SLO"),
         ("MIG 切片", "硬件级显存与故障隔离，算力按档切", "nvidia.com/mig-<profile>: 1", "小模型多租户、开发与评测"),
-        ("时间片", "无显存/故障隔离，进程等分时间", "nvidia.com/gpu（节点带 -SHARED）", "突发批处理、验证环境"),
-        ("MPS", "进程级并发，共享显存", "需额外配置与客户端", "单机多小任务，不适合多租户"),
+        ("时间片", "无显存与故障隔离", "资源名随配置变化", "突发批处理、验证环境"),
+        ("MPS", "插件可限制显存与计算份额", "需额外配置与客户端", "单机多小任务，不适合多租户"),
     ]
     for i, (a, b, c, d) in enumerate(rows):
         y = 68 + i * 58
@@ -185,14 +185,14 @@ def cloud_k8s_sharing():
         f.add(wrapped(136, y + 20, b, 176, "ts td", "", 15), step=2 + i)
         f.add(wrapped(322, y + 20, c, 146, "ts td", "", 15), step=2 + i)
         f.add(wrapped(476, y + 20, d, 214, "ts td", "", 15), step=2 + i)
-    f.add(text(20, 306, "NVIDIA GPU Operator 文档原话：时间片放弃 MIG 的显存与故障隔离——只在“总比没有强”的负载上用。", "ts td"), step=6)
+    f.add(text(20, 306, "时间片不提供 MIG 的硬件隔离。对延迟敏感的服务，应在并发干扰下复测。", "ts td"), step=6)
     f.add(text(20, 328, "资源名以实际上报为准：先 kubectl describe node 看 allocatable，再写 Pod 申请。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
 def cloud_k8s_coldstart():
     f = Fig("cloud-k8s-coldstart", 720, 340, "冷启动的时间都去哪了：模型加载必须计入启动探针窗口")
-    f.add(text(20, 26, "从决定扩容到能接流量：每一段都要时间，启动探针窗口必须盖住全部（示例量级）", "tb"), step=0)
+    f.add(text(20, 26, "同一条时间线，两个起点：请求扩容与主容器启动（示例）", "tb"), step=0)
     x_end = 680.0
     x0 = 60.0
     span_s = 420.0
@@ -210,17 +210,19 @@ def cloud_k8s_coldstart():
     for a, b, cls, _ in segs:
         f.add(rect(mx(a), 70, mx(b) - mx(a), 30, cls, 2), step=1)
     f.add(dot(mx(384), 85, "dotc", 6), step=2)
-    f.add(text(mx(384) + 10, 70 - 8, "就绪 384s", "ts tb"), step=2)
+    f.add(text(mx(384), 58, "可响应 384s", "ts tb", "m"), step=2)
+    f.add(text(mx(225), 58, "容器启动 225s", "ts tb", "m"), step=2)
     f.add(line(x0, 116, x_end, 116, "axis"), step=3)
     for s in (0, 60, 120, 180, 240, 300, 360, 420):
         f.add(line(mx(s), 116, mx(s), 121, "axis"), step=3)
         f.add(text(mx(s), 136, f"{s}s" if s == 420 else str(s), "ts td", "m"), step=3)
-    f.add(bracket(mx(0), mx(300), 166, "10×30 = 300s：就绪在 384s → 容器被杀", "lnd", up=False), step=4)
-    f.add(text(20, 208, "改成 10×60 = 600s ≥ 384s + 余量 20s → 通过；periodSeconds=10 时 failureThreshold 至少 41。", "ts td"), step=5)
+    f.add(bracket(mx(0), mx(225), 158, "启动前 225 s", "lnd", up=False), step=4)
+    f.add(bracket(mx(225), mx(384), 158, "容器内 159 s", "lnd", up=False), step=4)
+    f.add(text(20, 208, "每 10 s 探测一次，从 225 s 起失败 16 次，第 385 s 首次成功。阈值 30 次，本例可通过。", "ts td"), step=5)
     f.add(legend(20, 238, [("c0", "节点供给 75s"), ("cb", "镜像拉取 150s"), ("cp", "权重读取 64s"), ("cw", "初始化/编译 95s")], gap=150), step=6)
-    f.add(text(20, 276, "冷启动 ≈ 供给 75 + 拉镜像 150 + 读权重 64 + 初始化 95 = 384 s（按你的镜像、盘与模型替换重算）。", "ts td"), step=7)
+    f.add(text(20, 276, "示例假设各阶段串行，启动时立即首探，探测耗时忽略。应用可响应后仍要等就绪和路由。", "ts td"), step=7)
     f.add(text(20, 300, "初始化包含引擎启动、编译/图捕获、KV 定容；权重建议放在节点本地盘或高速共享存储。", "ts td"), step=7)
-    f.add(text(20, 324, "检查点：kubectl get events 看 Pod 创建到 Ready 的真实秒数，别用容器启动时间代替。", "ts td"), step=7)
+    f.add(text(20, 324, "复测时按同一个 Pod UID 核对容器启动时间、探针日志、Ready 条件和首次请求。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
 

@@ -60,13 +60,16 @@
   function tween(from, to, ms, on, done) {
     if (reduced) { on(to); done && done(); return; }
     const t0 = performance.now();
+    let frame;
     const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     const step = (t) => {
       const k = Math.min(1, (t - t0) / ms), e = ease(k);
       on(from.map((v, i) => v + (to[i] - v) * e));
-      k < 1 ? requestAnimationFrame(step) : done && done();
+      if (k < 1) frame = requestAnimationFrame(step);
+      else done?.();
     };
-    requestAnimationFrame(step);
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
   }
 
   const W = {};
@@ -247,26 +250,39 @@
     const px = s('line', { class: 'lnd' }), py = s('line', { class: 'lnd' });
     const arc = s('path', { class: 'ln' });
     const av = pl.arrow('va', 'a'), au = pl.arrow('vb', 'b');
-    const tip = s('circle', { r: 11, class: 'handle', tabindex: 0 });
+    const tip = s('circle', { r: 11, class: 'handle' });
+    // 只有箭头尖端响应单指拖动，留出其余绘图区供浏览器滚动和缩放。
+    // 使用 HTML 命中区。部分浏览器会忽略 SVG 子图元上的 touch-action。
+    const hit = h('span', { class: 'vector-hit', 'aria-hidden': 'true' });
     const lv = pl.label('', 'ta'), lu = pl.label('û', 'tb'), lt = pl.label('θ', 'tb');
     svg.append(px, py, arc, av, au, tip, lv, lu, lt);
-    svg.style.touchAction = 'none';
+    let stop;
 
     const out = h('div', { class: 'w-read' });
-    const sx = slider(-4.5, 4.5, .1, st.x, v => set(v, st.y)), sy = slider(-4, 4, .1, st.y, v => set(st.x, v));
+    const sx = slider(-4.5, 4.5, .1, st.x, v => { stop?.(); set(v, st.y); });
+    const sy = slider(-4, 4, .1, st.y, v => { stop?.(); set(st.x, v); });
     const presets = [['(3, 2)', 3, 2], ['(4, 0)', 4, 0], ['(0, 3)', 0, 3], ['(−3, 2)', -3, 2], ['(3, 4)', 3, 4], ['(0, 0)', 0, 0]];
     const side = h('div', { class: 'w-side' },
       row('x', sx), row('y', sy), out,
-      h('div', { class: 'w-presets' }, presets.map(([t, x, y]) => btn(t, () => tween([st.x, st.y], [x, y], 450, ([a, b]) => set(a, b))))));
-    m.append(h('div', { class: 'w-body' }, h('div', { class: 'w-plot' }, svg), side));
+      h('div', { class: 'w-presets' }, presets.map(([t, x, y]) => btn(t, () => {
+        stop?.();
+        stop = tween([st.x, st.y], [x, y], 450, ([a, b]) => set(a, b));
+      }))));
+    const plot = h('div', { class:'vector-plot' }, svg, hit);
+    m.append(h('div', { class: 'w-body' }, h('div', { class: 'w-plot' }, plot), side));
 
     function set(x, y) {
-      st.x = clamp(Math.round(x * 10) / 10, -4.8, 4.8); st.y = clamp(Math.round(y * 10) / 10, -4.2, 4.2);
+      st.x = clamp(Math.round(x * 10) / 10, +sx.min, +sx.max);
+      st.y = clamp(Math.round(y * 10) / 10, +sy.min, +sy.max);
       sx.value = st.x; sy.value = st.y; render();
     }
     function render() {
       const { x, y } = st, L = Math.hypot(x, y), o = P(0, 0), t = P(x, y);
-      pl.setLine(av, o, t); tip.setAttribute('cx', t[0]); tip.setAttribute('cy', t[1]);
+      pl.setLine(av, o, t);
+      tip.setAttribute('cx', t[0]); tip.setAttribute('cy', t[1]);
+      hit.style.left = 100 * t[0] / pl.w + '%';
+      hit.style.top = 100 * t[1] / pl.h + '%';
+      svg.setAttribute('aria-label', `向量 (${fmt(x)}, ${fmt(y)})，长度 ${fmt(L,2)}。可用下方的 x、y 滑块调整。`);
       pl.setLine(px, t, [t[0], o[1]]); pl.setLine(py, t, [o[0], t[1]]);
       const left = t[0] > 245;
       lv.setAttribute('text-anchor', left ? 'end' : 'start');
@@ -277,20 +293,36 @@
         arc.setAttribute('d', `M${o[0] + r} ${o[1]} A${r} ${r} 0 0 ${th >= 0 ? 0 : 1} ${o[0] + r * Math.cos(th)} ${o[1] - r * Math.sin(th)}`);
         pl.at(lu, u[0] + 8, u[1] + 16); pl.at(lt, o[0] + 34 * Math.cos(th / 2) - 4, o[1] - 34 * Math.sin(th / 2) + 5);
         lu.textContent = 'û'; lt.textContent = 'θ';
-        out.innerHTML = `<div><b>长度</b> ‖v‖ = √(${fmt(x)}² + ${fmt(y)}²) = √${fmt(x * x + y * y, 2)} = <em>${fmt(L, 2)}</em></div>
+        const squared = n => n < 0 ? `(${fmt(n)})²` : `${fmt(n)}²`;
+        out.innerHTML = `<div><b>长度</b> ‖v‖ = √(${squared(x)} + ${squared(y)}) = √${fmt(x * x + y * y, 2)} = <em>${fmt(L, 2)}</em></div>
           <div><b>方向</b> û = v / ‖v‖ = (${fmt(ux, 2)}, ${fmt(uy, 2)})</div>
           <div><b>验算</b> ‖û‖ = ${fmt(Math.hypot(ux, uy), 2)}（单位向量长度恒为 1）</div>
           <div><b>夹角</b> θ = ${fmt(th * 180 / Math.PI)}°</div>`;
       } else {
         au.style.visibility = 'hidden'; arc.setAttribute('d', ''); lu.textContent = ''; lt.textContent = '';
-        out.innerHTML = '<div><b>长度</b> ‖v‖ = 0</div><div><b>方向</b> 零向量没有方向（û 没有定义）——这就是 LayerNorm 里要加一个很小的 ε 的原因。</div>';
+        out.innerHTML = '<div><b>长度</b> ‖v‖ = 0</div><div><b>方向</b> 零向量不能除以自身长度，单位向量和夹角均无定义。</div>';
       }
     }
-    let drag = false;
-    const toXY = (e) => { const r = svg.getBoundingClientRect(); return [((e.clientX - r.left) * 380 / r.width - pl.ox) / pl.sc, (pl.oy - (e.clientY - r.top) * 300 / r.height) / pl.sc]; };
-    tip.addEventListener('pointerdown', e => { drag = true; tip.setPointerCapture(e.pointerId); tip.classList.add('drag'); });
-    tip.addEventListener('pointermove', e => { if (drag) set(...toXY(e)); });
-    tip.addEventListener('pointerup', () => { drag = false; tip.classList.remove('drag'); });
+    let drag;
+    hit.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      stop?.();
+      drag = { id:e.pointerId, x:st.x, y:st.y, startX:e.clientX, startY:e.clientY,
+               scale:svg.getScreenCTM().a * pl.sc };
+      hit.setPointerCapture(e.pointerId);
+      tip.classList.add('drag');
+    });
+    hit.addEventListener('pointermove', e => {
+      if (drag?.id !== e.pointerId) return;
+      set(drag.x + (e.clientX - drag.startX) / drag.scale,
+          drag.y - (e.clientY - drag.startY) / drag.scale);
+    });
+    function release(e) {
+      if (drag?.id !== e.pointerId) return;
+      drag = null;
+      tip.classList.remove('drag');
+    }
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) hit.addEventListener(event, release);
     render();
   };
 
@@ -298,6 +330,7 @@
   W.linmap = (m) => {
     const M = [1, 0, 0, 1];            // [a, b; c, d]
     const pl = plane(400, 320, 200, 160, 34);
+    pl.svg.setAttribute('aria-label', '线性变换后两条基向量与坐标网格的形状');
     const { svg, P } = pl;
     const A = (x, y) => P(M[0] * x + M[1] * y, M[2] * x + M[3] * y);
     const lines = [];
@@ -348,6 +381,7 @@
     const Acol = [[2, 0], [1, 1.5]];
     const st = { x1: 1.5, x2: 1 };
     const pl = plane(440, 300, 70, 235, 38);
+    pl.svg.setAttribute('aria-label', '两列向量分别缩放，首尾相接得到矩阵与向量的乘积');
     const { svg, P } = pl;
     const s1 = pl.arrow('vb', 'b'), s2 = pl.arrow('vb2', 'w'), res = pl.arrow('va', 'a');
     const g1 = s('line', { class: 'lnd' }), g2 = s('line', { class: 'lnd' });

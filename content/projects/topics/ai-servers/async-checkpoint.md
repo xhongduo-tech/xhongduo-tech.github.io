@@ -5,9 +5,9 @@ points:
   - 区分暂存完成与写出完成
   - 快照一致性和主机预算
   - 坏存档、发布记录与回读
-src: "[PyTorch 官方异步检查点教程](https://docs.pytorch.org/tutorials/recipes/distributed_async_checkpoint_recipe.html) · [DCP 暂存器实现](https://github.com/pytorch/pytorch/blob/main/torch/distributed/checkpoint/staging.py) · [DCP 保存入口](https://github.com/pytorch/pytorch/blob/main/torch/distributed/checkpoint/state_dict_saver.py)"
-verified: 2026-12-26
-updated: 2026-12-26
+src: "[PyTorch 官方异步检查点教程](https://docs.pytorch.org/tutorials/recipes/distributed_async_checkpoint_recipe.html) · [DCP 2.8 保存入口](https://github.com/pytorch/pytorch/blob/v2.8.0/torch/distributed/checkpoint/state_dict_saver.py) · [DCP 2.9 暂存与响应对象](https://docs.pytorch.org/docs/2.9/distributed.checkpoint.html) · [2.8 的异常定义](https://github.com/pytorch/pytorch/blob/v2.8.0/torch/distributed/checkpoint/api.py) · [Python Future](https://docs.python.org/3.12/library/concurrent.futures.html#future-objects)"
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
 ran: Python 3.12.16
 see_also: [ai-servers/checkpoint-loading, ai-servers/memory-pressure, ai-servers/io-depth, ai-servers/numa-transfer]
@@ -24,13 +24,13 @@ tags: [PyTorch, DCP, 检查点, 异步暂存]
 
 ## 两次等待守住两个边界
 
-PyTorch 的分布式检查点工具 DCP 支持异步保存。官方教程里，常规异步保存把数据写出交给后台处理，准备暂存数据的步骤仍可能占用调用线程。使用支持异步暂存的 `DefaultStager` 时，教程给出一个返回 `AsyncSaveResponse` 的示例，分别暴露 `staging_completion` 与 `upload_completion`。不同版本和调用方式的返回对象可能不同，请先对照已安装版本，不要把两个字段套到只返回单个 Future 的配置上。
+PyTorch 的分布式检查点工具 DCP 支持异步保存。官方教程里，常规异步保存把数据写出交给后台处理，准备暂存数据的步骤仍可能占用调用线程。使用支持异步暂存的 `DefaultStager` 时，教程给出一个返回 `AsyncSaveResponse` 的示例，分别暴露 `staging_completion` 与 `upload_completion`。官方教程将 `async_stager` 参数与 `DefaultStager` 标为 PyTorch 2.9 引入。下文实测用 2.8.0 的默认文件系统写入器，拿到的是单个 Future，不能直接访问这两个字段。
 
 第一道边界是暂存完成。后台正在把将要保存的状态转成与训练写入隔离的副本。在完成之前，不允许下一次更新覆盖它仍需读取的内容。官方示例把等待放在下一轮反向计算之后、`optimizer.step()` 之前，以便让设备到主机的拷贝与一部分计算重叠。
 
 这条放置规则取决于实际的写入点。某个模块在前向中更新运行统计、训练代码原地修改了缓冲区，或数据迭代器已经推进时，等到优化器更新之前可能太晚。把模型、优化器、调度器、随机状态和数据游标逐一列出，找出每一项第一次可能被下一轮改写的时刻。需要提前复制的状态必须在那个时刻前隔离。
 
-第二道边界是写出完成。即使暂存已经安全，后台还要序列化、写入并完成存储后端对应的保存协议。教程通过等待上一次的 `upload_completion.result()` 控制在途检查点数量，并在最终退出前等待最后一次保存。必须处理异常，不能仅看 Future 已经结束就登记成功。至于写成功后断电、跨区域故障能否恢复，还取决于文件系统和存储服务的持久化保证。
+第二道边界是写出完成。即使暂存已经安全，后台还要序列化、写入并完成存储后端对应的保存协议。教程通过等待上一次的 `upload_completion.result()` 控制在途检查点数量，并在最终退出前等待最后一次保存。必须处理异常，不能仅看 Future 已经结束就登记成功。使用 `DefaultStager` 时还应在最后一次写出结束后关闭它，按版本文档调用 `close()` 或用上下文管理器管理资源。至于写成功后断电、跨区域故障能否恢复，还取决于文件系统和存储服务的持久化保证。
 
 {{fig:checkpoint-stages|设备参数最早能在暂存隔离后更新。下一次保存能否复用缓冲、何时可以对外发布，则还要看后台写出和应用的验证流程。}}
 
@@ -76,6 +76,48 @@ assert not complete(420, versions[420])
 ```
 
 这段程序只检查两个特定不变量，不是通用的 DCP 检验器。分布式保存时，一个逻辑张量可以跨多个进程，一台设备可以写出多份文件，部分内容也可能由指定进程统一保存。恢复端应该依据保存计划与元数据描述的逻辑内容核对覆盖，不能指望每个进程都对应一份同名文件。
+
+## 两次任务都显示完成，只有一次写成功
+
+用一个已有的普通文件占住本应创建目录的位置。这样无需拔盘、改权限或填满存储，就能稳定触发一次失败。另一份存档写到同一临时目录下的新路径，作为正对照。两次都只保存一个步号。
+
+以下在 Python 3.12.16、PyTorch 2.8.0 的 CPU 环境运行，没有初始化进程组。框架会提示按单进程执行。用终端运行整段命令，临时目录在实验结束时自动清理。
+
+```bash
+python - <<'PY'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import torch
+import torch.distributed.checkpoint as dcp
+
+with TemporaryDirectory() as root:
+    for ok in [True, False]:
+        path = Path(root) / ("valid" if ok else "blocked")
+        if not ok:
+            path.write_text("regular file")
+        state = {"step": torch.tensor(400)}
+        job = dcp.async_save(state, checkpoint_id=path)
+        try:
+            job.result(timeout=30)
+        except dcp.CheckpointException:
+            assert not ok and job.done()
+            print("写出失败", job.done(), "拒绝发布")
+        else:
+            check = {"step": torch.tensor(-1)}
+            dcp.load(check, checkpoint_id=path)
+            assert ok and check["step"].item() == 400
+            print("写出成功", job.done(), "读回", check["step"].item())
+PY
+```
+
+```output
+写出成功 True 读回 400
+写出失败 True 拒绝发布
+```
+
+两行的 `True` 都是 `done()` 的返回值。失败的任务同样已经结束，只有取回结果时才能在这条路径上看到写出异常。PyTorch 2.8.0 的 `CheckpointException` 直接继承 `BaseException`，仅写 `except Exception` 捕获不到它。这里按已知异常类型处理反例，其他错误继续抛出，避免把无关故障算成实验通过。
+
+如果等待超时，只说明调用方到时还没有拿到结果，后台工作仍可能继续。不要据此覆盖同名路径、复用写出缓冲或发布新版本。实际作业需要为每次尝试分配不同标识，在控制器确认任务终态后再清理。这个单进程实验没有覆盖同伴进程失联，也没有测量暂存与训练重叠的收益。
 
 ## 为什么异步保存最后还是会卡住
 

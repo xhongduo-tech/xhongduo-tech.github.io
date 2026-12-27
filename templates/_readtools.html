@@ -2,7 +2,7 @@
 <nav class="crumbs" aria-label="面包屑">
   <a class="book-back" lang="en" href="{{ base }}/book/" aria-label="{{ site.navigation.book.label }}">{{ icon('book',17) }}<span>{{ site.navigation.book.label }}</span></a> /
   {% if sec is defined %}
-    <a href="{{ base }}/book/{{ chapter.slug }}/">{{ chapter.id }} {{ chapter.title }}</a>
+    <a href="{{ base }}/book/{{ chapter.slug }}/" aria-label="{{ chapter.id }} {{ chapter.title }}">{{ chapter.id }}<span class="crumb-name"> {{ chapter.title }}</span></a>
   {% else %}
     <a href="{{ base }}/book/#part-{{ chapter.part.no }}">{{ chapter.part.title }}</a>
   {% endif %}

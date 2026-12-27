@@ -28,7 +28,7 @@
     url.hash = location.hash;
     history.replaceState(null,'',url);
   }
-  const routes = [...$('paths').querySelectorAll('details')].map(node => ({
+  const routes = [...$('paths').querySelectorAll('details[name=path]')].map(node => ({
     node, text: [node.textContent, ...Array.from(node.querySelectorAll('li'), li => li.dataset.key)].join(' ').toLowerCase()
   }));
   function filterRoutes() {
@@ -36,17 +36,65 @@
     for (const {node,text} of routes) node.hidden = !text.includes(query);
     $('route-empty').hidden = routes.some(({node}) => !node.hidden);
   }
-  $('route-q').oninput = filterRoutes;
+  bindAtlasFilter($('route-q'),filterRoutes);
+  // Save only when following a link. Rebuilding the same layout before WebKit
+  // restores scroll keeps an expanded answer in place even after a cache eviction.
+  $('paths').addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    const node = link?.closest('details[name=path]');
+    if (!node || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey ||
+        event.metaKey || event.altKey || link.target) return;
+    const readingPath = {
+      route: node.id, answer: node.querySelector('.route-practice details').open,
+      query: $('route-q').value, link: link.getAttribute('href'),
+      y: link.getBoundingClientRect().top, width: innerWidth
+    };
+    try { history.replaceState({...history.state,readingPath},''); } catch { /* navigation still works */ }
+  });
   function openRoute() {
-    const selected = routes.find(({node}) => '#'+node.id === location.hash);
+    const saved = history.state?.readingPath;
+    const previous = saved && routes.find(({node}) => node.id === saved.route)?.node;
+    if (previous && !$('paths').hidden) {
+      $('route-q').value = saved.query;
+      filterRoutes();
+      previous.open = true;
+      previous.querySelector('.route-practice details').open = saved.answer;
+      return;
+    }
+    const target = document.getElementById(location.hash.slice(1));
+    const selected = target && routes.find(({node}) => node.contains(target));
     if (!selected) return;
     $('route-q').value = '';
     filterRoutes();
     selected.node.open = true;
-    requestAnimationFrame(() => selected.node.scrollIntoView({block:'start'}));
+    if (target.classList.contains('route-practice')) target.querySelector('details').open = true;
+    requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
   }
   window.addEventListener('hashchange', openRoute);
   openRoute();
+  window.addEventListener('pageshow', () => {
+    const saved = history.state?.readingPath;
+    if (!saved || $('paths').hidden) return;
+    const target = [...($(saved.route)?.querySelectorAll('a') || [])].find(a => a.getAttribute('href') === saved.link);
+    if (!target) return;
+    let moved = false;
+    const cancel = () => { moved = true; };
+    const gestures = ['pointerdown','touchstart','wheel','keydown'];
+    for (const name of gestures) window.addEventListener(name,cancel,{passive:true});
+    const restore = () => {
+      if (moved || !target.offsetHeight || history.state?.readingPath?.route !== saved.route) return;
+      const y = saved.width === innerWidth ? saved.y : Math.max(document.querySelector('.topbar').offsetHeight + 12,
+                         Math.min(saved.y, innerHeight - target.offsetHeight - 12));
+      const delta = target.getBoundingClientRect().top-y;
+      if (Math.abs(delta)>2) window.scrollBy({top:delta,behavior:'instant'});
+    };
+    requestAnimationFrame(restore);
+    // WebKit can apply its cached pixel offset after pageshow on rotation.
+    setTimeout(() => {
+      for (const name of gestures) window.removeEventListener(name,cancel);
+      restore();
+    }, 160);
+  });
   const guides = Array.from(document.querySelectorAll('.guide-list li'));
   function refreshPosition(item) {
     if (!item.hasAttribute("data-pins")) return;
@@ -133,7 +181,10 @@
     $('guide-empty').hidden = matches.length > 0;
     renderPage(requested);
   }
-  for (const k of guideFilters) $(k).oninput = () => { filter(1); rememberGuides(); };
+  for (const k of guideFilters) {
+    if (k === 'guide-q') bindAtlasFilter($(k), () => filter(1), rememberGuides);
+    else $(k).oninput = () => { filter(1); rememberGuides(); };
+  }
   function changePage(requested) {
     renderPage(requested,true);
     rememberGuides();
@@ -254,7 +305,8 @@
     $('s-prev').onclick = () => show(offset-size);
     $('s-next').onclick = () => show(offset+size);
     for (const id of ['source-q','guide-status','topic','priority','study']) {
-      $(id).oninput = () => show(0);
+      if (id === 'source-q') bindAtlasFilter($(id), () => show(0));
+      else $(id).oninput = () => show(0);
       $(id).addEventListener('change',syncFilter);
     }
     show(0);

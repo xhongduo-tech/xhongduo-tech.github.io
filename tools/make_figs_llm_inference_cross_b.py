@@ -204,9 +204,9 @@ def parallel_comm_ring():
                   + text(x + 46, y + 17, f"R{c}→R{(c + 1) % 4} c{chunk}", "ts", "m"), step=3)
     y = add_notes(f, 20, 304, [
         "每卡发送量 = RS 的 (N−1)/N·S + AG 的 (N−1)/N·S = 2(N−1)/N·S（N=4 为 1.5S，N=8 为 1.75S）；全网流量合计 2(N−1)·S。",
-        "为什么是 2(N−1) 步：每步只把 1 个分片推进一格，N−1 步后每个分片才绕完一圈；步数决定延迟项，消息大小决定带宽项。",
-        "另一种做法 allgather + reducescatter（vLLM 的 allgather_reducescatter 后端）：每卡同为 2(N−1)/N·S，分两个独立集合操作完成。",
-        "all-to-all（每个目标发不同分片）在环上同样是 N−1 步、每卡发 (N−1)/N·S；MoE 的 dispatch + combine 就是这类两段式交换。",
+        "为什么是 2(N−1) 步：每个阶段都要走 N−1 步，每步每卡发送一个分片。",
+        "若用汇集、分散实现专家通信，S 取汇集后的整张量，发送公式已含 dispatch 与 combine。",
+        "均匀配对 all-to-all 若每轮直达一个不同对端，N−1 轮每卡发送 (N−1)/N·S。",
     ], step=4)
     f.h = int(y + 10)
     f.save(OUT, anim=True)
@@ -237,17 +237,17 @@ def parallel_comm_cost():
     ib = [(px(s), py(lat + 1.75 * s / 50e9 * 1e6)) for s in sizes if lat + 1.75 * s / 50e9 * 1e6 <= 10000]
     f.add(polyline(nv, "va"), step=1)
     f.add(polyline(ib, "vb"), step=2)
-    for s, lab in ((16384, "16 KiB"), (4 * 1024 * 1024, "4 MiB")):
+    for s, lab in ((8192, "8 KiB"), (2 * 1024 * 1024, "2 MiB")):
         f.add(line(px(s), ytop, px(s), ybase, "lnd") + text(px(s), 64, lab, "ts td", "m"), step=3)
-    f.add(dot(px(16384), py(lat + 1.75 * 16384 / 450e9 * 1e6))
-          + dot(px(4 * 1024 * 1024), py(lat + 1.75 * 4 * 2 ** 20 / 450e9 * 1e6))
-          + dot(px(4 * 1024 * 1024), py(lat + 1.75 * 4 * 2 ** 20 / 50e9 * 1e6)), step=3)
+    f.add(dot(px(8192), py(lat + 1.75 * 8192 / 450e9 * 1e6))
+          + dot(px(2 * 1024 * 1024), py(lat + 1.75 * 2 * 2 ** 20 / 450e9 * 1e6))
+          + dot(px(2 * 1024 * 1024), py(lat + 1.75 * 2 * 2 ** 20 / 50e9 * 1e6)), step=3)
     f.add(line(96, 232, 122, 232, "va") + text(128, 236, "NVLink：450 GB/s 单向（H100 双向 900 的一半）", "ts td"), step=4)
     f.add(line(96, 256, 122, 256, "vb") + text(128, 260, "IB：50 GB/s 单向（单端口 NDR 400 Gb/s）", "ts td"), step=4)
     f.add(text(390, 312, "消息大小（对数刻度）", "ts td", "m"), step=4)
     y = add_notes(f, 20, 338, [
-        "交叉点 ≈ N·α·β：N=8、α=5 µs 时 NVLink ≈ 18 MB、IB ≈ 2 MB；比它小的消息加带宽没用，只能减步数或换内联内核。",
-        "4 MiB 时（TP 每层消息 × 批 256）NVLink 86 µs、IB 217 µs；16 KiB（批 1）两边都约 70 µs，几乎全是延迟项。",
+        "交点 S = N·α·β，分别为 18 MB 和 2 MB。低于交点时，固定项比带宽项大。",
+        "单次 2 MiB 时 NVLink 约 78 µs、IB 约 143 µs。每层两次调用，不能直接查单次 4 MiB 的曲线。",
     ], step=5)
     f.h = int(y + 10)
     f.save(OUT, anim=True)
@@ -255,9 +255,9 @@ def parallel_comm_cost():
 
 def parallel_comm_overlap():
     name = "parallel-comm-overlap"
-    f = Fig(name, 720, 352, "两个微批的重叠：省下的最多是 K/2")
+    f = Fig(name, 720, 352, "两微批等分且无额外开销时，最多省 min(C,K)/2")
     f.add(text(20, 22, "把一步的批切成两个微批：一个在算的时候，另一个在通信", "tb"), step=0)
-    f.add(text(20, 60, "算 = 注意力 + 专家 FFN；通 = dispatch/combine 或 all-reduce；示意：C=400 px，K=160 px", "ts td"), step=0)
+    f.add(text(20, 60, "示例假设计算 C=100 µs，通信 K=40 µs，各段等分且无额外开销。", "ts td"), step=0)
     f.add(text(20, 84, "串行", "ts tb"), step=0)
     f.add(text(20, 144, "重叠", "ts tb"), step=1)
     f.add(bar(80, 64, 200, 32, "算 mb1", "cb"), step=0)
@@ -273,8 +273,8 @@ def parallel_comm_overlap():
     y = add_notes(f, 20, 266, [
         "T_串行 = C + K；T_重叠 = C/2 + max(C/2, K/2) + K/2 → 当 K ≤ C 时为 C + K/2；K > C 时为 C/2 + K。",
         "能重叠的前提：切出两个微批，本微批的通信正好落在另一个微批的计算里；两段的算通比越接近（K ≈ C）越吃得到收益。",
-        "代价：微批变小 → 每步发射与元数据开销翻倍、padding 与调度更碎。vLLM DBO 的门槛：decode ≥ 32 token、prefill ≥ 512 token（config/parallel.py）。",
-        "两级重叠：dispatch-combine（MoE 的 all-to-all）与 all-reduce（TP）；DBO 与 LoRA、PP、PCP、多模态等互斥。",
+        "固定开销不能直接减半。若一次 80 µs 变成两次各 75 µs，原本 180 µs 的工作反而需要 200 µs。",
+        "vLLM v0.35.0 的 DBO 有两种调度。多模态支持限于 TP 的 all-reduce-overlap。",
     ], step=3)
     f.h = int(y + 10)
     f.save(OUT, anim=True)
@@ -283,7 +283,7 @@ def parallel_comm_overlap():
 def parallel_comm_topology():
     name = "parallel-comm-topology"
     f = Fig(name, 720, 392, "机内 NVLink 域 vs 机间 IB：带宽差一个量级")
-    f.add(text(20, 22, "一个节点是一个 NVLink 域；跨节点只能走网卡", "tb"), step=0)
+    f.add(text(20, 22, "示例假设两个独立的 NVLink 域，跨域经 IB 交换数据", "tb"), step=0)
     for k, (fx, cx) in enumerate(((14, 174), (386, 546))):
         f.add(frame(fx, 40, 320, 112, f"节点 {k}：NVLink 域"), step=0)
         for i in range(8):
@@ -294,8 +294,8 @@ def parallel_comm_topology():
     f.add(text(360, 82, "IB", "ts td", "m"), step=2)
     f.add(text(246, 170, "带宽（GB/s，对数刻度 10 → 1000）", "ts td"), step=3)
     rows = [
-        ("NVLink 4（H100，每 GPU，双向）", 900, "ca"),
-        ("PCIe Gen5 ×16（双向）", 128, "cw"),
+        ("NVLink 4（HGX H100 单卡单向）", 450, "ca"),
+        ("PCIe Gen5 ×16（单向）", 64, "cw"),
         ("IB NDR 400 Gb/s（单端口，单向）", 50, "cp"),
         ("100 GbE（单向）", 12.5, "c0"),
     ]
@@ -308,8 +308,8 @@ def parallel_comm_topology():
     y = add_notes(f, 20, 300, [
         "口径先对齐：NVLink 与 PCIe 规格常标双向，IB 标单向/端口。单向口径：NVLink 4 ≈ 450 GB/s、PCIe Gen5 ≈ 64 GB/s、NDR ≈ 50 GB/s。",
         "所以集合通信按拓扑分层：机内走 NVLink，跨机走 IB；跨节点的 all-to-all 先经 IB 到目标节点同号 GPU，再在节点内经 NVLink 转发（DeepSeek-V3）。",
-        "DeepSeek-V3 报告在该集群实测：NVLink 160 GB/s vs IB 50 GB/s（约 3.2×）；节点受限路由（每 token 最多 4 个节点）就是为压住 IB 流量。",
-        "同一笔账：跨机带宽小一个量级还多一次转发，所以 TP 通常留在机内；跨机用 EP/PP/DP 这类每步通信量小或频率低的方式。",
+        "DeepSeek-V3 报告在路由分析中采用：NVLink 160 GB/s vs IB 50 GB/s（约 3.2×）；节点受限路由（每 token 最多 4 个节点）就是为压住 IB 流量。",
+        "部署前按实际拓扑复测。单一端口与一组并行端口的预算不同，不能混用。",
     ], step=4)
     f.h = int(y + 10)
     f.save(OUT, anim=True)
@@ -508,23 +508,23 @@ def benchmarking_tools():
         f.add(text(x + 4, 52, lab, "ts tb"), step=0)
     rows = [
         ("vllm bench\nserve", "cb", "在线：TTFT、TPOT、ITL、E2EL、吞吐、goodput",
-         "开环泊松/爬坡，或 --max-concurrency 限并发；--seed 默认 0",
+         "可设到达率、爬坡和客户端并发上限",
          "这批负载与 SLO 下达标吞吐是多少；--save-result / --save-detailed 存明细"),
         ("vllm bench\nlatency", "cb", "单批端到端延迟（不起服务，直接 LLM 类）",
          "固定 --batch-size（默认 8）",
-         "一步有多快，不含排队与网络"),
+         "单批生成有多快，不含线上排队与网络"),
         ("vllm bench\nthroughput", "cb", "离线吞吐（LLM.generate 循环）",
          "请求一次给完",
          "一张卡离线能跑多少 token/s"),
-        ("vllm bench\nstartup", "cb", "启动到 /health 与首个 token 的时间",
+        ("vllm bench\nstartup", "cb", "启动到服务就绪与首段非空文本的时间",
          "--serve-cmd 起一个新 server",
-         "冷启动多久、花在哪一阶段"),
-        ("LLMPerf", "cw", "API 的 ITL 与生成吞吐（跨供应商）",
-         "固定并发 --num-concurrent-requests + 长度均值/方差",
-         "横向对比 API；统一用 LlamaTokenizer 计数"),
-        ("genai-perf", "cp", "TTFT、time to second token、ITL、吞吐",
-         "--concurrency 或 --request-rate；--measurement-interval",
-         "在线压测 + CSV/JSON；官方已标注正被 AIPerf 取代"),
+         "多轮启动耗时与响应一致性"),
+        ("vllm bench\nsweep serve", "cw", "多组配置的表现",
+         "固定并发 数据与负载，逐组改参数",
+         "比较配置差异；运行间重置服务端缓存"),
+        ("GuideLLM", "cp", "生产服务负载与性能报告",
+         "自选数据集、请求格式、负载模式",
+         "同一服务在不同业务负载上的表现"),
     ]
     y = 62
     for i, (nm, cls, what, load, use) in enumerate(rows):
@@ -541,8 +541,8 @@ def benchmarking_tools():
         y += rh + 6
     y += 8
     y = add_notes(f, 20, y, [
-        "多配置扫描用 vllm bench sweep serve（每个配置重启 server，不带着上一轮的前缀缓存）；vLLM 文档另推荐 GuideLLM。",
-        "顶层 benchmarks/benchmark_serving.py 已废弃：同一功能改走 vllm bench serve（vllm/benchmarks/serve.py）。",
+        "在线与离线的计时边界不同。先统一长度分布、分词器与生成参数，再比较结果。",
+        "示例对应 vLLM v0.35.0。复核失败分母、探针干扰与预热状态。",
     ], step=8)
     f.h = int(y + 10)
     f.save(OUT, anim=True)
@@ -579,8 +579,8 @@ def benchmarking_length_dist():
     y = 80
     for s in [
         "固定 128：第 99 百分位仍是 128。",
-        "对数正态（均值 128、CV 0.8）：P99 ≈ 513，是均值的 4 倍；这一批的解码步数由最长的请求决定。",
-        "KV 占用 ∝ L·(L+1)/2：同均值下被放大 1+CV² = 1.64×；长请求还把 KV 池占得更久。",
+        "对数正态（均值 128、CV 0.8）：P99 ≈ 513，是均值的 4 倍；静态批次需要等最长请求。",
+        "累计生成位置 L·(L+1)/2 增至约 1.635 倍。这里未计入提示词，也不表示峰值显存。",
         "random 数据集默认 --random-range-ratio 0.0 → 每个请求长度相同；要分布就设 0.5，或换 ShareGPT / hf。",
         "ShareGPT 取每条对话的前两轮当 prompt/completion；--sharegpt-output-len 可覆盖输出长度。",
     ]:
@@ -591,21 +591,21 @@ def benchmarking_length_dist():
 
 def benchmarking_triangle():
     name = "benchmarking-triangle"
-    f = Fig(name, 720, 412, "三个口径必须对得上：到达率 × 延迟 = 在途请求数")
-    f.add(text(20, 22, "客户端少了并发就压不出速率；服务端少了容量就只剩排队", "tb"), step=0)
+    f = Fig(name, 720, 412, "稳态平均在途量、实际吞吐与平均响应时间")
+    f.add(text(20, 22, "同一计时边界下的稳态均值，客户端并发上限可能限制实际发出速率", "tb"), step=0)
     f.add(box(268, 44, 184, 50, "客户端并发上限\n--max-concurrency", "cw", size=12), step=0)
     f.add(box(30, 220, 240, 56, "服务端容量\nmax_num_seqs / KV 池", "cb", size=12), step=0)
-    f.add(box(440, 220, 260, 56, "到达率 λ\n--request-rate", "cp", size=12), step=0)
+    f.add(box(440, 220, 260, 56, "计划速率\n--request-rate", "cp", size=12), step=0)
     f.add(arrow(470, 96, 566, 214, name, "i"), step=1)
-    f.add(text(530, 150, "N = λ × L", "ts tb"), step=1)
+    f.add(text(530, 150, "计划 ≠ 实发", "ts tb"), step=1)
     f.add(arrow(306, 98, 214, 214, name, "i"), step=2)
     f.add(text(214, 152, "客户端背压", "ts td") + text(214, 170, "服务端排队被遮住", "ts td"), step=2)
     f.add(arrow(272, 248, 438, 248, name, "i"), step=3)
-    f.add(text(355, 240, "N 上限", "ts td", "m"), step=3)
+    f.add(text(355, 240, "影响服务耗时", "ts td", "m"), step=3)
     y = add_notes(f, 20, 294, [
-        "例：λ=20 req/s、平均端到端 L=2 s → Little 定律给 N=40 个在途。客户端若只放 16 个（--max-concurrency 16），实际最多约 8 req/s —— serve.py 的帮助原文就说「实际速率可能低于 --request-rate」。",
-        "默认 --request-rate inf（0 时刻全部发出）且 --max-concurrency None：测的是突发，不是稳态；两者同时设，才是在「网关限流」口径下压测。",
-        "服务端 max_num_seqs 是每个 DP rank 的上限；KV 更紧时，实际并发上限 = kv_cache_size ÷ max_model_len（vllm 启动日志会打印这两个数）。",
+        "例：平均在途量 N = 实际吞吐 × 平均耗时。20 req/s × 2 s = 40 条。客户端只放 16 条且平均耗时仍为 2 s 时，最多约 8 req/s。",
+        "默认 --request-rate inf 不插入发送间隔。设定有限速率与并发上限后，分开记录计划到达、实际发出、完成与排队。",
+        "max_num_seqs 限制单步调度。KV 池按满长折算出的容量，不能直接当作持续达标并发。",
     ], max_px=680, lh=18)
     f.h = int(y + 10)
     f.save(OUT)
@@ -616,20 +616,20 @@ def benchmarking_warmup():
     f = Fig(name, 720, 336, "四层「热」：预热到哪一层，结论就变到哪一层")
     f.add(text(20, 22, "同一个模型、同一组参数，四次运行可以给出四个吞吐", "tb"), step=0)
     boxes = [
-        ("① 冷进程\n无图 / 无编译", "c0", "首次请求要付：torch.compile、JIT、CUDA graph 捕获、内核 autotune"),
-        ("② 引擎就绪\n图与内核已就绪", "cb", "先发 --num-warmups 个请求，让图与分配器进入稳态（默认 0）"),
-        ("③ 复用前缀缓存\n（会抬高吞吐）", "cw", "预热请求带唯一 cache_salt：故意不预热前缀缓存（serve.py 注释）"),
-        ("④ 干净基线\n重启 / 换 seed", "ca", "换 --seed、重启 server，或 vllm bench sweep serve 自动清缓存"),
+        ("① 冷进程\n无图 / 无编译", "c0", "分解加载、编译与图捕获，区分何时发生"),
+        ("② 引擎就绪\n等待服务就绪", "cb", "按测试形状预热，再确认耗时趋稳"),
+        ("③ 复用前缀缓存\n检查命中量", "cw", "预热优先使用独立 cache_salt，检查是否回退"),
+        ("④ 干净基线\n重启或重置服务", "ca", "同一批样本，复查本轮是否仍有公共前缀"),
     ]
     for i, (lab, cls, note) in enumerate(boxes):
         x = 14 + i * 170
         f.add(box(x, 44, 160, 64, lab, cls, size=12), step=i)
         f.add(wrapped(x, 132, note, 160, "ts td", "", 15), step=i)
     y = add_notes(f, 20, 226, [
-        "官方警告（docs/benchmarking/cli.md）：对同一 server 重复跑 vllm bench serve 会复用上一轮的前缀缓存，吞吐被抬高；--seed 默认 0 也挡不住。",
-        "冷启动计时用 vllm bench startup：默认只量 engine construction；加 --serve-cmd 才量到首个流式 token、逐阶段拆分。",
-        "同理：首轮请求还会触发 KV 池分配与调度器冷启动；把「第一轮」与「稳态轮」分开报，是压测报告最低限度的诚实。",
-        "对照实验的纪律：同一份 seed、同一份数据集、同一份服务端参数；缓存相关实验开 --num-warmups 并重启服务端。",
+        "同一服务上重复跑相同数据，可能命中上一轮缓存。换种子也不保证不同样本之间没有共享前缀。",
+        "bench startup 默认测引擎构造，加 --serve-cmd 后另启服务并量到首段非空文本。",
+        "新进程也可能受益于系统文件页缓存。把首次启动、首次请求和稳态分开报告。",
+        "缓存对照只动一项，记录服务端配置、样本、预热、重置过程与实际命中率。",
     ], max_px=650, step=5)
     f.h = int(y + 10)
     f.save(OUT, anim=True)

@@ -10,7 +10,8 @@ FONTS = ROOT / "static/fonts"
 
 
 def characters():
-    requested = set()
+    # 部分字体会保留集合关系符号的镜像字形，补齐双向符号，保持两种字重一致。
+    requested = set(map(ord, "⊂⊃⊆⊇"))
     for directory in ("content", "templates", "static/css", "static/js"):
         for path in (ROOT / directory).rglob("*"):
             if path.suffix in {".study", ".md", ".yml", ".svg", ".html", ".css", ".js"} and "drafts" not in path.parts:

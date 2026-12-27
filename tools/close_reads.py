@@ -1,5 +1,11 @@
 """专题精读。与逐段批注共享同一份版本索引和原文阅读器。"""
+import json
+import re
+
 from papers import ROOT
+
+VALUES = ROOT / "content/paper-values.json"
+LITERAL = re.compile(r"(?<![a-zA-Z0-9.+−–-])[0-9]+[.][0-9]+(?![a-zA-Z0-9.])")
 
 # 来源细分类和论文库主分类粒度不同。明确对应关系，避免按题名猜测。
 TOPICS = {
@@ -18,6 +24,7 @@ TRACK = {topic: track for track, names in TOPICS.items() for topic in names.spli
 def load_close_reads(sources):
     pending = {s["reading"]["slug"]: s for s in sources
                if s.get("reading") and not s.get("guide") and not s.get("withdrawal")}
+    lookup = json.loads(VALUES.read_text(encoding="utf-8")) if VALUES.is_file() else {}
     texts = set()
     reviews = []
     for file in sorted((ROOT / "content/close-reads").glob("*.psv")):
@@ -45,6 +52,12 @@ def load_close_reads(sources):
                     raise ValueError(f"{slug} {label}与已有精读重复")
                 texts.add(text)
                 sections.append(dict(label=label, page=int(page), text=text))
+            # A page change, a different edition or a revised number invalidates an old hit.
+            values = lookup.get(slug)
+            evidence = sections[1]
+            if values and values["page"] == evidence["page"] and values["sha256"] == reading["sha256"]:
+                literals = set(LITERAL.findall(evidence["text"]))
+                evidence["matches"] = {v: box for v, box in values["matches"].items() if v in literals}
             source.update(guide=question, depth="专题", slug=slug)
             reviews.append(dict(slug=slug, source_id=source["id"], title=source["title"],
                                 authors=source["first_author"], chapters=source["chapters"],

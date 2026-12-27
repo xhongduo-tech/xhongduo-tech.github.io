@@ -247,21 +247,21 @@ def decision_tree_misjudge():
 
 def deploy_checklist_tiers():
     f = Fig("deploy-checklist-tiers", 720, 310, "批参数默认值的分档")
-    f.add(text(20, 26, "按显存与卡型分档的批参数默认值（vllm/engine/arg_utils.py 的 get_batch_defaults）", "tb"), step=0)
+    f.add(text(20, 26, "vLLM v0.35.0 普通 GPU 路径的初值，按设备总内存与卡型分档", "tb"), step=0)
     cards = [
         (15, "≥ 160 GiB（B200 / B300）", ["新增的大显存档", "在线：", "  batched_tokens 16384", "  seqs 1024",
                                      "离线：", "  batched_tokens 16384", "  seqs 1024"], "cb"),
-        (245, "≥ 70 GiB 且非 A100", ["H100 / H200，排除 A100", "在线：", "  batched_tokens 8192", "  seqs 1024",
+        (245, "70 至不足 160 GiB *", ["例如 H100、H200", "在线：", "  batched_tokens 8192", "  seqs 1024",
                                    "离线：", "  batched_tokens 16384", "  seqs 1024"], "cw"),
-        (475, "其余（A100 80G、24 GiB 卡）", ["A100、RTX 4090 等", "在线：", "  batched_tokens 2048", "  seqs 256",
-                                            "离线：", "  batched_tokens 8192", "  seqs 256", "A100：别手动拉大"], "ca"),
+        (475, "其余设备", ["A100、GB10、RTX 4090 等", "在线：", "  batched_tokens 2048", "  seqs 256",
+                                            "离线：", "  batched_tokens 8192", "  seqs 256"], "ca"),
     ]
     for i, (x, title, body, cls) in enumerate(cards):
         f.add(rect(x, 46, 220, 178, "c0", 5), step=1 + i)
         f.add(text(x + 12, 68, title, "ts tb"), step=1 + i)
         f.add(lines(x + 12, 92, body, "ts td", "", 16), step=1 + i)
     f.add(text(20, 248, "离线 = LLM_CLASS（离线批处理），在线 = OPENAI_API_SERVER（OpenAI 兼容服务端）。", "ts td"), step=5)
-    f.add(text(20, 272, "A100 被单独排出：源码注释写明给 A100 设大的 max_num_batched_tokens 反而掉吞吐（PR #17885）。", "ts td"), step=5)
+    f.add(text(20, 272, "* 第二档排除设备名称含 A100 或计算能力为 12.1 的设备，落入最右档。", "ts td"), step=5)
     f.add(text(20, 296, "推荐起点 = 这一档默认 + 按 SLO 微调；不是承诺值，也不是越大越好。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
@@ -281,9 +281,9 @@ def deploy_checklist_regression():
         if i:
             f.add(arrow(x - 12, 85, x - 2, 85, "deploy-checklist-regression", "i"), step=1 + i)
     f.add(curve("M 628 176 C 628 212, 84 212, 84 180", "ln", "deploy-checklist-regression", "i"), step=6)
-    f.add(text(20, 244, "四个数：goodput、P99 TTFT、P99 ITL、显存水位；缺一项都判断不了「改对了还是按下葫芦浮起瓢」。", "ts td"), step=6)
+    f.add(text(20, 244, "达标吞吐用每秒请求数。ITL 没有内置 goodput 门槛，须单独核对。", "ts td"), step=6)
     f.add(text(20, 266, "一次只动一类参数，至少跑两个到达率（低负载看延迟，高负载看排队与抢占）。", "ts td"), step=6)
-    f.add(text(20, 288, "判定：goodput 升且 P99 ITL 不破 SLO → 留下；否则回退并记录。", "ts td"), step=6)
+    f.add(text(20, 288, "再看失败率、累计积压与分组达标比例。异常时回退并记录。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -293,37 +293,47 @@ def troubleshooting_first_look():
     f = Fig("troubleshooting-first-look", 720, 330, "排查顺序：启动日志到系统态")
     f.add(text(20, 26, "先看什么、再看什么：启动日志 → bench 输出 → 系统态", "tb"), step=0)
     panels = [
-        (20, "① 启动日志（先看 3 行）", ["Available KV cache", "  memory: X GiB", "GPU KV cache size: N tok", "  Maximum concurrency", "  for M tokens: Kx",
+        (20, "① 启动配置与容量", ["Available KV cache", "  memory: X GiB", "GPU KV cache size: N tok", "  Maximum concurrency", "  for M tokens: Kx",
                                       "Chunked prefill is enabled", "Using X attention backend"], "cb"),
         (244, "② vllm bench serve 输出", ["Request throughput (req/s)", "Request goodput (req/s)", "Output token throughput", "  (tok/s)",
-                                          "Peak concurrent requests", "TTFT：Mean / Median / P99", "TPOT：Time per Output", "ITL：均值与 P99（找尖峰）"], "ca"),
+                                          "峰值桶计数（1 秒）", "TTFT：Mean / Median / P99", "TPOT：Time per Output", "ITL：均值与 P99（找尖峰）"], "ca"),
         (468, "③ 系统态", ["nvidia-smi / dmon：", "  显存是否贴顶", "  SM 频率是否掉落", "  利用率低 ≠ 没干活", "npu-smi info：",
-                            "  芯片利用率与显存", "  （子命令随 CANN 版本，", "   先 --help，未核实）"], "cw"),
+                            "  芯片利用率与显存", "  先确认工具版本", "  再核对可用采样项"], "cw"),
     ]
     for i, (x, title, body, cls) in enumerate(panels):
         f.add(rect(x, 44, 216, 204, "c0", 5), step=1 + i)
         f.add(text(x + 10, 64, title, "ts tb"), step=1 + i)
         f.add(lines(x + 10, 88, body, "ts td", "", 15), step=1 + i)
     f.add(text(20, 276, "启动日志读「能不能起来、能开多少并发」；bench 输出读「慢在哪一段」；系统态读「是否卡在硬件外」。", "ts td"), step=5)
-    f.add(text(20, 298, "判读顺序固定：先确认 KV 容量与并发上限，再看 TTFT 的 P99/均值，最后看 ITL 尖峰与系统态。", "ts td"), step=5)
-    f.add(text(20, 320, "日志位置：gpu_worker.py:970、kv_cache_utils.py:1201、cuda.py:538（均在 vllm/ 下）。", "ts td"), step=5)
+    f.add(text(20, 298, "判读顺序固定：先确认 KV 容量与调度上限，再看 TTFT 的 P99/均值，最后看 ITL 尖峰与系统态。", "ts td"), step=5)
+    f.add(text(20, 320, "启动日志的满长容量、工具的一秒桶计数与瞬时并发是三个量，不能互换。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 def troubleshooting_bench_readout():
-    f = Fig("troubleshooting-bench-readout", 720, 322, "bench serve 三段输出怎么读")
-    f.add(text(20, 26, "bench serve 三段输出怎么读：看到什么 → 说明什么 → 下一步", "tb"), step=0)
+    f = Fig("troubleshooting-bench-readout", 720, 368, "逐秒桶峰值与瞬时在途峰值")
+    f.add(text(20, 26, "同一秒内出现三条请求，它们可能完全没有重叠", "tb"), step=0)
+    x0, scale = 90, 0.38
+    for ms in (0, 250, 500, 750, 1000, 1250):
+        x = x0 + scale * ms
+        f.add(line(x, 61, x, 306, "ln" if ms == 1000 else "lnd"), step=0)
+        f.add(text(x, 52, str(ms), "ts td", "m"), step=0)
+    f.add(text(20, 52, "毫秒", "ts td"), step=0)
+    f.add(text(594, 52, "秒桶", "ts tb") + text(655, 52, "瞬时", "ts tb"), step=0)
     rows = [
-        ("吞吐段\n（先看）", "cb", ["每并发出流 = Output tok/s ÷ Peak concurrent；", "Peak concurrent 远小于 max_num_seqs → 瓶颈在到达率，不在引擎。"]),
-        ("延迟段\n（再看）", "ca", ["TTFT P99 ÷ 均值 > 2 → 排队或长预填充（看排队长度、分块预填充）；", "ITL P99 ÷ 均值 > 3 → 抢占、长预填充或 KV 传输（看抢占计数）。"]),
-        ("自洽性\n（最后）", "cw", ["TPOT 是均值、ITL 是逐 token 间隔；TPOT 正常而 ITL P99 高 = 尖峰被抹平。", "用两个比值做分诊，不必先把每一项都硬套 SLO。"]),
+        ("串行", [(0, 150), (200, 350), (400, 550)], 3, 1, "cb"),
+        ("重叠", [(0, 150), (50, 200), (100, 250)], 3, 3, "ca"),
+        ("相邻", [(0, 1000), (1000, 1100)], 2, 1, "cw"),
     ]
-    for i, (name, cls, facts) in enumerate(rows):
-        y = 48 + i * 74
-        f.add(box(20, y, 116, 48, name, cls, size=11.5, label_cls="ts tb"), step=1 + i)
-        f.add(lines(152, y + 19, facts, "ts td", "", 18), step=1 + i)
-    f.add(text(20, 284, "输出顺序：吞吐 → goodput → Output tok/s → Peak concurrent → TTFT → TPOT → ITL。", "ts td"), step=5)
-    f.add(text(20, 306, "来源：vllm/benchmarks/serve.py 第 1355–1399、1566–1569 行；比值阈值是量级判断。", "ts td"), step=5)
+    for i, (label, windows, bucket, instant, cls) in enumerate(rows):
+        y = 72 + 84 * i
+        f.add(text(20, y + 32, label, "tb"), step=1 + i)
+        for j, (a, b) in enumerate(windows):
+            f.add(rect(x0 + scale * a, y + 20 * j, scale * (b - a), 14, cls, 3), step=1 + i)
+        f.add(text(606, y + 32, str(bucket), "tb", "m") +
+              text(667, y + 32, str(instant), "tb", "m"), step=1 + i)
+    f.add(text(20, 330, "每条横线表示一个成功请求。瞬时峰值按左闭右开区间统计，前一条结束时释放名额。", "ts td"), step=4)
+    f.add(text(20, 352, "vLLM v0.35.0 的秒桶计数包含结束所在桶，因此第三组在 1000 ms 处同桶计入两条。", "ts td"), step=4)
     f.save(OUT, anim=True)
 
 

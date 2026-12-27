@@ -6,17 +6,18 @@
 """
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from research_figs import (A, Fig, arrow, axes, badge, bar, box, bracket, curve, dot, frame,  # noqa: E402
-                           dot, elbow, grid, legend, line, lines, polyline, rect, text, tw)
+                           elbow, grid, legend, line, lines, polyline, rect, text, tw)
 
 OUT = Path(__file__).resolve().parent.parent / "content" / "projects" / "topics" / "ai-servers" / "figs"
 
 
-def hbar_row(x, y, w, h, cls, value, label=""):
+def hbar_row(x, y, w, h, cls, label):
     """一根带数值标签的横条。"""
     out = rect(x, y, w, h, cls, 3)
     if label:
@@ -27,52 +28,53 @@ def hbar_row(x, y, w, h, cls, value, label=""):
 # ---------------------------------------------------------------- 1. NVLink 与 NVSwitch
 
 def nvlink_bandwidth():
-    f = Fig("nvlink-nvswitch-bandwidth", 720, 320, "每张加速卡的双向互联带宽：PCIe 与 NVLink 各代")
+    f = Fig("nvlink-nvswitch-bandwidth", 720, 364, "每张加速卡的双向互联带宽：PCIe 与 NVLink 各代")
     f.add(text(20, 28, "每张加速卡的双向互联带宽（GB/s，官方口径）", "tb"), step=0)
     rows = [
-        ("PCIe 5.0 x16", 64, "c0", "通用总线"),
+        ("PCIe 5.0 x16", 128, "c0", "通用总线"),
         ("NVLink 1", 160, "cb", "P100"),
         ("NVLink 2", 300, "cb", "V100"),
         ("NVLink 3", 600, "cb", "A100"),
         ("NVLink 4", 900, "cw", "H100"),
         ("NVLink 5", 1800, "ca", "B200"),
+        ("NVLink 6", 3000, "cp", "Rubin"),
     ]
-    scale = 470 / 1800
+    scale = 430 / 3000
     for i, (name, v, cls, sub) in enumerate(rows):
         y = 50 + i * 40
         f.add(text(112, y + 16, name, "ts tb", "e"), step=1 + i)
         f.add(hbar_row(122, y, max(4, v * scale), 22, cls, f"{v} GB/s"), step=1 + i)
-        f.add(text(122 + v * scale + 68, y + 16, sub, "ts td"), step=1 + i)
-    f.add(text(20, 296, "双向 = 收 + 发；单向约为一半。PCIe 5.0 为 x16 标称；NVLink 数字见 NVIDIA HGX H100 与 GB200 NVL72 官方页。",
+        f.add(text(122 + v * scale + 94, y + 16, sub, "ts td"), step=1 + i)
+    f.add(text(20, 346, "双向为发送与接收合计。PCIe 为单个 x16 端口，NVLink 取代表配置的单卡链路总和。",
                "ts td"), step=8)
     f.save(OUT, anim=True)
 
 
 def nvlink_crossbar():
     f = Fig("nvlink-nvswitch-crossbar", 720, 270, "没有 NVSwitch 的点对点直连与有 NVSwitch 的全交叉开关")
-    f.add(text(20, 28, "没有 NVSwitch：只能相邻直连", "tb"), step=0)
+    f.add(text(20, 28, "示例一：四卡线形直连", "tb"), step=0)
     for i in range(4):
         x = 20 + i * 84
         f.add(box(x, 48, 64, 40, f"GPU{i}", "cb"), step=1)
         if i:
             f.add(arrow(x - 20, 68, x - 2, 68, "nvlink-nvswitch-crossbar", "i"), step=2)
     f.add(text(20, 112, "GPU0 → GPU3 要经过 3 跳", "ts td"), step=3)
-    f.add(text(20, 130, "链路被多对通信共享，卡越多越堵", "ts td"), step=3)
-    f.add(text(380, 28, "有 NVSwitch：任意两卡一跳", "tb"), step=4)
+    f.add(text(20, 130, "需要程序或通信库安排中间转发", "ts td"), step=3)
+    f.add(text(380, 28, "示例二：经 NVSwitch 互联", "tb"), step=4)
     for i in range(4):
         x = 384 + i * 76
         f.add(box(x, 48, 64, 40, f"GPU{i}", "cb"), step=5)
         f.add(line(x + 32, 88, x + 32, 140, "ln"), step=6)
     f.add(rect(384, 140, 304, 40, "cw", 5) + text(536, 165, "NVSwitch 交叉开关", "tb", "m"), step=6)
-    f.add(text(384, 206, "每张卡对任意对端都能跑到链路满速", "ts td"), step=7)
-    f.add(text(384, 224, "HGX H100：8 卡单向合计 3.6 TB/s", "ts td"), step=7)
-    f.add(text(20, 256, "代价：NVSwitch 芯片、板卡布线和功耗都在机箱里；跨出这个域，带宽立刻掉一个数量级。", "ts td"), step=8)
+    f.add(text(384, 206, "每张卡上的多条流共享端口", "ts td"), step=7)
+    f.add(text(384, 224, "HGX H100 八卡双向截面 3.6 TB/s", "ts td"), step=7)
+    f.add(text(20, 256, "七张卡同时发给同一张卡，各流都要分享接收端 450 GB/s 的理想上限。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
 
 def nvlink_allreduce():
     f = Fig("nvlink-nvswitch-allreduce", 720, 300, "一次 64 MiB 的 all-reduce 在三条链路上分别要多久")
-    f.add(text(20, 28, "一次 64 MiB all-reduce，换一条链路要多久（8 卡环，1.75 × S / B）", "tb"), step=0)
+    f.add(text(20, 28, "一次 64 MiB all-reduce 的理想传输项（8 卡环，1.75 × S / B）", "tb"), step=0)
     rows = [
         ("NVLink 4 单向 450 GB/s", 0.26, "ca"),
         ("PCIe 5.0 单向 63 GB/s", 1.86, "cw"),
@@ -85,7 +87,7 @@ def nvlink_allreduce():
         f.add(hbar_row(196, y, t * scale, 24, cls, f"{t:.2f} ms"), step=1 + i)
     f.add(text(20, 204, "S = 4096 token × 8192 维 × 2 字节 = 64 MiB；8 卡时环因子 2(8−1)/8 = 1.75。", "ts td"), step=5)
     f.add(text(20, 226, "一个 80 层的模型每层两次 all-reduce：NVLink 约 42 ms，IB 约 376 ms。", "ts td"), step=5)
-    f.add(text(20, 266, "并行策略的选择，先看链路带宽站在哪一档。", "ts ta"), step=6)
+    f.add(text(20, 266, "忽略固定延迟、协议损耗与共享链路竞争。实际集合算法可能改变每卡传输量。", "ts ta"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -97,8 +99,8 @@ def nvlink_domain():
     f.add(box(534, 48, 166, 76, "256 卡\nNVLink Switch System", "ca", sub="H100 · 57.6 TB/s 全互联"), step=3)
     f.add(arrow(170, 86, 230, 86, "nvlink-nvswitch-domain", "i"), step=4)
     f.add(arrow(472, 86, 532, 86, "nvlink-nvswitch-domain", "i"), step=4)
-    f.add(text(20, 164, "同一个 NVLink 域内，GPU 之间可以当作「一块大卡」做标准 all-reduce。", "ts td"), step=5)
-    f.add(text(20, 186, "域越大，张量并行与专家并行能放进一跳网络里的规模就越大——但域外就只能走网卡。", "ts td"), step=5)
+    f.add(text(20, 164, "8 卡配置标单卡双向带宽，72 卡列单卡和整柜值。256 卡列厂商给出的 all-to-all 带宽。", "ts td"), step=5)
+    f.add(text(20, 186, "上图对比可连通规模。统计范围、方向与操作不同，不能直接用三个数字给单流速度排名。", "ts td"), step=5)
     f.add(text(20, 222, "来源：NVIDIA HGX H100 博客、GB200 NVL72 产品页、第三代 NVSwitch 博客。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
@@ -109,7 +111,7 @@ def ib_stack():
     f = Fig("infiniband-roce-stack", 720, 300, "InfiniBand 与 RoCEv2 的协议栈对比")
     f.add(text(140, 26, "InfiniBand", "tb", "m"), step=0)
     f.add(text(490, 26, "RoCEv2", "tb", "m"), step=0)
-    left = [("应用与集合库（NCCL / HCCL）", "c0"), ("传输层：RC / UD 可靠连接", "cb"),
+    left = [("应用与集合库（NCCL / HCCL）", "c0"), ("RC 可靠连接 / UD 不可靠数据报", "cb"),
             ("网络层：IB 原生寻址（LID / GID）", "cw"), ("链路层：IB 专用交换机与链路", "c0")]
     right = [("应用与集合库（NCCL / HCCL）", "c0"), ("传输层：同一套 IB 传输语义", "cb"),
              ("UDP / IP 封装", "cw"), ("以太网与支持 RoCE 的交换机", "c0")]
@@ -121,7 +123,7 @@ def ib_stack():
             f.add(arrow(140, y - 16, 140, y - 2, "infiniband-roce-stack", "i"), step=2 + i)
             f.add(arrow(490, y - 16, 490, y - 2, "infiniband-roce-stack", "i"), step=2 + i)
     f.add(text(20, 268, "RoCEv2 复用 InfiniBand 的 RDMA 语义，但跑在 UDP/IP 上：能进标准以太网，", "ts td"), step=6)
-    f.add(text(20, 286, "代价是要配好 PFC / ECN 防止拥塞丢包——IB 把这件事交给专用链路与交换机。", "ts td"), step=6)
+    f.add(text(20, 286, "先确认有损或无损配置，再检查 ECN、丢弃、重传和已启用的 PFC。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -136,45 +138,36 @@ def ib_tiers():
         f.add(text(170, y + 19, name, "ts tb", "e"), step=1 + i)
         f.add(hbar_row(182, y, v * scale, 26, cls, lab), step=1 + i)
     f.add(text(20, 226, "单口：200 / 400 / 800 Gb/s = 25 / 50 / 100 GB/s；8 口并行才是整机出口。", "ts td"), step=5)
-    f.add(text(20, 248, "NDR：Quantum-2（64 口 × 400G）；XDR：Quantum-X800 Q3400（144 口 × 800G，115.2 Tb/s 整机）。", "ts td"), step=5)
+    f.add(text(20, 248, "NDR：Quantum-2（64 口 × 400G）；XDR：Quantum-X800 Q3400（144 口 × 800G，115.2 Tb/s 单向合计）。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 def ib_rail():
-    f = Fig("infiniband-roce-rail", 720, 300, "rail 优化拓扑：每张 GPU 的网卡固定接同一台 rail 交换机")
-    f.add(text(20, 28, "rail 优化拓扑（示意：8 卡机简化为 4 卡 4 网卡）", "tb"), step=0)
-    f.add(frame(20, 42, 210, 190, "节点 A"), step=1)
-    f.add(frame(490, 42, 210, 190, "节点 B"), step=1)
+    f = Fig("infiniband-roce-rail", 720, 310, "两个节点之间的四条 rail")
+    f.add(text(20, 25, "同号网口连接同一台交换机，按物理路径核对流量", "tb"), step=0)
+    f.add(frame(20, 42, 204, 202, "节点 A") + frame(496, 42, 204, 202, "节点 B"), step=0)
     for i in range(4):
-        gx = 32 + i * 47
-        rx = 502 + i * 47
-        f.add(rect(gx, 74, 40, 28, "cb", 3) + text(gx + 20, 92, str(i), "ts tb", "m"), step=2)
-        f.add(rect(gx, 150, 40, 24, "cw", 3) + text(gx + 20, 166, "NIC", "ts", "m"), step=2)
-        f.add(line(gx + 20, 102, gx + 20, 150, "ln"), step=2)
-        f.add(rect(rx, 74, 40, 28, "cb", 3) + text(rx + 20, 92, str(i), "ts tb", "m"), step=2)
-        f.add(rect(rx, 150, 40, 24, "cw", 3) + text(rx + 20, 166, "NIC", "ts", "m"), step=2)
-        f.add(line(rx + 20, 102, rx + 20, 150, "ln"), step=2)
-        sy = 60 + i * 44
-        f.add(rect(270, sy, 180, 30, "ca", 4) + text(360, sy + 20, f"Rail {i} 交换机", "ts tb", "m"), step=3)
-        f.add(line(gx + 40, 162, 270, sy + 15, "lnd"), step=3)
-        f.add(line(450, sy + 15, rx, 162, "lnd"), step=3)
-    f.add(text(20, 258, "同号 GPU 之间一跳直达；跨 rail 才上 spine 多一跳。", "ts td"), step=4)
-    f.add(text(20, 278, "读法：并行策略把通信放在同一 rail，等价于把跨机链路「拉直」成一条。", "ts td"), step=4)
+        y = 75 + i * 42
+        for x, lab, cls in [(34, "GPU", "cb"), (132, "NIC", "cw"), (512, "NIC", "cw"), (610, "GPU", "cb")]:
+            f.add(box(x, y, 76, 30, f"{lab} {i}", cls), step=i+1)
+        for a, b in [(110, 132), (208, 280), (440, 512), (588, 610)]:
+            f.add(line(a, y+15, b, y+15, "ln"), step=i+1)
+        f.add(box(280, y, 160, 30, f"Rail {i} 交换机", "ca"), step=i+1)
+    f.add(text(20, 270, "图中只画接入层。跨 rail 是否需要上行与汇聚，取决于现场布线。", "ts td"), step=5)
+    f.add(text(20, 292, "同一时窗分别记录各个端口的收、发字节和排队，不用全机总量代替最忙端口。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 def ib_latency():
-    f = Fig("infiniband-roce-latency", 720, 260, "四种链路的单跳时延量级")
-    f.add(text(20, 28, "单跳时延量级（条形为对数示意，右端标数值）", "tb"), step=0)
-    rows = [("NVLink 域内", 0.5, 72, "ca", "< 1 µs（量级估计）"),
-            ("InfiniBand NDR", 1.5, 110, "cb", "1–2 µs"),
-            ("RoCEv2", 3.5, 168, "cw", "2–5 µs"),
-            ("TCP/IP 以太网", 30, 300, "c0", "数十 µs")]
-    for i, (name, _, w, cls, lab) in enumerate(rows):
-        y = 52 + i * 40
-        f.add(text(150, y + 15, name, "ts tb", "e"), step=1 + i)
-        f.add(hbar_row(162, y, w, 20, cls, lab), step=1 + i)
-    f.add(text(20, 230, "时延差被 all-reduce 的步数放大：80 层 × 每层 2 次 × 8 卡环 14 步 = 2240 步，1 µs 的差就是 2.2 ms。", "ts td"), step=5)
+    f = Fig("infiniband-roce-latency", 720, 264, "单个通信步骤的固定开销如何累积")
+    f.add(text(20, 26, "16 卡环，每层两次归约，80 层共 4800 个通信步骤", "tb"), step=0)
+    for i, (alpha, cls) in enumerate([(1, "ca"), (3, "cb"), (5, "cw")]):
+        y = 50 + i*46
+        t = alpha*4800/1000
+        f.add(text(148, y+17, f"每步 {alpha} µs", "ts tb", "e") +
+              hbar_row(170, y, 18*t, 24, cls, f"{t:g} ms"), step=i+1)
+    f.add(text(20, 213, "只计算固定开销，忽略传输项、分层算法与重叠。每步多 1 µs，总共多 4.8 ms。", "ts td"), step=4)
+    f.add(text(20, 238, "三个档位为假设。交换机单跳时延或主机往返时间不能直接替代通信步骤耗时。", "ts td"), step=4)
     f.save(OUT, anim=True)
 
 
@@ -192,58 +185,53 @@ def pcie_gen():
         f.add(text(200, y + 15, name, "ts tb", "e"), step=1 + i)
         f.add(hbar_row(210, y, v * scale, 22, cls, f"{v} GB/s"), step=1 + i)
     f.add(text(20, 256, "PCI-SIG 常报「双向」：PCIe 5.0 x16 = 128 GB/s，6.0 = 256 GB/s，正好是图中数值的 2 倍。", "ts td"), step=6)
-    f.add(text(20, 278, "实际可用还要扣编码与协议开销：5.0 单向约 63 GB/s，6.0 约 121 GB/s。", "ts td"), step=6)
+    f.add(text(20, 278, "Gen5 扣编码约 63 GB/s。Gen6 的 TLP 区约 118 GB/s，仍含包头。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
 def pcie_topology():
-    f = Fig("pcie-cxl-topology", 720, 340, "CPU、GPU 与 PCIe 交换机：三条数据通路的拓扑")
-    f.add(text(40, 30, "NVLink 域（GPU 之间不走 PCIe）", "ts tb"), step=0)
-    for i in range(4):
-        x = 40 + i * 140
-        f.add(box(x, 40, 120, 44, f"GPU {i}", "cb"), step=1)
-        if i:
-            f.add(line(x - 20, 62, x, 62, "vb"), step=1)
-    f.add(rect(40, 128, 540, 32, "cw", 4) + text(310, 149, "PCIe 交换机（Gen5 x16 上下行）", "ts tb", "m"), step=2)
-    for i in range(4):
-        f.add(arrow(40 + i * 140 + 60, 84, 40 + i * 140 + 60, 128, "pcie-cxl-topology", "i"), step=2)
-    boxes = [(40, 170, "CPU + 主机 DRAM", "cb"), (235, 150, "网卡 NIC（RDMA）", "ca"),
-             (410, 150, "NVMe SSD", "c0"), (580, 120, "CXL 内存扩展", "cp")]
-    for i, (x, w, lab, cls) in enumerate(boxes):
-        f.add(box(x, 216, w, 40, lab, cls, size=12), step=3 + i)
-        f.add(arrow(x + w / 2, 216, x + w / 2, 160, "pcie-cxl-topology", "i"), step=3 + i)
-    f.add(text(20, 288, "三条路都过 PCIe：权重加载（NVMe → 主机 → HBM）、KV 卸载（HBM → 主机 / CXL）、", "ts td"), step=7)
-    f.add(text(20, 308, "机间通信（HBM → 网卡，GPUDirect RDMA 可绕过 CPU 与主机内存）。", "ts td"), step=7)
+    f = Fig("pcie-cxl-topology", 720, 332, "同一交换机下的设备与主机上的 CXL 端口")
+    f.add(text(20, 26, "示例拓扑。按传输对象检查是否经过主机上行", "tb"), step=0)
+    f.add(box(126, 50, 290, 44, "CPU 与主机 DRAM", "cb"), step=0)
+    f.add(line(416, 72, 526, 72, "ln") + text(471, 64, "CXL.mem", "ts td", "m")
+          + box(526, 50, 168, 44, "CXL 内存扩展", "cp"), step=1)
+    f.add(line(271, 94, 271, 144, "ln") + text(288, 124, "PCIe 上行", "ts td")
+          + box(46, 144, 450, 36, "PCIe 交换机", "cw"), step=2)
+    for i, (lab, cls) in enumerate([("GPU", "cb"), ("网卡", "ca"), ("NVMe", "c0")]):
+        x = 46 + 160*i
+        f.add(line(x+65, 180, x+65, 212, "ln") + box(x, 212, 130, 40, lab, cls), step=3)
+    f.add(lines(522, 162, ["允许 P2P 时", "网卡可经交换机", "直接访问已注册的", "GPU 显存。"], "ts td", "", 20), step=4)
+    f.add(text(20, 286, "主机暂存的冷启动会占用上行。网卡与 GPU 直接传输时，事务可能留在交换机内。", "ts td"), step=5)
+    f.add(text(20, 310, "内存扩展接在主机的 CXL 端口上。普通 PCIe 交换机不自动提供 CXL.mem。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 def pcie_kv_time():
     f = Fig("pcie-cxl-kv-time", 720, 280, "把 4 GiB 的 KV 搬到下一层要多久")
-    f.add(text(20, 28, "把 4 GiB KV（32k token，GQA 8 头、32 层、fp16）搬一次要多久", "tb"), step=0)
+    f.add(text(20, 28, "4 GiB 的单段时间下界（32768 个位置，8 个 KV 头，头宽 128，32 层，fp16）", "tb"), step=0)
     rows = [("HBM 内读一遍 3.35 TB/s", 1.3, "c0"), ("NVLink 4 450 GB/s", 9.5, "ca"),
             ("8×400G 网卡 400 GB/s", 10.7, "cb"), ("PCIe 5.0 x16 63 GB/s", 68.2, "cw"),
             ("单口 400G 50 GB/s", 85.9, "cp")]
-    scale = 450 / 85.9
+    scale = 420 / 85.9
     for i, (name, t, cls) in enumerate(rows):
         y = 52 + i * 38
         f.add(text(190, y + 15, name, "ts tb", "e"), step=1 + i)
         f.add(hbar_row(200, y, max(4, t * scale), 22, cls, f"{t} ms"), step=1 + i)
-    f.add(text(20, 252, "计算：4 GiB = 4.295 GB；时间 = 字节 ÷ 带宽，不含启动时延与协议开销。", "ts td"), step=6)
+    f.add(text(20, 252, "网口均衡且路径独立时才可聚合。共同经过一条 63 GB/s 入口，至少约 68.2 ms。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
 def pcie_latency():
-    f = Fig("pcie-cxl-latency", 720, 260, "主机 DRAM、CXL 与跨 PCIe 访问的时延量级")
-    f.add(text(20, 28, "访问一次的时延量级（纳秒；均为量级估计，条形对数示意）", "tb"), step=0)
-    rows = [("主机 DRAM（本地）", 90, 110, "cb", "~80–100 ns"),
-            ("CXL 内存扩展（附加）", 300, 170, "cw", "200–400 ns"),
-            ("NVLink 域内访问对端显存", 600, 250, "cp", "~0.5–1 µs"),
-            ("PCIe 到另一张卡的显存", 1500, 360, "c0", "1–2 µs")]
-    for i, (name, _, w, cls, lab) in enumerate(rows):
-        y = 52 + i * 40
-        f.add(text(180, y + 15, name, "ts tb", "e"), step=1 + i)
-        f.add(hbar_row(192, y, w, 20, cls, lab), step=1 + i)
-    f.add(text(20, 230, "CXL 让 CPU 以 load/store 访问扩展内存，但每次访问比本地 DRAM 慢几倍：适合放「大而冷」的权重或 KV，不适合热路径。", "ts td"), step=5)
+    f = Fig("pcie-cxl-latency", 720, 266, "相同目标下的延迟与在途访问数")
+    f.add(text(20, 28, "目标 16 GB/s，每次取 64 B，假设访问彼此独立", "tb"), step=0)
+    for i, (lat, cls) in enumerate([(100, "cb"), (300, "cw")]):
+        y = 52 + i*60
+        count = 16*lat//64
+        f.add(text(152, y+19, f"往返 {lat} ns", "ts tb", "e") +
+              hbar_row(178, y, count*5, 26, cls, f"{count} 个在途"), step=1+i)
+    f.add(text(20, 188, "所需平均在途数 = 每秒字节数 × 单次往返秒数 ÷ 每次访问字节数。", "ts td"), step=3)
+    f.add(text(20, 212, "当往返 300 ns、同时只允许 25 个在途时，按延迟推得的带宽上限约为 5.33 GB/s。", "ts td"), step=3)
+    f.add(text(20, 236, "示例仅做灵敏度分析。实际还要取路径带宽上限与内存能力的较小值。", "ts td"), step=4)
     f.save(OUT, anim=True)
 
 
@@ -254,7 +242,7 @@ def ascend_hccs():
     f.add(text(20, 26, "昇腾：卡间互联带宽（GB/s，双向）", "tb"), step=0)
     top = [("昇腾 A2 · HCCS Fullmesh", 392, "cb"), ("昇腾 A3 · D2D 1:1 无收敛", 784, "cw"),
            ("昇腾 384 超节点 · UB（双向）", 784, "ca")]
-    scale = 400 / 1800
+    scale = 370 / 1800
     for i, (name, v, cls) in enumerate(top):
         y = 44 + i * 38
         f.add(text(230, y + 15, name, "ts tb", "e"), step=1 + i)
@@ -327,77 +315,75 @@ def ascend_superpod():
 # ---------------------------------------------------------------- 5. 拓扑与通信代价
 
 def topo_model():
-    f = Fig("topology-cost-model", 720, 320, "通信代价 T = α + S/B：小消息看时延，大消息看带宽")
-    x0, y0, w, h = 70, 44, 600, 196
-    f.add(axes(x0, y0, w, h, xticks=[(0.08, "1 KiB"), (0.35, "1 MiB"), (0.65, "64 MiB"), (0.93, "4 GiB")],
-               yticks=[(0.0, "1 µs"), (0.4, "100 µs"), (0.8, "10 ms")]), step=0)
-    f.add(text(20, 30, "一次集合通信的耗时（纵轴对数）", "td"), step=0)
-
-    def ypos(frac):
-        return y0 + h - frac * h
-
-    # log5 scale: frac = log10(T_us)/5 ; 1us->0, 10us->.2, 100us->.4, 1ms->.6, 10ms->.8, 100ms->1
-    nv = [(0.08, 0.0), (0.35, 0.105), (0.65, 0.435), (0.93, 0.79)]
-    ib = [(0.08, 0.06), (0.35, 0.272), (0.65, 0.627), (0.93, 0.987)]
-    f.add(polyline([(x0 + fx * w, ypos(fy)) for fx, fy in nv], "va"), step=1)
-    f.add(polyline([(x0 + fx * w, ypos(fy)) for fx, fy in ib], "vb"), step=1)
-    f.add(text(x0 + 0.40 * w, ypos(0.16) - 8, "NVLink 450 GB/s，α ≈ 1 µs", "ts tb"), step=2)
-    f.add(text(x0 + 0.40 * w, ypos(0.36), "IB 50 GB/s，α ≈ 2 µs", "ts tb"), step=2)
-    f.add(line(x0 + 0.08 * w, ypos(0.0), x0 + 0.20 * w, ypos(0.0), "lnd"), step=3)
-    f.add(text(x0 + 0.10 * w, ypos(0.04) + 20, "小消息被 α 卡住", "ts td"), step=3)
-    f.add(text(x0 + 0.68 * w, ypos(0.30), "大消息被 S/B 卡住", "ts td"), step=3)
-    f.add(text(20, 282, "T = α + S/B：α 是启动时延（跳数、协议栈、软件开销），B 是有效带宽。", "ts td"), step=4)
-    f.add(text(20, 304, "两条线的拐点分别是 α×B ≈ 450 KB（NVLink）与 100 KB（IB）——小于拐点时加带宽没用。", "ts td"), step=4)
+    f = Fig("topology-cost-model", 720, 336, "单次点对点耗时的固定项与传输项")
+    x0, y0, w, h = 72, 58, 592, 192
+    f.add(text(20, 24, "单次点对点传输，T = α + S/B，两轴均为对数刻度", "tb"), step=0)
+    f.add(axes(x0, y0, w, h,
+               xticks=[((e-10)/22, lab) for e, lab in [(10, "1 KiB"), (15, "32 KiB"), (20, "1 MiB"), (26, "64 MiB"), (32, "4 GiB")]],
+               yticks=[(k/5, t) for k, t in enumerate(["1 µs", "10 µs", "100 µs", "1 ms", "10 ms", "100 ms"])]), step=0)
+    def pos(s, alpha, gbps):
+        us = alpha + s/(gbps*1000)
+        return x0+w*(math.log2(s)-10)/22, y0+h*(1-math.log10(us)/5)
+    for i, (label, alpha, gbps, cls) in enumerate([("NVLink", 1, 450, "va"), ("IB", 2, 50, "vb")]):
+        pts = [pos(2**(10+k/8), alpha, gbps) for k in range(177)]
+        f.add(polyline(pts, cls), step=i+1)
+        x,y=pos(gbps*1000*alpha, alpha, gbps)
+        f.add(dot(x,y,r=4), step=i+1)
+        top = 84 + 24*i
+        f.add(line(98,top,130,top,cls) + text(142,top+4,f"{label} {gbps} GB/s，α = {alpha} µs", "ts td"), step=i+1)
+    f.add(text(20, 298, "标记点 S = αB。NVLink 在 450 KB 处为 2 µs，IB 在 100 KB 处为 4 µs。", "ts td"), step=3)
+    f.add(text(20, 320, "均为教学输入。环形归约把每步消息切成 S/N，不能直接拿本图查整次调用。", "ts td"), step=3)
     f.save(OUT, anim=True)
 
 
 def topo_ring():
-    f = Fig("topology-cost-ring", 720, 280, "环 all-reduce 的带宽项：环因子从 1.75 涨到 1.97 只多 12%，链路换一档慢 9 倍")
-    f.add(text(20, 28, "一次 64 MiB all-reduce 的耗时：2(N−1)/N × S/B", "tb"), step=0)
+    f = Fig("topology-cost-ring", 720, 280, "环 all-reduce 的带宽项：环因子从 1.75 涨到 1.97 只多 12.5%，链路换一档慢 9 倍")
+    f.add(text(20, 28, "一次 64 MiB all-reduce 的传输项：2(N−1)/N × S/B", "tb"), step=0)
     rows = [("N=8 · NVLink 450 GB/s", 0.26, "ca"), ("N=64 · NVLink 450 GB/s", 0.29, "cw"),
-            ("N=8 · IB 50 GB/s", 2.35, "cb"), ("N=64 · IB 50 GB/s", 2.62, "cp")]
-    scale = 430 / 2.62
+            ("N=8 · IB 50 GB/s", 2.35, "cb"), ("N=64 · IB 50 GB/s", 2.64, "cp")]
+    scale = 408 / 2.64
     for i, (name, t, cls) in enumerate(rows):
         y = 50 + i * 38
         f.add(text(196, y + 15, name, "ts tb", "e"), step=1 + i)
         f.add(hbar_row(206, y, t * scale, 22, cls, f"{t:.2f} ms"), step=1 + i)
-    f.add(text(20, 218, "环因子 2(N−1)/N：N=8 是 1.75，N=64 是 1.97，带宽项只多 12%；启动时延另计。", "ts td"), step=6)
-    f.add(text(20, 242, "真正决定时间的是 B：NVLink 单向 450 GB/s 与单口 IB 50 GB/s 差 9 倍。", "ts td"), step=6)
+    f.add(text(20, 218, "环因子 2(N−1)/N：N=8 是 1.75，N=64 是 1.97，带宽项只多 12.5%；启动时延另计。", "ts td"), step=6)
+    f.add(text(20, 242, "同样一次调用，8 卡时固定项计 14 步，64 卡时要计 126 步。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
 def topo_ladder():
-    f = Fig("topology-cost-ladder", 720, 330, "带宽阶梯：从 HBM 到 NVMe，每下一级掉一个档")
-    f.add(text(20, 26, "各层带宽量级（GB/s，条形为对数尺度示意）", "tb"), step=0)
-    rows = [("HBM（单卡，H100）3.35 TB/s", 420, "c0"),
-            ("NVLink 4 单向 450 GB/s", 360, "ca"),
-            ("8×400G 网卡聚合 400 GB/s", 356, "cb"),
-            ("PCIe 5.0 x16 63 GB/s", 275, "cw"),
-            ("单口 400G IB 50 GB/s", 260, "cp"),
-            ("单口 200GbE 25 GB/s", 216, "c0"),
-            ("NVMe SSD ~7 GB/s", 150, "c0")]
-    for i, (name, w, cls) in enumerate(rows):
+    f = Fig("topology-cost-ladder", 720, 330, "带宽阶梯：规格、单机聚合与存储速率假设")
+    f.add(text(20, 26, "单向带宽比较，条长按以 1 GB/s 为起点的对数刻度绘制", "tb"), step=0)
+    rows = [("HBM（单卡，H100）3.35 TB/s", 3350, "c0"),
+            ("NVLink 4 单向 450 GB/s", 450, "ca"),
+            ("8×400G 网卡聚合 400 GB/s", 400, "cb"),
+            ("PCIe 5.0 x16 63 GB/s", 63, "cw"),
+            ("单口 400G IB 50 GB/s", 50, "cp"),
+            ("单口 200GbE 25 GB/s", 25, "c0"),
+            ("NVMe SSD ~7 GB/s", 7, "c0")]
+    for i, (name, gbps, cls) in enumerate(rows):
+        w = 420 * math.log(gbps) / math.log(3350)
         y = 44 + i * 34
         f.add(text(250, y + 15, name, "ts tb", "e"), step=1 + i)
         f.add(rect(260, y, w, 22, cls, 3), step=1 + i)
-    f.add(text(20, 300, "每往下一级，带宽掉一个档；机间并行只能用最下面几级的链路。", "ts td"), step=8)
-    f.add(text(20, 320, "参考：H100 SXM HBM 3.35 TB/s（NVIDIA 规格）；NVMe 为 PCIe 5.0 SSD 量级估计。", "ts td"), step=8)
+    f.add(text(20, 300, "八口聚合是整机条件，单卡上限要按实际路径的最窄共享段计算。", "ts td"), step=8)
+    f.add(text(20, 320, "参考：H100 SXM HBM 3.35 TB/s（NVIDIA 规格）；NVMe 为假设的持续读带宽。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
 
 def topo_pd():
     f = Fig("topology-cost-pd", 720, 310, "PD 分离中 32k token 的 KV 传输时间对比")
     f.add(text(20, 26, "32k token 的 KV（4 GiB）从 prefill 节点传到 decode 节点：", "tb"), step=0)
-    f.add(text(20, 46, "这段时间直接加在 TTFT 上，且不产出任何 token。", "ts td"), step=0)
+    f.add(text(20, 46, "以下只计带宽项。首段在交接前已经发出时，未重叠的等待会推迟后续段。", "ts td"), step=0)
     rows = [("同机 NVLink 450 GB/s", 9.5, "ca"), ("8×400G 网卡 400 GB/s", 10.7, "cb"),
             ("PCIe 5.0 63 GB/s", 68.2, "cw"), ("单口 400G 50 GB/s", 85.9, "cp"),
             ("单口 200GbE 25 GB/s", 171.8, "c0")]
-    scale = 440 / 171.8
+    scale = 410 / 171.8
     for i, (name, t, cls) in enumerate(rows):
         y = 66 + i * 38
         f.add(text(196, y + 15, name, "ts tb", "e"), step=1 + i)
         f.add(hbar_row(206, y, max(4, t * scale), 22, cls, f"{t} ms"), step=1 + i)
-    f.add(text(20, 278, "结论：跨机 PD 分离要配多网卡 / RDMA 聚合；上下文越长、KV 越大，越吃机间带宽。", "ts td"), step=6)
+    f.add(text(20, 278, "八口聚合要求各路均衡且没有共享瓶颈。实际单流时间还受排队、握手和重试影响。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 

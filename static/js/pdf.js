@@ -8,7 +8,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const BASE = document.body.dataset.base || '';
   const P = new URLSearchParams(location.search);
-  const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+  const KATEX = `${BASE}/static/vendor/katex/`;
   const MATH_OPTS = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false, trust: true, strict: false };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const status = t => { $('#pdf-status').textContent = t; };
@@ -35,17 +35,43 @@
     for (const p of M.parts) for (const ch of p.ch) opts.push([`c=${ch.s}`, `${ch.id} ${ch.t}`]);
     const known = new Set(opts.map(o => o[0]));
     if (!known.has(cur)) { const u = M.units.find(u => u.u === `/book/${P.get('s')}/`); opts.push([cur, u ? u.t : cur]); }
-    sel.innerHTML = opts.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
+    sel.replaceChildren(...opts.map(([v,t]) => new Option(t,v,v===cur,v===cur)));
     const go = () => { const q = new URLSearchParams(sel.value); if (written?.checked) q.set('w', '1'); location.search = q.toString(); };
-    sel.addEventListener('change', go);
     if (P.get('choose') === '1') {
+      // 让 iOS 的原生选择器先完成选择。滚动选项时不跳页，也不取回整卷。
+      $('#pdf-doc').hidden = true;
+      const print = $('#pdf-go'), save = $('#pdf-save');
       const prompt = new Option('选择卷或章', '', true, true);
       prompt.disabled = true;
       sel.prepend(prompt);
       sel.selectedIndex = 0;
-      status('选好范围后开始排版。');
+      print.textContent = '开始排版';
+      const files = await fetch(BASE + '/editions.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+      function preview() {
+        const q = new URLSearchParams(sel.value), v = q.get('v');
+        const file = v ? `llm-book-vol-${v}.pdf` : 'llm-book.pdf';
+        const direct = !written?.checked && (v || q.has('all')) && files[file] > 0;
+        save.hidden = !direct;
+        print.hidden = !!direct;
+        print.disabled = !sel.value;
+        if (direct) {
+          save.href = BASE + '/' + file;
+          save.download = v ? 'LLM-全书-卷'+v+'.pdf' : 'LLM-全书.pdf';
+          save.textContent = '下载 PDF · ' + (files[file] / 1e6).toFixed(1) + ' MB';
+          status('已按章节添加书签，可下载后离线阅读。');
+        } else if (!sel.value) {
+          status('请选择需要的范围。');
+        } else {
+          status(q.has('c') ? '将在本机排版所选章节。' : '本机排版需要较多内存，手机建议分章导出。');
+        }
+      }
+      print.addEventListener('click', go);
+      sel.addEventListener('change', preview);
+      written?.addEventListener('change', preview);
+      preview();
       return;
     }
+    sel.addEventListener('change', go);
     written?.addEventListener('change', go);
 
     // 选出单元
@@ -132,7 +158,7 @@
       return;
     }
     status(`已准备好 ${units.length} 个页面，约 ${(words / 1000).toFixed(0)} 千字。` +
-      (fallback ? '公式库加载失败，公式将显示为源码，请联网刷新。' : '可以打印或另存为 PDF。'));
+      (fallback ? '公式排版未完成。请刷新后重试，或下载全书 PDF。' : '可以打印或另存为 PDF。'));
     $('#pdf-go').disabled = false;
     $('#pdf-go').addEventListener('click', () => window.print());
     document.body.dataset.pdfReady = '1'; window.__pdfReady = true;

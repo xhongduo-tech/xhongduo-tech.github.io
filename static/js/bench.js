@@ -2,6 +2,96 @@
 // an independent check at the defaults. Inputs always use the displayed units.
 (() => {
   const models = {
+    'gradient-buckets': {
+      controls: [['单向有效带宽',[1,2,4,8],2,'GB/s'],['启动开销',[0,1,4,10,18],1,'ms'],['第一组额外延迟',[0,6,18,42],0,'ms']],
+      run(rate, setup, delay) {
+        const ready = [10+delay,25,40,55];
+        const rows = [1,2,4].map(size => {
+          let end = 0;
+          for (let i=0; i<4; i+=size) {
+            end = Math.max(end,...ready.slice(i,i+size)) + setup + 24*size/rate;
+          }
+          return [4/size+' 桶',end];
+        });
+        const first = Math.min(...rows.map(r=>r[1]));
+        const best = rows.filter(r=>r[1]===first).map(r=>r[0]).join('、');
+        return ['ms', rows, best+' 最早在 '+first+' ms 开始更新。扣除 55 ms 反向计算，仍要等待 '+(first-55)+' ms。'];
+      }
+    },
+    'rack-survival': {
+      controls: [['单柜失效概率',[0,2,10,25],10,'%'],['主机本地异常概率',[0,1,10,20],10,'%']],
+      run(rack, host) {
+        const r = rack/100, h = host/100;
+        const same = ((1-r)*(1-h*h))**2;
+        const extra = 2*r*(1-r)*(1-h)**2;
+        const local = 1-(1-(1-r)*(1-h)**2)**2;
+        return ['%', [['同片同柜',same*100],['跨柜可拼',(same+extra)*100],['跨柜限本地',local*100]],
+          '同样允许拼接，分散副本比同柜放置多恢复 '+Number((100*extra).toFixed(3))+' 个百分点。固定跨柜放置，允许拼接多恢复 '+Number((100*(same+extra-local)).toFixed(3))+' 个百分点。',100];
+      }
+    },
+    'residual-sampling': {
+      controls: [['草稿 A',[0,10,30,45,60],30,'%'],['草稿 B',[0,10,20,30,40],20,'%']],
+      run(a,b) {
+        const p = [60,30,10], q = [a,b,100-a-b];
+        const keep = p.map((v,i)=>Math.min(v,q[i]));
+        const rate = keep.reduce((x,y)=>x+y);
+        const rest = 100-rate;
+        const naive = keep.map((k,i)=>k+rest*p[i]/100);
+        const gap = keep.map((v,i)=>p[i]-v);
+        const refill = rest ? gap.map(v=>v/rest) : [0,0,0];
+        const corrected = keep.map((k,i)=>k+rest*refill[i]);
+        const distance = result => result.reduce((s,v,i)=>s+Math.abs(v-p[i]),0)/2;
+        return ['%', [['接受草稿',rate],['直接重抽偏差',distance(naive)],['补缺口偏差',distance(corrected)]],
+          '草稿 C 占 '+q[2]+'%。直接重抽后 A、B、C 分别占 '+naive.join('%、')+'%。'+
+          (rate===100?'全部接受，无需回退。':'按每百份计，正确做法还需分别补 '+gap.join('、')+' 份。')+' 偏差用总变差距离表示。',100];
+      }
+    },
+    'frame-backlog': {
+      controls: [['推理耗时',[30,40,60,80,110],60,'ms'],['亮灯起始帧',[1,2,3,5,7,12,16],2],['持续帧数',[1,2,3,4],1]],
+      run(ms, first, count) {
+        function replay(latest) {
+          let age = 0, time = 0, alert, processed = 0;
+          for (let i=0; i<20; i++) {
+            time = Math.max(time,40*i);
+            if (latest) i = Math.min(19,Math.floor(time/40));
+            time += ms;
+            processed++;
+            age = Math.max(age,time-40*i);
+            if (alert===undefined && i>=first && i<first+count) alert = time-40*first;
+          }
+          return {age,processed,alert:alert===undefined?'漏检':alert+' ms'};
+        }
+        const fifo = replay(false), last = replay(true);
+        return ['ms',[['顺序最大年龄',fifo.age],['最新最大年龄',last.age]],
+          '顺序处理 20 帧，告警延迟 '+fifo.alert+'。只取最新时处理 '+last.processed+' 帧，'+
+          (last.alert==='漏检'?'亮灯期间的帧全部丢失，发生漏检。':'告警延迟 '+last.alert+'。')];
+      }
+    },
+    'agent-bounds': {
+      controls: [['已补核',[0,5,10,15,20],0,'项'],['每五项成功',[0,1,2,3,4,5],3,'项'],['要求提升',[0,2,4,8],2,'个百分点']],
+      run(checked, passed, margin) {
+        const low = 64 + checked*passed/5, high = low + 20-checked, goal = 68+margin;
+        const status = low>=goal ? '即便余下全失败也达标' : high<goal ? '即便余下全成功也不达标' : '证据不足，仍需核对';
+        return ['%', [['成功率下界',low],['成功率上界',high],['发布门槛',goal]],
+          '旧版 68 项成功。新版已确认 '+low+' 项成功、'+(80+checked-low)+' 项失败、'+(20-checked)+' 项待核。按本批门槛，'+status+'。',100];
+      }
+    },
+    'replay-key': {
+      controls: [['初始间隔',[40,80,160],40,'ms'],['连续丢失回复',[0,1,2,3,4],4,'次'],['保留时间',[0,120,240,280,281,600,640,1250],600,'ms']],
+      run(base, lost, ttl) {
+        const commits = [];
+        let expiry = 0, t = 0;
+        for (let i=0; i<=lost; i++) {
+          if (t>=expiry) {
+            commits.push(t);
+            expiry = t+ttl;
+          }
+          if (i<lost) t += base*2**i;
+        }
+        return ['次',[['到达请求',lost+1],['生效写入',commits.length],['收到成功回复',1]],
+          '写入发生在 '+commits.join('、')+' ms。最终在 '+t+' ms 收到回复。'+(commits.length>1?'多写了 '+(commits.length-1)+' 次。':'只执行一次。'),5];
+      }
+    },
     'restart-drill': {
       controls: [['目标步数',[100,150,200],100],['存档步数',[10,20,30,40,50],40],['故障步数',[55,60,70,80,90],60]],
       run(steps, snap, fault) {
@@ -140,7 +230,7 @@
     let reference;
     function render() {
       const [unit,rows,caption,max] = model.run(...selection());
-      const limit = max ?? Math.max(...rows.map(r=>r[1]),...(reference?.rows || []).map(r=>r[1]));
+      const limit = Math.max(max || 0, ...rows.map(r=>r[1]), ...(reference?.rows || []).map(r=>r[1])) || 1;
       const digits = unit === '' ? 5 : 3;
       const format = value => Number(value.toFixed(digits)) + (unit ? ' '+unit : '');
       chart.replaceChildren();
@@ -180,6 +270,8 @@
       render();
     };
     form.onchange = render;
+    // History traversal can restore native select values independently of the chart.
+    addEventListener('pageshow', () => requestAnimationFrame(render));
     box.append(head,form,baseline,chart,result);
     render();
   }

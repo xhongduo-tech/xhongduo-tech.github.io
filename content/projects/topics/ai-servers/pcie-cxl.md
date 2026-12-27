@@ -1,11 +1,11 @@
 ---
 title: PCIe 与 CXL：CPU 与加速卡之间
-summary: PCIe 是 GPU 与 CPU、网卡、NVMe 之间唯一通用的总线，Gen5 x16 单向约 63 GB/s（约为 NVLink 4 单向的七分之一）、Gen6 约 121 GB/s（约三分之一）；CXL 在 PCIe 上加了内存语义，适合放「大而冷」的权重与 KV，不适合热路径。
-src: "[PCI-SIG PCIe 6.0 发布（Business Wire）](https://www.businesswire.com/news/home/20220111005018/zh-CN) · [PCI-SIG](https://pcisig.com/) · [CXL Consortium](https://www.computeexpresslink.org/) · [vLLM KV 卸载连接器源码](https://github.com/vllm-project/vllm/tree/main/vllm/distributed/kv_transfer/kv_connector/v1)"
-verified: 2026-12-24
-updated: 2026-12-24
+summary: 八个 400G 端口为什么不能保证一张卡在 11 ms 内收到 4 GiB？从 PCIe 单向有效载荷、共享上行和 GPU 入口做三次约束检查，再用并发深度估算 CXL 扩展内存的访问代价。
+src: "[PCI-SIG 6.0 与 7.0 FLIT 字节划分](https://pcisig.com/blog/pcie-70-specification-next-generation-performance-meet-needs-advanced-ai-applications-webinar) · [PCI-SIG 7.0 规格问答](https://pcisig.com/faq?field_category_value%5B%5D=pci_express_7.0) · [CXL 2.0](https://computeexpresslink.org/wp-content/uploads/2024/02/CXL-2.0-Specification.pdf) · [GPUDirect RDMA](https://docs.nvidia.com/cuda/gpudirect-rdma/) · [GPUDirect Storage](https://docs.nvidia.com/gpudirect-storage/overview-guide/index.html) · [vLLM v0.35.0 连接器](https://github.com/vllm-project/vllm/tree/v0.35.0/vllm/distributed/kv_transfer/kv_connector/v1)"
+verified: 2026-12-27
+updated: 2026-12-27
 math: true
-ran: Python 3.14
+ran: Python 3.12.16
 see_also: [ai-servers/checkpoint-loading, ai-servers/kv-offload-path, ai-servers/nvlink-nvswitch, ai-servers/infiniband-roce]
 tags: [PCIe, CXL, 权重加载, KV 卸载]
 points:
@@ -16,127 +16,129 @@ points:
 
 ## 一条绕不开的通用总线
 
-前两页的 NVLink 和 InfiniBand 都是「专用快车道」。但一张加速卡还要和三类设备打交道：CPU 与主机内存（启动、采样、参数同步）、网卡（RDMA 发送）、NVMe 固态盘（加载权重）。这三条路无一例外要走 PCIe。所以 PCIe 从来不快在「绝对带宽」，它快在「覆盖面」：几乎所有外设都挂在它上面。
+一份采购清单写着「八个 400G 端口」。若要把 4 GiB 的 KV 从远端搬到 GPU，先确认这批 KV 最后是分散进入八张卡，还是集中进入一张卡。集中时，最后一个入口就可能比八个网口的总和慢六倍。
 
-既然 GPU 之间可以走 450 GB/s 单向的 NVLink，为什么权重还要从盘里经 PCIe 慢慢搬、为什么 KV 卸载走 PCIe 就变慢？因为路径固定：NVMe → PCIe 交换机 → 主机内存 → PCIe → HBM，每一跳都要交 PCIe 的过路费。这一页把这条过路费算清楚。
+以下讨论常见的离散 GPU 与 PCIe 互联。主机暂存的加载路径可以是 NVMe 读到主机 DRAM，再将权重复制到 GPU。若平台、驱动与文件系统支持 GPUDirect Storage，存储到显存的数据路径可绕开 CPU 侧中转缓冲。CPU 与 GPU 也可能采用 NVLink-C2C 等独立互联。先画实际路径，再把传输时间相加。
 
 ## PCIe 代际：每代翻倍，仍差一个数量级
 
-PCIe 的速率单位是 **GT/s**（每秒十亿次传输），不是 Gb/s。编码方式不同，换算出的有效带宽也不同：
+PCIe 规格以每条 lane 的 GT/s 表示速率。以下代际中，用标称数值乘实际协商宽度再除以 8，得到单向原始 GB/s。双向总和再乘二。第六代和第七代的标称值已包含 PAM4 的速率提升，别再多乘一个 2。
 
-| 代际 | 速率 / 通道 | 编码 | x16 单向标称 | x16 单向可用（约） |
+| 代际 | 每 lane 速率 | x16 单向原始 | x16 双向合计 | 单向留给下一级的上限 |
 | --- | --- | --- | --- | --- |
-| PCIe 4.0 | 16 GT/s | 128b/130b | 32 GB/s | 31.5 GB/s |
-| PCIe 5.0 | 32 GT/s | 128b/130b | 64 GB/s | 63 GB/s |
-| PCIe 6.0 | 64 GT/s | PAM4 + Flit（1b/1b） | 128 GB/s | 121 GB/s |
-| PCIe 7.0 | 128 GT/s | PAM4 + Flit | 256 GB/s | 242 GB/s（标称值减半） |
+| Gen4 | 16 GT/s | 32 GB/s | 64 GB/s | 扣 128b/130b 编码后约 31.51 GB/s |
+| Gen5 | 32 GT/s | 64 GB/s | 128 GB/s | 扣 128b/130b 编码后约 63.02 GB/s |
+| Gen6 | 64 GT/s | 128 GB/s | 256 GB/s | FLIT 内 TLP 区约 118 GB/s |
+| Gen7 | 128 GT/s | 256 GB/s | 512 GB/s | FLIT 内 TLP 区约 236 GB/s |
 
-PCIe 6.0 由 PCI-SIG 在 2022 年 1 月正式发布，速率从 5.0 的 32 GT/s 翻倍到 64 GT/s，x16 双向带宽 256 GB/s；它改用 PAM4 信号并引入轻量 FEC/CRC 来压误码率。实际可用带宽要扣掉编码与协议开销：5.0 的 x16 单向约 63 GB/s，6.0 约 121 GB/s；官方口头常报「双向」，所以你会看到 128 / 256 GB/s 这种数字，那正好是表中单向的两倍。
+最后一列有意写出扣掉了什么。Gen6、Gen7 的 256 字节 FLIT 里，236 字节放事务层包（TLP），6 字节放数据链路层信息（DLP），CRC 与 FEC 各占 8 和 6 字节。Gen6 x16 的 $128\times242/256=121$ GB/s 仍包含 DLP。只取 TLP 区得到 $128\times236/256=118$ GB/s，**里面还有包头**。不能把任何一列直接用作应用拷贝速度。
 
-{{fig:pcie-cxl-gen|PCIe 4.0 到 7.0 的 x16 单向带宽，并把 NVLink 4 的单卡单向 450 GB/s 放在同一尺度上作对照。}}
+{{fig:pcie-cxl-gen|按原始标称值比较不同代际。PCIe x16 是一个端口，NVLink 4 是 HGX H100 8 卡版本的单卡链路总和。}}
 
-把这张图记住一个比例就够了：**PCIe 5.0 x16 的单向带宽（63 GB/s）只有 NVLink 4 单卡单向（450 GB/s）的七分之一左右。** 这就是为什么 GPU 之间的全归约不能走 PCIe，而必须靠 NVSwitch。
+GPU 可以在允许 P2P 的 PCIe 拓扑上运行归约。是否值得改走 NVLink，应看实际算法、消息谱和排队。用 450 除以 63 得到的比值只对理想大块单向传输有参考意义。
 
 ## 拓扑：CPU、GPU 与 PCIe 交换机的位置
 
-一台典型 8 卡机器里，PCIe 的角色是「中转站」：GPU 的下行通往 CPU、网卡、NVMe；GPU 之间的高速流量走上方的 NVLink 域。
+检查实际协商的速率和链路宽度、每张卡与网卡所属的交换机、CPU 插槽和 NUMA 节点。分别画出冷启动、主机卸载与远端传输三条数据路径，标明哪些链路会被共用。
 
-{{fig:pcie-cxl-topology|典型的连接关系：GPU 之间走 NVLink（不经过 PCIe）；GPU 到 CPU、网卡、NVMe、CXL 内存扩展要经过 PCIe 交换机。}}
+{{fig:pcie-cxl-topology|一种示意连接。GPU 和网卡在同一 PCIe 交换机下，内存扩展则接在支持 CXL 的主机端口上。箭头仅示意连接，传输可双向进行。}}
 
-图里有两条值得记住的细节：
-
-1. **GPUDirect RDMA**：网卡可以直接对 GPU 显存做 DMA，绕过 CPU 与主机内存的两次拷贝。但数据仍然要过 PCIe——所以「绕过 CPU」不等于「绕过 PCIe」，机间带宽仍以 PCIe 的出口为上限。
-2. **一台主机里的多条上行**：若 8 张卡、每张都配一个 x16 的 Gen5 口，上行带宽需求就超过多数主板的 PCIe lane 总数，实际产品会按比例分配（例如 GPU 用 x16，网卡用 x8 或 x16）。**买机器时要看 PCIe 拓扑是否「均衡」，而不是只看 PCIe 代数。**
+GPUDirect RDMA 能让网卡直接访问已注册的 GPU 显存。若对应事务在交换机内转发，可以不经 CPU 根端口。若需跨主机桥或退回主机缓冲，约束就不同。实测时分开做单流与多流、读与写，同步观察设备间路径和上行计数增量。单流快而多流总速率几乎不变时，优先排查共享段和内存控制器。
 
 ## CXL：在 PCIe 上长出的内存语义
 
-CXL 是 PCIe 物理层之上的协议复用：CXL.io（兼容 PCIe 的 I/O）、CXL.cache（一致性缓存）、CXL.mem（让 CPU 以普通 load/store 指令访问扩展内存）。CXL 1.1/2.0 跑在 PCIe 5.0 的 32 GT/s 上，CXL 3.0/3.1 跑在 64 GT/s 上（与 PCIe 6.0 同一代速率），并支持内存池化与交换机互联。
+CXL 复用 PCIe 物理链路技术。CXL.io 用于设备发现、配置与 I/O。CXL.cache 允许设备一致地缓存主机内存，CXL.mem 让主机访问设备内存。以 CXL 2.0 为例，Type 1 支持 io 与 cache，Type 2 同时支持三者，Type 3 用 io 与 mem 提供内存扩展。只看到主板有 PCIe 插槽不能推断具备 CXL.mem，需核对主机端口、交换路径、设备和系统配置。
 
-它能带来什么？一句话：**突破本地 DIMM 插槽与通道数带来的容量上限，把内存变成可池化、可扩大的资源。** 放在推理场景里对应两件事：主机内存不足以容纳被卸载的权重或 KV 时，可以扩一部分慢一点的内存；多台机器共享内存池时，可以放共享的权重副本。
+**扩容要同时问并发深度。** 假设每次未命中都需要独立取回 64 B，平均一次往返延迟为 $L$，有 $D$ 个独立请求在途。只按延迟推算，持续带宽不超过 $64D/L$，还要和链路、内存本身的上限取最小值。下图固定两档假设延迟，对照相同的访问目标。
 
-它的代价在时延：
+{{fig:pcie-cxl-latency|假设每次独立取 64 B，目标 16 GB/s。100 ns 时平均需要 25 个在途访问，300 ns 时需要 75 个。这组数用于敏感性分析，未对具体 DRAM 或 CXL 设备计时。}}
 
-{{fig:pcie-cxl-latency|本地 DRAM、CXL 扩展内存、NVLink 对端显存与跨 PCIe 显存的访问时延量级（均为量级估计，条形为对数示意）。}}
-
-本地 DRAM 约 80–100 ns；CXL 内存扩展按量级估计在 200–400 ns（比本地 DRAM 慢几倍）；跨 PCIe 访问对端显存的量级是 1–2 µs。这意味着 CXL 适合放「大而冷」的数据：被换出的权重、长上下文里不再被热的 KV 页、共享前缀；**不适合**放在每步解码都要读的热路径上——解码 step time 通常只有十几到几十毫秒，而一次慢内存访问就比 HBM 多出数百纳秒，量变积累成停顿。
-
-CXL 的设备分三类：Type 1 是只带缓存的加速器，Type 2 是带本地内存的加速卡（GPU / 加速器），Type 3 是内存扩展设备（最常见的 CXL 内存条与内存池）。在推理机房的实际落地里，最常见的是 Type 3：把主机内存从 1–2 TB 扩到数倍，用于放被卸载的权重、长上下文的冷 KV 页与前缀缓存；而 Type 2 的设备目前更多是生态方向而不是主流配置。读规格时看到「支持 CXL 2.0」要追问一句：支持的是 CXL.io（仅兼容 PCIe）、CXL.mem（内存语义）还是两者都有，链路是 x8 还是 x16——带宽差一倍，x8 的 CXL 内存甚至比双通道本地 DDR 还慢。
+若数据结构必须等前一次读取才能得到下一地址，即使接口支持很多并发，程序也发不出去。相反，批量搬运连续的冷前缀有机会利用预取、并行与重叠。读写模式、NUMA 放置和缓存命中都要控制后再比较。把内存池分配给多个主机，也不自动意味着能同时共享同一份权重页。
 
 !!! hint "CXL 和 NVLink-C2C 是不同的东西"
     两者都能做「CPU 与 GPU 之间的一致性互联」，但 NVLink-C2C 是 NVIDIA 专有链路（Grace 与 Blackwell 之间），不走 PCIe；CXL 是开放的行业标准，走 PCIe 物理层。不要把 CXL 当成 NVLink 的平价替代品。
 
 ## KV 卸载与权重加载：两条路各要多久
 
-**权重加载（冷启动）**：15 GiB 的 8B 模型 fp16 权重，从 NVMe 读进来、经 PCIe 写入 HBM。瓶颈是 PCIe 与盘：单块 PCIe 5.0 NVMe 的顺序读约 7 GB/s 量级，经 PCIe 5.0 x16 的上限 63 GB/s。
+**权重加载。** 假设读入的权重文件正好 15 GiB，盘的持续读带宽为 7 GB/s，主机到单卡链路上限取 63 GB/s。若先读完再复制，理想数据时间约为 2.30 + 0.26 = 2.56 秒。充分分块、两段能完美流水时，下界趋近 2.30 秒，还要另计首尾开销、反序列化和模型初始化。这里 7 GB/s 是教学输入，不是某代 NVMe 的上限。
 
-**KV 卸载（运行中）**：显存不足时把 KV 页换到主机内存或 CXL 内存，需要时再换回。以 4 GiB KV 为例：
+**KV 传输。** 32 层、每层 8 个 KV 头、头宽 128、K 和 V 都用双字节，单位置共 $32\times8\times128\times2\times2=131072$ B。32768 个位置正好 4 GiB。忽略分块、元数据、共享和复制。
 
-{{fig:pcie-cxl-kv-time|把 4 GiB KV（32K token 的 GQA 模型）搬到下一层所需要的时间：HBM 内、NVLink、8 张 400G 网卡、PCIe 5.0 x16、单口 400G。}}
+{{fig:pcie-cxl-kv-time|相同尺寸的单段带宽下界。HBM 项只读一次，不能当作完整拷贝。八口聚合一项要求数据可分流且两端路径无共享瓶颈。}}
 
-这张图给出三个结论：
-
-1. **卸载到主机内存（走 PCIe）比在 HBM 内读慢约 50 倍**：4 GiB 要 68 ms。若每步解码都要换入一个 4 GiB 的 KV，解码的步频就被打死了。
-2. **卸载只对「不常换入的冷 KV」划算**：例如被抢占后长时间不用、或长对话的老前缀。
-3. **换 8 张网卡聚合走 RDMA（10.7 ms）反而比 PCIe 快**：这就是 Mooncake 把 KV 池放在 CPU 内存里、用多个网卡传输的原因——瓶颈在盘与 PCIe，不在网络。
+1. 单张 GPU 只经一条 Gen5 x16 接收时，八口总共 400 GB/s，最后一段最多约 63 GB/s，理想下界约 68.2 ms。反向再搬回去要另算。
+2. 数据均匀分给八张 GPU，每张独立连接一个 400G 网口，且两端均能并行时，单路只需搬 512 MiB。理想下界才降到约 10.7 ms。若多路共同经过一个 63 GB/s 上行，仍要按共享容量限制。
+3. 一路分配了 40% 的载荷，即使余下七路完全均衡，该路以 50 GB/s 传完也要约 34.4 ms。查看最慢分片比只看全机平均利用率更有帮助。
 
 ## 源码：卸载走哪条连接器
 
-vLLM 的 KV 传输与卸载接口都在 `vllm/distributed/kv_transfer/kv_connector/v1/` 下，同目录下几种路径并存：
+在 vLLM v0.35.0，沿 `vllm/distributed/kv_transfer/kv_connector/v1/` 检查实际启用的连接器和后端。
 
-- `simple_cpu_offload_connector.py`、`offloading_connector.py`：把 KV 块换到主机内存（CPU offload），走的就是本页说的 PCIe 路径；
-- `mooncake_store/`、`nixl/`：走 RDMA 网卡，把 KV 送到远端或分布式缓存；
-- `kv_connector/v1/umbp/`：面向大规模池化的另一套连接器实现。
-
-连接器不改变显存的块布局，只是把「块拷贝」的目标地址从 HBM 换成主机内存或网卡注册的内存区——所以它的带宽上限始终是总线带宽。
+- `simple_cpu_offload_connector.py`、`offloading_connector.py` 需要核对主机缓冲、块大小和实际换入、换出量。主机内存换入不必从盘读取。
+- `nixl/` 和 `mooncake_store/` 提供不同传输与存储路径。不能仅凭连接器名称认定本次走了 RDMA。
+- 基类的 `get_required_kvcache_layout` 可以要求特定 KV 布局。预填充侧和解码侧 TP 数不同，还要看 `nixl/tp_mapping.py` 如何把头分配到远端 rank。存在重排、重复传输或暂存时，记录物理字节数和逻辑命中量。
 
 ## 深入：PCIe 6.0 为什么还没普及到推理机上
 
 <details class="deep" markdown="1">
 <summary>带宽翻倍、标准也发布了，为什么升级慢？</summary>
 
-PCIe 6.0 把速率从 32 GT/s 提到 64 GT/s，代价是信号从 NRZ 换成 PAM4（每个 UI 传 2 比特），噪声容限变小，必须加轻量级 FEC 与 CRC，再加上 256 字节的 FLIT 编码。这意味着一整段链路需要更强的信号处理、更多 retimer、更高功耗与更严的走线损耗预算（标称通道损耗预算从上一代的 36 dB 收紧到 32 dB）。
+这里讨论升级条件，不对某个时间点的市场渗透率作判断。Gen6 引入 PAM4、FLIT、FEC 与 CRC，一条路径的速率还取决于端点、交换机、主机端口和实际协商结果。只升级主板，旧端点仍可能降速运行。
 
-对推理服务器来说，GPU 之间走的是 NVLink，不靠 PCIe；真正吃 PCIe 的是网卡、NVMe 与 CXL 设备。400G 网卡只需要 x16 Gen5（约 63 GB/s 留出余量）；除非要堆到 800G 网卡或做 CXL 内存池，否则 Gen5 已经把需求盖住。所以 Gen6 先出现在交换芯片、SSD 与高端 GPU 上，整机与线缆生态的换代仍在走。
+400G 端口单向标称 50 GB/s，用 Gen5 x16 的编码后 63 GB/s 作为初筛还留有余量，若只协商到 x8 就只剩约 31.5 GB/s。800G 端口则是 100 GB/s，单条 Gen5 x16 即使给足全部容量也送不满。对具体网卡还要看是否有第二条主机接口，以及双向并发是否受别处限制。
 
 </details>
 
 ## 自己算一遍
 
+这段代码用同一个单位函数比较单段和多段，下界假定各段可以并行。把 `shared` 从 400 改成 63，就能模拟多路共享一个较窄入口。
+
 ```python
-GIB = 1024 ** 3 / 1e9          # 1 GiB 等于多少 GB（十进制），避免 GiB/GB 混用
+from math import ceil
 
-def pcie_gbs(gen):
-    """各代 x16 单向可用带宽（GB/s，已扣编码与协议开销的量级值）"""
-    return {4: 31.5, 5: 63.0, 6: 121.0}.get(gen, 63.0)
+def ms(data_bytes, gbps):
+    return data_bytes / (gbps * 10**6)
 
-def xfer_ms(gb, bw_gbs):
-    return gb / bw_gbs * 1000
+for gen, gt in [(4,16), (5,32), (6,64), (7,128)]:
+    raw = gt*16/8
+    ratio = 128/130 if gen < 6 else 236/256
+    print("Gen", gen, "单向原始与分层扣减 GB/s", raw, round(raw*ratio, 2))
 
-print("15 GiB 权重从盘加载到 HBM（盘 7 GB/s，PCIe 按代际）：")
-for gen in (4, 5, 6):
-    bw = pcie_gbs(gen)
-    print(f"  Gen{gen}: 盘 7 GB/s → {xfer_ms(15 * GIB, 7.0):.0f} ms；纯 PCIe {bw:>5.1f} GB/s → {xfer_ms(15 * GIB, bw):.0f} ms")
+size = 15*2**30
+disk, link = ms(size,7), ms(size,63)
+print("权重串行与理想流水下界 ms", round(disk+link), round(max(disk,link)))
 
-print("4 GiB KV 卸载到主机内存（PCIe 5.0 x16，63 GB/s，不含协议开销）：")
-print(f"  {xfer_ms(4 * GIB, 63.0):.0f} ms；而在 HBM 内读一遍（3.35 TB/s）只要 {xfer_ms(4 * GIB, 3350):.1f} ms")
+kv = 32768*32*8*128*2*2
+assert kv == 4*2**30
+for name, largest, shared in [("单卡入口",1/8,63), ("八路均衡",1/8,400),
+                              ("八路偏斜",0.4,400)]:
+    lower = max(ms(kv,shared), ms(kv*largest,50))
+    print(name, "下界 ms", round(lower,1))
+
+for ns in (100,300):
+    print(ns, "ns，16 GB/s 所需平均在途数向上取整", ceil(16*ns/64))
 ```
 
 ```output
-15 GiB 权重从盘加载到 HBM（盘 7 GB/s，PCIe 按代际）：
-  Gen4: 盘 7 GB/s → 2301 ms；纯 PCIe  31.5 GB/s → 511 ms
-  Gen5: 盘 7 GB/s → 2301 ms；纯 PCIe  63.0 GB/s → 256 ms
-  Gen6: 盘 7 GB/s → 2301 ms；纯 PCIe 121.0 GB/s → 133 ms
-4 GiB KV 卸载到主机内存（PCIe 5.0 x16，63 GB/s，不含协议开销）：
-  68 ms；而在 HBM 内读一遍（3.35 TB/s）只要 1.3 ms
+Gen 4 单向原始与分层扣减 GB/s 32.0 31.51
+Gen 5 单向原始与分层扣减 GB/s 64.0 63.02
+Gen 6 单向原始与分层扣减 GB/s 128.0 118.0
+Gen 7 单向原始与分层扣减 GB/s 256.0 236.0
+权重串行与理想流水下界 ms 2557 2301
+单卡入口 下界 ms 68.2
+八路均衡 下界 ms 10.7
+八路偏斜 下界 ms 34.4
+100 ns，16 GB/s 所需平均在途数向上取整 25
+300 ns，16 GB/s 所需平均在途数向上取整 75
 ```
 
-输出里 15 GiB 权重那一行说明一个常被忽略的事实：**加载慢的往往是盘而不是 PCIe**；而当 KV 卸载发生时，数据在盘与总线之间往返，68 ms 一次的代价决定了它只能用于冷数据（与上面那张图一致：4 GiB ÷ 63 GB/s ≈ 68 ms）。
+物理部署中，先用一条独立路径测持续值，再逐条增加并发。若测得延迟低于推导下界，优先核对有效字节是否减少、计时是否只到提交或开始得太晚，以及传输是否绕开了假定的共享段。
 
 ## 常见误区
 
 1. **把 PCIe 的 GT/s 当 GB/s**：PCIe 5.0 x16 是 32 GT/s、单向 63 GB/s，不是 256 GB/s（那是 6.0 的双向标称）。
-2. **以为 GPUDirect 就不用过 PCIe**：它只绕过了 CPU 和主机内存，DMA 仍走 PCIe 根端口。
-3. **把 CXL 当「更快的显存」**：CXL.mem 是纳秒到百纳秒级的慢速扩展，带宽也只有 PCIe 级别，放不进解码热路径。
+2. **混淆绕过主机缓冲和绕过 PCIe。** 在同一交换机下可能无需到达根端口，但仍占用端点链路。
+3. **只问 CXL 能扩多大。** 同时问访问粒度、可用并发与实际热数据命中率。
 4. **忽略 PCIe 拓扑均衡**：8 卡 + 8 网卡同时跑，实际吞吐可能被上行 lane 数卡住。
 
 ## 接下一页

@@ -90,7 +90,7 @@ def deploy_checklist_order():
         if i:
             f.add(arrow(x - 12, 92, x - 2, 92, "deploy-checklist-order", "i"), step=1 + i)
     f.add(text(20, 200, "每一步只动一类参数，跑一次同样的压测，记录 goodput 与 P99。", "ts td"), step=5)
-    f.add(text(20, 224, "反过来调（先压延迟再扩批）几乎总会得到一个「指标都好看但吞吐很低」的配置。", "ts td"), step=5)
+    f.add(text(20, 224, "每次扩批后回看单步耗时、排队、拒绝率与长短请求各自的尾延迟。", "ts td"), step=5)
     f.add(text(20, 290, "批参数默认值按显存与使用场景分档：vllm/engine/arg_utils.py 的 get_batch_defaults()。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
@@ -100,11 +100,11 @@ def troubleshooting_symptom():
     f.add(text(20, 26, "症状", "ts tb") + text(190, 26, "第一怀疑对象", "ts tb")
           + text(430, 26, "排查动作", "ts tb"), step=0)
     rows = [
-        ("启动即 OOM", "显存预算", "降显存利用率与 max_model_len"),
-        ("运行中 OOM", "并发与抢占", "降 max_num_seqs，看抢占计数"),
+        ("启动即 OOM", "显存预算", "先辨别权重、图捕获或 KV 定容"),
+        ("运行中 OOM", "临时峰值与外部占用", "记录故障步的批形状与分配峰值"),
         ("吞吐上不去", "批大小 / 内核", "看批大小与注意力后端"),
         ("尾延迟尖峰", "排队与长提示词", "看排队长度与分块预填充"),
-        ("输出漂移", "模板 / 量化 / 批不变性", "对齐模板，量精度，开批不变性"),
+        ("输出漂移", "模板 / 量化 / 批不变性", "固定输入、采样和批形状排查"),
     ]
     for i, (s, who, act) in enumerate(rows):
         y = 44 + i * 54
@@ -119,10 +119,10 @@ def troubleshooting_oom():
     f = Fig("troubleshooting-oom", 720, 320, "启动期 OOM 与运行期 OOM 的两条排查路径")
     f.add(box(20, 44, 200, 60, "启动期 OOM", "cb", sub="模型加载或 KV 初始化时"), step=0)
     f.add(box(20, 160, 200, 60, "运行期 OOM", "cw", sub="服务已经起来了"), step=1)
-    f.add(lines(250, 62, ["权重 + 激活峰值超过预算", "→ 降 gpu_memory_utilization",
-                          "→ 降 max_model_len", "→ 换更小的量化档位"], "ts td", "", 18), step=2)
-    f.add(lines(250, 178, ["并发或序列长度超预期", "→ 降 max_num_seqs / max_num_active_seqs",
-                           "→ 开 KV 量化或换 MLA 模型", "→ 检查是否有请求绕过准入"], "ts td", "", 18), step=3)
+    f.add(lines(250, 62, ["先查最后一次成功分配属于哪个阶段", "权重装不下 → 检查分片与权重精度",
+                          "图捕获失败 → 对照 eager 峰值", "KV 池容不下最长请求 → 对账可用块数与长度"], "ts td", "", 18), step=2)
+    f.add(lines(250, 178, ["记录失败步的临时分配、输入形状与同卡进程", "按形状复现 → 单独降低批预算做对照",
+                           "抢占增多 → 查 KV 块池压力，单独记录", "抢占不等于一次设备分配失败"], "ts td", "", 18), step=3)
     f.add(text(20, 270, "共同点：先用启动日志里的显存数字确认，是「固定开销」还是「随并发增长」的那部分。", "ts td"), step=4)
     f.save(OUT, anim=True)
 

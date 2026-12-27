@@ -29,7 +29,7 @@ notes:
   ref: 两个单侧检验
   kind: 公式
   heading: 两端都要过关
-  text: 下边界问是否足够大，上边界问是否足够小。只排除一侧还不能宣称双向等效。
+  text: 把差值定义成新方法减旧方法。下界检验要排除“新方法差了至少一个容差”，上界检验还要排除“新方法好了至少一个容差”。两个检验都过才支持双向等效。若交付只怕退步，可以事先改成单侧非劣问题。
 - id: 3
   page: 11
   box:
@@ -73,7 +73,7 @@ notes:
   ref: 表2
   kind: 实验
   heading: 容差减半要多做几轮
-  text: 设定标准差为 0.008，八成功效下容差从 0.01 减到 0.005，每种方法从 12 次增至 45 次。这些次数依赖方差假设。
+  text: 表 2 假设两组独立、真实差为零，代入标准差 0.008，单侧显著性水平 5%。八成功效下，容差从 0.01 缩到 0.005，每种方法由 12 次增至 45 次，两组合计从 24 次变成 90 次。真实差若已贴近容差边缘，这份预算就偏乐观。
 - id: 7
   page: 23
   box:
@@ -83,8 +83,8 @@ notes:
   - 9.74
   ref: 表4
   kind: 方法
-  heading: 拿一行自行验算
-  text: 十对 Adam 与 SGD 的差值区间从负 0.0080 到正 0.0077，落在正负 0.01 内。这里使用配对差值，不能随意打散两列。
+  heading: 不跨零也能等效，跨零也能不等效
+  text: 表 4 沿同一随机种子配对。MNLI 学习率一行用 25 对，90% 区间从 0.0028 到 0.0052，虽不含零，却在正负 0.01 内。RTE 步数一行只有 5 对，区间从负 0.0134 到 0.0943，虽含零却不够窄。右侧预算列另按独立两组估算，不能当作已完成的配对数。
 - id: 8
   page: 23
   box:
@@ -95,7 +95,7 @@ notes:
   ref: 案例范围
   kind: 边界
   heading: 等效结论能带到哪里
-  text: 这组小网络用于检验统计程序，模型规模与任务配置有限。把它推广到大模型优化器，需要新实验和新的容差依据。
+  text: Adam 与 SGD 的小网络实验有 10 对种子，整体通过等效检验。若从中枚举只取 5 对的子集，通过比例只有 7%。这描述现有 10 对里怎样挑都容易证据不足，不能当作未来换任务、换模型后重新跑 5 对的通过概率。
 sources_extra:
 - title: 哪些随机因素会让模型差值不稳定
   url: https://arxiv.org/abs/2103.03098
@@ -103,14 +103,14 @@ name: 等效检验
 authors: Dmytro Knopov 等
 track: 评测与安全
 question: 没测出差异，就能换成便宜模型吗？
-intro: 替换模型前先定一个业务上能忽略的差异范围。实验的任务是排除两端不可接受的差距。只有两三次训练时，一个很宽的区间也可能包含零。
+intro: 为了换用便宜的模型，团队预先约定准确率之差在正负一个百分点内就可接受。报告只说“差异不显著”。翻开区间一看，便宜模型也可能差三个百分点。怎样才能把这类风险排除在外？
 primer: 有两种不同问题。只担心新模型变差，可以考虑非劣性。若要说明两个方向上的差异都足够小，则要同时检验两条边界。
 diagram: 先定容差~看指标单位|设计配对~区分种子与测试项|求差值区间~保留两端|判定~整体落在容差内
 derive: 设平均差为 $\hat d$，标准误为 s，自由度为 $\nu$。在单侧水平 $\alpha$ 下排除两端，需要 $\hat d-t_{1-\alpha,\nu}s>-\delta$ 且 $\hat d+t_{1-\alpha,\nu}s<\delta$。合并成 $|\hat d|+t_{1-\alpha,\nu}s<\delta$。取 $\alpha=0.05$ 时，对应双侧 90% 区间完全落在等效带内。
 quiz: 容差为正负 0.01，区间从 0.002 到 0.008，能否判为等效？
 answer: 按这条规则可以。区间不含零也能落在容差内，统计上可辨认的小差异仍可能没有实际影响。
-experiment: 用论文表 4 第一行的区间核对结论，再给出一个跨零但过宽的例子。这里只复核已有区间，不从两个端点反推样本量。
+experiment: 复核表 4 的四组配对区间，比较容差改宽后哪些判定会翻转。最后测试边界恰好相等的情形，只核查区间包含关系。
 bridge: 与早期方差研究对读时，尤其注意复用同一测试集的影响。更多训练种子无法消除所有测试集抽样误差。阈值应在观察成绩前确定。
 related: '2103.03098'
-implementation: "def equivalent(lo, hi, margin):\n    return -margin < lo <= hi < margin\nfor interval in [(-.008,.0077), (-.02,.02), (.002,.008)]:\n    print(interval, equivalent(*interval, .01))\nassert equivalent(-.008,.0077,.01)\nassert not equivalent(-.02,.02,.01)\n"
+implementation: "def equivalent(lo, hi, margin):\n    return -margin < lo <= hi < margin\n\n# 表 4 中的配对 90% 区间与两档容差的判定。\ntests = [\n    (\"Adam / SGD\", -.0080, .0077, (True, True)),\n    (\"MNLI 学习率\", .0028, .0052, (True, True)),\n    (\"RTE 步数\", -.0134, .0943, (False, False)),\n    (\"SST-2 学习率\", .0067, .0101, (False, True)),\n]\nfor name, lo, hi, expected in tests:\n    result = tuple(equivalent(lo, hi, d) for d in (.01, .02))\n    assert result == expected\n    print(name, result)\nassert not equivalent(0, .01, .01)\n"
 focus: 两端都要过关

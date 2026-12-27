@@ -44,6 +44,53 @@
   <circle cx="28" cy="{{ y }}" r="10" fill="currentColor" fill-opacity=".24"/>
   <rect x="118" y="{{ y-10 }}" width="20" height="20" rx="4" fill="currentColor" fill-opacity=".55"/>
   {% endfor %}
+{% elif item.art == 'gradient-buckets' %}
+  <path d="M17 86H143M17 18V86M105 16V90" stroke-dasharray="3 3" opacity=".55"/>
+  {% for i in range(4) %}
+  <rect x="{{ 18+i*22 }}" y="26" width="20" height="12" rx="1.5" fill="currentColor" fill-opacity=".12"/>
+  <path d="M{{ 38+i*22 }} 40v15l-3-3m3 3 3-3" opacity=".75"/>
+  <rect x="{{ 38+i*22 }}" y="59" width="18" height="13" rx="1.5" fill="currentColor" fill-opacity=".65"/>
+  {% endfor %}
+{% elif item.art == 'rack-survival' %}
+  {% for x in [21,91] %}
+  <rect x="{{ x }}" y="17" width="44" height="74" rx="4" fill="currentColor" fill-opacity=".06"/>
+  {% for j in range(4) %}
+  <rect x="{{ x+6 }}" y="{{ 24+j*16 }}" width="32" height="12" rx="2" fill="currentColor" fill-opacity="{{ 0.55 if (x+j)%2==0 else 0.12 }}"/>
+  <circle cx="{{ x+32 }}" cy="{{ 30+j*16 }}" r="1.6" fill="currentColor"/>
+  {% endfor %}{% endfor %}
+  <path d="M65 30l26 16M65 46l26-16M65 62l26 16M65 78l26-16" stroke-dasharray="3 3"/>
+{% elif item.art == 'residual-sampling' %}
+  <path d="M16 88H140" opacity=".65"/>
+  {% for h in [60,30,10] %}
+  {% set k = [30,20,10][loop.index0] %}
+  <rect x="{{ 26+40*loop.index0 }}" y="{{ 86-h }}" width="23" height="{{ h }}" stroke-dasharray="3 2" fill="currentColor" fill-opacity=".09"/>
+  <rect x="{{ 26+40*loop.index0 }}" y="{{ 86-k }}" width="23" height="{{ k }}" fill="currentColor" fill-opacity=".55"/>
+  {% endfor %}
+  <path d="M37 48V36m-3 3 3-3 3 3m37 25v-5" stroke-width="1.6"/>
+{% elif item.art == 'frame-backlog' %}
+  <path d="M14 81H142M14 87H142" opacity=".5"/>
+  {% for i in range(5) %}
+  <rect x="{{ 12+i*27 }}" y="26" width="23" height="20" rx="2" fill="currentColor" fill-opacity="{{ 0.7 if i==2 else 0.1 }}"/>
+  <path d="M{{ 15+i*27 }} 42l6-7 5 5 3-4 3 6" opacity=".9"/>
+  {% if i!=2 %}<path d="M{{ 23+i*27 }} 49v26" stroke-dasharray="2 3"/>
+  <circle cx="{{ 23+i*27 }}" cy="81" r="2.5" fill="currentColor"/>
+  {% else %}<path d="M73 56l10 10m0-10L73 66" stroke-width="2"/>{% endif %}
+  {% endfor %}
+{% elif item.art == 'agent-bounds' %}
+  <path d="M15 15V90h126M85 13V90" opacity=".6" stroke-dasharray="3 3"/>
+  {% for a,z in [(32,132),(47,117),(72,112),(92,102)] %}
+  {% set y = 25+loop.index0*17 %}
+  <path d="M{{ a }} {{ y }}H{{ z }}" stroke-width="2"/>
+  {% for x in [a,z] %}<circle cx="{{ x }}" cy="{{ y }}" r="3" fill="currentColor"/>{% endfor %}
+  {% endfor %}
+{% elif item.art == 'replay-key' %}
+  <path d="M14 32H144M14 78H144" opacity=".5" stroke-dasharray="4 4"/>
+  <path d="M22 68V32H117V68" stroke-width="1.7"/>
+  {% for x in [22,35,52,78,128] %}
+  <circle cx="{{ x }}" cy="78" r="4" fill="currentColor" fill-opacity="{{ 0.75 if x in [22,128] else 0.15 }}"/>
+  {% endfor %}
+  <rect x="121" y="25" width="14" height="14" rx="3" fill="currentColor" fill-opacity=".55"/>
+  <path d="M128 42V68m-4-4 4 4 4-4" stroke-width="1.6"/>
 {% elif item.art == 'weight-stream' %}
   {% for i in range(4) %}
   <rect x="{{ 19+i*27 }}" y="27" width="24" height="17" rx="2" fill="currentColor" fill-opacity=".13"/>

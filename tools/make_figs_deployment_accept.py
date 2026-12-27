@@ -96,10 +96,10 @@ def acceptance_pipeline():
     f.add(text(20, 26, "把一次验收压成一条流水线：口径定了才配跑，跑完必须能重放", "tb"), step=0)
     steps = [
         ("① 定口径", "cb", "开环、有限到达率、固定长度分布与 SLO"),
-        ("② 预热", "cb", "--num-warmups 带 cache_salt，不预热前缀缓存"),
-        ("③ 主负载", "cw", "--num-prompts ≥ 300 才谈 P99；--request-rate 定速"),
+        ("② 预热", "cb", "检查预热 salt、回退和实际缓存命中"),
+        ("③ 主负载", "cw", "记录样本数、计划到达与真实发送速率"),
         ("④ 探测", "cw", "--probe-request-rate 绕过并发闸门，测邻居噪声"),
-        ("⑤ 判定", "ca", "goodput / P99 / 抢占 → 三道门槛 → 归档"),
+        ("⑤ 判定", "ca", "尾延迟、达标吞吐与失败数 → 归档"),
     ]
     for i, (name, cls, note) in enumerate(steps):
         x = 16 + i * 142
@@ -114,8 +114,8 @@ def acceptance_pipeline():
 
 
 def acceptance_samplesize():
-    f = Fig("acceptance-samplesize", 720, 300, "要报 P99，样本量得够：n = ln(1−C) / ln(q)")
-    f.add(text(20, 26, "以 95% 把握至少打到一个落在该分位以上的样本，需要的请求数", "tb"), step=0)
+    f = Fig("acceptance-samplesize", 720, 300, "尾部至少命中一次的样本量")
+    f.add(text(20, 26, "独立抽样时，以 95% 把握至少命中一次对应尾部的请求数", "tb"), step=0)
     f.add(text(20, 48, "n = ln(0.05) / ln(q)，q 是分位；样本不够时「P99」只由一两条请求决定", "ts td"), step=1)
     rows = [("P90", 29), ("P99", 299), ("P99.5", 598), ("P99.9", 2995)]
     scale = 560 / 3000
@@ -124,7 +124,7 @@ def acceptance_samplesize():
         f.add(text(20, y + 17, lab, "ts tb"), step=2 + i)
         f.add(bar(90, y, n * scale, 24, "", "ca" if i == 1 else "cw"), step=2 + i)
         f.add(text(90 + n * scale + 8, y + 17, str(n), "ts td"), step=2 + i)
-    f.add(text(20, 288, "100 条请求里只有一条决定 P99，它有多抖根本看不见。", "ts td"), step=7)
+    f.add(text(20, 288, "命中一次无法说明分位数有多准。报告时还要给出样本量、分位算法和不确定度。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
 
@@ -221,11 +221,11 @@ def rollout_record():
         "change:   kv cache fp8 + max_num_seqs 1024 -> 512",
         "why:      长 prompt 混跑时 ITL 的 P99 破线",
         "evidence: acceptance-2026-12-24.json",
-        "slo:      ttft:800 tpot:30",
+        "slo:      {ttft_ms: 800, tpot_ms: 30, itl_ms: 40}",
         "before:   goodput 18.2  p99_itl 46 ms  preempt 0",
         "after:    goodput 21.0  p99_itl 27 ms  preempt 0",
-        "rollback: k8s rollout undo deploy/vllm-chat -> v2026-12-20-c",
-        "owner:    @alice   approved: @bob",
+        "rollback: kubectl rollout undo deploy/vllm-chat --to-revision=12",
+        "review:   {owner: '@alice', approved: '@bob'}",
     ]
     for i, s in enumerate(rows):
         f.add(text(28, 68 + i * 21, s, "ts td"), step=2 + i)

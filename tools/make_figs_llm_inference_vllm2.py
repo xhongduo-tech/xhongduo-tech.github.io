@@ -303,9 +303,9 @@ def parallelism_tp_two_gemms():
     for y in (108, 236):
         for x in (96, 198, 300, 394, 502, 586):
             f.add(arrow(x - 4, y, x + 2, y, name, "i"), step=3)
-    f.add(text(20, 308, "每层两次 all-reduce；每个 token 每层 2 × hidden × 2 B = 16 KB（hidden=4096，fp16）。", "ts td"), step=4)
-    f.add(text(20, 334, "32 层 → 512 KB/token；批 256 token 一步就是 128 MB 的归约量，落在 NVLink 上才划算。", "ts td"), step=5)
-    f.add(text(20, 360, "列切要求可切维度能被 tp 整除（head 数 / FFN 宽度）；行切后不归约就只剩部分和，数值全错。", "ts td"), step=6)
+    f.add(text(20, 308, "隐藏维 4096、fp16、1 个词元时，每层两次 all-reduce，单次逻辑输入 8 KiB。", "ts td"), step=4)
+    f.add(text(20, 334, "256 个词元时，每次 2 MiB，32 层共 64 次。单卡逻辑输入合计 128 MiB。", "ts td"), step=5)
+    f.add(text(20, 360, "按 TP8 标准环估算，单卡合计发送 224 MiB，接收方向另计。", "ts td"), step=6)
     f.add(text(20, 386, "来源：vllm/model_executor/layers/linear.py（QKVParallelLinear / RowParallelLinear）。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
@@ -314,13 +314,13 @@ def parallelism_pp_bubble():
     name = "parallelism-pp-bubble"
     f = Fig(name, 720, 356, "流水线气泡：公式与 vLLM 的填法")
     x0, y0, w, h = 66, 60, 216, 160
-    f.add(text(20, 26, "气泡率随在飞微批数下降", "tb"), step=0)
-    f.add(text(20, 46, "气泡率 = (p−1)/(m+p−1)；p 为流水级数，m 为在飞微批数", "ts td"), step=0)
+    f.add(text(20, 26, "气泡率随独立微批总数下降", "tb"), step=0)
+    f.add(text(20, 46, "气泡率 = (p−1)/(m+p−1)；p 为流水级数，m 为独立微批总数", "ts td"), step=0)
     f.add(axes(x0, y0, w, h, xticks=[(i / 7, str(i + 1)) for i in range(8)],
                yticks=[(0.25, "25%"), (0.5, "50%"), (0.75, "75%")]), step=1)
-    f.add(text(x0 + w / 2, y0 + h + 38, "在飞微批数 m", "ts td", "m"), step=1)
+    f.add(text(x0 + w / 2, y0 + h + 38, "独立微批总数 m", "ts td", "m"), step=1)
     for k, (p, cls) in enumerate([(2, "va"), (4, "vb"), (8, "cp")]):
-        pts = [(x0 + (m - 1) / 7 * w, y0 + h - ((p - 1) / (m + p - 1)) / 0.9 * h) for m in range(1, 9)]
+        pts = [(x0 + (m - 1) / 7 * w, y0 + h - ((p - 1) / (m + p - 1)) * h) for m in range(1, 9)]
         f.add(polyline(pts, cls), step=2 + k)
         f.add(text(pts[7][0] + 8, pts[7][1] + 4, f"p={p}", "ts td"), step=2 + k)
     # 右侧：GPipe 的 4 级 / 4 微批占位
@@ -334,10 +334,10 @@ def parallelism_pp_bubble():
             if busy:
                 f.add(text(432 + t * 38 + 17, y + 18, str(t - s + 1), "ts", "m"), step=6)
     f.add(text(432 + 3.5 * 38, 240, "气泡 3/7 = 43%", "ts ta", "m"), step=7)
-    f.add(text(20, 274, "vLLM V1 不把单个批再切微批：max_concurrent_batches = pp_size，让 pp_size 个不同的连续批同时在流水线上。", "ts td"), step=8)
-    f.add(text(20, 300, "于是气泡只在启动与排空出现；代价是在飞的批数变多 → KV 预留、调度延迟与输出延迟一起上升。", "ts td"), step=9)
+    f.add(text(20, 274, "未开异步调度时，vLLM V1 的 max_concurrent_batches = pp_size，可让独立的批次同时推进。", "ts td"), step=8)
+    f.add(text(20, 300, "图示假设各级等时且无额外等待。缺少独立工作或级间负载不均时，中途也可能空转。", "ts td"), step=9)
     f.add(text(20, 326, "异步调度会再多留 async_scheduling_depth−1 个批（默认深度 2），见 vllm/config/vllm.py。", "ts td"), step=10)
-    f.add(text(20, 352, "层怎么分：get_pp_indices 把余数尽量给前面的级（vllm/distributed/utils.py）。", "ts td"), step=10)
+    f.add(text(20, 352, "get_pp_indices 从倒数第二级往前分余数。34 层分 4 级，默认为 8、9、9、8。", "ts td"), step=10)
     f.save(OUT, anim=True)
 
 
@@ -348,14 +348,12 @@ def parallelism_dp_ep():
     for i in range(4):
         x = 40 + i * 162
         f.add(box(x, 76, 132, 46, f"GPU {i}\nDP{i // 2}·TP{i % 2}", "cb" if i < 2 else "cw"), step=1)
-    f.add(bracket(40, 172, 68, "DP 副本 0（TP 组）", "lnd"), step=2)
-    f.add(bracket(202, 334, 68, "DP 副本 1（TP 组）", "lnd"), step=2)
-    f.add(text(420, 50, "TP 组内：每层 2 次 all-reduce", "ts td"), step=2)
-    f.add(text(420, 72, "DP 组间：不交换激活", "ts td"), step=2)
-    f.add(bracket(40, 494, 138, "EP 组：专家切到 4 张卡，token 用 all-to-all 路由", "lnd", up=False), step=3)
-    f.add(text(20, 180, "DP：每个副本一份完整权重，各自排队、各自调度；DP=n 就是 n 个 EngineCore 进程。", "ts td"), step=4)
+    f.add(bracket(40, 334, 68, "DP 副本 0（TP 组）", "lnd"), step=2)
+    f.add(bracket(364, 658, 68, "DP 副本 1（TP 组）", "lnd"), step=2)
+    f.add(bracket(40, 658, 138, "EP 组：专家切到 4 张卡，token 用 all-to-all 路由", "lnd", up=False), step=3)
+    f.add(text(20, 180, "普通 DP：每个副本一份完整权重，各自排队、各自调度；DP=n 就是 n 个 EngineCore 进程。", "ts td"), step=4)
     f.add(text(20, 206, "EP：--enable-expert-parallel 后专家权重按 EP 组切开，每步按路由结果交换 token（all-to-all）。", "ts td"), step=5)
-    f.add(text(20, 232, "DP + EP：各 rank 的 token 数必须对齐（padding 到最大），否则专家 all-to-all 无法对齐。", "ts td"), step=6)
+    f.add(text(20, 232, "专家通信切双微批时要统一形状。各 rank 的有效词元数不一定相同。", "ts td"), step=6)
     f.add(text(20, 258, "对齐实现：dp_utils.py 的 sync_cudagraph_and_dp_padding；协调器 vllm/v1/engine/coordinator.py。", "ts td"), step=6)
     f.add(text(20, 286, "专家负载不均：EPLB 放冗余专家、按统计迁移（num_redundant_experts / rebalance，vllm/distributed/eplb）。", "ts td"), step=7)
     f.add(text(20, 312, "all2all 后端可选 deepep_low_latency / deepep_high_throughput 等，默认 auto 由配置推断。", "ts td"), step=8)
@@ -377,13 +375,13 @@ def parallelism_dbo_overlap():
     f.add(text(20, 124, "微批 B", "ts tb"), step=2)
     f.add(rect(x0, 108, 1.5 * slot, 28, "cw", 3) + text(x0 + 0.75 * slot, 126, "all-to-all", "ts", "m"), step=2)
     f.add(rect(x0 + 1.5 * slot, 108, 3.5 * slot, 28, "ca", 3) + text(x0 + 3.25 * slot, 126, "计算 B", "ts", "m"), step=2)
-    f.add(bracket(x0, x0 + 1.5 * slot, 100, "重叠区间", "lnd"), step=3)
+    f.add(line(x0 + 1.5 * slot, 66, x0 + 1.5 * slot, 136, "lnd"), step=3)
     f.add(text(20, 162, "切换点（yield）：dispatch-combine-overlap 在 FusedMoEModularKernel 里；", "ts td"), step=4)
     f.add(text(20, 188, "all-reduce-overlap 在每个 TP all-reduce 处（GroupCoordinator._all_reduce_out_place）。", "ts td"), step=4)
     f.add(text(20, 220, "开关：--enable-dbo；门槛 --dbo-decode-token-threshold 默认 32、--dbo-prefill-token-threshold 默认 512。", "ts td"), step=5)
-    f.add(text(20, 246, "门槛由所有 DP rank 共同判定：只有最闲的 rank 也过线才切微批，并统一 padding 到最大 token 数。", "ts td"), step=6)
-    f.add(text(20, 272, "限制：不能与 LoRA、流水线并行、PCP、多模态、encoder-decoder 混用；CUDA Graph 必须 Full 或关闭。", "ts td"), step=7)
-    f.add(text(20, 298, "不支持时退回普通路径：不切微批、不做重叠，调度与组批逻辑完全不变。", "ts td"), step=7)
+    f.add(text(20, 246, "专家通信调度用最小的 rank 词元数检查切分门槛，再统一补齐形状。", "ts td"), step=6)
+    f.add(text(20, 272, "TP 调度无需 all-to-all 后端，切分步走 eager。多模态的视觉编码在切分之外。", "ts td"), step=7)
+    f.add(text(20, 298, "核对 LoRA、流水线并行、PCP 与图捕获限制。不兼容配置可能直接被拒绝。", "ts td"), step=7)
     f.add(text(20, 328, "来源：docs/design/dbo.md、vllm/config/parallel.py、vllm/v1/worker/gpu/ubatch_utils.py。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
@@ -391,17 +389,17 @@ def parallelism_dbo_overlap():
 def parallelism_decision():
     name = "parallelism-decision"
     f = Fig(name, 720, 360, "加卡还是加副本：按症状选")
-    f.add(text(20, 26, "先看卡在哪一本账上，再决定切什么 —— 每种切法都有固定代价", "tb"), step=0)
+    f.add(text(20, 26, "加卡之前先把问题定位到权重、通信、计算或排队", "tb"), step=0)
     cols = [("症状", 16, 200), ("动什么", 228, 252), ("代价 / 别做什么", 492, 212)]
     for lab, x, w in cols:
         f.add(text(x + 8, 58, lab, "ts tb"), step=0)
     rows = [
         ("权重装不进一张卡", "先 TP（同机 NVLink）；跨机再 PP/EP", "加 DP 副本无效：每个副本仍要完整权重"),
-        ("单批每步太慢", "TP，但先量通信占每步的比例", "TP>8 跨机：每层 all-reduce 跨机"),
+        ("单批每步太慢", "TP，但先量通信占每步的比例", "跨域后重测同步耗时"),
         ("吞吐不够、延迟有余量", "加 DP 副本 / 加 EngineCore 进程", "单请求每步不会更快"),
-        ("首字延迟高", "分块预填充、PD 分离、缓存感知路由", "TP 修不了排队与长提示词"),
+        ("首字延迟高", "分块预填充、PD 分离、缓存感知路由", "区分排队与预填充"),
         ("MoE 专家装不下/不均", "EP + EPLB 冗余专家", "要求高速 all-to-all 互联"),
-        ("解码带宽受限、SM 空转", "加批、KV 量化、投机解码", "加卡不解决单流带宽"),
+        ("解码带宽受限、SM 空转", "加批、KV 量化、投机解码", "对照单流与多流两组"),
         ("显存够、卡也够，但尾延迟高", "查抢占与 DP padding 浪费", "盲目加并发：排队只会更长"),
     ]
     for i, (a, b, c) in enumerate(rows):

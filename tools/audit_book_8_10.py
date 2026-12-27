@@ -1,13 +1,13 @@
 """从 8.9 的实际结果构造试验台账。追加本地规则测试，完全离线。
-Python 3.12 标准库即可。python tools/audit_book_8_10.py ledger.json
+Python 3.12 标准库即可。python tools/audit_book_8_10.py ledger.json [--input 新成绩文件]
 """
+import argparse
 from collections import Counter
 import hashlib
 import json
 from pathlib import Path
 import random
 import re
-import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 REPORT=ROOT/"docs/experiments/8-9/calls.json"
@@ -87,10 +87,11 @@ def diagnose(items,agent):
     return rows
 
 
-def main():
-    experiment=json.loads(REPORT.read_text())
+def main(path=REPORT):
+    data=path.read_bytes()
+    experiment=json.loads(data)
     runs=experiment["runs"]
-    ledger=dict(input_digest=checksum(REPORT.read_bytes()),trainer_digest=checksum(SOURCE.read_bytes()),
+    ledger=dict(input_digest=checksum(data),trainer_digest=checksum(SOURCE.read_bytes()),
                 model_revision=experiment["model_revision"],environment={
                     k:experiment[k] for k in ["torch","transformers"]},
                 data_digests=experiment["datasets"],bfcl_revision=experiment["bfcl_revision"],
@@ -122,8 +123,18 @@ def main():
 
 
 if __name__=="__main__":
-    report=main()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out",type=Path)
+    parser.add_argument("--input",type=Path,default=REPORT,help="8.9 的 calls.json，默认使用仓库中的存档")
+    args=parser.parse_args()
+    archived=ROOT/"docs/experiments/8-10/ledger.json"
+    if args.out.resolve() in (args.input.resolve(),REPORT.resolve(),archived.resolve()):
+        parser.error("输出路径不能覆盖输入文件或历史存档")
+    report=main(args.input)
     for v in report["entries"]:
         print(v["name"],v["wrong_submissions"],v.get("changes_from_initial",{}).get("bfcl"))
     print(report["new_checks"])
-    Path(sys.argv[1]).write_text(json.dumps(report,indent=2)+"\n")
+    args.out.write_text(json.dumps(report,indent=2)+"\n")
+    baseline=json.loads(archived.read_text())
+    different=sorted(k for k in set(report)|set(baseline) if report.get(k)!=baseline.get(k))
+    print("与历史台账不同的字段", ", ".join(different) or "无")

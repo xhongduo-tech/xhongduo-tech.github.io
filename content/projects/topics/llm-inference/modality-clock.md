@@ -4,10 +4,10 @@ summary: 把两个媒体时钟映射到同一采集时间，构造乱序、回�
 points:
   - 媒体时间与到达时间
   - 时间戳回绕和采样漂移
-  - 在线可见性与缺失回退
+  - 时钟误差和跨帧特征的可用边界
 src: "[RFC 3550 的 RTP 与 RTCP 同步机制](https://www.rfc-editor.org/rfc/rfc3550) · [RFC 7587 的 Opus 时钟](https://www.rfc-editor.org/rfc/rfc7587) · [Qwen3-Omni](https://arxiv.org/abs/2509.17765)"
-verified: 2026-12-26
-updated: 2026-12-26
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
 ran: Python 3.12.16
 see_also: [llm-inference/streaming-chunks, llm-inference/lora-multimodal, inference-deployment/voice-barge, inference-deployment/audio-resume]
@@ -43,10 +43,14 @@ RTP 时间戳表达媒体采样时刻，单位由相应的媒体时钟决定。�
 ```python
 M = 2**32
 def delta(new, old):
-    return (new-old+M//2) % M - M//2
+    diff = (new - old) % M
+    if diff == M // 2:
+        raise ValueError("相差半圈，无法确定方向")
+    return diff if diff < M // 2 else diff - M
 
 start = M - 480
 end = (start+960) % M
+assert delta(start, end) == -960
 print("原始差", end-start, "正确毫秒", delta(end, start)*1000/48000)
 
 frames = [(940, 990, "远景"), (990, 1120, "蓝"),
@@ -85,6 +89,46 @@ print("十分钟后误差", round(1000 * (ticks / 48000 - 600)), "ms")
 即使时钟完全准确，语言线索也不一定恰好落在手势发生的最后一刻。有人先说再指，有人先指再问。若业务允许在线等待未来四十毫秒的证据，就把这个前瞻窗口写进策略，同时记录增加的等待。不能让离线评测默认访问问题之后的所有视频，再把结果拿去承诺实时准确率。
 
 [全书第 11.7.1 节]({{base}}/book/11-7/s1/)讨论多模态线索如何对应。接入具体引擎后，继续核对视频抽帧、特征压缩和缓存复用是否保留映射。若一个视觉单元由相邻多帧合成，应记录它实际覆盖的时间区间。只标上第一帧时刻，可能掩盖它还读到了截止之后的画面。
+
+## 一张特征用了四帧，第一帧合格就够吗
+
+回到蓝色封面。若视觉编码器用从 990 到 1030 毫秒的连续画面合成一个特征，却只记录开头的 990，前面的筛选会把红色封面出现后的动作一并送进去。推理服务有权等到 1130 毫秒再封包，不代表它有权使用 1000 毫秒以后的动作。
+
+现在加入一项可核验的误差预算。假设本次语音线索的真实时刻在 997 到 1003 毫秒之间，视觉特征首尾两端分别可能偏差 5 毫秒。若要求**整个特征**在所有允许误差下都落进线索前八十毫秒，最早一帧不能早于最晚线索减八十，最晚一帧不能晚于最早线索。于是记录的起点至少要到 928，记录的终点至多到 992。准备完成和封包截止仍用接收端同一个单调时钟比较。
+
+```python
+# 名称、被编码的首末帧采集时间、接收端特征就绪时间
+clips = [
+    ("甲", 940, 985, 1080),
+    ("乙", 990, 1030, 1070),
+    ("丙", 970, 995, 1100),
+    ("丁", 928, 992, 1140),
+]
+
+def visible(deadline, audio_error, video_error):
+    earliest = 1000 + audio_error - 80
+    latest = 1000 - audio_error
+    return [name for name, first, last, ready in clips
+            if ready <= deadline
+            and first - video_error >= earliest
+            and last + video_error <= latest]
+
+print("只查首帧", [n for n, a, _, t in clips if 920 <= a <= 1000 and t <= 1130])
+print("查遍首尾", visible(1130, 0, 0))
+print("保留误差", visible(1130, 3, 5))
+print("多等十毫秒", visible(1140, 3, 5))
+assert not visible(1140, 36, 5)
+```
+```output
+只查首帧 ['甲', '乙', '丙']
+查遍首尾 ['甲', '丙']
+保留误差 ['甲']
+多等十毫秒 ['甲', '丁']
+```
+
+乙越过了问题时刻。丙虽未越界，却离边缘太近，无法在给定误差内排除提前看见未来。丁恰好压在两端，直到 1140 才能交付。最后一个断言把两路误差上界之和调到 41 毫秒，八十毫秒的区间两端各扣掉四十一后，没有一张图能获得这种保证。此时继续增加等待也不会恢复证据，应先校时或改用显式允许前瞻的策略。
+
+这个最坏情形算法假设两路误差可能同时朝相反方向出现。若它们含有相同的参考时钟偏移，共同偏移在相减时可以抵消，应校验相对误差再设边界。也不要拿平均误差或单路的第九十九百分位冒充严格上界。若编码器使用随时间更新的隐藏状态，首尾还应覆盖真正影响输出的历史，不能只报这次提交的帧号。
 
 ## 用三份回放定位错误
 

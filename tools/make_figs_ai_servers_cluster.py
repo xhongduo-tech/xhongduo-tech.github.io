@@ -31,14 +31,14 @@ def cs_layers():
     f.add(text(20, 26, "两套调度栈，同样的三层：提交 → 决策 → 落到卡上", "tb"), step=0)
     cols = [
         (16, "Slurm：批量作业", "cb", [
-            ("sbatch / srun", "--gres=gpu:2 --gpus-per-node=8"),
+            ("sbatch / srun", "--nodes=1 --gres=gpu:2"),
             ("slurmctld + select/cons_tres", "按节点 GRES 计数分配"),
-            ("slurmd + cgroup", "写设备白名单，作业独占卡"),
+            ("slurmd + cgroup", "按配置限制可访问的设备"),
         ]),
         (368, "Kubernetes：长期服务", "cw", [
-            ("Pod spec", "limits: nvidia.com/gpu: 2"),
-            ("kube-scheduler + DRA 插件", "节点剩余 / 设备属性 / 拓扑"),
-            ("kubelet + device plugin", "Allocate 注入设备与驱动"),
+            ("Pod spec", "limits: {nvidia.com/gpu: 2}"),
+            ("kube-scheduler", "插件路径：按节点剩余量匹配"),
+            ("kubelet + device plugin", "按分配结果配置容器设备"),
         ]),
     ]
     for x, title, cls, rows in cols:
@@ -48,7 +48,7 @@ def cs_layers():
             f.add(box(x, y, 336, 60, a, "c0", sub=b, size=12), step=2 + i)
             if i < 2:
                 f.add(arrow(x + 168, y + 60, x + 168, y + 70, "cluster-scheduling-layers", "i"), step=2 + i)
-    f.add(text(20, 314, "差别不在「能不能调度 GPU」，而在「卡分给谁、分多久、能不能共享」。", "ts td"), step=5)
+    f.add(text(20, 314, "这里只比较整卡申请。使用 MIG、时间片或 DRA 后，设备的分配单位和选择方式会变化。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
@@ -59,14 +59,14 @@ def cs_device_plugin():
     for x, name, cls in lanes:
         f.add(box(x - 70, 42, 140, 30, name, cls, size=12) + line(x, 72, x, 262, "lnd"), step=0)
     msgs = [
-        (102, 100, 336, "① 发现并注册 unix socket", "i"),
+        (102, 336, 100, "① 插件向 kubelet 注册", "i"),
         (140, 336, 100, "② ListAndWatch：上报健康设备", "i"),
         (180, 100, 336, "③ Allocate：要哪几张卡", "i"),
-        (220, 336, 580, "④ 注入设备节点 / 驱动库", "i"),
+        (220, 100, 580, "④ 按返回配置启动容器", "i"),
     ]
     for i, (y, x1, x2, lab, kind) in enumerate(msgs):
         f.add(arrow(x1, y, x2 - (4 if x2 > x1 else -4), y, "cluster-scheduling-device-plugin", kind), step=1 + i)
-        f.add(text((x1 + x2) / 2, y - 8, lab, "ts td", "m"), step=1 + i)
+        f.add(text(460 if i == 3 else (x1 + x2) / 2, y - 8, lab, "ts td", "m"), step=1 + i)
     f.add(text(20, 282, "调度器只看节点上报的整数个 nvidia.com/gpu；容器启动后看到 /dev/nvidia* 与驱动库。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
@@ -354,11 +354,11 @@ def procurement_depreciation():
 # ---------------------------------------------------------------- hw-to-inference
 
 def hw_map():
-    f = Fig("hw-to-inference-map", 720, 360, "四个硬件参数到四个推理指标的映射")
-    f.add(text(20, 26, "把规格书上的数字换成推理指标：四个箭头，四个公式", "tb"), step=0)
-    left = [("显存容量", "GB / HBM", "cb"), ("带宽", "TB/s", "cw"), ("算力", "FLOP/s", "cp"), ("互联", "GB/s", "ca")]
-    right = [("并发上限", "同时有多少请求", "ca"), ("解码速度", "每个请求多少 t/s", "ca"), ("预填充速度", "TTFT 的算力部分", "ca"), ("并行效率", "跨卡还能跑多快", "ca")]
-    labels = ["KV 池 ÷ 每请求 KV", "t/s ≈ 带宽 ÷ 每步读的字节", "TTFT ≈ 2·N·P ÷ (峰值算力×MFU)", "通信量 ÷ 带宽 = 每步等多久"]
+    f = Fig("hw-to-inference-map", 720, 360, "从硬件规格到服务验收")
+    f.add(text(20, 26, "规格表给出四个起点，每一项都要用负载和测量校准", "tb"), step=0)
+    left = [("显存容量", "字节", "cb"), ("显存带宽", "TB/s", "cw"), ("算力", "FLOP/s", "cp"), ("互联", "GB/s", "ca")]
+    right = [("历史驻留数", "等长请求的容量", "ca"), ("单流解码", "每秒更新几次", "ca"), ("预填充", "计算部分耗时", "ca"), ("跨卡传输", "核对每卡发送量", "ca")]
+    labels = ["可用 KV ÷ 每份历史的块占用", "有效带宽 ÷ 每步读取量", "线性层和注意力计算量 ÷ 有效算力", "发送量 ÷ 单向带宽，另计启动与重叠"]
     for i in range(4):
         y = 46 + i * 76
         t, sub, cls = left[i]
@@ -367,68 +367,74 @@ def hw_map():
         f.add(box(548, y, 156, 54, t2, cls2, sub=sub2, size=13), step=1 + i)
         f.add(arrow(178, y + 27, 542, y + 27, "hw-to-inference-map", "a"), step=1 + i)
         f.add(text(360, y + 19, labels[i], "ts ta", "m"), step=1 + i)
-    f.add(text(20, 350, "容量管「能不能」，带宽与算力管「多快」，互联管「加卡还能不能变快」。", "ts td"), step=5)
+    f.add(text(20, 350, "先检查能否驻留，再逐步测量。服务端排队和网络也会影响用户等待。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 def hw_concurrency():
-    f = Fig("hw-to-inference-concurrency", 720, 290, "显存容量决定并发上限")
-    f.add(text(20, 26, "同一个 8B 模型（fp16 权重 15 GiB，每请求 4096 token 的 KV 0.5 GiB），按 0.9 利用率算", "tb"), step=0)
-    rows = [("80 GB", 54.0, 108, "cb"), ("141 GB", 108.9, 217, "cw"), ("180 GB", 144.0, 288, "ca")]
-    for i, (name, kv, n, cls) in enumerate(rows):
+    f = Fig("hw-to-inference-concurrency", 720, 290, "同一结构的等长历史能放多少份")
+    f.add(text(20, 26, "模型甲，权重与运行时合计 18 GiB。每条历史 4096 个位置，使用 0.5 GiB。", "tb"), step=0)
+    for i, (gb, cls) in enumerate([(80, "cb"), (141, "cw"), (180, "ca")]):
+        pool = gb * 900_000_000 - 18 * 2**30
+        n = pool // 2**29
+        kv = pool / 2**30
         y = 56 + i * 62
-        f.add(text(80, y + 22, name, "ts tb", "e"), step=1 + i)
+        f.add(text(80, y + 22, f"{gb} GB", "ts tb", "e"), step=1 + i)
         f.add(bar(96, y, kv * 2.3, 32, "", cls), step=1 + i)
-        f.add(text(96 + kv * 2.3 + 8, y + 21, f"KV 池 {kv:.0f} GiB → 约 {n} 并发", "ts td"), step=1 + i)
-    f.add(text(20, 244, "KV 池 = 显存 × 利用率 − 权重 − 激活 − 预留；并发 = KV 池 ÷ 每请求 KV 字节数。", "ts td"), step=4)
-    f.add(text(20, 268, "换成 MHA 或更长上下文，每请求 KV 涨几倍，并发按同比例掉。", "ts td"), step=5)
+        f.add(text(96 + kv * 2.3 + 8, y + 21, f"KV 池 {kv:.2f} GiB，可放 {n} 份", "ts td"), step=1 + i)
+    f.add(text(20, 244, "三档都按十进制 GB 取 90% 预算，再扣固定项。先按字节算，最后显示为 GiB。", "ts td"), step=4)
+    f.add(text(20, 268, "80 GB 与 80 GiB 在本例里分别能放 98 和 108 份。实机应替换成可见字节数。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 def hw_decode():
-    f = Fig("hw-to-inference-decode", 720, 300, "带宽决定解码速度")
-    f.add(text(20, 26, "单请求、批大小 1：每步把权重读一遍。t/s ≈ 带宽 ÷ 每步读的字节数", "tb"), step=0)
-    f.add(text(20, 48, "一条 H100（3.35 TB/s），fp8 权重，效率按 50% 折算", "ts td"), step=0)
-    rows = [("8B", 8, 419, 210, "cb"), ("70B", 70, 48, 24, "cw"), ("405B", 405, 8.3, 4, "cp")]
-    for i, (name, gb, theo, real, cls) in enumerate(rows):
+    f = Fig("hw-to-inference-decode", 720, 300, "批量增加时，单流和总速率朝两个方向变化")
+    f.add(text(20, 26, "同一模型的单流速率。每步每条请求各产生一个词元。", "tb"), step=0)
+    f.add(text(20, 48, "每批读 15 GiB 权重，每条另读 0.5 GiB 历史。带宽取 3.35 TB/s 的一半。", "ts td"), step=0)
+    for i, (b, cls) in enumerate([(1, "cb"), (8, "cw"), (32, "cp")]):
+        single = 3.35e12 * .5 / ((15 + b * .5) * 2**30)
         y = 78 + i * 62
-        f.add(text(70, y + 20, name, "ts tb", "e") + text(80, y + 20, f"{gb} GB", "ts td"), step=1 + i)
-        f.add(bar(150, y, max(theo * 0.7, 5), 28, "", cls), step=1 + i)
-        f.add(text(460, y + 19, f"理论 {theo} t/s", "ts td"), step=1 + i)
-        f.add(text(690, y + 19, f"约 {real} t/s", "ts ta", "e"), step=1 + i)
-    f.add(text(20, 262, "批处理能摊薄权重：批 8 时每步多读 7 份 KV，权重仍只读一次，总吞吐上去但单请求变慢。", "ts td"), step=4)
-    f.add(text(20, 286, "投机解码（MTP / DFlash）每步多出几个 token，等于把每步读的字节摊到更多 token 上。", "ts td"), step=5)
+        f.add(text(78, y + 20, f"{b} 条", "ts tb", "e"), step=1 + i)
+        f.add(bar(94, y, single * 2.8, 28, "", cls), step=1 + i)
+        f.add(text(395, y + 19, f"单流 {single:.1f}", "ts td"), step=1 + i)
+        f.add(text(686, y + 19, f"合计 {single*b:.1f} 词元/秒", "ts ta", "e"), step=1 + i)
+    f.add(text(20, 262, "32 条请求同时解码，每条每秒更新约 50 次，合计每秒约 1610 个词元。", "ts td"), step=4)
+    f.add(text(20, 286, "这里只估算某一步的读取时间，未计入排队、计算与调度。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 def hw_prefill():
-    f = Fig("hw-to-inference-prefill", 720, 300, "算力决定预填充速度")
-    f.add(text(20, 26, "预填充 FLOPs ≈ 2 × N × P，TTFT ≈ FLOPs ÷ (峰值算力 × MFU)", "tb"), step=0)
-    f.add(text(20, 48, "H100 fp16 dense 989 TFLOPS，MFU 取 40%；N 是提示词长度，P 是参数量", "ts td"), step=0)
-    rows = [("8B · N=2048", 83, "ca"), ("8B · N=8192", 332, "ca"), ("70B · N=2048", 724, "cw"), ("70B · N=8192", 2900, "cw")]
-    for i, (name, ms, cls) in enumerate(rows):
+    f = Fig("hw-to-inference-prefill", 720, 300, "长输入中注意力的额外计算量")
+    f.add(text(20, 26, "蓝色为线性部分，橙色为因果注意力补项。右侧标出合计时间。", "tb"), step=0)
+    f.add(text(20, 48, "模型甲，假设两类算子的有效算力均为 989 TFLOPS 的 40%。", "ts td"), step=0)
+    for i, n in enumerate([2048, 8192, 32768, 65536]):
+        rate = 989e12 * .4
+        linear = 1000 * 2 * n * 8e9 / rate
+        attn = 1000 * 2 * 32 * 4096 * n * (n + 1) / rate
         y = 74 + i * 44
-        f.add(text(142, y + 18, name, "ts tb", "e"), step=1 + i)
-        w = max(ms * 0.14, 5)
-        f.add(bar(152, y, w, 26, "", cls), step=1 + i)
-        f.add(text(152 + w + 8, y + 18, f"{ms} ms" if ms < 1000 else f"{ms / 1000:.1f} s", "ts td"), step=1 + i)
-    f.add(text(20, 264, "N 翻 4 倍、P 大约翻 9 倍，预填充时间跟着翻 35 倍——所以长提示词要分块预填充与并行分摊。", "ts td"), step=5)
-    f.add(text(20, 288, "MFU 是经验值：短序列、低批大小时会掉到 20% 以下，上式应看成下界估计。", "ts td"), step=6)
+        f.add(text(112, y + 18, f"N = {n}", "ts tb", "e"), step=1 + i)
+        scale = .08
+        x = 126
+        for cost, cls in [(linear, "cb"), (attn, "cw")]:
+            f.add(rect(x, y, cost*scale, 26, cls, 0), step=1 + i)
+            x += cost * scale
+        f.add(text(693, y + 18, f"{linear+attn:.2f} ms", "ts tb", "e"), step=1 + i)
+    f.add(text(20, 264, "N 为 32768 时，注意力约为线性部分的 54%。到 65536 则已超过线性部分。", "ts td"), step=5)
+    f.add(text(20, 288, "最短两行中补项较小。这里只估算算术工作，不保证模型支持对应输入长度。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
 def hw_interconnect():
-    f = Fig("hw-to-inference-interconnect", 720, 290, "互联决定并行效率")
-    f.add(text(20, 26, "同样的 all-reduce 数据量，换一条链路，等的时间最多差 18 倍", "tb"), step=0)
-    links = [("NVLink 4 机内 450 GB/s", 1, "ca"), ("PCIe 5.0 机内 64 GB/s", 7, "cw"),
-             ("IB 400G 机间 50 GB/s", 9, "cw"), ("以太 200G 机间 25 GB/s", 18, "cp")]
-    for i, (name, rel, cls) in enumerate(links):
+    f = Fig("hw-to-inference-interconnect", 720, 290, "同一发送量在四档单向带宽下的传输时间")
+    f.add(text(20, 26, "模型乙，80 层，每层两次环形归约。每卡每步发送 280 MiB。", "tb"), step=0)
+    for i, (bw, cls) in enumerate([(450, "ca"), (64, "cw"), (50, "cw"), (25, "cp")]):
+        ms = 1000 * 280 * 2**20 / (bw * 1e9)
         y = 56 + i * 44
-        f.add(text(190, y + 19, name, "ts tb", "e"), step=1 + i)
-        f.add(bar(200, y, rel * 13, 26, "", cls), step=1 + i)
-        f.add(text(200 + rel * 13 + 8, y + 18, f"{rel}×", "ts ta"), step=1 + i)
-    f.add(text(20, 244, "相对耗时 ≈ 带宽的反比（单向）：NVLink 450、PCIe 64、IB 400G 50、200G 以太 25 GB/s。", "ts td"), step=5)
-    f.add(text(20, 268, "所以 TP 尽量留在 NVLink 域内；跨机交给 PP、EP、DP，它们的通信量小得多。", "ts td"), step=6)
+        f.add(text(130, y + 19, f"{bw} GB/s", "ts tb", "e"), step=1 + i)
+        f.add(bar(148, y, ms * 35, 26, "", cls), step=1 + i)
+        f.add(text(156 + ms * 35, y + 18, f"{ms:.3f} ms", "ts ta"), step=1 + i)
+    f.add(text(20, 244, "每次传输另有 6 微秒串行启动开销时，四行各加 0.96 毫秒。", "ts td"), step=5)
+    f.add(text(20, 268, "只比较有效发送带宽的影响。真实集合通信还取决于拓扑、算法与其他进程。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -452,25 +458,24 @@ def sizing_flow():
     f.add(arrow(582, 108, 582, 146, "sizing-flow", "i"), step=3)
     f.add(arrow(474, 179, 460, 179, "sizing-flow", "i"), step=4)
     f.add(arrow(244, 179, 230, 179, "sizing-flow", "i"), step=5)
-    f.add(text(16, 242, "顺序反了就错：先数卡再问「能扛多少 QPS」，只能得到「看起来能跑」。", "ts td"), step=7)
-    f.add(text(16, 266, "每一步都能写成一行公式；下面的算例把六个格子填一遍。", "ts td"), step=7)
+    f.add(text(16, 242, "假设单卡独立运行一个完整副本。跨机并行需要把故障单位改成实际的副本组。", "ts td"), step=7)
+    f.add(text(16, 266, "估算给出压测起点。上线前重放真实流量，检查健康与故障状态下的联合达标率。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
 
 def sizing_latency_budget():
     f = Fig("sizing-latency-budget", 720, 300, "端到端延迟预算：解码占大头")
-    f.add(text(20, 26, "目标：输入 2048、输出 400 token，端到端 P99 25 s；TTFT ≤ 1.5 s，TPOT ≤ 50 ms", "tb"), step=0)
-    segs = [("排队", 1.0, "c0"), ("预填充", 1.2, "cb"), ("解码", 20.0, "ca"), ("余量", 2.8, "cw")]
+    f.add(text(20, 26, "一次回答的时间预算：输入 2048、输出 256 token，首包 1.5 s，平均间隔 40 ms", "tb"), step=0)
+    segs = [("入口与排队", 0.3, "c0"), ("预填充", 1.2, "cb"), ("解码", 10.2, "ca"), ("合计", 11.7, "cw")]
     for i, (name, sec, cls) in enumerate(segs):
         y = 56 + i * 40
         f.add(text(130, y + 19, name, "ts tb", "e"), step=1 + i)
-        f.add(rect(140, y, sec * 22, 27, cls, 3), step=1 + i)
-        f.add(text(140 + sec * 22 + 6, y + 19, f"{sec:g} s", "ts td"), step=1 + i)
-    f.add(line(690, 44, 690, 214, "lnd"), step=5)
-    f.add(text(686, 40, "目标 25 s", "ts ta", "e"), step=5)
-    f.add(text(20, 240, "端到端 ≈ 排队 + 预填充 + 输出 token 数 × TPOT；TTFT = 排队 + 预填充。", "ts td"), step=6)
-    f.add(text(20, 264, "解码 400 × 50 ms 就占了 20 s：每步多 1 ms，端到端就多 0.4 s。所以 TPOT 要单独设指标。", "ts td"), step=6)
-    f.add(text(20, 288, "余量留给排队抖动与重试；预算压到 0 的方案，在 P99 上一定会破。", "ts td"), step=7)
+        f.add(rect(140, y, sec * 40, 27, cls, 3), step=1 + i)
+        f.add(text(140 + sec * 40 + 6, y + 19, f"{sec:g} s", "ts td"), step=1 + i)
+    f.add(line(140, 44, 140, 214, "lnd"), step=5)
+    f.add(text(20, 240, "从请求发起到最后一个 token = 首包等待 + 其余 255 个间隔之和。", "ts td"), step=6)
+    f.add(text(20, 264, "解码 255 × 40 ms = 10.2 s。若平均间隔增加 1 ms，这条回答将多等 255 ms。", "ts td"), step=6)
+    f.add(text(20, 288, "同一请求的阶段耗时可以相加。不同请求上的两个 P99 相加无法得到总时长的 P99。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
 
@@ -479,24 +484,24 @@ def sizing_two_caps():
     x0, y0, w, h = 70, 50, 600, 160
     f.add(axes(x0, y0, w, h, xticks=[(0, "0"), (0.192, "50"), (0.385, "100"), (0.577, "150"), (0.769, "200"), (1, "260")],
                yticks=[(0, "0"), (0.4, "2000"), (0.8, "4000")]), step=0)
-    W, KV, BW = 16e9, 0.302e9, 1.675e12
+    W, KV, BW = 16e9, 288 * 2**20, 1.675e12
     def px(b): return x0 + b / 260 * w
     def py(t): return y0 + h - t / 5000 * h
     pts = [(px(b), py(b / ((W + b * KV) / BW))) for b in range(1, 261, 4)]
     f.add(polyline(pts, "va"), step=1)
     for i, (b, lab, ly, anchor, dx) in enumerate([
-        (168.9, "TPOT 40 ms 上限 169", y0 + 14, "e", -6),
-        (192.0, "显存上限 192", y0 + h - 6, "", 6),
+        (168, "40 ms 下上限 168", y0 + 14, "e", -6),
+        (174.0, "显存上限 174", y0 + h - 6, "", 6),
     ]):
         x = px(b)
         f.add(line(x, y0, x, y0 + h, "lnd"), step=2 + i)
         f.add(text(x + dx, ly, lab, "ts ta", anchor), step=2 + i)
-    tps = 168.9 / ((W + 168.9 * KV) / BW)
-    f.add(dot(px(168.9), py(tps)) + text(px(168.9) + 10, y0 + 38, f"{tps:.0f} t/s", "ts tb"), step=4)
+    tps = 168 / ((W + 168 * KV) / BW)
+    f.add(dot(px(168), py(tps)) + text(px(168) + 10, y0 + 38, f"{tps:.0f} t/s", "ts tb"), step=4)
     f.add(text(20, 36, "每卡解码吞吐（tokens/s）", "ts td"), step=0)
     f.add(text(x0 + w / 2, 254, "每卡同时在跑的请求数（并发）", "ts td", "m"), step=4)
     f.add(text(20, 276, "曲线 = 并发 ÷ 每步时间；每步读「权重 + 并发 × 每请求 KV」，批越大权重摊得越薄。", "ts td"), step=5)
-    f.add(text(20, 296, "实际可用并发 = min(169, 192) = 169：显存还有余，延迟先到顶。", "ts td"), step=5)
+    f.add(text(20, 296, "模型上限 = min(168, 174) = 168。169 条时纯搬运时间已达 40.02 ms。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
@@ -504,42 +509,42 @@ def sizing_worked():
     f = Fig("sizing-worked", 720, 290, "算例：100 QPS、8B 模型、H100，需要多少卡")
     f.add(text(20, 26, "输入 2048 / 输出 256，TPOT P99 ≤ 40 ms，TTFT P99 ≤ 1.5 s", "tb"), step=0)
     boxes = [
-        (16, "14.3 卡", "100 × 0.1435 GPU·s", "cb"),
-        (182, "18.7 卡", "× 1.3 峰值与维护", "cw"),
+        (16, "14.33 卡", "常态 100 QPS", "cb"),
+        (182, "17.20 卡", "峰值 120 QPS", "cw"),
         (348, "24 卡", "取整到 3 台 8 卡机", "cp"),
-        (514, "≈ 60%", "最终水位，余量是真余量", "ca"),
+        (514, "32 卡", "停一台仍覆盖峰值", "ca"),
     ]
     for i, (x, big, sub, cls) in enumerate(boxes):
         f.add(box(x, 46, 156, 76, big, cls, sub=sub, size=14), step=1 + i)
         if i < 3:
             f.add(arrow(x + 158, 84, x + 164, 84, "sizing-worked", "i"), step=1 + i)
-    f.add(text(20, 162, "单卡：解码 169 并发 × 25 t/s/请求 ≈ 4222 tok/s → 每请求 0.061 GPU·s", "ts td"), step=5)
+    f.add(text(20, 162, "单卡：解码批量 168 ÷ 39.84 ms ≈ 4217 tok/s，每请求解码约 0.06047 GPU·s", "ts td"), step=5)
     f.add(text(20, 186, "　　　预填充 2 × 2048 × 8e9 ÷ (989e12 × 0.4) = 0.083 s", "ts td"), step=5)
-    f.add(text(20, 210, "　　　合计 0.144 GPU·s/请求；100 QPS × 0.144 = 14.3 卡（预填充占 58%，解码占 42%）", "ts td"), step=5)
-    f.add(text(20, 242, "余量 1.3 = 峰值 1.2 × 维护 1.08；再向上取到 8 卡节点，得到 24 卡。", "ts td"), step=6)
-    f.add(text(20, 266, "注意：预填充比解码更吃卡——输入越长、QPS 越高，越要先把预填充算力配够。", "ts td"), step=7)
+    f.add(text(20, 210, "　　　合计 0.1433 GPU·s/请求。常态约 14.33 卡，峰值约 17.20 卡。", "ts td"), step=5)
+    f.add(text(20, 242, "峰值时若三台中停一台，剩余 16 张卡少于 17.20 张的等效需求。", "ts td"), step=6)
+    f.add(text(20, 266, "四台中停一台，仍有 24 张。能否满足尾延迟目标，须在故障切换时实测。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
 
 def sizing_headroom():
     f = Fig("sizing-headroom", 720, 290, "余量要写成「买到了什么」，不是一句百分比")
-    f.add(text(20, 26, "把 14.4 卡的基线一路加到 24 卡，每一步都对应一个具体风险", "tb"), step=0)
-    segs = [("14.4", 14.4, "cb"), ("2.9", 2.9, "cw"), ("1.4", 1.4, "cp"), ("5.3", 5.3, "c0")]
-    x, scale = 20, 25
+    f.add(text(20, 26, "从正常负载到峰值接管：整机故障要留出一个完整节点", "tb"), step=0)
+    segs = [("14.3", 14.3, "cb"), ("2.9", 2.9, "cw"), ("6.8", 6.8, "cp"), ("8", 8, "c0")]
+    x, scale = 20, 21
     for i, (lab, v, cls) in enumerate(segs):
         w = v * scale
         f.add(rect(x, 46, w, 40, cls, 3) + text(x + w / 2, 72, lab, "ts tb", "m"), step=1 + i)
         x += w
     legend_rows = [
-        ("cb", "业务基线 14.4 卡：100 QPS、0.144 GPU·s/请求"),
+        ("cb", "业务基线约 14.3 卡：100 QPS、0.1433 GPU·s/请求"),
         ("cw", "峰值与突发 ×1.2 → +2.9 卡（早晚高峰、批量任务）"),
-        ("cp", "维护与 N+1 ×1.08 → +1.4 卡（滚动升级、单卡故障）"),
-        ("c0", "取整到 8 卡节点 → +5.3 卡（凑成 3 台整机）"),
+        ("cp", "将峰值需求 17.2 卡向上取整到三台整机，增加约 6.8 卡"),
+        ("c0", "允许离线一台：额外增加一个八卡节点"),
     ]
     for i, (cls, lab) in enumerate(legend_rows):
         y = 124 + i * 30
         f.add(rect(20, y - 11, 14, 14, cls, 3) + text(44, y, lab, "ts td"), step=5 + i)
-    f.add(text(20, 262, "合计 24 卡 = 3 台；其中 1 台可以顶上滚动升级或整机故障。", "ts tb"), step=9)
+    f.add(text(20, 262, "合计 32 卡 = 4 台。停一台后仍有三台可用。", "ts tb"), step=9)
     f.add(text(20, 286, "上线后每月重算一次：QPS、输入长度、KV 命中率一变，这几段的比例就变。", "ts td"), step=10)
     f.save(OUT, anim=True)
 

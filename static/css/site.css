@@ -4,14 +4,16 @@
   --safe-right:env(safe-area-inset-right, 0px);
   --safe-top:env(safe-area-inset-top, 0px);
   --safe-bottom:env(safe-area-inset-bottom, 0px);
-  --bar:calc(4.4rem + var(--safe-top));
+  --bar-size:4.4;
+  --bar:calc(var(--bar-size) * 1rem + var(--safe-top));
 }
 @media screen {
   body { padding-inline:var(--safe-left) var(--safe-right); min-height:100dvh; }
   .topbar { padding-top:var(--safe-top); }
   .footer { padding-bottom:calc(1.3rem + var(--safe-bottom)); }
 }
-html { scroll-padding-top: calc(var(--bar) + 1rem); }
+/* On the root WebKit resolves rem against its initial size even after text zoom. */
+html { scroll-padding-top:calc((var(--bar-size) + 1) * 1em + var(--safe-top)); }
 h1,h2,h3,h4 { font-family: var(--display); text-wrap: balance; font-weight: 700; }
 button, input, select { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
@@ -127,7 +129,16 @@ a:hover .arrow { transform: translateX(3px); }
 .page .fig,.page .fx,.rd .fig,.rd .fx { --acc: #087842; --acc-bg: #0a7b4214; }
 [data-theme=dark] :is(.page,.rd) :is(.fig,.fx) { --acc: #6bdb9e; }
 .page,.article { overflow-wrap: anywhere; min-width: 0; }
-.math-inline { display: inline-block; max-width: 100%; vertical-align: middle; overflow-x: auto; overflow-y: hidden; }
+.math-inline { display: inline-block; max-width: 100%; vertical-align: middle; overflow-x: auto; overflow-y: hidden; padding-inline-end:.16em; margin-inline-end:-.16em; }
+@media screen {
+  .prose :is(p,li,td) a[href]:not(.headerlink,.footnote-ref,.footnote-backref,.btn,.btn-ghost) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .22em;
+    text-decoration-color: color-mix(in srgb,currentColor 50%,transparent);
+  }
+  .prose :is(p,li,td) a[href]:hover { text-decoration-color: currentColor; }
+}
 @media (max-width: 1000px) {
   .discovery { grid-template-columns: minmax(0,1fr) 18rem; gap: 2rem; }
   .feature { padding: 1.35rem; gap: 1.3rem; }
@@ -148,7 +159,7 @@ a:hover .arrow { transform: translateX(3px); }
   .cover-side .btn { padding-inline: .65rem; font-size: .82rem; }
 }
 @media (max-width: 680px) {
-  :root { --bar: calc(6.1rem + var(--safe-top)); }
+  :root { --bar-size:6.1; }
   .topbar-inner { flex-wrap: wrap; align-content:space-between; padding-top:.35rem; }
   .brand { font-size: 1.18rem; }
   .brand img { width: 25px; }
@@ -259,6 +270,9 @@ a:hover .arrow { transform: translateX(3px); }
 .spread,.page,.page .prose,.sec-page details.deep > summary,.sec-page .prereq,.sec-summary ol,.toc-part .pg,.sec-row .pg { font-family: var(--sans); }
 .list-head h2,.feature h2,.pathways h2,.entry h3 { letter-spacing: .01em; }
 .prose p { text-wrap: pretty; }
+@media screen and (max-width: 760px) {
+  .prose p { text-wrap:wrap; overflow-wrap:break-word; }
+}
 .sec-page .notes > h2:first-child { margin-top: .9rem; }
 .sec-page .notes h2 { font-size: clamp(1.23em, 2vw, 1.42em); line-height: 1.55; }
 .sec-page details.deep > summary::after { content: "选读"; flex: none; }

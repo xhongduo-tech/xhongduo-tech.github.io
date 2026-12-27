@@ -2,12 +2,13 @@
 """把整本书渲染成 dist/llm-book.pdf（需要本机有 Chrome / Chromium；先跑 tools/build.py）。
 
 做法：起一个本地静态服务器托管 dist/，让无头 Chrome 打开 /book/pdf/?all=1（那个页面会把全书拼成一份连续文档），
-再用浏览器自带的「打印为 PDF」输出。公式靠 CDN 上的 KaTeX 渲染，所以需要联网。
+再用浏览器自带的「打印为 PDF」输出。KaTeX 与字体均从本地站点加载。
 
     python tools/make_pdf.py                # 全书（含未写小节的大纲）
+    python tools/make_pdf.py --with-volumes  # 全书与分卷，含分级书签和下载清单
     python tools/make_pdf.py --written      # 只含已写成正文的章节
     python tools/make_pdf.py --out x.pdf    # 指定输出位置
-部署时由 .github/workflows/deploy.yml 调用；失败不影响站点发布（站点上的「全书 PDF」会回退到浏览器打印页）。
+部署时由 .github/workflows/deploy.yml 调用。生成或校验出错会中止本次发布。
 """
 from __future__ import annotations
 
@@ -57,6 +58,57 @@ class BookServer(http.server.ThreadingHTTPServer):
     request_queue_size = 64
 
 
+def add_outline(path, index, title):
+    """Use Chrome's internal anchors, so page numbers follow the actual print layout."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import Fit
+
+    raw = path.with_suffix(".raw.pdf")
+    path.replace(raw)
+    expected = []
+    with raw.open("rb") as underlying:
+        reader = PdfReader(underlying)
+        targets = reader.named_destinations
+        writer = PdfWriter(reader, incremental=True)
+        writer.add_metadata({"/Title": title + " · xhongduo", "/Author": "Hongduo"})
+        volumes = {v["id"]: v for v in index["volumes"]}
+        volume = part = chapter = None
+        for unit in index["units"]:
+            anchor = "u-" + unit["u"].removeprefix("/book/").rstrip("/").replace("/", "-")
+            target = targets.get("/" + anchor) or targets.get(anchor)
+            if target is None:
+                raise ValueError(f"PDF 缺少书签目标 {anchor}")
+            page = reader.get_destination_page_number(target)
+            if page is None or page < 0:
+                raise ValueError(f"PDF 无效目标页 {anchor}")
+
+            def add(title, level, parent=None):
+                expected.append((level, title, page))
+                return writer.add_outline_item(
+                    title, page, parent=parent, is_open=False, fit=Fit.xyz(left=0, top=target.top),
+                )
+
+            if unit["v"] != volume:
+                volume = unit["v"]
+                meta = volumes[volume]
+                volume_node = add(f"{meta['label']}　{meta['title']}", 0)
+            part_id = int(unit["c"].split("-")[0])
+            if part_id != part:
+                part = part_id
+                part_node = add(f"第 {part} 篇　{index['parts'][part-1]['t']}", 1, volume_node)
+            if unit["k"] == "c":
+                chapter = add(unit["t"], 2, part_node)
+            else:
+                add(unit["t"], 3, chapter)
+        writer.write(path)
+    # Check the final tree with a different PDF engine, including titles and destinations.
+    with pdfium.PdfDocument(path) as book:
+        actual = [(item.level, item.get_title(), item.get_dest().get_index()) for item in book.get_toc()]
+        if actual != expected:
+            raise ValueError(f"书签校验失败：预期 {len(expected)} 条，读取 {len(actual)} 条")
+        print(f"已核对 {len(actual)} 个 PDF 书签")
+
+
 def validate_pdf(path: Path, expected: set[str], figures: list[str]) -> None:
     headings = set()
     printed = Counter()
@@ -79,9 +131,16 @@ def validate_pdf(path: Path, expected: set[str], figures: list[str]) -> None:
         print(f"PDF 已核对 {len(book)} 页，{len(expected)} 节，{len(wanted)} 组知识点图练")
 
 
-def render(chrome, url, output, budget, written):
+def render(chrome, url, output, budget, written, volume=None):
     index = json.loads((DIST / "reader.json").read_text(encoding="utf-8"))
-    sections = [u for u in index["units"] if u["k"] == "s" and (not written or u.get("w"))]
+    title = "LLM 全书"
+    if volume:
+        title += f" · {volume['label']} {volume['title']}"
+        index["units"] = [u for u in index["units"] if u["v"] == volume["id"]]
+    if written:
+        keep = {u["c"] for u in index["units"] if u["k"] == "s" and u.get("w")}
+        index["units"] = [u for u in index["units"] if u.get("w") or (u["k"] == "c" and u["c"] in keep)]
+    sections = [u for u in index["units"] if u["k"] == "s"]
     expected = {u["t"].split()[0] for u in sections}
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chrome, args=["--disable-gpu"])
@@ -123,12 +182,14 @@ def render(chrome, url, output, budget, written):
             page.pdf(path=str(output), format="A4", print_background=True, prefer_css_page_size=True)
         finally:
             browser.close()
+    add_outline(output, index, title)
     validate_pdf(output, expected, figures)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(DIST / "llm-book.pdf"))
+    ap.add_argument("--with-volumes", action="store_true", help="同时导出各分卷 PDF")
     ap.add_argument("--written", action="store_true", help="只含已写成正文的章节")
     ap.add_argument("--budget", type=int, default=720000, help="页面就绪超时（毫秒），页面多时调大")
     args = ap.parse_args()
@@ -145,19 +206,31 @@ def main() -> int:
     with BookServer(("127.0.0.1", 0), handler) as httpd:
         port = httpd.server_address[1]
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
-        url = f"http://127.0.0.1:{port}/book/pdf/?all=1" + ("&w=1" if args.written else "")
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        print(f"正在使用 {chrome} 导出 {url}", flush=True)
+        editions = [(None, out)]
+        if args.with_volumes:
+            info = json.loads((DIST / "reader.json").read_text(encoding="utf-8"))
+            editions.extend((v, out.with_name(f"{out.stem}-vol-{v['id']}.pdf")) for v in info["volumes"])
         try:
-            # 写入临时目录，核对全部节号后再替换，避免把半成品发布到站点。
+            # 各册独立排版，保留本卷目录、书签及指向站点的跨卷链接。全部通过才发布。
             with tempfile.TemporaryDirectory(dir=out.parent) as folder:
-                tmp = Path(folder) / "book.pdf"
-                render(chrome, url, tmp, args.budget, args.written)
-                tmp.replace(out)
+                sizes = {}
+                for volume, dest in editions:
+                    query = f"v={volume['id']}" if volume else "all=1"
+                    url = f"http://127.0.0.1:{port}/book/pdf/?{query}" + ("&w=1" if args.written else "")
+                    tmp = Path(folder) / dest.name
+                    print(f"正在使用 {chrome} 导出 {url}", flush=True)
+                    render(chrome, url, tmp, args.budget, args.written, volume)
+                    sizes[dest.name] = tmp.stat().st_size
+                    print(f"✓ {dest.name}  ({sizes[dest.name] / 1e6:.1f} MB)", flush=True)
+                    tmp.with_suffix(".raw.pdf").unlink()
+                for _, dest in editions:
+                    (Path(folder) / dest.name).replace(dest)
+                if out.resolve() == (DIST / "llm-book.pdf").resolve():
+                    (DIST / "editions.json").write_text(json.dumps(sizes), encoding="utf-8")
         finally:
             httpd.shutdown()
-    print(f"✓ {out}  ({out.stat().st_size / 1e6:.1f} MB)")
     return 0
 
 

@@ -1,4 +1,4 @@
-import {createViewer, revealPane} from './paper-viewer.js';
+import {createViewer, revealPane, rememberURL} from './paper-viewer.js';
 const $ = id => document.getElementById(id);
 const notes = [...document.querySelectorAll('.annotation')];
 const pane = document.querySelector('.annotation-scroll');
@@ -46,10 +46,15 @@ $('find-note').onclick = () => {
   finder.showModal();
   $('find-query').focus();
 };
-$('find-query').oninput = $('find-kind').onchange = searchNotes;
+$('find-kind').onchange = searchNotes;
+let composing = false;
+$('find-query').oncompositionstart = () => { composing = true; };
+$('find-query').oncompositionend = () => { composing = false; searchNotes(); };
+$('find-query').oninput = e => { if (!composing && !e.isComposing) searchNotes(); };
 $('find-query').onkeydown = e => {
-  if (!e.isComposing && e.key==='Enter') $('found-notes').firstElementChild?.click();
+  if (!composing && !e.isComposing && e.keyCode!==229 && e.key==='Enter') $('found-notes').firstElementChild?.click();
 };
+finder.onclose = () => { composing = false; };
 const copy = $('copy-impl');
 if (copy) {
   const block = $('impl-block'), dialog = $('impl-detail'), expand = $('expand-impl');
@@ -99,11 +104,12 @@ function focusArea() {
   const axis = (start,size,total,visible) =>
     start*total/100 - Math.max(14,(visible - size*total/100)/2);
   let top = axis(y,h,sheet.clientHeight,viewer.clientHeight);
-  // The caption on a tall figure may be below the first screen of the box.
+  // A table label can sit above the box, a figure caption below its first screen.
   const mark = sheet.querySelector('.highlight[aria-current=true][data-localized]');
   if (mark && $('zoom').value === 'area') {
     const offset = parseFloat(mark.style.getPropertyValue('--badge-offset')) || 0;
-    top = Math.max(top,mark.offsetTop + offset + 42 - viewer.clientHeight);
+    const badgeTop = mark.offsetTop + offset;
+    top = Math.min(badgeTop - 6,Math.max(top,badgeTop + 42 - viewer.clientHeight));
   }
   viewer.scrollTo(axis(x,w,sheet.clientWidth,viewer.clientWidth),top);
 }
@@ -237,7 +243,7 @@ function switchRoute(short, fromHeader=false) {
   if (inIntro) {
     pane.scrollTop=0;
     try { localStorage.removeItem(key+'.cursor'); } catch {}
-    history.replaceState(null,'',location.pathname+location.search);
+    rememberURL(location.pathname+location.search);
   }
 }
 $('note-mode').onclick = () => switchRoute(route !== keyNotes);
@@ -260,7 +266,7 @@ function choose(i, scroll=true) {
   turn(pageOf(i));
   if (scroll) {
     save('.cursor',pinOf(i)-1);
-    history.replaceState(null,'','#note-'+pinOf(i));
+    rememberURL('#note-'+pinOf(i));
   }
 }
 notes.forEach((n,i) => n.onclick = e => {
@@ -279,7 +285,7 @@ document.querySelectorAll('[data-jump]').forEach(button => button.onclick = even
     if (id === 'intro') {
       choose(route[0],false);
       try { localStorage.removeItem(key+'.cursor'); } catch {}
-      history.replaceState(null,'',location.pathname+location.search);
+      rememberURL(location.pathname+location.search);
     }
     to.tabIndex = -1;
     to.focus({preventScroll:true});
@@ -317,18 +323,30 @@ if (location.hash.startsWith('#note-')) start = indexOf(location.hash.slice(6));
 setRoute(!notes[start] || keyNotes.includes(start));
 const direct = location.hash.startsWith('#note-') && notes[start];
 choose(notes[start] ? start : route[0], Boolean(direct || (notes[start] && start!==route[0])));
+// The interactive worked example and web fonts can shift a deep link after
+// the initial layout. Do not pull a reader back once they have scrolled.
+if (pane.scrollTop) {
+  const initial = pane.scrollTop, target = current;
+  window.addEventListener('load',async () => {
+    await document.fonts.ready;
+    if (current === target && pane.scrollTop === initial)
+      pane.scrollTop += notes[target].getBoundingClientRect().top-pane.getBoundingClientRect().top-10;
+  },{once:true});
+}
 window.addEventListener('hashchange', () => {
   if (!location.hash.startsWith('#note-')) return;
   choose(indexOf(location.hash.slice(6)));
 });
+let editing;
 $('memo-open').onclick = () => {
+  editing = current;
   $('memo-title').textContent = '批注 '+(current+1)+' · '+notes[current].querySelector('h2').textContent;
   $('memo-body').value = memo[pinOf(current)-1]?.text || '';
   $('saved').textContent = '笔记按批注保存，仅保留在当前浏览器。';
   $('memo').showModal();
 };
 $('memo-body').oninput = e => {
-  memo[pinOf(current)-1] = {page:pageOf(current),note:current+1,id:pinOf(current),heading:notes[current].querySelector('h2').textContent,text:e.target.value};
+  memo[pinOf(editing)-1] = {page:pageOf(editing),note:editing+1,id:pinOf(editing),heading:notes[editing].querySelector('h2').textContent,text:e.target.value};
   $('saved').textContent = save('.notes',memo) ? '已保存到当前浏览器。' : '无法保存，请导出笔记。';
 };
 $('export').onclick = () => {

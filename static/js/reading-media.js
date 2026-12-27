@@ -53,6 +53,12 @@
 
   // 宽表格、长公式在自身区域内滑动。只在超出行宽时保留常驻展开入口。
   function measure(strip) {
+    if (strip.classList.contains('math-inline')) {
+      // 短行内式不占 Tab 顺序。宽度或字号变化时才重新测量。
+      if (strip.scrollWidth > strip.clientWidth + 1) strip.tabIndex = 0;
+      else strip.removeAttribute('tabindex');
+      return;
+    }
     const frame = strip.parentElement;
     const wide = strip.scrollWidth > frame.clientWidth + 1;
     frame.classList.toggle('is-wide',wide);
@@ -71,7 +77,7 @@
       pending.clear();
     });
     for (const {target} of entries) {
-      const strip = target.closest('.media-strip');
+      const strip = target.closest('.media-strip,.math-inline');
       if (strip) pending.add(strip);
     }
   });
@@ -129,6 +135,7 @@
       caption.prepend(open);
     }
     for (const frame of root.querySelectorAll('.prose .table-wrap, .prose .math-display')) scrollFrame(frame);
+    for (const inline of root.querySelectorAll('.prose .math-inline:not(table *)')) observer.observe(inline);
   }
 
   function view(kind,source,title) {
@@ -184,7 +191,7 @@
     close.autofocus = true;
     header.append(minus,reset,plus,close);
     const levels = [.6,.8,1,1.25,1.5,2,2.5,3,4];
-    let scale = 1;
+    let scale = 1, autoFit = kind === 'math';
     // 以内容为参照，居中图的上下留白不参与缩放。
     function anchor(x,y) {
       const box = sheet.getBoundingClientRect();
@@ -201,6 +208,7 @@
       viewport.scrollBy(box.left + point.u*box.width - x, box.top + point.v*box.height - y);
     }
     function step(direction) {
+      autoFit = false;
       const box = viewport.getBoundingClientRect();
       const x = box.left + box.width/2, y = box.top + box.height/2;
       const next = direction > 0 ? levels.find(n => n > scale) : levels.filter(n => n < scale).pop();
@@ -208,28 +216,51 @@
     }
     minus.onclick = () => step(-1);
     plus.onclick = () => step(1);
-    reset.onclick = () => zoom(1);
+    reset.onclick = () => { autoFit = false; zoom(1); };
     close.onclick = () => dialog.close();
     // 只拦截查看器中的双指缩放，单指移动、长按选字和正文页面缩放交给浏览器。
-    let pinch;
-    function gesture(e) {
-      if (e.touches.length !== 2) { pinch = null; return; }
-      if (e.cancelable) e.preventDefault();
+    let pinch, zoomFrame;
+    function fingers(e) {
       const [a,b] = e.touches;
       const x = (a.clientX+b.clientX)/2, y = (a.clientY+b.clientY)/2;
       const distance = Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
-      if (!pinch) pinch = {point:anchor(x,y),ratio:scale/distance};
-      else zoom(distance*pinch.ratio,pinch.point,x,y);
+      return {x,y,distance};
     }
-    viewport.addEventListener('touchstart',gesture,{passive:false});
-    viewport.addEventListener('touchmove',gesture,{passive:false});
-    viewport.addEventListener('touchend',() => { pinch = null; });
-    viewport.addEventListener('touchcancel',() => { pinch = null; });
+    function paintPinch() {
+      zoomFrame = 0;
+      const {x,y,distance} = pinch.latest;
+      zoom(distance*pinch.ratio,pinch.point,x,y);
+    }
+    function move(e) {
+      if (e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      pinch.latest = fingers(e);
+      zoomFrame ||= requestAnimationFrame(paintPinch);
+    }
+    function endPinch(e) {
+      if (!pinch) return;
+      viewport.removeEventListener('touchmove',move);
+      cancelAnimationFrame(zoomFrame);
+      if (zoomFrame && e?.type === 'touchend') paintPinch();
+      zoomFrame = 0;
+      pinch = null;
+    }
+    viewport.addEventListener('touchstart',e => {
+      if (e.touches.length !== 2) return endPinch();
+      if (e.cancelable) e.preventDefault();
+      const {x,y,distance} = fingers(e);
+      autoFit = false;
+      pinch = {point:anchor(x,y),ratio:scale/distance};
+      viewport.addEventListener('touchmove',move,{passive:false});
+    },{passive:false});
+    viewport.addEventListener('touchend',endPinch);
+    viewport.addEventListener('touchcancel',endPinch);
     if (figure || kind === 'math') {
       // iOS 连续轻点不一定发送 dblclick。排除长按、单指滑动和多指手势。
       let down, last;
       const toggle = e => {
         if (e.target.closest('a') || window.getSelection()?.toString()) return;
+        autoFit = false;
         if (scale > 1) zoom(1);
         else zoom(2,anchor(e.clientX,e.clientY),e.clientX,e.clientY);
       };
@@ -256,7 +287,7 @@
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (['+','=','-','0'].includes(e.key)) {
         e.preventDefault();
-        if (e.key === '0') zoom(1);
+        if (e.key === '0') reset.click();
         else step(e.key === '-' ? -1 : 1);
       }
     });
@@ -265,15 +296,46 @@
       const rect = dialog.getBoundingClientRect();
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
     });
-    dialog.addEventListener('close', () => dialog.remove(), {once:true});
     (document.fullscreenElement || document.body).append(dialog);
     dialog.showModal();
-    zoom(1);
-    if (kind === 'math' && sheet.scrollWidth > viewport.clientWidth) {
-      // 优先展示全式；过长的矩阵仍能平移，不把正文压成极小的字。
-      const ratio = viewport.clientWidth / sheet.scrollWidth;
-      zoom(Math.floor(ratio*100)/100);
+    function fit() {
+      zoom(1);
+      if (autoFit && sheet.scrollWidth > viewport.clientWidth) {
+        const padding = 2 * parseFloat(getComputedStyle(sheet).paddingLeft);
+        const ratio = (viewport.clientWidth-padding) / (sheet.scrollWidth-padding);
+        zoom(Math.floor(ratio*100)/100);
+      }
     }
+    fit();
+    // 旋转时 Safari 可能先修正滚动距离，再派发 resize。保留旧尺寸下的内容中心。
+    let width = viewport.clientWidth, height = viewport.clientHeight, center;
+    function remember() {
+      if (width !== viewport.clientWidth || height !== viewport.clientHeight) return;
+      const box = viewport.getBoundingClientRect();
+      center = anchor(box.left + width/2,box.top + height/2);
+      if (!figure && !autoFit && viewport.scrollLeft <= 0) center.u = 0;
+      if (kind === 'code' && viewport.scrollTop <= 0) center.v = 0;
+    }
+    remember();
+    viewport.addEventListener('scroll',remember,{passive:true});
+    const resize = new ResizeObserver(() => {
+      if (!dialog.open || (width === viewport.clientWidth && height === viewport.clientHeight)) return;
+      endPinch();
+      width = viewport.clientWidth;
+      height = viewport.clientHeight;
+      if (autoFit) fit();
+      else {
+        const box = viewport.getBoundingClientRect();
+        zoom(scale,center,box.left + width/2,box.top + height/2);
+      }
+      remember();
+    });
+    resize.observe(viewport);
+    dialog.addEventListener('close', () => {
+      resize.disconnect();
+      endPinch();
+      dialog.remove();
+    }, {once:true});
   }
   document.addEventListener('click', e => {
     const svg = e.target.closest('.prose .fig:not(.widget) > svg, .rs-hero.fig > svg');

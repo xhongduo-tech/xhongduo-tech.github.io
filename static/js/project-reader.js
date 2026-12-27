@@ -17,8 +17,17 @@
     panel.style.setProperty('--rs-bottom', Math.max(0, innerHeight-view.height-view.offsetTop)+'px');
   }
   for (const field of root.querySelectorAll('input[type=search]')) {
+    // Safari may send the candidate-selection Enter without isComposing.
+    let committed = false;
+    field.addEventListener('compositionstart', () => { field.dataset.composing = '1'; });
+    field.addEventListener('compositionend', () => {
+      delete field.dataset.composing;
+      committed = true;
+      setTimeout(() => { committed = false; }, 0);
+      field.dispatchEvent(new Event('input', {bubbles:true}));
+    });
     field.addEventListener('keydown', event => {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (field.dataset.composing || committed || event.isComposing || event.keyCode === 229) return;
       if (event.key === 'Enter') {
         event.preventDefault();
         field.blur();
@@ -44,8 +53,10 @@
   if (toc) {
     const form = toc.querySelector('.rs-find'), field = form.querySelector('input');
     const groups = [...toc.querySelectorAll('details')];
-    let saved;
-    field.oninput = () => {
+    let saved, previous;
+    field.oninput = event => {
+      if (field.dataset.composing || event.isComposing || previous === field.value) return;
+      previous = field.value;
       const words = field.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
       if (!saved) saved = new Set(groups.filter(d => d.open));
       let count = 0;
@@ -84,7 +95,10 @@
     button.setAttribute('aria-expanded','false');
     button.hidden = false;
     button.onclick = () => {
+      if (panel.open) return;
+      if (restore) releasePanel();
       const side = root.querySelector(':scope > .' + button.dataset.panel);
+      if (!side) return;
       const marker = document.createComment('outline');
       side.replaceWith(marker);
       panel.setAttribute('aria-label',side.getAttribute('aria-label'));
@@ -105,33 +119,48 @@
       center(list, active?.getClientRects().length ? active : null);
     };
   }
-  panel.onclose = () => {
+  function releasePanel() {
+    if (panel.open) return;
+    resetDrag();
     view?.removeEventListener('resize',fitPanel);
     view?.removeEventListener('scroll',fitPanel);
     restore?.();
-  };
+    restore = null;
+  }
+  panel.onclose = releasePanel;
   // Only the handle tracks the drag. Native scrolling, swipe-back and pinch remain available on the list.
   const head = panel.querySelector('.rs-drawer-head');
   let drag;
   head.onpointerdown = e => {
     if (!e.isPrimary || e.pointerType !== 'touch' || e.target.closest('button') || view?.scale > 1.01) return;
-    drag = {id:e.pointerId,start:e.clientY};
-    head.setPointerCapture(e.pointerId);
+    if (e.clientX < 30 || e.clientX > innerWidth-30) return;
+    drag = {id:e.pointerId,start:e.clientY,x:e.clientX};
   };
   head.onpointermove = e => {
     if (drag?.id !== e.pointerId) return;
-    panel.style.transform = 'translateY('+Math.max(0,e.clientY-drag.start)+'px)';
+    const down = e.clientY-drag.start, across = Math.abs(e.clientX-drag.x);
+    if (!drag.vertical) {
+      if (Math.max(Math.abs(down),across) < 8) return;
+      if (down <= across) return resetDrag();
+      drag.vertical = true;
+    }
+    panel.style.transform = 'translateY('+Math.max(0,down)+'px)';
   };
   head.onpointerup = e => {
     if (drag?.id !== e.pointerId) return;
-    if (e.clientY - drag.start > Math.min(90,panel.clientHeight * .23)) panel.close();
+    if (drag.vertical && e.clientY - drag.start > Math.min(90,panel.clientHeight * .23)) panel.close();
+    resetDrag();
+  };
+  function resetDrag() {
     panel.style.removeProperty('transform');
     drag = null;
-  };
-  head.onlostpointercapture = () => {
-    panel.style.removeProperty('transform');
-    drag = null;
-  };
+  }
+  head.onpointercancel = head.onlostpointercapture = resetDrag;
+  addEventListener('pagehide', () => {
+    if (panel.open) panel.close();
+    // The queued close event may not run before Safari freezes the document.
+    if (restore) releasePanel();
+  });
   panel.onclick = event => {
     if (event.target.closest('button,a')) panel.close();
     else if (event.target === panel) {
@@ -141,8 +170,81 @@
   };
   phone.addEventListener('change',locate);
   compact.addEventListener('change',locate);
-  addEventListener('scroll',refresh,{passive:true});
+  let frame;
+  function update() {
+    if (!frame && compact.matches) frame = requestAnimationFrame(() => {
+      frame = 0;
+      refresh();
+    });
+  }
+  addEventListener('scroll',update,{passive:true});
   addEventListener('pageshow',refresh);
-  new MutationObserver(refresh).observe(rail,{subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  new MutationObserver(update).observe(rail,{subtree:true,attributes:true,attributeFilter:['class','hidden']});
   refresh();
+
+  // Anchor the first visible paragraph, not the document's pixel offset. Sample only
+  // after scrolling settles. Ignore keyboard / address bar height changes and zoom.
+  const article = root.querySelector('article.prose');
+  if (!article || !matchMedia('(pointer:coarse)').matches) return;
+  let width = innerWidth, anchor, idle, rotation, correction;
+  function remember() {
+    if (rotation || correction || width !== innerWidth || panel.open || view?.scale > 1.01) return;
+    anchor = null;
+    if (!compact.matches || !strip.classList.contains('pinned') || document.querySelector('dialog[open]')) return;
+    const top = strip.getBoundingClientRect().bottom;
+    for (let y = top+24; y < Math.min(innerHeight, top+130); y += 24) {
+      const block = document.elementFromPoint(innerWidth*.4,y)?.closest('p,li,pre,figure,h2,h3,tr,.math-display,.w-row,.bench-row,[data-bench]');
+      if (!block || !article.contains(block)) continue;
+      const box = block.getBoundingClientRect();
+      anchor = {block, offset:box.top-top, height:box.height};
+      break;
+    }
+  }
+  function settled() {
+    clearTimeout(idle);
+    idle = setTimeout(remember, 90);
+  }
+  addEventListener('scroll', settled, {passive:true});
+  addEventListener('pageshow', () => { width = innerWidth; settled(); });
+  addEventListener('pagehide', () => {
+    clearTimeout(idle);
+    cancelAnimationFrame(rotation);
+    clearTimeout(correction);
+    rotation = correction = anchor = null;
+  });
+  function cancelCorrection() {
+    if (!correction) return;
+    clearTimeout(correction);
+    correction = null;
+    settled();
+  }
+  for (const type of ['pointerdown','touchstart','wheel','keydown']) {
+    window.addEventListener(type,cancelCorrection,{passive:true});
+  }
+  function alignPassage() {
+    if (!anchor || !compact.matches || view?.scale > 1.01 || document.querySelector('dialog[open]') ||
+        !anchor.block.getClientRects().length) return;
+    const box = anchor.block.getBoundingClientRect();
+    const offset = anchor.offset < 0 && anchor.height ? anchor.offset * box.height / anchor.height : anchor.offset;
+    const delta = box.top - strip.getBoundingClientRect().bottom - offset;
+    if (Math.abs(delta) > 1) window.scrollBy({top:delta,behavior:'instant'});
+  }
+  addEventListener('resize', () => {
+    if (width === innerWidth) return;
+    width = innerWidth;
+    cancelAnimationFrame(rotation);
+    clearTimeout(correction);
+    rotation = requestAnimationFrame(() => {
+      rotation = null;
+      refresh();
+      alignPassage();
+      // Earlier tables and math reflow in successive ResizeObserver passes.
+      // Once they settle, correct only if the reader has not already moved.
+      correction = setTimeout(() => {
+        correction = null;
+        alignPassage();
+        settled();
+      }, 150);
+    });
+  });
 })();

@@ -45,10 +45,10 @@ def map_hero():
 def lifecycle_phases():
     f = Fig("lifecycle-phases", 720, 360, "一次请求的四个阶段")
     phases = [
-        ("① 排队", "等调度器", ["什么都不算", "但决定首字延迟"]),
-        ("② 预填充", "一次前向", ["读全部权重", "写 N 行 KV", "算力受限"]),
-        ("③ 解码", "每步一个 token", ["读全部权重 + 全部 KV", "写 1 行 KV", "带宽受限"]),
-        ("④ 收尾", "释放显存", ["回收 KV 块", "返回用量统计"]),
+        ("① 排队", "等调度器", ["等待准入与组批", "计入首包等待"]),
+        ("② 预填充", "处理提示词", ["写入提示词 KV", "采出首个 token"]),
+        ("③ 解码", "逐步推进", ["追加一个位置", "采下一个 token"]),
+        ("④ 收尾", "释放请求", ["归还 KV 引用", "返回用量统计"]),
     ]
     for i, (t, s, rows) in enumerate(phases):
         x = 20 + i * 176
@@ -57,10 +57,10 @@ def lifecycle_phases():
         if i:
             f.add(arrow(x - 16, 68, x - 4, 68, "lifecycle-phases", "i"), step=i)
     f.add(curve("M 548 110 C 600 176, 420 176, 372 110", "ln", "lifecycle-phases", "i"), step=4)
-    f.add(text(460, 178, "每步重复，直到遇到停止条件", "ts td", "m"), step=4)
-    f.add(rect(20, 190, 680, 66, "c0", 6) + text(36, 216, "一条请求花的时间", "tb")
-          + text(36, 240, "= 排队 + 预填充 + 解码步数 × 每步时间", "ts td"), step=5)
-    f.add(text(20, 290, "同一个模型，提示词越长预填充越久，输出越长解码越久——两个阶段卡在不同的地方。", "ts td"), step=6)
+    f.add(text(460, 178, "输出 N 个 token，额外解码 N−1 步", "ts td", "m"), step=4)
+    f.add(rect(20, 190, 680, 66, "c0", 6) + text(36, 216, "普通自回归，从引擎入队到末次采样", "tb")
+          + text(36, 240, "= 排队 + 预填充与首次采样 + 随后 N−1 个间隔之和", "ts td"), step=5)
+    f.add(text(20, 290, "假设未使用投机解码。去分词、停止串缓冲与网络还会影响用户看到文字的时间。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -71,13 +71,13 @@ def lifecycle_prefill_decode():
     f.add(arrow(240, 96, 300, 96, "lifecycle-prefill-decode", "i"), step=2)
     f.add(text(310, 58, "KV cache：一次写 N 行", "ts tb")
           + grid(310, 66, 6, 4, 30, 12, lambda r, c: "ca", gap=2), step=2)
-    f.add(text(470, 96, "算力受限：\n矩阵乘很重，\n权重只读一遍", "ts td"), step=3)
+    f.add(text(470, 96, "长提示词时\n矩阵乘规模大，\n权重可复用", "ts td"), step=3)
     f.add(box(20, 190, 150, 96, "解码\n每步一次前向", "cb", sub="Q 的行数 = 1"), step=4)
     f.add(text(190, 208, "查询 Q", "ts tb") + grid(190, 216, 1, 1, 30, 12, lambda r, c: "cb", gap=2), step=5)
     f.add(arrow(240, 222, 300, 222, "lifecycle-prefill-decode", "i"), step=6)
     f.add(text(310, 208, "KV cache：每步多一行", "ts tb")
           + grid(310, 216, 7, 4, 30, 12, lambda r, c: "cw" if r == 6 else "ca", gap=2), step=6)
-    f.add(text(470, 226, "带宽受限：\n每步都要把权重\n和全部 KV 读一遍", "ts td"), step=7)
+    f.add(text(470, 226, "小批量时\n权重与 KV 读取\n可能限制速度", "ts td"), step=7)
     f.add(text(20, 312, "提示词越长，预填充越久；输出越长，解码越久。优化要分开做。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
@@ -90,11 +90,11 @@ def metrics_timeline():
     for i, x in enumerate(xs):
         f.add(box(x - 22, 112, 44, 36, f"t{i + 1}", "ca" if i == 0 else "cb"), step=2 + i)
     f.add(dot(690, 130, "dotc") + text(690, 158, "结束", "ts td", "m"), step=8)
-    f.add(bracket(40, 208, 108, "TTFT 首字延迟", up=True), step=9)
+    f.add(bracket(40, 230, 108, "TTFT 首字延迟", up=True), step=9)
     f.add(bracket(230, 308, 108, "ITL 间隔", up=False), step=10)
-    f.add(bracket(230, 620, 176, "TPOT 平均每 token 延迟", up=False), step=11)
+    f.add(bracket(230, 620, 176, "从首个到末个 token，五个间隔", up=False), step=11)
     f.add(bracket(40, 690, 84, "端到端延迟", up=True), step=12)
-    f.add(text(20, 250, "TTFT 由排队和预填充决定；TPOT 由解码每步决定。两者要分开设目标、分开优化。", "ts td"), step=13)
+    f.add(text(20, 250, "示例按 token 逐个到达。若用结束事件计算 TPOT，末个 token 之后的等待也会计入。", "ts td"), step=13)
     f.save(OUT, anim=True)
 
 

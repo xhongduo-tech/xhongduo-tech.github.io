@@ -136,25 +136,29 @@ vLLM 的在线服务文档把两个接口的分工写得很清楚（`docs/servin
 1. **繁忙的 rank 不需要额外 GPU 工作就被报告为就绪；空闲的 rank 会在每个 worker 上跑一次 dummy 前向**。所以别把 `/health_generate` 的探测周期设得很密，它本身会做一点计算。
 2. **`timeout_s` 查询参数**（默认 20 秒）控制每个 rank 的等待时间，例如 `/health_generate?timeout_s=10`。此外 `/health_generate` 与 `/health` 一样**不受 `--api-key` 认证**，别把探针端点当成受保护接口。
 
-文档的建议原话：**用 `/health_generate` 做就绪检查，`/health` 做存活检查**——这样“休眠或暂时变慢的服务”会被摘出轮换，而不是被重启。官方 K8s 示例里两个探针都打 `/health`（`docs/deployment/k8s.md`），上了生产建议按上面的分工拆开：
+按 [vLLM 的 Kubernetes 部署建议](https://docs.vllm.ai/en/latest/deployment/k8s/)，把能否处理生成请求和进程是否存活分开检查。下方是 Deployment 的 Pod 模板节选。排空宽限期放在 Pod 层，三个探针放在目标容器下。合并到自己的清单时保留镜像、参数、资源限制和卷配置。
 
 ```yaml
-# 按分工拆开的探针配置（示例，参数按你的加载时间实测后调）
-startupProbe:
-  httpGet: {path: /health, port: 8000}
-  periodSeconds: 10
-  failureThreshold: 60        # 允许最多 10 分钟的加载+捕获窗口
-readinessProbe:
-  httpGet: {path: /health_generate?timeout_s=5, port: 8000}
-  periodSeconds: 10
-  timeoutSeconds: 8
-  failureThreshold: 3
-livenessProbe:
-  httpGet: {path: /health, port: 8000}
-  periodSeconds: 20
-  timeoutSeconds: 3
-  failureThreshold: 3
-terminationGracePeriodSeconds: 60   # 排空在途请求（pod 级字段，不是探针参数）
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: vllm
+          startupProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: "/health_generate?timeout_s=5", port: 8000}
+            periodSeconds: 10
+            timeoutSeconds: 8
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
 ```
 
 两个与探针有关的真实故障，文档都点了名：

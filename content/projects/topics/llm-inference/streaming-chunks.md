@@ -4,10 +4,10 @@ summary: 从七十三段离线录音记录复算实时率，构造重复编码�
 points:
   - 整体实时率与更新间隔
   - 滚动重算和连续积压
-  - 临时文本与确认边界
+  - 短句、尾块与确认边界
 src: "[Whisper-Streaming 原论文](https://arxiv.org/abs/2307.14743) · [Moshi 的全双工架构](https://arxiv.org/abs/2410.00037) · [本站语音实验原始记录](https://github.com/xhongduo-tech/xhongduo-tech.github.io/blob/main/docs/experiments/11-6/metrics.json)"
-verified: 2026-12-26
-updated: 2026-12-26
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
 ran: Python 3.12.16
 see_also: [llm-inference/modality-clock, llm-inference/scheduler, inference-deployment/voice-barge, inference-deployment/audio-resume]
@@ -21,6 +21,8 @@ tags: [语音推理, 滚动窗口, 实时率, 字幕]
 先读一份有来源的离线记录。[全书第 11.6.2 节]({{base}}/book/11-6/s2/)保留了小型验证样本的逐条录音长度与识别耗时。原始采样率为 16 kHz，七十三段合计 7,696,558 个采样点，约 481.03 秒。将 clean 栏的 seconds 相加得到 9.02819 秒。两者相除，整组的处理时间约占原音频时长的 1.88%。
 
 这里复算的是已有记录，样本来自同一位朗读者。识别器接收到的是完整文件，计时不包含一个用户边说边等待的过程。**处理完一批现成音频用时很短，和每隔几十毫秒就能稳定交付一次新增内容，是两个不同的约束。**
+
+在同一份记录上换一个分母。先算每段 `clean.seconds × 16000 / samples`，再让七十三段各占一票，算术平均约为 2.30%，中位数约为 2.16%。其中 `1272-135031-0014` 只有 27840 个采样点，时长 1.74 秒，处理用了 0.12592 秒，单段比值约为 7.24%。把所有时长相加再相除，长录音的影响更大，适合回答一批文件的处理总量。每段等权则更接近从这份清单等概率抽一段的体验。这些都是对原记录的复算，没有重新运行识别器。
 
 ## 先标出哪些输入被反复送进模型
 
@@ -40,21 +42,30 @@ tags: [语音推理, 滚动窗口, 实时率, 字幕]
 
 ```python
 def replay(hop, length=3200, window=320):
-    ready = list(range(window, length+1, hop))
+    if length < 0 or not 0 < hop <= window:
+        raise ValueError("输入长度或步长不合法")
+    ready = list(range(window, length + 1, hop))
+    if length and (not ready or ready[-1] != length):
+        ready.append(length)
     done = 0
     ends = []
     service = 15 + .16 * window
     for at in ready:
         done = max(done, at) + service
-        ends.append(done)
-    return [len(ends), round(ends[0], 1), round(ends[1], 1),
-            round(ends[-1] - length, 1)]
+        ends.append(round(done, 1))
+    first = ends[0] if ends else None
+    second = ends[1] if len(ends) > 1 else None
+    return [len(ends), first, second,
+            round(done - length, 1) if ends else None]
 
 print("离线实时率", round(9.02819 / (7696558 / 16000), 5))
 for hop in (40, 80, 160, 320):
     print(hop, replay(hop))
 assert replay(40)[-1] > 1000
 assert replay(80)[-1] == replay(320)[-1]
+
+for length in (0, 35, 320, 3235):
+    print("总长", length, replay(80, length))
 
 texts = ["要十", "要十三", "要三十本", "要三十本书"]
 for a, b in zip(texts, texts[1:]):
@@ -71,6 +82,10 @@ for a, b in zip(texts, texts[1:]):
 80 [37, 386.2, 466.2, 66.2]
 160 [19, 386.2, 546.2, 66.2]
 320 [10, 386.2, 706.2, 66.2]
+总长 0 [0, None, None, None]
+总长 35 [1, 101.2, None, 66.2]
+总长 320 [1, 386.2, None, 66.2]
+总长 3235 [38, 386.2, 466.2, 97.4]
 相邻一致 要十
 相邻一致 要
 相邻一致 要三十本
@@ -92,7 +107,18 @@ Whisper-Streaming 研究了利用相邻解码结果的一致部分推进稳定�
 
 ## 最后不足一块的声音由谁接住
 
-把音频长度改成 3235 毫秒，上面的循环会忽略最后三十五毫秒。生产封装应在收到结束信号时显式处理残块：可以保留真实长度并补齐形状，或用支持变长的路径处理。若设备只接受固定输入，必须避免把补齐的静音继续当作真实语音时间。还要规定只出现一次、来不及得到第二次一致结果的最后几个词如何标记。
+把音频长度改成 3235 毫秒，若只遍历规则网格，最后一次提交仍在 3200。程序在结束信号抵达时多补一个窗口，假定结束信号与最后一格真实音频同时到达、仍按固定窗口收费。最后一次常规调用到 3266.2 才算完，补出的调用只好再等 31.2 毫秒，最终在 3332.4 毫秒结束。原来稳定的八十毫秒档，尾部等待也会从 66.2 增到 97.4 毫秒。
+
+| 输入总长 | 真正新增 | 应检查的行为 |
+| --- | --- | --- |
+| 0 毫秒 | 无 | 不提交，不生成虚构的首字时间 |
+| 35 毫秒 | 35 毫秒 | 首次即末次，补齐 285 毫秒，不存在第二轮一致结果 |
+| 320 毫秒 | 320 毫秒 | 规则窗口正好结束，不能重复提交 |
+| 3235 毫秒 | 末次 35 毫秒 | 最后一窗保留前面 240 毫秒，加上新音频，再补 45 毫秒 |
+
+表内采用按原步长向前移动窗口、右侧补齐的办法。最后一窗覆盖真实区间 [2960, 3235)，张量虽然补到 3280，录音游标只能推进到 3235。若把人工静音也算作真实时间，下一句的时间戳会多走 45 毫秒。若模型允许直接取最后一个完整窗口，也可从 2915 取到 3235，此时复用的历史变为 285 毫秒。两种策略计算形状相同，位置和重叠却不同。
+
+对只有一次输出的短句，要事先规定最后文本是否需整句复核、标为暂定或交给用户确认。不要虚构一轮完全相同的输出，借此触发需要两次一致才允许的操作。
 
 回放时记录每次提交覆盖的源音频区间、等待、开始、结束、第一次显示、最终确认和是否发生后续修订。在长停顿、连续快速说话、同音改口和末尾突然断开四类片段上分别统计尾部遗漏与改写率。再将稳定文本交给[实时语音服务的播放检查]({{base}}/project/inference-deployment/voice-barge/)。字幕已经稳定仍然不代表用户已经听到了回答。
 

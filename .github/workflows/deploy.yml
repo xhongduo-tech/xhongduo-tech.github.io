@@ -34,7 +34,7 @@ jobs:
       - name: Render and verify book PDF
         run: |
           python -m pip install -r requirements-pdf.txt
-          python tools/make_pdf.py
+          python tools/make_pdf.py --with-volumes
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

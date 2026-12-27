@@ -194,12 +194,12 @@ def kv_advanced_cacheblend():
 def attention_kernels_hbm_traffic():
     name = "attention-kernels-hbm-traffic"
     N, d, H = 8192, 128, 32
-    std_gb = 8 * N * N * H / 1e9
+    one = N * d * H * 2
+    std_gb = (4 * one + 8 * N * N * H) / 1e9
     br = 128
-    fa_gb = 4 * N * N * d * H / br / 1e9
-    flops = 2 * N * N * d * H / 1e12
-    bw = 3.35e12
-    f = Fig(name, 720, 396, "标准注意力把 S、P 写回 HBM；FlashAttention 只在 SRAM 里流动")
+    fa_gb = (2 * one + 2 * one * (N // br)) / 1e9
+    flops = 4 * N * N * d * H / 1e12
+    f = Fig(name, 720, 396, "全注意力的两条路径：物化中间矩阵与分块重读 KV")
     f.add(text(20, 26, "N=8192、d=128、32 头、fp16：把 S/P 物化到 HBM 要多搬多少字节", "tb"), step=0)
     f.add(frame(14, 42, 692, 104, "标准实现：S、P 各写一次读一次"), step=1)
     labs = [("Q,K,V", "cb"), ("QKᵀ", "cb"), ("写 S", "cw"), ("softmax", "cw"), ("写 P", "cw"), ("P·V", "cb"), ("O", "ca")]
@@ -208,7 +208,7 @@ def attention_kernels_hbm_traffic():
         f.add(box(x, 72, 78, 38, lab, cls, size=12), step=1)
         if i:
             f.add(arrow(x - 14, 91, x - 1, 91, name, "i"), step=1)
-    f.add(text(40, 130, "每层 HBM 往返：8·N²·H 字节（S 与 P 各 2 次 × 2 字节）", "ts td"), step=1)
+    f.add(text(40, 130, "仅 S 与 P：8·N²·H 字节（S 与 P 各 2 次 × 2 字节）", "ts td"), step=1)
     f.add(frame(14, 160, 692, 104, "FlashAttention：S、P 只在 SRAM 存活，O 只写回一次"), step=2)
     labs2 = [("Q 块驻留 SRAM", "cb"), ("K,V 块流式读入", "cw"), ("online softmax\n+ 累加 O", "ca"), ("O 写回一次", "ca")]
     for i, (lab, cls) in enumerate(labs2):
@@ -218,11 +218,10 @@ def attention_kernels_hbm_traffic():
             f.add(arrow(x - 18, 210, x - 1, 210, name, "i"), step=2)
     f.add(text(32, 250, "每层只读 Q、K、V（K/V 按 Q 块重读 N/Br 次）与写 O", "ts td"), step=2)
     body, _ = paras(16, 288, [
-        f"字节账：标准 {std_gb:.1f} GB/层；分块后 K/V 重读 {fa_gb:.1f} GB/层（Br=128），约 {std_gb / fa_gb:.1f}× 差距。",
-        f"按 3.35 TB/s 折算：标准 {std_gb * 1e9 / bw * 1e3:.1f} ms、分块 {fa_gb * 1e9 / bw * 1e3:.1f} ms。",
-        f"算力账：因果注意力约 2·N²·d·H = {flops:.2f} TFLOP；按 300 TFLOP/s 有效算力要 {flops / 0.3:.1f} ms。搬 8.6 GB 的 2.6 ms 与算的 1.8 ms 基本同量级，所以内核要能重叠。",
-        f"算术强度 = {flops * 1e12 / (fa_gb * 1e9):.0f} FLOP/字节，远低于 H100 拐点（≈989 TFLOPS ÷ 3.35 TB/s ≈ 295）→ 注意力仍是带宽受限，这就是分块与 SRAM 复用的全部动机。",
-        "Br 越大重读越少但 SRAM 放不下；Br=128 只是示例，实际值由内核按头维、架构与寄存器压力选定（fa3/fa4 各有一套）。",
+        f"同为非因果注意力，计入 Q、K、V、O 后，朴素路径 {std_gb:.2f} GB，块高 128 时 {fa_gb:.2f} GB。",
+        f"两次矩阵乘合计 4·N²·d·H = {flops:.2f} TFLOP。按块高 128 折算，算术强度 {flops * 1e12 / (fa_gb * 1e9):.1f} FLOP/B。",
+        "块高降到 64，扫描 KV 的次数翻倍，逻辑字节接近朴素路径。增大分块又会增加片上存储压力。",
+        "这里统计逻辑读写。缓存命中、真实分块方式、掩码与对齐都会改变实际 HBM 流量。",
     ])
     f.add(body, step=3)
     f.save(OUT, anim=True)
@@ -250,9 +249,9 @@ def attention_kernels_online_softmax():
         "结束：输出 O / l；l 与 O 用的是同一个最大值基准",
     ], "ts td", "", 24), step=2)
     body, _ = paras(16, 292, [
-        "为什么必须这样：整段 softmax 要先看到所有分数才能算分母，而 N×N 的分数矩阵在 HBM 里放不下；分块后每块只需要「当前最大值 m」和「配平后的和 l」。",
+        "不必保留整张分数矩阵。分块之间传递当前最大值、指数和与输出累加器。",
         "数学上完全等价（精确注意力，不是近似）：旧的 l、O 按旧最大值归一化，乘 exp(m_old − m_new) 就换算到新基准下，最后统一除以 l。",
-        "数值更安全：全程用 m 做减法，避免 exp 溢出（fp32 下 exp(88) 就溢出）；反向传播只需存每行的 logsumexp，显存从 O(N²) 降到 O(N)。",
+        "全屏蔽块跳过该行更新，避免负无穷相减。最后若分母为零，按接口约定单独给出结果。",
         "代价：每读一个 KV 块要对 O 乘一次 rescale；FA2 的改进之一就是把这次 rescale 做得更省（延迟到块边界/减少非 matmul 运算）。",
     ])
     f.add(body, step=3)
@@ -261,16 +260,16 @@ def attention_kernels_online_softmax():
 
 def attention_kernels_generations():
     name = "attention-kernels-generations"
-    f = Fig(name, 720, 432, "FlashAttention 1 → 2 → 3 的改进点与论文口径")
+    f = Fig(name, 720, 432, "四代 FlashAttention 的改进点与论文条件")
     f.add(text(20, 26, "四代内核的改动、指标口径与硬件前提（口径不同，不能横比）", "tb"), step=0)
     heads = [("版本", 16, 90), ("核心改动", 116, 250), ("论文口径（条件不同）", 376, 206), ("硬件前提", 588, 116)]
     for lab, x, w in heads:
         f.add(text(x, 56, lab, "ts tb"), step=0)
     rows = [
-        ("FA1\n2022", "分块 + 在线 softmax，S/P 不物化；首次把 IO 复杂度写进分析", "GPT-2 1K 训练 3×；长程竞技场 1K–4K 2.4×；BERT-large 15%（相对 MLPerf 1.1 记录）", "任意 NVIDIA GPU", "cb"),
+        ("FA1\n2022", "分块 + 在线 softmax，S/P 不物化；首次把 IO 复杂度写进分析", "GPT-2 1K 训练 3×；长程竞技场 1K–4K 2.4×；BERT-large 15%（相对 MLPerf 1.1 记录）", "取决于编译实现", "cb"),
         ("FA2\n2023", "减少非 matmul FLOPs；单头内也切 Q 块提高占用；warp 间分工减少 shared memory 往返", "较 FA1 约 2×；A100 达理论峰值 50–73%；端到端训练 225 TFLOPs/s（72% MFU）", "Ampere 及以上", "cw"),
         ("FA3\n2024", "Hopper 异步：TMA + WGMMA、warp specialization、pingpong 交错 matmul 与 softmax；FP8 块量化 + 不相干处理", "H100 上较 FA2 1.5–2.0×；fp16 最高 740 TFLOPs/s（75%）；fp8 接近 1.2 PFLOPs/s；fp8 误差降 2.6×", "Hopper（SM90）", "ca"),
-        ("FA4", "vLLM main 在 SM100 上的默认代际；论文未在本页核对", "—（未核实）", "Blackwell（SM100）", "cp"),
+        ("FA4", "异步矩阵乘流水线、软件指数、按条件重缩放和张量内存", "B200 BF16，图 4 前向较 cuDNN 9.13.0 快 1.1–1.3×，新版差距缩小", "Blackwell（SM100）", "cp"),
     ]
     y = 70
     for i, (ver, chg, num, hw, cls) in enumerate(rows):
@@ -282,23 +281,23 @@ def attention_kernels_generations():
         f.add(lines(380, y + 18, nr, "ts td", "", 15), step=1 + i)
         f.add(wrapped(592, y + 18, hw, 108, "ts td", "", 15), step=1 + i)
         y += h + 8
-    f.add(text(16, 424, "选择逻辑（fa_utils.py:99-107）：SM90→FA3，SM100→FA4，其余→FA2；FA3 在 Blackwell 上被拒。", "ts td"), step=6)
+    f.add(text(16, 424, "硬件代际只决定候选。实际选择还受头维、偏置、可用后端和一致性要求影响。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
 def attention_kernels_flashdecoding():
     name = "attention-kernels-flashdecoding"
     f = Fig(name, 720, 452, "FlashDecoding：解码时沿 KV 序列切段并行，再按 logsumexp 合并")
-    f.add(text(20, 26, "解码一步只有 1 个 query：并行度 = batch × KV 头数，batch=1 时 GPU 大量空闲", "tb"), step=0)
+    f.add(text(20, 26, "单请求解码示例：若每个 KV 头对应一个工作块，如何增加并行度？", "tb"), step=0)
     for i in range(8):
         x = 40 + i * 44
         f.add(rect(x, 46, 36, 26, "cb", 3) + text(x + 18, 64, f"h{i}", "ts", "m"), step=1)
-    f.add(text(420, 64, "8 个 KV 头 → 8 个 CTA（H100 有 132 个 SM）", "ts td"), step=1)
+    f.add(text(420, 64, "8 个 KV 头 → 8 个 CTA", "ts td"), step=1)
     f.add(text(20, 104, "把 KV 按序列切成 S 段（视图，不搬数据）", "ts tb"), step=2)
     for i in range(4):
         x = 40 + i * 118
         cls = "cw" if i % 2 == 0 else "cb"
-        f.add(rect(x, 116, 108, 30, cls, 3) + text(x + 54, 136, f"KV 段 {i}（8K）", "ts", "m"), step=2)
+        f.add(rect(x, 116, 108, 30, cls, 3) + text(x + 54, 136, f"KV 段 {i}（2K）", "ts", "m"), step=2)
     f.add(text(514, 136, "… 直到 S=16 段", "ts td"), step=2)
     f.add(arrow(250, 150, 250, 178, name, "i"), step=3)
     f.add(box(112, 182, 296, 42, "每个 (头, 段) 算 partial：O_s 与 lse_s", "cw", size=12), step=3)
@@ -306,8 +305,8 @@ def attention_kernels_flashdecoding():
     f.add(box(140, 254, 240, 42, "combine：按 lse 重缩放求和 → O", "ca", size=12), step=4)
     f.add(box(430, 182, 260, 114, "为什么还是精确的\n每个 partial 记录了该段的\n最大 logit 与归一化因子；\n合并就是在线 softmax 的外层\n（段间一次 rescale）", "cp", size=11.5), step=4)
     body, _ = paras(16, 320, [
-        "并行度账：8 个 KV 头 × 16 段 = 128 个 CTA ≈ H100 的 132 个 SM。vLLM 的 Triton 统一注意力固定 NUM_PAR_SOFTMAX_SEGMENTS=16（triton_attn.py:59），SM120 上网格填不满时可切 64 段。",
-        "llama.cpp 同类实现：flash_attn_ext_vec 用 blockIdx.y 沿 KV 切分（fattn-vec.cuh:285），再跑 flash_attn_combine_results（fattn.cu:93-167）。",
+        "32K 位置，每段 2K。8 个 KV 头 × 16 段 = 128 个工作块，另需合并各段的统计量和输出。",
+        "不能直接平均各段输出。各段带有不同的局部归一化分母，需要先换到统一基准。",
         "论文口径（FlashDecoding 博客）：对比 FlashAttention v2，注意力本身最高快 50×，端到端生成最高 8×（极长序列、小 batch；FlashAttention 2.2 起提供）。",
         "什么时候别用：大 batch × 多头已填满 GPU 时 split 只会多一次合并；段数 S 受 head 数与序列长度约束，短序列切不出足够工作量。",
     ])

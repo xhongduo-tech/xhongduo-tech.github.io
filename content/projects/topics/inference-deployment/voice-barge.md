@@ -4,10 +4,10 @@ summary: 在一条合成语音事件流里追踪首包、首音、打断和最�
 points:
   - 首包与首音延迟
   - 取消边界和已提交音频
-  - 静音、回声与迟到响应
+  - 浏览器实测重复停止的后果
 src: "[Moshi 的全双工语音机制](https://arxiv.org/abs/2410.00037) · [Web Audio 的输出时间戳](https://www.w3.org/TR/webaudio-1.0/) · [WebRTC 统计口径](https://www.w3.org/TR/webrtc-stats/)"
-verified: 2026-12-26
-updated: 2026-12-26
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
 ran: Python 3.12.16
 see_also: [inference-deployment/audio-resume, inference-deployment/stream-contract, llm-inference/streaming-chunks, llm-inference/modality-clock]
@@ -20,7 +20,7 @@ tags: [全双工, 首音延迟, 语音打断, 播放队列]
 
 一个语音系统通常有多处可以排队。模型可能已经生成音频表示，声码器正在还原下一段波形，传输层还有在途数据，浏览器保存着等待调度的片段，音频设备也可能拿到了未来几帧。停止最前面的一处，并不会自动撤销后面的所有工作。
 
-下面采用确定性的事件时间线，所有时刻和声音区间都由测试清单指定。程序没有调用麦克风或扬声器，结果用于检验统计逻辑。真实设备的输出延迟、回声消除和语音检测误差还需单独采集。
+下面采用确定性的事件时间线，所有时刻和声音区间都由测试清单指定。先用 Python 检验统计逻辑，再请两个浏览器离线渲染同一段测试信号。两次实验都没有调用麦克风或扬声器。真实设备的输出延迟、回声消除和语音检测误差还需单独采集。
 
 ## 从同一个起点计算首包和首音
 
@@ -82,9 +82,46 @@ assert audit(continuous, detect=0, queued=0)[2] == 7
 
 另一个风险是助手的声音被麦克风收回，系统把自己的回答当成新用户开口。回放数据需要包含纯助手发声、双方重叠、轻声附和和明确纠正。分别统计误打断与漏打断，保留人工确定的起点。单靠降低检测阈值可能缩短旧回答残留，却使正常的回答更容易被意外截断。
 
+## 同一段音频喊两次停，为什么反而多了三十毫秒
+
+用户打断后，界面先预约旧声音在第 60 毫秒停止。服务器稍后确认取消，另一个回调又给同一播放源安排了第 90 毫秒停止。按照 [Web Audio 的停止规则](https://www.w3.org/TR/webaudio-1.0/#dom-audioscheduledsourcenode-stop)，在声音尚未停止时，后一次调用可以取代前一次预约。两个回调各自都在执行取消，合在一起却把截止往后推了。
+
+把下面的 JavaScript 放在支持 Web Audio 的空白页开发者控制台运行。离线上下文只向内存写一百毫秒的单声道数据，采样率为 48 kHz。源里每格都是 0.25，切到静音就变成零。三个对照都先安排好停止时刻，再开始渲染，排除网络、回调调度和设备缓冲的影响。
+
+```javascript
+(async () => {
+  const rate = 48000;
+  for (const times of [[60], [60, 90], [90, 60]]) {
+    const ctx = new OfflineAudioContext(1, 4800, rate);
+    const src = ctx.createBufferSource();
+    const b = ctx.createBuffer(1, 4800, rate);
+    b.getChannelData(0).fill(0.25);
+    src.buffer = b;
+    src.connect(ctx.destination);
+    src.start(0);
+    for (const ms of times) src.stop(ms / 1000);
+    const data = (await ctx.startRendering()).getChannelData(0);
+    const end = data.findIndex(x => x === 0);
+    if (end < 0 || data.subarray(end).some(x => x !== 0)) {
+      throw Error("未找到连续静音尾部");
+    }
+    console.log(times.join("→"), end, 1000 * end / rate);
+  }
+})();
+```
+```output
+60 2880 60
+60→90 4320 90
+90→60 2880 60
+```
+
+本机分别用 Chrome 159 和 Playwright WebKit 26.5 的无头模式渲染，三行一致。第一列是调用顺序，第二列是从零开始的首个静音采样下标，第三列是换算后的毫秒数。只改变调用次序，第二行比第三行多写了 1440 个非零样本。已经停止的播放源不会被后来的停止请求重新启动。这里测的是浏览器的离线调度，无法据此推算真机扬声器多响了多久。
+
+实际播放器可让每个播放源单独保存最早的停止期限。重复取消只接受更早的期限，旧回答的确认不碰新回答的播放源。再测一次先收到本地打断、后收到远端确认的顺序，要求首个静音位置不会后移。若还安排了音量淡出，单独查自动化曲线是否也被第二个回调重设。
+
 ## 接入真实浏览器时怎样取证
 
-Web Audio 的 getOutputTimestamp 能给出音频上下文时间与性能计时之间的估计对应。先检查输出是否已经启动，记录同一时刻取得的时间对，再把待核验的样本位置映射到本地时间。不能直接用服务器上的墙钟减浏览器的单调时钟，也不能把某个音频块进入回调的时刻写成耳机出声的实测时刻。
+Web Audio 的 getOutputTimestamp 能给出音频上下文时间与性能计时之间的估计对应。渲染开始前，`contextTime` 和 `performanceTime` 可能同时为零，不能当作可靠的校准点。假设输出已启动，一次采样得到上下文 2.000 秒对应本地性能计时 8500 毫秒。附近的 2.045 秒约对应 8545 毫秒。前者用秒，后者用毫秒。设备切换、挂起和恢复之后，应重新取对应点。不能直接用服务器上的墙钟减浏览器的单调时钟，也不能把某个音频块进入回调的时刻写成耳机出声的实测时刻。
 
 如果需要核对实际声学输出，使用受控实验设备，让输入参考和播放器输出回到同一个记录时间轴，检查设备路由、蓝牙缓冲和系统处理的影响。把回环测量与事件日志分别报告。WebRTC 的丢失掩蔽统计可以辅助解释某段静音，但检测到一段掩蔽不表示用户一定没有听见旧内容。
 

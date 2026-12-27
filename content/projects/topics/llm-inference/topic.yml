@@ -506,11 +506,11 @@ groups:
           - 卸载到主机内存与磁盘
           - CacheBlend：选择性重算
       - id: attention-kernels
-        title: 注意力内核：FlashAttention 1/2/3、FlashDecoding、FlashInfer
+        title: 注意力内核：FlashAttention 1–4、FlashDecoding 与 FlashInfer
         minutes: 45
         points:
           - 分块与在线 softmax：FlashAttention 的核心
-          - 2 与 3 代分别优化了什么
+          - 从工作划分到异步流水线，四代内核优化了什么
           - FlashDecoding：解码阶段沿序列并行
           - FlashInfer 的定位
       - id: mla-dsa

@@ -1,129 +1,144 @@
 ---
 title: 模型文件怎么加载：本地盘、并行文件系统与对象存储
-summary: 冷启动读权重的速度由三类存储的带宽与延迟决定，而多节点同时加载会把读取量放大 N 倍；vLLM 的 prefetch、分片与页缓存释放，就是围绕这两件事设计的。
+summary: 同样是八台机器启动，读出的权重可能相差八倍。先画清副本、分片和缓存的边界，再用共享出口与最慢客户端复算时间，最后检查预取究竟省了哪一笔。
 points:
-  - 三类存储的带宽与延迟
-  - 多机同时加载的放大效应
-  - 缓存与预热策略
-src: "[vLLM 权重加载源码](https://github.com/vllm-project/vllm/blob/main/vllm/model_executor/model_loader/weight_utils.py) · [vLLM LoadConfig](https://github.com/vllm-project/vllm/blob/main/vllm/config/load.py) · [DeepSeek 3FS 仓库](https://github.com/deepseek-ai/3FS) · [NVIDIA Magnum IO GPUDirect Storage](https://docs.nvidia.com/gpudirect-storage/)"
-verified: 2026-12-23
-updated: 2026-12-23
-math: false
-ran: Python 3.14
+  - 本地盘、并行文件系统与对象存储的瓶颈
+  - 八份副本与八路分片的流量差异
+  - 重复读取、预取和页缓存验收
+src: "[vLLM v0.35.0 LoadConfig](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/load.py) · [3FS 读压测](https://github.com/deepseek-ai/3FS) · [S3 并发与分段读取](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html) · [Linux posix_fadvise](https://man7.org/linux/man-pages/man2/posix_fadvise.2.html)"
+verified: 2026-12-27
+updated: 2026-12-27
+math: true
+ran: Python 3.12.16
 see_also: [ai-servers/checkpoint-loading, ai-servers/kv-offload-path, ai-servers/host-cpu-mem, llm-inference/vllm-arch]
 tags: [存储, 3FS, 对象存储, 页缓存, 冷启动]
 ---
 
-## 一个场景：8 个节点同时重启
+## 八台机器启动，存储一定要发八份模型吗
 
-集群里有 8 台推理节点，模型是 70B 的 FP16（权重约 140 GB）。每台都要把 140 GB 读一遍，一共 **1.12 TB**；如果共享的 NFS 只有 10 GB/s 的聚合带宽，光读权重就要 112 秒，还没算解析、拷卡与编译。反过来，如果权重就在本地 NVMe（8 盘 Gen5 约 80 GB/s），或者页缓存里已经有上一轮留下的副本，这几秒就能省下来。
+假设一份稠密模型的权重是 140 GB，八台机器同时启动，访问同一套共享存储。值班同学只看到了八个客户端地址。下面两种安排都符合这条观测。
 
-这一页讲三件事：三类存储的带宽与延迟差多少、多机加载怎样放大、以及 vLLM 源码里已经内置了哪些对策。
+- **八份独立副本。** 每台装一份完整模型。没有本地缓存时，存储要向客户端交付 1120 GB。
+- **一份模型切给八台。** 互不重叠的分片已按目标布局准备好，每台只读 17.5 GB。合计交付 140 GB。但如果各台先读全量再丢掉其余七份，流量又回到 1120 GB。
 
-{{fig:storage-io-tiers|三类存储的量级对比：本地盘胜在带宽与延迟，并行文件系统胜在共享与聚合，对象存储胜在容量与成本但延迟高。}}
+以上都用十进制 GB，不计协议、重试和索引。**应当先画出文件在机器之间的实际分发方式，再乘节点数。** 先由一台读全量、再通过训练网络广播也可以让存储只交付一份，代价转移到了机器之间。
 
-## 三类存储：带宽与延迟的量级
+{{fig:storage-io-amplification|这里专门画每节点一份、冷读且没有中间缓存的情形。数据量统计在共享存储出口，后端盘实际读取量另计。}}
 
-| 存储 | 单客户端带宽（量级） | 首个字节延迟 | 共享范围 | 适合 |
-| --- | --- | --- | --- | --- |
-| 本地 NVMe | Gen4 约 7 GB/s，Gen5 约 14 GB/s 每盘 | 几十到几百微秒 | 单机 | 单机缓存、镜像层、KV 落盘 |
-| 并行文件系统 | 受网卡限制：400G 约 50 GB/s、800G 约 100 GB/s | 百微秒到毫秒 | 全集群 | 多机同时读同一份权重 |
-| 对象存储 | 单连接约 0.1 GB/s，并发 Range GET 可叠加 | 10–100 ms | 全集群/跨区 | 模型仓库、归档、跨区分发 |
+## 目标是最后一台读完
 
-并行文件系统值得看一个真实数字：DeepSeek 开源的 3FS 在 README 里给出的大规模读压测——180 个存储节点（每节点 2×200Gbps InfiniBand 网卡、16 块 14 TiB NVMe），500 多个客户端节点（各 1×200Gbps 网卡），聚合读带宽约 **6.6 TiB/s**。换算下来，180×16 块盘与 360 条 200G 链路被汇成了一个共享的读出口：单客户端仍受自己网卡限制，但整体出口可以很大。
+令第 $i$ 台还需从共享出口接收 $D_i$ GB，客户端有效接收上限是 $B_i$ GB/s，所有节点共享的出口上限是 $S$ GB/s。假设同时开始、没有额外路径。即便系统可以完美地在客户端之间调配带宽，读取时间仍至少为
 
-!!! warning "这些数字是量级，不是承诺"
-    微秒/毫秒、GB/s 都是量级估计。实际取决于盘的型号、RAID 与文件系统配置、网络协议（RDMA 与否）、以及是否有其他任务在抢。对象存储的单流带宽尤其看服务商与实例规格。
+$$T\ \geq\ \max\left(\frac{\sum_i D_i}{S},\ \max_i\frac{D_i}{B_i}\right)$$
 
-## 放大效应：N 个节点 × 一份模型
-
-{{fig:storage-io-amplification|读取量的放大：1 个节点 0.14 TB，8 个节点 1.12 TB，64 个节点 8.96 TB；没有页缓存命中时，存储要真的读出这么多。}}
-
-两条对策：**节点内共享一份页缓存**（同一台机器上的多个 rank 不必各读一遍），以及**跨节点分片或错峰**（每个 rank 只读自己要的张量，或把启动时间打散）。下面的代码把放大与读时间算一遍：
+两项不能直接相加。服务器发数据的同时，客户端就在收。为了看清谁主导，先让客户端都能接收 10 GB/s，共享出口提供 56 GB/s，再故意放慢一台。最后一组把慢节点变成完全命中本地缓存的节点。
 
 ```python
-model_gb = 140.0
-for n in (1, 8, 64):
-    total = model_gb * n
-    print(f"{n:>2} 节点 × {model_gb:.0f} GB = {total:8.1f} GB = {total / 1000:.2f} TB")
-print()
-for name, bw in (("本地 8×NVMe Gen5", 80), ("节点 400G 网卡", 50), ("共享 NFS 10 GB/s", 10), ("对象存储单流", 0.1)):
-    print(f"{name:<14} 读 140 GB: {model_gb / bw:8.1f} s")
-print()
-avail_ram_gib = 1024
-print(f"自动 prefetch 门槛（90% 可用内存）: {0.9 * avail_ram_gib:.0f} GiB ≈ {0.9 * avail_ram_gib * 1.0737:.0f} GB")
-```
+def floor_time(sizes, caps, shared):
+    assert len(sizes) == len(caps) > 0
+    assert min(sizes) >= 0 and min(caps) > 0 and shared > 0
+    output = sum(sizes) / shared
+    last = max(x/y for x,y in zip(sizes, caps))
+    return output, last, max(output, last)
 
+for name, sizes, caps in [
+    ("八份", [140]*8, [10]*8),
+    ("八片", [17.5]*8, [10]*8),
+    ("一台慢", [140]*8, [10]*7+[2]),
+    ("慢机全命中", [140]*7+[0], [10]*7+[2]),
+]:
+    a, b, c = floor_time(sizes, caps, 56)
+    print(name, "交付 GB", sum(sizes), "出口", a, "客户端", b, "至少", c, "秒")
+```
 ```output
- 1 节点 × 140 GB =    140.0 GB = 0.14 TB
- 8 节点 × 140 GB =   1120.0 GB = 1.12 TB
-64 节点 × 140 GB =   8960.0 GB = 8.96 TB
-
-本地 8×NVMe Gen5 读 140 GB:      1.8 s
-节点 400G 网卡     读 140 GB:      2.8 s
-共享 NFS 10 GB/s 读 140 GB:     14.0 s
-对象存储单流         读 140 GB:   1400.0 s
-
-自动 prefetch 门槛（90% 可用内存）: 922 GiB ≈ 990 GB
+八份 交付 GB 1120 出口 20.0 客户端 14.0 至少 20.0 秒
+八片 交付 GB 140.0 出口 2.5 客户端 1.75 至少 2.5 秒
+一台慢 交付 GB 1120 出口 20.0 客户端 70.0 至少 70.0 秒
+慢机全命中 交付 GB 980 出口 17.5 客户端 14.0 至少 17.5 秒
 ```
 
-第三段是 vLLM 的阈值：自动 prefetch 只在模型大小不超过可用内存 90% 时开启，否则会把主机内存吃爆。
+第三行出口预算没有变，增加共享带宽却解决不了 70 秒的下界。第四行只给一台提前准备权重，比在所有机器上平均省下 12.5% 的远端字节更有用。若均摊，慢机器仍要收 122.5 GB，至少需要 61.25 秒。该判断只针对本轮从共享存储接收的时间，还要核对本地缓存读速和预置成本。
 
-## 源码佐证：vLLM 已经内置了什么
+若目标是 20 秒**就绪**，后面还有无法重叠的 6 秒预热，实际读取预算最多 14 秒。八个完整副本需要至少 80 GB/s 的共享出口，每个客户端至少 10 GB/s。这两个条件都刚好达标也没留任何抖动余量。若允许部分副本先接流量，还要单独记录首台就绪与达到目标服务容量的时刻。
 
-打开 `vllm/model_executor/model_loader/weight_utils.py`，`safetensors_weights_iterator` 把三类存储的差异写进了代码：
+## 逐条重放读请求，定位重复字节
 
-1. **识别网络文件系统**。`_get_fs_type(sorted_files)` 判断文件系统类型，`is_net_fs = fs_type in ("nfs", "nfs4", "lustre", "wekafs")`。
-2. **自动 prefetch**。当 `safetensors_load_strategy` 为 None、文件系统是上述网络文件系统、且模型总大小 `total_bytes <= 90% × 可用内存` 时，`should_prefetch = True`，调用 `_prefetch_all_checkpoints`。这是一个后台线程，按块顺序读文件把页面灌进 OS 页缓存；并且它**按本机 rank 分摊文件**：`paths_to_prefetch = sorted_files[local_rank::local_world_size]`，因为页缓存是每节点共享的。
-3. **惰性读（lazy）**。默认走 `safe_open(st_file, framework="pt")` 再逐张量 `get_tensor`，也就是 mmap + 按需读；`eager` 则把整份文件 `f.read()` 进内存再切张量，文档建议网络文件系统用 eager 避开随机读。
-4. **读之前就跳过**。MoE 开启专家并行时，`local_expert_ids` 在读盘之前跳过不属于本 rank 的专家张量；`shuffle_safetensors_files` 让不同 rank 按自己的顺序读分片，减少同时争抢同一个文件。
-5. **加载完释放页缓存**。`release_checkpoint_page_cache()` 对每个文件调用 `posix_fadvise(POSIX_FADV_DONTNEED)`，把干净的页缓存还给系统；`LoadConfig.release_weight_page_cache` 默认关闭，因为代价是下次启动冷读。
+有时应用日志里读了好几遍，网卡流量却不高。把读取分三层看。应用每次请求一段字节，操作系统可能直接从本机页缓存满足，存储服务器又可能从自己的缓存返回。服务器命中也要经过网络。仅凭盘忙碌度无法判断客户端传输了多少。
 
-另外几种 loader 也是为存储路径准备的：
+下面用 8 个等长逻辑块演示。每个读事件包含节点、进程、左端和不含在内的右端。两台机器上各有两个进程，访问同一快照。先看所有进程请求的总块数，再看理想的本机共享缓存下有多少块需要经过网络。最后只按文件去重，故意演示错误统计。
 
-- `RunaiModelStreamerLoader`（`load_format=runai_streamer`）能直接从本地 FS、S3、GCS 或 Azure Blob **流式**读 safetensors，不必先下载整份；它还会按 checkpoint index 过滤掉不含所需张量的分片。
-- `ShardedStateLoader`（`sharded_state`）读预先按 TP/PP 切好的分片，每个 worker 只读自己那一份，把 N 倍放大压成 1 倍。
-- `IpcWeightCacheLoader`（`ipc_cache`）从一个本地常驻的权重缓存进程通过 CUDA IPC 映射已后处理的权重，用于反复重启引擎时跳过读盘与后处理。
+```python
+def replay(events):
+    local, unique = set(), set()
+    requested = 0
+    for host, rank, left, right in events:
+        assert 0 <= left <= right <= 8
+        for block in range(left, right):
+            requested += 1
+            local.add((host, block))
+            unique.add(block)
+    return requested, len(local), len(unique)
 
-{{fig:storage-io-path|模型文件到显存的路径与各处旋钮：对象存储直读（runai_streamer）、页缓存预热（prefetch）、按 rank 跳过与打乱、加载完释放页缓存。}}
+full = [(h, r, 0, 8) for h in range(2) for r in range(2)]
+owned = [(h, r, h*4+r*2, h*4+r*2+2) for h in range(2) for r in range(2)]
+prefetch = [(h, -1, 0, 8) for h in range(2)]
+for data in (full, owned, prefetch + owned):
+    print(replay(data))
+assert replay(prefetch + owned)[1] == 2 * replay(owned)[1]
+```
+```output
+(32, 16, 8)
+(8, 8, 8)
+(24, 16, 8)
+```
 
-## 缓存与预热策略
+四个进程都读全量时，应用读 32 块，本机缓存恰好共享则网络交付 16 块。若误以为两台机器也共享同一份本地缓存，就会错报成 8 块。最后一行已经把张量切好了，却先在两台机器各预取一次全量，网络流量翻倍。预取仍可能通过顺序访问缩短等待，所以同时要量字节和时间。
 
-- **页缓存预热**（prefetch）：适合「模型 ≤ 90% 可用内存」的网络文件系统；一次性读盘换后续所有 rank 的命中。
-- **预分片**（sharded_state）：把「每 rank 读全量再筛」变成「每 rank 只读自己那份」，既省 I/O 也省页缓存。
-- **本地盘副本**：把权重提前拉到每节点 NVMe，冷启动就变成 80 GB/s 的本地读；代价是每节点 140 GB 的盘位。
-- **常驻权重缓存**（ipc_cache / model_share）：前者跳过读盘与后处理，后者从对端引擎通过 RDMA 拷权重。
-- **错峰与限速**：多节点同时拉起会打满存储出口；把启动分批、或在编排层做并发限制，往往比换存储便宜。
+这里刻意忽略淘汰、并发重复请求、系统预读和重试。换成真实日志，至少用节点、快照版本、文件标识、字节区间作为去重依据。在每台机器、每个文件内先按左端排序，合并重叠区间，再求并集长度。两份路径不同的拷贝未必共享文件页。两个版本都叫 `model.safetensors`，也不能因此去重。若缓存一开始已热，还要减去仍驻留的相交部分。
 
-{{fig:storage-io-read-time|加载 140 GB 的复算：从本地 Gen5 阵列的 1.8 秒到对象存储单流的 1400 秒，带宽决定冷启动的量级。}}
+## 该测哪一种存储
 
-## 评估一套存储的三道题
+{{fig:storage-io-tiers|三种读取路径要收集的证据不同。单机顺序读、并行文件系统聚合压测以及对象存储单次请求不能互相代替。}}
 
-1. **出口带宽**：节点数 × 模型大小 ÷ 目标启动时间。8 台读 140 GB、想在 20 秒内完成，存储出口就要 56 GB/s 级；64 台就是 448 GB/s 级。
-2. **首字节延迟**：分片越多、元数据操作越多，延迟越被放大。对象存储的 HEAD/GET 延迟在 10–100 ms 量级，打开上千个分片就是另一种账。
-3. **并发元数据**：启动时打开几万个文件、列目录、比对 index；元数据服务扛不住时，带宽再大也起不来。
+| 来源 | 先做的对照 | 容易误判的情况 |
+| --- | --- | --- |
+| 本地 NVMe | 同一分片清单，先测冷读，再换进程热读 | 第二次读的是系统内存，不能当盘速。第一次还有提前分发的成本 |
+| 并行文件系统 | 固定单机读量，依次增加 1、2、4、8 个并发客户端 | 聚合吞吐还在上升，某个机架的尾部节点已经拖慢就绪 |
+| 对象存储 | 固定对象和区域，对比整对象与并行字节范围请求 | 每段过小，协调和重试增加。单次请求的速度也不能代表整套服务 |
 
-## 镜像与权重怎么分发
+[DeepSeek 3FS 的读压测](https://github.com/deepseek-ai/3FS)使用 180 个存储节点，每节点两张 200 Gbit/s InfiniBand 网卡与 16 块 14 TiB NVMe。五百多个客户端节点各用一张 200 Gbit/s 网卡，在训练作业背景流量下，聚合读约 6.6 TiB/s。这笔数是那套集群在该压力下的总量。单张 200 Gbit/s 网卡不扣任何开销也只有 25 GB/s，传 140 GB 至少要 5.6 秒。用单节点文件大小除以 6.6 TiB/s，会把数百个客户端的能力算给一台。
 
-模型镜像通常分两处：容器镜像走 registry，权重走对象存储或共享文件系统。常见做法是「镜像里只放引擎与配置，权重单独拉取并缓存」，配合三层缓存：区域镜像仓库缓存、节点本地 NVMe 缓存、节点页缓存。从 Hugging Face 这类仓库首次下载权重时，单连接带宽往往有限，并发下载或提前拉到本地缓存是缩短冷启动最直接的办法（并发下载工具与实测数值不在本文范围，属量级估计）。
+{{fig:storage-io-read-time|假定要交付 140 GB，比较不同单机有效带宽的时间下界。横轴使用对数刻度，不能按条长的倍数读时间比。}}
 
-## 把出口带宽倒推出来
+对象存储还要复核请求能否重叠。按 [Amazon S3 的建议](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance-guidelines.html)，可并发取同一个对象的不同字节范围。假设 140 个请求，首字节固定等 20 毫秒，每次先等完再发下一个，等待成本是 2.8 秒。若改成十个一组并发，各组统一等齐再传，这部分等待可降到 0.28 秒。不能把整个传输时间也除以十，出口可能已饱和。记录成功的有效字节、实际下载字节、重试次数和最后一段完成时刻。
 
-再算一个具体的账：64 个节点、每节点 8 卡、模型 140 GB。如果每个节点都冷读，总读出 8.96 TB；想在 60 秒内完成，存储出口需要 8.96 TB ÷ 60 s ≈ 150 GB/s。换成 3FS 这类聚合读 6.6 TiB/s 的系统，出口不再是瓶颈，瓶颈回到每节点 400G 网卡的 50 GB/s：每个节点读 140 GB 最少 2.8 秒，加排队与协议开销按 5 秒估。这就是为什么在「并行文件系统 + 400G 网卡」的组合里，先看单节点网卡带宽，再看存储聚合带宽。
+## vLLM 的预取开关，留空和写 lazy 有区别
 
-对象存储的读放大还会变成费用放大：同一分片被 N 个节点各读一次，按请求计费时账单也乘 N。用区域缓存或 CDN 把热点复制到近端，是常见做法。
+本节按 [vLLM v0.35.0 LoadConfig](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/load.py) 的 safetensors 配置讨论。先查 `load_format`，再对照该加载器是否走普通 safetensors 读取路径。换成预分片或独立流式加载器后，不能照搬这张表。
 
-## 常见误区
+| `safetensors_load_strategy` | 文件怎样进入内存 | 对照实验要看什么 |
+| --- | --- | --- |
+| 留空，即 `None` | 默认内存映射。文档列出的 NFS 场景下，检查点总量不超过可用内存九成时自动预取 | 记录检测到的文件系统、可用内存与实际预取日志 |
+| `lazy` | 映射后按需访问，显式指定会关闭上述自动预取 | 同一 NFS 上对比默认值，观察缺页与网络交付字节 |
+| `eager` | 先把当前文件读进主机内存，再加载其中的张量 | 看最大分片、同时在读的文件数与进程数，不能把单文件大小直接当整机峰值 |
+| `prefetch` | 先把检查点文件读入系统页缓存 | 查看预取的字节范围与工作进程实际需要的范围是否吻合 |
 
-1. **以为对象存储也能很快**：单连接约 0.1 GB/s 量级；要快必须并发 Range GET，或者先拉到本地/并行文件系统。
-2. **忽略放大效应**：64 个节点同时读 140 GB 就是 8.96 TB；评估存储时按「节点数 × 模型大小 ÷ 预期启动时间」算出口带宽。
-3. **页缓存被其它任务挤掉**：prefetch 灌进页缓存后，其他大内存任务可能把它挤出去；内存紧时先算余量。
-4. **只优化读盘，不优化后面的步骤**：读盘只占冷启动的一部分；下一页会看到编译与图捕获可能是更大的尾巴。
+{{fig:storage-io-path|上行画普通文件系统读取。下方区分预取、整文件读取和预分片。数据是否经过页缓存要按实际加载路径判断。}}
+
+例如 140 GB 的文件相当于约 130.39 GiB。若程序检测到 144 GiB 可用，九成是 129.6 GiB，放不进自动预取预算。若检测到 150 GiB，则九成是 135 GiB，通过这项检查。这里用的是检测时的可用内存，不能直接填服务器标称容量。并发进程还会申请缓冲区，阈值无法保证整个启动过程一定有余量。
+
+有两个相反的判断要避免。一次主动预取完成不保证页面直到使用时都还在，后来的内存压力可以淘汰它们。一次发出释放建议也不能证明已经恢复冷读状态。Linux 的 [POSIX_FADV_DONTNEED](https://man7.org/linux/man-pages/man2/posix_fadvise.2.html) 是尝试释放指定范围的缓存页，覆盖不完整的页面可被忽略。不要为了做冷读实验清空共享主机的全局缓存。
+
+## 如何验收一次启动优化
+
+取同一批有版本号的权重文件，固定节点数、并行布局、引擎版本和编译缓存。按完全冷读、同节点重启、部分节点已有副本三种条件分别测。若无法确认存储服务器的缓存状态，就只注明客户端是否冷读。每轮留下以下数据，按节点关联启动编号。
+
+1. 该节点需要的有效权重字节，进程实际请求的文件区间，网卡接收与存储交付的字节增量。共享网卡要先去掉无关流量。
+2. 开始读、最后一片到达、权重就位、服务真正可生成的时间。区分每台读完所需时长与整批最晚完成的时刻。
+3. 主机内存峰值、缺页、重试、失败和回退路径。若同一轮启动原来读 140 GB 需要 10 秒，换预取后加载日志只剩 4 秒，却在日志开始前新增了 8 秒预热，用户等待反而增加了 2 秒。
+
+判断标准取决于任务。扩容要看新增多少可用容量、用户等了多久。滚动重启还要保证现有服务的尾延迟没有被抢占的 I/O 拖坏。错峰能降低峰值竞争，同样一批完整冷副本需要交付的总字节不会因为排队而减少。
 
 ## 接下一页
 
 读完文件只是开始：[权重加载路径与首字节延迟]({{base}}/project/ai-servers/checkpoint-loading/) 把加载过程拆成六步，看时间真正花在哪。KV 落盘与远端存储走哪条路，见 [KV cache 卸载走哪条路]({{base}}/project/ai-servers/kv-offload-path/)。
-
----
-
-**来源与核对**：vLLM 行为以仓库 `vllm/model_executor/model_loader/weight_utils.py`（`safetensors_weights_iterator`、`_prefetch_checkpoint`、`_prefetch_all_checkpoints`、`release_checkpoint_page_cache`）、`vllm/config/load.py`（LoadConfig 文档字符串）、`runai_streamer_loader.py`、`sharded_state_loader.py`、`ipc_weight_cache_loader.py` 为准（vLLM main @ 2bf3418，2026-12-23）；3FS 的 6.6 TiB/s 与集群配置来自 3FS README；存储带宽与延迟为量级估计（NVMe Gen4/Gen5 顺序读、400G/800G 网卡线速、S3 类单流带宽），未逐一实测。

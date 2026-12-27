@@ -264,6 +264,7 @@
 }
 
 /* Compact reading navigation keeps the current heading visible as the site header scrolls away. */
+.rs-page .fig.armed.playing:not(.in-view) .pulse { animation-play-state:paused; }
 .rs-strip button,.rs-position { display:none; }
 .rs-strip button,#rs-drawer button { align-items:center; justify-content:center; gap:.35rem; min-height:44px; padding:0 .5rem; color:var(--tone); font:550 .88rem var(--sans); background:none; border:none; }
 .rs-find { position:sticky; top:0; padding:.12rem 0 .65rem; background:var(--bg); z-index:1; }
@@ -302,7 +303,7 @@ html:has(#rs-drawer[open]) { overflow:hidden; }
 .rs-drawer-head { display:flex; align-items:center; justify-content:space-between; padding:.34rem 0; border-bottom:1px solid var(--line); }
 #rs-drawer button { display:flex; width:44px; margin-right:-.5rem; }
 #rs-drawer :is(.rail,.sidebar) { min-height:0; display:flex; flex-direction:column; margin:0; border:none; padding:0; }
-#rs-drawer :is(.rail-in,#rs-toc) { position:static; border:none; padding:0 .12rem .8rem; overscroll-behavior:contain; }
+#rs-drawer :is(.rail-in,#rs-toc) { position:static; border:none; padding:0 .12rem .8rem; overscroll-behavior-y:contain; overscroll-behavior-x:auto; }
 #rs-drawer :is(.rs-plate,.rail-in > .rail-title) { display:none; }
 #rs-drawer :is(li a,summary) { padding-block:.68rem; font-size:.94rem; line-height:1.6; }
 #rs-drawer .lv3 a { font-size:.88rem; }
@@ -310,7 +311,7 @@ html:has(#rs-drawer[open]) { overflow:hidden; }
 @media screen and (max-width:1180px) {
   body:has(.rs-ready) .topbar { position:relative; }
   body:has(.rs-ready) #read-bar { top:var(--safe-top,0px); z-index:23; }
-  html:has(.rs-ready) { scroll-padding-top:calc(3.9rem + var(--safe-top,0px)); }
+  html:has(.rs-ready) { scroll-padding-top:calc(3.9em + var(--safe-top,0px)); }
   .layout.rs-ready { padding-top:0; }
   .rs-ready > .sidebar .sidebar-in { top:1rem; max-height:calc(100dvh - 2rem); }
   .rs-ready .rs-strip {

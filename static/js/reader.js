@@ -18,7 +18,7 @@
   const compact = matchMedia('(max-width:760px), (max-height:520px) and (max-width:960px)');
   // 横向拖动这些区域只浏览局部内容，避免在表格、公式或交互图内翻页。
   const localPan = 'pre,.codehilite,.media-frame,.media-strip,.table-wrap,table,.math-inline,.math-display,.katex,.fig,.study-plot,.w-mount';
-  const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
+  const KATEX = `${BASE}/static/vendor/katex/`;
   const MATH_OPTS = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false, trust: true, strict: false };
 
   let M = null, MP = null;            // reader.json（M 是取回后的内容，MP 是取回中的 Promise）
@@ -34,13 +34,24 @@
   };
   let R = null, els = {};   // 阅读器 DOM
 
-  /* ── 全书 PDF：部署时若已预先生成 /llm-book.pdf，就直接下载；否则走打印页 ── */
-  let fullPdf = null;
+  // 下载清单只含已验证的 PDF。没有预生成文件时保留原来的浏览器排版入口。
+  let editions;
   function upgradePdf(root = document) {
-    fullPdf ||= fetch(`${BASE}/llm-book.pdf`, { method: 'HEAD' }).then(r => r.ok).catch(() => false);
-    fullPdf.then(ok => {
-      if (!ok) return;
-      $$('[data-pdf-all]', root).forEach(a => { a.href = `${BASE}/llm-book.pdf`; a.setAttribute('download', 'LLM-全书.pdf'); a.removeAttribute('target'); a.title = '直接下载整本书的 PDF'; });
+    const links = $$('[data-pdf-all],[data-pdf-volume]',root);
+    if (!links.length) return;
+    editions ||= fetch(BASE + '/editions.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    editions.then(files => {
+      for (const link of links) {
+        const number = link.dataset.pdfVolume;
+        const file = number ? 'llm-book-vol-'+number+'.pdf' : 'llm-book.pdf';
+        if (!files[file]) continue;
+        link.href = BASE + '/' + file;
+        link.download = number ? 'LLM-全书-卷'+number+'.pdf' : 'LLM-全书.pdf';
+        link.removeAttribute('target');
+        const size = (files[file]/1e6).toFixed(1)+' MB';
+        link.title = '直接下载'+(number ? '本卷' : '全书')+' PDF · '+size;
+        if (number) link.append(' · '+size);
+      }
     });
   }
   upgradePdf();
@@ -64,9 +75,15 @@
   }
 
   /* ── 取一个「单元」（章首页 / 小节）的正文 ── */
+  // 只保留最近五个单元（含前后预读）。长时间翻阅时不会把已读章节全部留在内存。
   const cache = new Map();
   async function fetchUnit(i) {
-    if (cache.has(i)) return cache.get(i);
+    if (cache.has(i)) {
+      const hit = cache.get(i);
+      cache.delete(i);
+      cache.set(i, hit);
+      return hit;
+    }
     const u = M.units[i];
     const p = fetch(BASE + u.u).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(html => {
       const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -76,7 +93,8 @@
       return { html: art.outerHTML, math: !!doc.querySelector('link[href*="katex"]'), widgets: !!art.querySelector('.fig.widget') };
     });
     cache.set(i, p);
-    p.catch(() => cache.delete(i));
+    if (cache.size > 5) cache.delete(cache.keys().next().value);
+    p.catch(() => { if (cache.get(i) === p) cache.delete(i); });
     return p;
   }
   const prefetch = i => { if (M.units[i] && !cache.has(i)) fetchUnit(i).catch(() => {}); };
@@ -114,7 +132,7 @@
     const pt = full ? (Hb < 480 ? 10 : 36) : Hb < 480 ? 12 : 43;
     const pb = full ? 10 : Hb < 480 ? 12 : 42;
     const cw = Wp - 2 * px, G = 2 * px, Hc = Hb - pt - pb;
-    return { n, full, Wp, Wb: n * Wp, Hb, px, pt, cw, G, Hc, vw: n * cw + (n - 1) * G, step: cw + G };
+    return { W, H, n, full, Wp, Wb: n * Wp, Hb, px, pt, cw, G, Hc, vw: n * cw + (n - 1) * G, step: cw + G };
   }
   function applyGeometry() {
     const g = S.g = geometry();
@@ -164,7 +182,6 @@
     S.cur = u;
     if (S.mode === 'scroll') { els.sheet.replaceChildren(u.flow); u.flow.style.transform = ''; }
     else { els.view.replaceChildren(u.flow); u.spread = clamp(spread, 0, spreadsOf(u) - 1); setX(u.flow, u.spread); }
-    paint();
   }
   const unit = () => M.units[S.cur.i];
 
@@ -183,10 +200,11 @@
       els.folL.textContent = a; els.folR.textContent = g.n === 2 && a + 1 <= c.cols ? a + 1 : '';
       frac = b / c.cols;
     } else {
-      const sc = els.scroll; frac = sc.scrollHeight > sc.clientHeight ? sc.scrollTop / (sc.scrollHeight - sc.clientHeight) : 0;
+      const sc = els.scroll, distance = sc.scrollHeight - sc.clientHeight;
+      frac = distance > 0 ? clamp(sc.scrollTop / distance, 0, 1) : 0;
       label = `${Math.round(frac * 100)}%`;
     }
-    els.pos.textContent = label;
+    if (els.pos.textContent !== label) els.pos.textContent = label;
     if (S.mode === 'flip') {
       els.seek.max = spreadsOf(c);
       els.seek.value = c.spread + 1;
@@ -196,6 +214,7 @@
     }
     els.prog.style.width = (clamp(frac,0,1)*100).toFixed(2) + '%';
     scheduleSave();
+    if (S.mode === 'scroll' && els.title.dataset.unit === String(c.i) && els.title.dataset.mode === S.mode) return;
     const first = c.i === 0 && (S.mode === 'scroll' || c.spread === 0);
     const last = c.i === M.units.length - 1 && (S.mode === 'scroll' || c.spread >= spreadsOf(c) - 1);
     for (const btn of $$('button[data-a=prev]', R)) btn.disabled = first;
@@ -231,9 +250,8 @@
     try {
       const u = await prepare(i);
       if (!S.open) return;
-      mount(u, 0);
-      if (S.mode === 'flip') { u.spread = last ? spreadsOf(u) - 1 : clamp(spread, 0, spreadsOf(u) - 1); setX(u.flow, u.spread); }
-      else els.scroll.scrollTop = 0;
+      mount(u, last ? spreadsOf(u) - 1 : spread);
+      if (S.mode === 'scroll') els.scroll.scrollTop = 0;
       paint(); remember();
       if (hash) jump(hash);
       watch(u);
@@ -274,7 +292,7 @@
       else {
         const j = c.i + dir; if (j < 0 || j >= M.units.length) { S.busy = false; return bump(dir); }
         R.classList.add('loading');
-        const u = await prepare(j); u.cols = countCols(u.flow);
+        const u = await prepare(j);
         R.classList.remove('loading');
         dst = { u, spread: dir > 0 ? 0 : spreadsOf(u) - 1 };
       }
@@ -284,7 +302,7 @@
       if (!reduced && !g.full) await animate(dir, n, c, sA, dst.u, sB);
       if (!S.open || S.cur !== c) return;
       // 提交
-      if (dst.u !== c) { mount(dst.u, sB); dst.u.spread = sB; setX(dst.u.flow, sB); watch(dst.u); remember(); prefetch(dst.u.i + dir); }
+      if (dst.u !== c) { mount(dst.u, sB); watch(dst.u); remember(); prefetch(dst.u.i + dir); }
       else { c.spread = sB; setX(c.flow, sB); }
       els.anim.replaceChildren();
       if (!reduced && g.full) els.view.animate(
@@ -375,7 +393,11 @@
   let mo = null, moTimer = 0;
   function watch(u) {
     mo?.disconnect();
-    mo = new MutationObserver(() => { cancelAnimationFrame(moTimer); moTimer = requestAnimationFrame(() => relayout(false)); });
+    mo = new MutationObserver(records => {
+      invalidateBlocks(u.flow, records);
+      cancelAnimationFrame(moTimer);
+      moTimer = requestAnimationFrame(() => relayout(false));
+    });
     mo.observe(u.flow, { childList: true, subtree: true, characterData: true });
     // 插入带 open 的正文也会异步触发 toggle。只有读者改变展开状态才重新定位。
     const states = new Map($$('details', u.flow).map(d => [d, d.open]));
@@ -391,11 +413,7 @@
     if (c.mark && c.flow.contains(c.mark) && Math.floor(colOf(c.flow,c.mark) / S.g.n) === c.spread) return c.mark;
     c.mark = null;
     const lo = c.spread * S.g.step * S.g.n - 2, fr = c.flow.getBoundingClientRect();
-    for (const el of blocks(c.flow)) {
-      const r = el.getBoundingClientRect();
-      if (r.width && (r.left - fr.left >= lo || r.right - fr.left > lo + 12)) return el;   // 从这一页开始的，或从前一页延续到这一页的
-    }
-    return null;
+    return firstBlock(c.flow, r => r.left - fr.left >= lo || r.right - fr.left > lo + 12);
   }
   function relayout(geomChanged, focusEl) {
     const c = S.cur; if (!c || !S.open || S.busy) return;
@@ -453,8 +471,42 @@
   const article = $('.chapter > article.page');
   const currentSlug = $('.layout[data-chapter]')?.dataset.chapter;
   // 普通页的 PDF 菜单和章节要点在翻页版会隐藏，不能计入跨模式书签。
-  const blocks = flow => $$('h1,h2,h3,p,li,figure,pre,table,summary', flow)
-    .filter(el => !el.closest('.crumbrow,.sec-points,.volume-opening'));
+  const blockSelector = 'h1,h2,h3,p,li,figure,pre,table,summary';
+  const blockCache = new WeakMap();
+  function invalidateBlocks(flow, records) {
+    if (!blockCache.has(flow)) return;
+    for (const change of records) {
+      for (const node of [...change.addedNodes, ...change.removedNodes]) {
+        if (node.nodeType === 1 && (node.matches(blockSelector) || node.querySelector(blockSelector))) {
+          blockCache.delete(flow);
+          return;
+        }
+      }
+    }
+  }
+  function blocks(flow) {
+    if (!blockCache.has(flow)) {
+      const list = $$(blockSelector, flow).filter(el => !el.closest('.crumbrow,.sec-points,.volume-opening'));
+      blockCache.set(flow, list);
+    }
+    return blockCache.get(flow);
+  }
+  // 书签编号包含折叠题组。按块尾位置二分，遇到隐藏内容向前找到有尺寸的块，
+  // 不必为每次停顿逐个测量从节首到当前位置的数百个元素。
+  function firstBlock(flow, reached) {
+    const list = blocks(flow);
+    let lo = 0, hi = list.length - 1, match = null;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      let i = mid, rect = list[i].getBoundingClientRect();
+      while (i > lo && !rect.width) rect = list[--i].getBoundingClientRect();
+      if (rect.width && reached(rect)) {
+        match = list[i];
+        hi = i - 1;
+      } else lo = mid + 1;
+    }
+    return match;
+  }
   const slugOf = i => M.units[i].u.slice(6,-1);
   const positionKey = slug => 'xhd.reader.position.' + slug;
   // 图与图注始终留在正文。只在浏览器增强题组，打印和无脚本页面保留全部问答。
@@ -504,7 +556,7 @@
       const rect = task.getBoundingClientRect();
       if (rect.bottom > top + 6 && rect.top < top + 80) return $('summary',task);
     }
-    return blocks(flow).find(el => el.getBoundingClientRect().bottom > Math.max(0, top) + 12);
+    return firstBlock(flow, rect => rect.bottom > Math.max(0, top) + 12);
   }
   function currentPosition(el = visibleBlock()) {
     const flow = S.cur?.flow || article;
@@ -553,13 +605,25 @@
     setPref(key, index);
     // 答案已打开时，跨模式重排后仍停在这道题上。
     setPref(key + '.answer', blocks(flow)[index]?.closest('details[open]') ? index : '');
+    return index;
   }
   let saveTimer;
   function scheduleSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(savePosition, 160);
   }
-  addEventListener('pagehide',savePosition);
+  function flushPosition() {
+    clearTimeout(saveTimer);
+    if (!pinTimer) return savePosition();
+  }
+  addEventListener('pagehide', flushPosition);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPosition();
+    else if (S.open) requestAnimationFrame(() => relayout(true));
+  });
+  addEventListener('pageshow', e => {
+    if (e.persisted && S.open) requestAnimationFrame(() => relayout(true));
+  });
   function restoreBlock(flow, index) {
     const el = blocks(flow)[index];
     if (!el || index <= 0) return;
@@ -597,6 +661,7 @@
 
   if (article) {
     prepareExercises(article);
+    new MutationObserver(records => invalidateBlocks(article,records)).observe(article,{childList:true, subtree:true});
     function revealLinkedStudy() {
       if (!S.open && location.hash.startsWith('#study-')) {
         const target = document.getElementById(location.hash.slice(1));
@@ -725,7 +790,7 @@
     let drag;
     els.book.addEventListener('pointerdown', e => {
       drag = null;
-      if (!e.isPrimary || e.pointerType === 'mouse' || e.target.closest('button,a,input,select,textarea,.w-mount')) return;
+      if (!e.isPrimary || e.pointerType === 'mouse' || e.clientX < 24 || innerWidth - e.clientX < 24 || window.visualViewport?.scale > 1.01 || e.target.closest('button,a,input,select,textarea,.w-mount')) return;
       const {x, y} = scrollers(e.target);
       if (x || y) drag = {id:e.pointerId, sx:e.clientX, sy:e.clientY, x, y, left:x?.scrollLeft, top:y?.scrollTop};
     });
@@ -739,7 +804,7 @@
     });
     els.book.addEventListener('pointercancel', () => { drag = null; });
     return e => {
-      const moved = drag?.id === e.pointerId && drag.moved;
+      const moved = !!drag && drag.id === e?.pointerId && drag.moved;
       drag = null;
       return moved;
     };
@@ -822,15 +887,27 @@
         }
       } catch { /* 忽略 */ }
     });
-    els.scroll.addEventListener('scroll', () => { if (S.cur) paint(); }, { passive: true });
+    let paintFrame = 0;
+    els.scroll.addEventListener('scroll', () => {
+      if (!paintFrame) paintFrame = requestAnimationFrame(() => {
+        paintFrame = 0;
+        if (S.cur && S.mode === 'scroll') paint();
+      });
+    }, { passive:true });
     // 触摸 / 鼠标拖拽翻页
     const endPan = bindColumnPan();
     let sx = 0, sy = 0, sid = null, st = 0, lastSwipe = -Infinity;
     els.book.addEventListener('click',e => {
       if (e.detail && performance.now() - lastSwipe < 320) { e.preventDefault(); e.stopPropagation(); }
     },true);
+    const cancelGesture = () => { sid = null; endPan?.(); };
+    // 第二根手指可能落在工具栏或阅读区外。整次捏合均交给系统，不补发翻页。
+    document.addEventListener('pointerdown', e => {
+      if (!e.isPrimary && S.open) { cancelGesture(); lastSwipe = performance.now(); }
+    }, true);
     els.book.addEventListener('pointerdown', e => {
       if (!S.cur || S.tocOpen || !e.isPrimary || e.pointerType === 'mouse' || window.visualViewport?.scale > 1.01 ||
+          e.clientX < 24 || innerWidth - e.clientX < 24 || !document.getSelection()?.isCollapsed ||
           e.target.closest(localPan + ',input,select,button,a,summary,textarea,[contenteditable]')) { sid = null; return; }
       sid = e.pointerId; sx = e.clientX; sy = e.clientY; st = Date.now();
     });
@@ -838,18 +915,31 @@
       if (endPan?.(e)) { sid = null; lastSwipe = performance.now(); return; }
       if (sid !== e.pointerId) return; sid = null;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (!document.getSelection()?.isCollapsed || Date.now() - st > 850) return;
+      if (!document.getSelection()?.isCollapsed || window.visualViewport?.scale > 1.01 || Date.now() - st > 650) return;
       if (Math.abs(dx) > clamp(S.g.Wp * .11, 34, 60) && Math.abs(dx) > Math.abs(dy) * 1.4) {
         // 部分浏览器会在滑动后向页边补发 click。
         lastSwipe = performance.now();
         turn(dx < 0 ? 1 : -1);
       }
     });
-    els.book.addEventListener('pointercancel', () => { sid = null; });
+    els.book.addEventListener('pointercancel', cancelGesture);
+    document.addEventListener('visibilitychange', cancelGesture);
     // 窗口大小
+    // Safari 的工具栏、安全区与方向可能分多次改变，仅在实际排版尺寸稳定后重排。
     let rt = 0;
-    addEventListener('resize', () => { if (!S.open) return; clearTimeout(rt); rt = setTimeout(() => relayout(true), 120); });
-    document.addEventListener('fullscreenchange', () => { R.classList.toggle('is-full', document.fullscreenElement === R); if (S.open) setTimeout(() => relayout(true), 80); });
+    function resizeReader() {
+      if (!S.open) return;
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        if (!S.open || !S.g) return;
+        if (S.busy) return resizeReader();
+        if (S.g.W !== els.main.clientWidth || S.g.H !== els.main.clientHeight || S.g.full !== compact.matches)
+          relayout(true);
+      }, 90);
+    }
+    addEventListener('resize', resizeReader);
+    if (window.ResizeObserver) new ResizeObserver(resizeReader).observe(els.main);
+    document.addEventListener('fullscreenchange', () => { R.classList.toggle('is-full', document.fullscreenElement === R); resizeReader(); });
     document.fonts?.addEventListener?.('loadingdone', () => { if (S.open) relayout(false); });
   }
 
@@ -881,8 +971,7 @@
   /* ── 打开 / 关闭 ── */
   async function open(path, { full = true, hash = '' } = {}) {
     if (S.open) return;
-    const position = path && path === unitPath() ? currentPosition() : null;
-    if (position != null) savePosition();
+    const position = path && path === unitPath() ? savePosition() : null;
     if (!R) build();
     S.returnFocus = document.activeElement;
     S.origin = null;
@@ -916,11 +1005,11 @@
   }
   function close() {
     if (!S.open) return;
-    const index = currentPosition();
-    savePosition();
+    const index = savePosition();
     clearTimeout(saveTimer);
+    cache.clear();
     pin = null;
-    S.open = false; S.busy = false; R.classList.remove('loading'); closeToc(); mo?.disconnect();
+    S.open = false; S.busy = false; R.classList.remove('loading'); closeToc(); mo?.disconnect(); cancelAnimationFrame(moTimer); mo = null;
     if (document.fullscreenElement) document.exitFullscreen?.();
     R.hidden = true; document.documentElement.classList.remove('rd-on');
     S.returnFocus?.focus?.({preventScroll:true});

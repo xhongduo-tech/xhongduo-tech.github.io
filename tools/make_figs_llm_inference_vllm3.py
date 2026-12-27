@@ -252,10 +252,10 @@ def perf_bench_flow():
     f = Fig("vllm-perf-bench-flow", 720, 400, "vllm bench serve 的一轮流程与默认值")
     f.add(text(20, 24, "读 benchmark 结果之前，先知道每个数字是怎么造出来的（默认值取自 vllm/benchmarks/serve.py）", "tb"), step=0)
     steps = [
-        ("① --dataset-name random", "RandomDataset: input 1024 / output 128"),
-        ("② --num-prompts 1000", "样本量不够，P99 没有意义"),
-        ("③ --request-rate inf", "inf 表示全部在 t=0 发出；有限值走 Poisson"),
-        ("④ --max-concurrency 限并发", "背压来自客户端，不来自服务端"),
+        ("① --dataset-name random", "目标输入 1024 / 目标输出 128，核对实际生成量"),
+        ("② --num-prompts 1000", "同时存数量与分布，少量请求的 P99 易波动"),
+        ("③ --request-rate inf", "inf 不额外等待，固定有限速率采样后归一化"),
+        ("④ --max-concurrency 限并发", "检查实际发出间隔和客户端排队"),
         ("⑤ 流式计时", "TTFT / ITL / TPOT / E2EL，逐请求记录"),
         ("⑥ 聚合与 goodput", "P99 默认；--goodput ttft:800 tpot:30"),
     ]
@@ -266,42 +266,42 @@ def perf_bench_flow():
         f.add(text(318, y + 24, s, "ts td"), step=1 + i)
         if i < len(steps) - 1:
             f.add(arrow(90, y + 40, 90, y + 52, "vllm-perf-bench-flow", "i"), step=2 + i)
-    f.add(text(20, 378, "--num-warmups 默认 0：预热请求带 unique cache_salt，不会污染本轮的 prefix cache。", "ts td"), step=8)
+    f.add(text(20, 378, "--num-warmups 默认 0：优先用独立 cache_salt，服务端拒绝时留意无盐回退。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
 
 def perf_metrics_formula():
     f = Fig("vllm-perf-metrics-formula", 720, 320, "一条请求的时间线与四个指标")
-    f.add(text(20, 24, "四个指标都量在同一条时间线上：分界线是「首 token」，后面每个间隔才是 ITL", "tb"), step=0)
+    f.add(text(20, 24, "默认流式 completions 计时。只标出 choices 非空的事件，每段可能包含多个 token", "tb"), step=0)
     y = 120
     f.add(line(50, y, 700, y, "axis"), step=1)
     toks = [80, 250, 320, 370, 440, 520, 620]
-    labels = ["发送", "首 token", "t2", "t3", "t4", "t5", "结束"]
+    labels = ["发送", "首段", "第 2 段", "第 3 段", "第 4 段", "第 5 段", "末段"]
     for i, (x, lab) in enumerate(zip(toks, labels)):
         f.add(line(x, y - 8, x, y + 8, "ln"), step=1 + i)
         f.add(text(x, y + 26, lab, "ts td", "m"), step=1 + i)
-    f.add(bracket(80, 250, y - 14, "TTFT：排队 + 预填充"), step=3)
+    f.add(bracket(80, 250, y - 14, "TTFT（含传输）"), step=3)
     f.add(bracket(250, 320, y - 14, "ITL"), step=4)
-    f.add(bracket(320, 620, y - 44, "TPOT = (E2EL − TTFT) / (输出 token 数 − 1)"), step=5)
+    f.add(bracket(250, 620, y - 44, "TPOT = (E2EL − TTFT) / (输出 token 数 − 1)"), step=5)
     f.add(bracket(80, 620, y + 48, "E2EL（端到端）", up=False), step=6)
-    f.add(text(20, 246, "TPOT 是均值：一个被抢占的尖峰会被抹平，看尾延迟要看 ITL 的 P99。", "ts td"), step=7)
-    f.add(text(20, 270, "输出只有 1 个 token 时 TPOT 无定义（compute_tpot 返回 None），goodput 里按 0 计。", "ts td"), step=7)
-    f.add(text(20, 294, "--percentile-metrics 默认 ttft,tpot,itl；--metric-percentiles 默认 99（serve.py:2000 起）。", "ts td"), step=8)
+    f.add(text(20, 246, "TPOT 把首段后的时间分摊到输出 token 上，另看 ITL 分布与单次最长停顿。", "ts td"), step=7)
+    f.add(text(20, 270, "输出不超过 1 个 token 时，不进入 TPOT 均值与分位数，goodput 判断中按 0 计。", "ts td"), step=7)
+    f.add(text(20, 294, "--percentile-metrics 默认 ttft,tpot,itl；--metric-percentiles 默认 99（vLLM v0.35.0）。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
 
 def perf_param_map():
     f = Fig("vllm-perf-param-map", 720, 360, "关键参数各自动了哪一段")
-    f.add(text(20, 24, "不要把参数当魔法：每个参数只改时间式子里的一项", "tb"), step=0)
+    f.add(text(20, 24, "选定一个待验证的假设，再查相关指标。参数之间可能互相影响", "tb"), step=0)
     f.add(text(30, 50, "参数", "ts td") + text(360, 50, "改的东西", "ts td") + text(642, 50, "主要指标", "ts td"), step=0)
     rows = [
         ("--max-num-batched-tokens", "每步 token 预算（prefill 分块粒度）", "TTFT / 吞吐", "cb"),
-        ("--max-num-seqs", "每步最多序列数（并发上限）", "TPOT / 吞吐", "cb"),
-        ("--kv-cache-dtype / --gpu-mem-util", "KV 池：容量与每 token 字节", "并发 / 抢占", "ca"),
-        ("--max-model-len", "单请求 KV 上限", "并发 / 尾延迟", "ca"),
+        ("--max-num-seqs", "单步可调度的序列数上限", "TPOT / 吞吐", "cb"),
+        ("--kv-cache-dtype\n--gpu-memory-utilization", "KV 池：容量与每 token 字节", "并发 / 抢占", "ca"),
+        ("--max-model-len", "单条输入与输出的总长度上限", "并发 / 尾延迟", "ca"),
         ("--enable-prefix-caching", "共享前缀的 KV 复用", "TTFT", "cw"),
         ("--enforce-eager / --compilation-config", "CUDA graph 与编译", "每步固定开销", "cw"),
-        ("--tensor-parallel-size", "矩阵切分、每层多一次通信", "TPOT / 显存", "c0"),
+        ("--tensor-parallel-size", "矩阵切分与集合通信", "TPOT / 显存", "c0"),
     ]
     for i, (p, e, m, cls) in enumerate(rows):
         y = 58 + i * 42
@@ -320,16 +320,16 @@ def perf_bottleneck_order():
     f.add(box(20, 96, 680, 40, "① 哪一个指标先超 SLO：TTFT 还是 TPOT / ITL 的 P99", "c0"), step=2)
     f.add(arrow(196, 138, 196, 158, "vllm-perf-bottleneck-order", "i"), step=3)
     f.add(arrow(524, 138, 524, 158, "vllm-perf-bottleneck-order", "i"), step=3)
-    f.add(frame(20, 160, 330, 150, "TTFT 高：瓶颈在排队或预填充"), step=3)
+    f.add(frame(20, 160, 330, 150, "TTFT 高，查排队、预填充与传输"), step=3)
     f.add(lines(34, 196, ["· 队列长度（waiting/running）是否在涨",
                           "· 前缀缓存命中（cached tokens / prompt）",
                           "· prefill 是否被 chunked 拖长",
                           "· MM：encoder 命中率与每步预算",
-                          "· 客户端是否在限并发"], "ts td", ""), step=4)
-    f.add(frame(370, 160, 330, 150, "TPOT/ITL 高：瓶颈在解码每步"), step=3)
+                          "· 首段到达前是否有代理缓冲"], "ts td", ""), step=4)
+    f.add(frame(370, 160, 330, 150, "TPOT/ITL 高，查解码与流式传输"), step=3)
     f.add(lines(384, 196, ["· 实际批量有没有吃满 max_num_seqs",
                            "· 上下文长度与 KV 读取（量化 KV）",
-                           "· 抢占次数（显存不够会反复换出/重算）",
+                           "· 抢占计数与重算开销",
                            "· eager 是否关掉了 CUDA graph",
                            "· TP 通信与 CPU 落点"], "ts td", ""), step=5)
     f.add(text(20, 336, "每次只改一个参数；改完重测同一负载。无法复现的优化，不算优化。", "ts td"), step=6)
@@ -338,12 +338,12 @@ def perf_bottleneck_order():
 
 def perf_batch_defaults():
     f = Fig("vllm-perf-batch-defaults", 720, 300, "max_num_batched_tokens 与 max_num_seqs 的默认分档")
-    f.add(text(20, 24, "默认值不是常数：arg_utils.get_batch_defaults() 按显存和卡型分档（API server 口径）", "tb"), step=0)
+    f.add(text(20, 24, "vLLM v0.35.0 普通 GPU 路径的在线初值。显式参数或运行模式可改变最终预算", "tb"), step=0)
     f.add(text(120, 60, "max_num_batched_tokens", "ts td") + text(470, 60, "max_num_seqs", "ts td"), step=0)
     rows = [
-        ("B200 / B300（≥160 GiB）", 16384, 1024, "ca"),
-        ("H100 / H200（≥70 GiB）", 8192, 1024, "cb"),
-        ("A100 / 其它（<70 GiB）", 2048, 256, "c0"),
+        ("≥ 160 GiB", 16384, 1024, "ca"),
+        ("70 至不足 160 GiB *", 8192, 1024, "cb"),
+        ("其余设备（含 A100）", 2048, 256, "c0"),
     ]
     for i, (dev, bt, seqs, cls) in enumerate(rows):
         y = 76 + i * 56
@@ -352,8 +352,8 @@ def perf_batch_defaults():
         f.add(text(225 + bt / 16384 * 170, y + 24, str(bt), "ts td"), step=1 + i)
         f.add(rect(500, y + 6, seqs / 1024 * 120, 26, cls, 3), step=1 + i)
         f.add(text(510 + seqs / 1024 * 120, y + 24, str(seqs), "ts td"), step=1 + i)
-    f.add(text(20, 252, "A100 落进最低档是故意的：源码注释说调大 max_num_batched_tokens 反而降低 A100 吞吐（PR #17885）。", "ts td"), step=5)
-    f.add(text(20, 276, "离线 LLM 类（非 API server）的默认不同：H100 是 16384 / 1024，其它是 8192 / 256。", "ts td"), step=6)
+    f.add(text(20, 252, "* 第二档排除名称含 A100 和计算能力为 12.1 的设备，如 GB10。读取的是设备总内存。", "ts td"), step=5)
+    f.add(text(20, 276, "同样三档的离线初值从上到下为 16384 / 1024、16384 / 1024 和 8192 / 256。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 

@@ -106,6 +106,12 @@
           {% endif %}
           <b>合上论文，试着自己回答</b><p>{{ guide.quiz }}</p>
           <details><summary>核对推理过程</summary><p>{{ guide.answer }}</p></details>
+          {% if guide.frontier %}
+          <hr>
+          <h2>把结论带到实验里</h2>
+          <a class="companion" href="{{ guide.frontier.url }}">全书实验　{{ guide.frontier.title }}</a>
+          <a class="companion" href="{{ base }}{{ guide.frontier.study.url }}">工程实践　{{ guide.frontier.study.title }}</a>
+          {% endif %}
           <hr>
           {% if routes %}
           <h2>沿着问题继续读</h2>
@@ -115,6 +121,8 @@
             {% if step.next %}
             <a class="companion" href="{{ base }}/article/{{ step.next[0].slug }}/">下一步　{{ step.next[0].name }} →</a>
             <span>{{ step.next[1] }}</span>
+            {% elif step.route.practice %}<span>读后推演 · 教学示例　{{ step.route.practice.question }}</span>
+            <a class="companion" href="{{ base }}/article/#{{ step.route.anchor }}-practice">核对推理与适用条件 →</a>
             {% else %}<span>路线回顾　{{ step.why }}</span>{% endif %}
           </nav>
           {% endfor %}
@@ -136,7 +144,7 @@
     </section>
   </div>
   <dialog id="finder" aria-label="查找本篇批注">
-    <form method="dialog"><button>关闭</button></form>
+    <form method="dialog"><button>关闭</button><button type="button" data-blur="find-query">收起键盘</button></form>
     <h2>查找全部批注</h2>
     <div class="guide-search">
       <input type="search" placeholder="输入关键词、式号或表号" aria-label="搜索本篇批注" id="find-query">
@@ -149,7 +157,7 @@
     <div id="found-notes"></div>
   </dialog>
   <dialog id="memo">
-    <form method="dialog"><button>关闭</button></form>
+    <form method="dialog"><button>关闭</button><button type="button" data-blur="memo-body">收起键盘</button></form>
     <h2>我的笔记 · {{ guide.name }}</h2>
     <label for="memo-body" id="memo-title"></label>
     <textarea id="memo-body" rows="7" placeholder="写下你对这处原文的理解和疑问…"></textarea>

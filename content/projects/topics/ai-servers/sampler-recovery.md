@@ -1,13 +1,13 @@
 ---
 title: 预取已经读到第三十六条，为什么恢复还要从第十二条开始
-summary: 把采样器、预取队列、梯度累积和已发布存档放回一条时间线，再将四个工作者缩成三个，验证全局次序、尾批策略和随机增强。
+summary: 把采样器、预取队列、梯度累积和已发布存档放回一条时间线，再将四个工作者缩成三个，验证全局次序与尾批策略，再用两个进程复现样本齐全却走反一步的训练。
 points:
   - 区分已读取、已更新与已保存
   - 更换工作者数量后重建批次
-  - 控制重复、丢弃与随机增强
-src: "[PyTorch 2.8 数据加载与分布式采样](https://docs.pytorch.org/docs/2.8/data.html) · [torchrun 的重启与成员变化](https://docs.pytorch.org/docs/2.8/elastic/run.html)"
-verified: 2026-12-26
-updated: 2026-12-26
+  - 用两个本机进程复现梯度反向
+src: "[PyTorch 2.8 数据加载与分布式采样](https://docs.pytorch.org/docs/2.8/data.html) · [torchrun 的重启与成员变化](https://docs.pytorch.org/docs/2.8/elastic/run.html) · [DDP 的梯度平均、累积和通信钩子](https://docs.pytorch.org/docs/2.8/generated/torch.nn.parallel.DistributedDataParallel.html)"
+verified: 2026-12-27
+updated: 2026-12-27
 math: false
 ran: Python 3.12.16
 see_also: [ai-servers/elastic-restart, ai-servers/reshard-layout, ai-servers/async-checkpoint, ai-servers/host-cpu-mem]
@@ -96,6 +96,75 @@ DataLoader 还有另一个同名选项，控制单个批次装不满时怎么办
 假设图像预处理根据工作者的本地随机数随机裁剪。恢复后相同记录被交给另一个进程，即使样本编号正确，也可能得到另一块图像。可以让变换所需的随机性由全局种子、轮次、该记录在清单里的出现位置和变换名称共同决定。若需要同一张图生成两种视角，再把视角编号纳入输入。
 
 若必须在梯度累积的中途保存，只有样本游标还不够。要么将已经累积的梯度、缩放状态和还差多少微批一起恢复，要么明确回退到上一次完整更新，重算整个未提交批次。对比损失时还要确认各进程实际有效词元数是否相同。局部批大小一致也可能包含不同数量的填充，按进程做简单平均会改变梯度权重。
+
+## 每条样本都对，为什么梯度会掉头
+
+两条记录各补到三个位置。第一条只有一个有效目标，贡献的梯度是 −4。第二条三个位置都有效，各贡献 2。按有效位置等权，四项合起来的梯度应为 2，除以 4 得 **0.5**。若各进程先算本地均值，再由默认的分布式数据并行 DDP 平均，结果是 −4 和 2 的均值 **−1**。用正学习率做一步普通梯度下降，两次更新竟然朝相反方向。
+
+在下面的实验中，单个参数乘输入，损失直接取有效输出之和。这样每个位置的输入就等于它贡献的梯度，容易手算。第一种算法除以本地有效数，零个有效位置时把除数设为一。第二种算法先在整个数据并行组求有效数之和，再让每个进程把本地总损失乘以进程数、除以全局有效数。默认 DDP 对梯度求平均时，正好抵消多乘的那个进程数。
+
+下面整段可在已安装 PyTorch 2.8.0、支持 Gloo 的终端运行。用一个新临时目录保存脚本和会合文件，父进程等两个子进程都退出。本机实测用 macOS、Python 3.12.16 和 CPU。每行依次是两个进程的有效数、先算局部均值的梯度、全局等权的梯度。
+
+```bash
+(
+set -eu
+work=$(mktemp -d)
+cd "$work"
+echo "实验目录 $work"
+if [ "$(uname)" = Darwin ]; then export GLOO_SOCKET_IFNAME=lo0; fi
+cat > token_mean.py <<'PY'
+import torch
+import torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+
+from pathlib import Path
+from datetime import timedelta
+from torch.multiprocessing import spawn
+
+def run(rank, size, rendezvous):
+    dist.init_process_group("gloo", rank=rank, world_size=size,
+                            timeout=timedelta(seconds=60),
+                            init_method=rendezvous)
+    assert size == 2
+    model = DDP(torch.nn.Linear(1, 1, bias=False))
+    x = torch.tensor([[-4.], [0.], [0.]] if rank == 0 else [[2.]] * 3)
+    for counts in [(1, 3), (0, 3), (0, 0)]:
+        n = counts[rank]
+        total = torch.tensor(n)
+        dist.all_reduce(total)
+        if total.item() == 0:
+            if rank == 0:
+                print(counts, "整组跳过")
+            continue
+        grads = []
+        for scale in (1 / max(n, 1), size / total.item()):
+            model.zero_grad(set_to_none=True)
+            loss = model(x)[:n].sum() * scale
+            loss.backward()
+            grads.append(model.module.weight.grad.item())
+        assert grads == ([-1., .5] if total.item() == 4 else [1., 2.])
+        if rank == 0:
+            print(counts, *grads)
+    dist.destroy_process_group()
+
+if __name__ == "__main__":
+    spawn(run, args=(2, Path("pair").resolve().as_uri()), nprocs=2)
+PY
+python token_mean.py
+)
+```
+
+```output
+(1, 3) -1.0 0.5
+(0, 3) 1.0 2.0
+(0, 0) 整组跳过
+```
+
+第二行最容易在恢复后的尾批出现。第一名工作者没有有效目标，但它仍执行前向和反向，空切片的和沿原计算图传回零梯度，另一名工作者也能完成归约。若第一名直接跳到下一步，其他进程可能在本轮等待。第三行才允许全组共同跳过。这一轮不应调用优化器更新，带动量或权重衰减的优化器即使得到零梯度也可能修改参数。
+
+这段修正以**每个有效目标等权**为前提。若任务明确要每份文档等权，长文不应自动占更多份额。若按类别加权，先确认损失函数实际使用的分母。若注册了自定义通信钩子，要查它返回的是和还是均值，重复乘进程数会把更新放大。
+
+累积多个微批时，分母还要覆盖同一次更新里的全部微批。例如前一批只有一个有效位置、后一批有九个，分别求均值再各乘一半，前一批那个位置的权重是后一批单个位置的九倍。可以提前数出整个累积窗口的有效位置，或先累积求和梯度，在最后一次同步后按总数缩放，再做梯度裁剪。使用 DDP 的 `no_sync()` 时，未同步微批的前向也要放进上下文，最后一个微批恢复同步。
 
 ## 做一份有反例的交接记录
 
