@@ -119,6 +119,8 @@
     reset.type = 'button';
     const head = element('div',null,'bench-heading');
     head.append(element('strong','参数实验'),reset);
+    const jump = document.querySelector('.rs-jump');
+    if (jump) jump.hidden = false;
     const form = element('div',null,'bench-inputs');
     const controls = model.controls.map(([name,values,initial,unit])=>{
       const label = element('label',name);
@@ -129,23 +131,56 @@
     });
     const chart = element('div',null,'bench-plot'), result = element('div',null,'bench-result');
     result.setAttribute('role','status');
+    const pin = element('button','设为基线');
+    pin.type = 'button';
+    const baseline = element('div',null,'bench-baseline');
+    const legend = element('span');
+    baseline.append(pin,legend);
+    const selection = () => controls.map(el => Number(el.value));
+    let reference;
     function render() {
-      const [unit,rows,caption,max] = model.run(...controls.map(el=>+el.value));
-      const limit = max ?? Math.max(...rows.map(r=>r[1]));
+      const [unit,rows,caption,max] = model.run(...selection());
+      const limit = max ?? Math.max(...rows.map(r=>r[1]),...(reference?.rows || []).map(r=>r[1]));
+      const digits = unit === '' ? 5 : 3;
+      const format = value => Number(value.toFixed(digits)) + (unit ? ' '+unit : '');
       chart.replaceChildren();
-      for (const [label,value] of rows) {
+      rows.forEach(([label,value],i) => {
         const row = element('div'), bar = element('span'), fill = element('i');
+        bar.setAttribute('aria-hidden','true');
         fill.style.width = (100*value/limit)+'%';
         bar.append(fill);
-        const digits = unit === '' ? 5 : 3;
-        row.append(element('span',label),bar,element('b',Number(value.toFixed(digits))+' '+unit));
+        row.append(element('span',label),bar,element('b',format(value)));
+        if (reference) {
+          const before = reference.rows[i][1], delta = Number((value-before).toFixed(digits));
+          const tick = element('i',null,'bench-mark');
+          tick.style.left = (100*before/limit)+'%';
+          bar.append(tick);
+          const diff = delta === 0 ? '无变化' : (delta > 0 ? '+' : '−') +
+            (unit === '%' ? Math.abs(delta)+' 个百分点' : format(Math.abs(delta)));
+          row.append(element('small','基线 '+format(before)+'　'+diff));
+        }
         chart.append(row);
-      }
+      });
       result.textContent = caption;
+      pin.setAttribute('aria-pressed', !!reference);
+      pin.textContent = reference ? '取消对照' : '设为基线';
+      legend.textContent = reference ? model.controls.map(([name],i)=>name+' '+reference.inputs[i]).join(' · ') : '保存当前数值，调参后查看变化';
     }
-    reset.onclick = () => { controls.forEach((el,i)=>el.value=model.controls[i][2]); render(); };
+    pin.onclick = () => {
+      if (reference) reference = null;
+      else {
+        reference = { rows:model.run(...selection())[1] };
+        reference.inputs = controls.map(el => el.selectedOptions[0].textContent);
+      }
+      render();
+    };
+    reset.onclick = () => {
+      reference = null;
+      controls.forEach((el,i)=>el.value=model.controls[i][2]);
+      render();
+    };
     form.onchange = render;
-    box.append(head,form,chart,result);
+    box.append(head,form,baseline,chart,result);
     render();
   }
 })();

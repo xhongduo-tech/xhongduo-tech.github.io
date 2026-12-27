@@ -403,19 +403,6 @@ a:hover .arrow { transform: translateX(3px); }
   .table-wrap { overflow-x: auto; break-inside: avoid; }
   .prose .fig svg .vector-products text { font-size: 16px; }
   .prose .fig:has(.vector-products) { padding-top: 2rem; }
-  .prose .fig:not(.widget) > svg { cursor: zoom-in; }
-  .figure-expand, .figure-view button {
-    font: 500 .85rem var(--sans); color: var(--link); padding: .2em .55em;
-    background: transparent; border: 1px solid var(--ink-line); border-radius: .3rem;
-  }
-  .figure-expand { float: right; margin-left: .7rem; }
-  .figure-view { width: min(94vw, 1150px); max-height: 92dvh; padding: 1rem; background: var(--paper); color: var(--ink); border: 0; border-radius: .6rem; }
-  .figure-view::backdrop { background: rgb(12 20 30 / 65%); }
-  .figure-view button { display: block; margin-left: auto; }
-  .figure-view .fig { margin: .5rem 0; border: 0; padding: 0; background: none; overflow: auto; }
-  .figure-view .fig svg { max-width: none; min-width: 780px; max-height: 76dvh; }
-  .figure-view .fig svg text { font-family: var(--sans); }
-  .figure-view .fig svg .st { animation: none; opacity: 1; }
 }
 @media print { .figure-expand { display: none; } }
 

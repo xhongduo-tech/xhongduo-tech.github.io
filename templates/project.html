@@ -8,19 +8,20 @@
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout no-sidebar experiment" data-track="{{ post.lab.topic }}">
   <main id="main" class="article">
-    <nav class="crumbs"><a lang="en" href="{{ base }}/project/">{{ site.navigation.project.label }}</a> / <a href="{{ base }}/project/#mine">动手实验</a></nav>
+    {% include "_project_reader.html" %}
     <header>
       <div class="eyebrow">{{ post.research.topic if post.research else "项目记录" }}　/　LAB {{ '%02d'|format(experiments.index(post)+1) }}</div>
       <h1 class="post-title">{{ post.title }}</h1>
       <p class="tldr">{{ post.summary }}</p>
       <div class="lab-tools">
+        {% if 'data-bench=' in post.html %}<a class="rs-jump" href="#lab-run" hidden>{{ icon("lab",16) }} 调整参数</a>{% endif %}
         <span>{{ icon('clock',16) }} 约 {{ post.lab.minutes or post.minutes }} 分钟</span>
         <span>{{ post.stack|join(' · ') }}</span>
         {% if post.script %}<a download href="{{ base }}/project/{{ post.slug }}/{{ post.slug }}.py">{{ icon("down",16) }} 下载代码</a>{% endif %}
         {% if post.repo %}<a href="{{ post.repo }}" rel="noopener">仓库 →</a>{% endif %}
       </div>
     </header>
-    <article class="prose">{{ post.html|safe }}</article>
+    <article class="prose">{{ post.html|replace('data-bench=', 'id="lab-run" data-bench=', 1)|safe }}</article>
     <div class="rs-readbar">
       <button class="btn-ghost" type="button" data-finish="{{ post.slug }}" aria-pressed="false">标记完成</button>
       {% if post.ran %}<span class="muted small">代码验证环境　{{ post.ran }}</span>{% endif %}
@@ -42,7 +43,7 @@
   <aside class="rail" aria-label="实验步骤">
     <div class="rail-in">
       <div class="rail-title">实验步骤 <span id="read-pct" class="muted">0%</span></div>
-      <ul>{% for h in post.toc %}<li><a href="#{{ h.id }}">{{ h.name }}</a></li>{% endfor %}</ul>
+      <ul>{% for h in post.toc %}<li class="lv{{ h.level }}"><a href="#{{ h.id }}">{{ h.name }}</a></li>{% endfor %}</ul>
       <nav class="other-labs" aria-label="同专题实验">
         {% for lab in experiments if lab != post and lab.lab.topic == post.lab.topic %}
         {% if loop.first %}<div class="rail-title">同专题实验</div>{% endif %}
@@ -54,6 +55,7 @@
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="{{ base }}/static/js/project-reader.js" defer></script>
 <script defer src="{{ base }}/static/js/bench.js"></script>
 {% if 'data-widget=' in post.html %}<script defer src="{{ base }}/static/js/widgets.js"></script>{% endif %}
 {% endblock %}

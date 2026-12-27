@@ -225,20 +225,11 @@
     }
     if (!btn) return;
     const k = btn.dataset.rsKey;
-    const paintBtn = () => { const on = !!st[k]; btn.classList.toggle('on', on); btn.textContent = on ? '✓ 已读（点击取消）' : '标记已读'; };
+    const paintBtn = () => { const on = !!st[k]; btn.classList.toggle('on', on); btn.setAttribute('aria-pressed',on); btn.textContent = on ? '✓ 已读（点击取消）' : '标记已读'; };
     btn.addEventListener('click', () => { if (st[k]) delete st[k]; else st[k] = 1; save(); paintBtn(); paint(); });
     paintBtn();
   }
 
-  const toggle = $('#rs-toggle');
-  if (toggle) {
-    toggle.hidden = false;
-    toggle.onclick = () => {
-      const open = toggle.getAttribute('aria-expanded') !== 'true';
-      toggle.setAttribute('aria-expanded', open);
-      $('span', toggle).textContent = open ? '−' : '＋';
-    };
-  }
   window.addEventListener('pageshow', event => {
     if (event.persisted && $('#rs-start')) {
       try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -250,15 +241,6 @@
 })();
 
 (() => {
-  const current = document.querySelector('#rs-toc [aria-current=page]');
-  if (current) {
-    const nav = current.closest('.sidebar-in');
-    const locate = () => {
-      nav.scrollTop += current.getBoundingClientRect().top-nav.getBoundingClientRect().top-nav.clientHeight*.35;
-    };
-    locate();
-    document.querySelector('#rs-toggle').addEventListener('click',locate);
-  }
   const query = document.getElementById('group-q');
   if (!query) return;
   const compact = document.getElementById('rs-compact');

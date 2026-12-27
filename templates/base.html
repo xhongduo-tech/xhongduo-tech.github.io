@@ -41,6 +41,8 @@
 {% if book_reader %}<link rel="stylesheet" href="{{ base }}/static/css/reading.css" media="screen">{% endif %}
 {% if math %}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">{% endif %}
 <link rel="stylesheet" href="{{ base }}/static/css/interface.css" media="screen">
+{% set has_media = book_reader or long_read or page_kind == "research" %}
+{% if has_media %}<link rel="stylesheet" href="{{ base }}/static/css/reading-media.css">{% endif %}
 {% block head %}{% endblock %}
 </head>
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
@@ -106,6 +108,9 @@
 </script>
 {% endif %}
 <script src="{{ base }}/static/js/app.js" defer></script>
+{% if has_media %}
+<script src="{{ base }}/static/js/reading-media.js" defer></script>
+{% endif %}
 {% if book_reader or long_read %}
 {% include "_reading_settings.html" %}
 <script src="{{ base }}/static/js/reading-settings.js" defer></script>

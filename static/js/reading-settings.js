@@ -26,15 +26,42 @@ const xhdReading = (() => {
       b.disabled = !scales[scales.indexOf(style.scale) + Number(b.dataset.size)];
   }
 
-  // 更改排版后，将可见的第一段保留在原来的位置。论文旁注有独立的滚动区域。
+  // 段首已在屏幕上方时，记住第一行完整可读的文字，避免按长段落的起点恢复。
+  function visibleAnchor(content, top) {
+    const block = [...content.querySelectorAll('p,li,h2,h3,pre,figure,table')].find(el => {
+      const box = el.getBoundingClientRect();
+      return box.bottom > top + 32 && box.top < window.innerHeight;
+    });
+    if (!block || block.getBoundingClientRect().top >= top || !block.matches('p,li,pre')) return block;
+    const text = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node; (node = text.nextNode());) {
+      if (!node.data.trim() || node.parentElement.closest('.katex,button')) continue;
+      range.selectNodeContents(node);
+      if (range.getBoundingClientRect().bottom <= top) continue;
+      let lo = 0, hi = node.length;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        range.setStart(node, mid);
+        range.setEnd(node, mid + 1);
+        if (range.getBoundingClientRect().top < top) lo = mid + 1;
+        else hi = mid;
+      }
+      if (lo === node.length) continue;
+      range.setStart(node, lo);
+      range.setEnd(node, lo + 1);
+      if (range.getBoundingClientRect().height) return range;
+    }
+    return block;
+  }
+
+  // 论文旁注有独立的滚动区域。
   function resizeText() {
     const pane = document.querySelector('.annotation-scroll');
     const content = pane || document.querySelector('.article .prose');
-    const top = pane ? pane.getBoundingClientRect().top : document.querySelector('.topbar').getBoundingClientRect().bottom;
-    const block = content && [...content.querySelectorAll('p,li,h2,h3,pre,figure,table')].find(el => {
-      const box = el.getBoundingClientRect();
-      return box.bottom > top && box.top < window.innerHeight;
-    });
+    const bar = document.querySelector('.rs-strip.pinned') || document.querySelector('.topbar');
+    const top = pane ? pane.getBoundingClientRect().top : bar.getBoundingClientRect().bottom;
+    const block = content && visibleAnchor(content, top);
     const y = block?.getBoundingClientRect().top;
     apply();
     if (block && (pane ? pane.scrollTop : window.scrollY) > 0)
@@ -81,7 +108,8 @@ const xhdReading = (() => {
     const rect = dialog.getBoundingClientRect();
     if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dialog.close();
   });
-  document.getElementById('open-reading')?.addEventListener('click', openOptions);
+  for (const button of document.querySelectorAll('#open-reading, [data-open-reading]'))
+    button.addEventListener('click', openOptions);
   apply();
   return api;
 })();

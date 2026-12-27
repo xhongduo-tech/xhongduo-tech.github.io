@@ -6,7 +6,7 @@
 {% block body %}
 <div class="layout no-sidebar rs-topic" data-track="{{ topic.slug }}" data-rs-topic="{{ topic.slug }}">
   <main id="main" class="article">
-    <nav class="crumbs"><a lang="en" href="{{ base }}/project/">{{ site.navigation.project.label }}</a> / <span>{{ topic.title }}</span></nav>
+    {% include "_project_reader.html" %}
     <header class="rs-head">
       {{ heading(title, 'Engineering / %02d'|format(topic.order)) }}
       <p class="rs-sub">{{ topic.summary or topic.subtitle }}</p>
@@ -92,7 +92,7 @@
     </section>
     {% endif %}
   </main>
-  <aside class="rail" aria-label="分组">
+  <aside class="rail" aria-label="专题目录">
     <div class="rail-in">
       <div class="rs-plate">{% with t=topic %}{% include "_topic_art.html" %}{% endwith %}</div>
       <div class="rail-title">专题目录</div>
@@ -101,4 +101,7 @@
   </aside>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ base }}/static/js/research.js" defer></script>{% endblock %}
+{% block scripts %}
+<script src="{{ base }}/static/js/project-reader.js" defer></script>
+<script src="{{ base }}/static/js/research.js" defer></script>
+{% endblock %}

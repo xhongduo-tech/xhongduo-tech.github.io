@@ -1,0 +1,22 @@
+{% from "_icons.html" import icon %}
+{% set study = page_kind == "research-page" %}
+{% set practice = page_kind == "experiment" %}
+{% set label = "实验步骤" if practice else ("本篇目录" if study else "专题目录") %}
+<nav class="rs-strip" aria-label="阅读导航">
+  <div class="crumbs">
+    <a href="{{ base }}/project/">{{ site.navigation.project.label }}</a>
+    {% if study %} / <a href="{{ base }}/project/{{ topic.slug }}/">{{ topic.title }}</a>
+    {% elif practice %} / <a href="{{ base }}/project/#mine">动手实验</a>
+    {% else %} / <span>{{ topic.title }}</span>{% endif %}
+  </div>
+  <a class="rs-position" href="#main" aria-label="回到页首"></a>
+  {% if study or practice %}<button type="button" data-open-reading aria-label="阅读设置" aria-haspopup="dialog" aria-controls="reading-options">Aa</button>{% endif %}
+  {% if study %}<button hidden type="button" id="rs-toggle" aria-haspopup="dialog" aria-controls="rs-drawer" data-panel="sidebar">{{ icon('layers',16) }}专题</button>{% endif %}
+  <button hidden type="button" aria-haspopup="dialog" aria-controls="rs-drawer" data-panel="rail">{{ icon('menu',17) }}{{ '步骤' if practice else '目录' }}</button>
+</nav>
+<dialog id="rs-drawer" aria-label="{{ label }}">
+  <div class="rs-drawer-head">
+    <strong>{{ label }}</strong>
+    <button type="button" aria-label="关闭目录" autofocus>{{ icon('close',20) }}</button>
+  </div>
+</dialog>

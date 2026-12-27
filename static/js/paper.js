@@ -1,4 +1,4 @@
-import {createViewer} from './paper-viewer.js';
+import {createViewer, revealPane} from './paper-viewer.js';
 const $ = id => document.getElementById(id);
 const notes = [...document.querySelectorAll('.annotation')];
 const pane = document.querySelector('.annotation-scroll');
@@ -51,6 +51,27 @@ $('find-query').onkeydown = e => {
   if (!e.isComposing && e.key==='Enter') $('found-notes').firstElementChild?.click();
 };
 const copy = $('copy-impl');
+if (copy) {
+  const block = $('impl-block'), dialog = $('impl-detail'), expand = $('expand-impl');
+  const pre = block.querySelector('pre');
+  $('wrap-impl').onclick = e => {
+    e.currentTarget.setAttribute('aria-pressed', String(pre.classList.toggle('wrapped')));
+  };
+  expand.onclick = () => {
+    if (dialog.open) return dialog.close();
+    dialog.append(block);
+    expand.textContent = '关闭';
+    expand.removeAttribute('aria-haspopup');
+    dialog.showModal();
+    pre.focus({preventScroll:true});
+  };
+  dialog.onclose = () => {
+    dialog.before(block);
+    expand.textContent = '放大';
+    expand.setAttribute('aria-haspopup', 'dialog');
+    expand.focus({preventScroll:true});
+  };
+}
 if (copy) copy.onclick = async () => {
   try {
     await navigator.clipboard.writeText(document.querySelector('.implementation code').textContent);
@@ -98,7 +119,11 @@ function showCaption(i) {
   caption.querySelector('b').textContent = (i+1)+' · '+n.dataset.kind;
   caption.querySelector('span').textContent = n.dataset.ref+'　'+n.querySelector('h2').textContent;
   caption.dataset.kind = n.dataset.kind;
-  caption.onclick = () => choose(i);
+  caption.onclick = () => readNote(i);
+}
+function readNote(i) {
+  revealPane('notes',notes[i].querySelector('.pin'));
+  choose(i);
 }
 function markPage() {
   const hadFocus = sheet.contains(document.activeElement);
@@ -149,7 +174,7 @@ function markPage() {
     b.setAttribute('aria-current',String(i===current));
     b.onmouseenter = b.onfocus = () => showCaption(i);
     b.onmouseleave = b.onblur = () => showCaption(current);
-    b.onclick = () => choose(i);
+    b.onclick = () => readNote(i);
     fragment.append(b);
   }
   sheet.append(fragment);
@@ -167,7 +192,7 @@ sheet.addEventListener('click', e => {
     const [l,t,w,h] = boxOf(i);
     if (x>=l && x<=l+w && y>=t && y<=t+h && w*h < area) { hit=i; area=w*h; }
   }
-  if (hit !== undefined) choose(hit);
+  if (hit !== undefined) readNote(hit);
 });
 
 const allNotes = notes.map((_,i) => i);
@@ -224,6 +249,7 @@ notes.forEach((n,i) => n.onclick = e => {
   if (e.target.closest('.paper-lab')) return;
   if (!getSelection()?.isCollapsed && !e.target.closest('button')) return;
   if (current === i && pageOf(i) === page && !e.target.closest('button')) return;
+  if (e.target.closest('.pin')) revealPane('pdf',viewer);
   choose(i);
 });
 document.querySelectorAll('[data-jump]').forEach(button => button.onclick = event => {
@@ -245,6 +271,7 @@ document.querySelectorAll('[data-jump]').forEach(button => button.onclick = even
   const i = Number(id);
   choose(i);
   notes[i].querySelector('.pin').focus({preventScroll:true});
+  if (button.matches('a')) revealPane('pdf',viewer);
   if (button.hasAttribute('data-example') && notes[i].querySelector('.worked')) {
     pane.scrollTop = notes[i].querySelector('.worked').offsetTop - 10;
   }

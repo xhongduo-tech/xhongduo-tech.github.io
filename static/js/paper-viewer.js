@@ -1,3 +1,20 @@
+// Keep both panes mounted, including their scroll offsets and unsaved input.
+const compact = matchMedia('(max-width:900px)');
+const desk = document.getElementById('main');
+const views = document.querySelectorAll('.paper-views button');
+function layout(mode) {
+  desk.dataset.view = mode;
+  for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.pane === mode));
+}
+for (const b of views) b.onclick = () => layout(b.dataset.pane);
+layout('both');
+export function revealPane(mode, target) {
+  if (compact.matches && desk.dataset.view !== 'both' && desk.dataset.view !== mode) {
+    layout(mode);
+    target?.focus({preventScroll:true});
+  }
+}
+
 // One rendering and version-checking path for annotated and independent reading.
 export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   const $ = id => document.getElementById(id);
@@ -9,14 +26,28 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
     status.textContent = s;
     status.hidden = !s;
   }
-  async function render() {
+  function center() {
+    if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/') || !sheet.clientHeight) return;
+    return [(viewer.scrollLeft+viewer.clientWidth/2)/sheet.clientWidth,
+            (viewer.scrollTop+viewer.clientHeight/2)/sheet.clientHeight];
+  }
+  async function render(anchor) {
     if (!pdf) return;
-    const width = Math.floor(viewer.clientWidth * Number($('zoom').value));
+    let zoom = Number($('zoom').value);
+    if ($('zoom').value === 'area') {
+      const note = desk.querySelector('.annotation[aria-current=true]');
+      const w = Number(note?.dataset.box?.split(',')[2]);
+      // 居中时两边各留出一个页边角标，窄屏下也能点回中文解读。
+      const gutter = Math.max(22, (note?.dataset.id?.length || 0) * 7 + 6) + 5;
+      const available = 100 * (1 - 2 * gutter / Math.max(1, viewer.clientWidth));
+      zoom = w && Number(note.dataset.page) === page ? Math.min(4, Math.max(1, available / w)) : 1;
+    }
+    const width = Math.floor(viewer.clientWidth * zoom);
     if (!width) return;
     const id = ++revision;
     task?.cancel();
     const stamp = [loadId,page,width].join('/');
-    if (sheet.dataset.stamp === stamp) { markPage(); focusArea(); return; }
+    if (sheet.dataset.stamp === stamp) { markPage(); if (!anchor) focusArea(); return; }
     // Keep the current page visible during a resize. Never retain another page's pins.
     if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/')) {
       sheet.replaceChildren();
@@ -43,7 +74,9 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       layer.style.setProperty('--total-scale-factor',scale);
       sheet.replaceChildren(canvas,layer);
       markPage();
-      focusArea();
+      if (anchor) viewer.scrollTo(anchor[0]*sheet.clientWidth-viewer.clientWidth/2,
+                                  anchor[1]*sheet.clientHeight-viewer.clientHeight/2);
+      else focusArea();
       // Keep the canvas and annotations usable even on scanned or malformed pages.
       try {
         const text = new TextLayer({textContentSource:pg.streamTextContent(),container:layer,viewport});
@@ -67,13 +100,13 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
   $('page-next').onclick = () => onBrowse(page+1);
   $('page-num').onchange = e => onBrowse(e.target.value);
   $('page-num').onkeydown = e => { if (e.key==='Enter') e.target.blur(); };
-  $('zoom').onchange = render;
+  $('zoom').onchange = () => render($('zoom').value === 'area' ? undefined : center());
   let viewerWidth = 0;
   new ResizeObserver(() => {
     if (viewer.clientWidth !== viewerWidth) {
       viewerWidth = viewer.clientWidth;
-      render();
-    } else if (pdf && sheet.dataset.stamp) focusArea();
+      render(center());
+    }
   }).observe(viewer);
   async function openPaper(file) {
     const id = ++loadId;

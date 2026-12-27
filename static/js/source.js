@@ -1,4 +1,4 @@
-import {createViewer} from './paper-viewer.js';
+import {createViewer, revealPane} from './paper-viewer.js';
 
 const $ = id => document.getElementById(id);
 const {doc, hash, pages} = $('main').dataset;
@@ -89,7 +89,10 @@ const turn = createViewer({
 });
 for (const menu of menus) menu.onclick = e => {
   const target = e.target.closest('button[data-page]');
-  if (target) turn(Number(target.dataset.page));
+  if (!target) return;
+  if (menu.id !== 'memo-pages') revealPane('pdf',$('viewer'));
+  turn(Number(target.dataset.page));
+  if (menu.id === 'memo-pages') field.focus({preventScroll:true});
 };
 function hashPage() {
   return Number(/^#page=(\d+)$/.exec(location.hash)?.[1]);

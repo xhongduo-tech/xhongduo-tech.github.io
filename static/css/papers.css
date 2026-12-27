@@ -321,3 +321,55 @@ body[data-page=paper]>.footer { display:none }
   .desk:has(.close-read) h1 { white-space:normal; overflow-wrap:anywhere; line-height:1.45; font-size:.94rem; }
   .desk:has(.close-read) .panes { height:calc(100dvh - var(--bar) - 4rem); }
 }
+
+/* Single-pane reading keeps the other pane at its full width, ready to resume. */
+.paper-views,.review-title { display:none }
+#impl-block { background:var(--bg-2); border:1px solid var(--line-2); border-radius:.7rem; overflow:hidden }
+.impl-bar { display:flex; flex-wrap:wrap; align-items:center; padding:.4rem .55rem; gap:.35rem; border-bottom:1px solid var(--line) }
+.impl-bar span { margin-right:auto; color:var(--dim); font:.82rem var(--mono) }
+.desk .impl-bar button { padding:.2rem .52rem; min-height:2.12rem; font:500 .84rem/1.4 var(--sans); cursor:pointer }
+.desk .impl-bar button:is([aria-pressed=true],:hover) { color:var(--acc); background:var(--acc-bg); border-color:var(--acc-dim) }
+#impl-block pre { margin:0; padding:.9em; border:none; border-radius:0; line-height:1.75; text-align:left }
+#impl-block pre.wrapped,#impl-block pre.wrapped code { white-space:pre-wrap; overflow-wrap:anywhere }
+#impl-detail { width:min(95vw,68rem); max-width:none; max-height:94dvh; padding:0; background:var(--bg); color:var(--fg); border:none; border-radius:.7rem }
+#impl-detail::backdrop { background:#080f1f99 }
+#impl-detail #impl-block { display:grid; grid-template: auto minmax(0,1fr) / minmax(0,1fr); max-height:92dvh }
+#impl-detail pre { font-size:1rem; overscroll-behavior:contain }
+@media(max-width:900px) {
+  .desk[data-view] {
+    display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr); width:100%;
+    flex:none; height:calc(100dvh - var(--bar) - 1px - env(safe-area-inset-bottom, 0px)); min-height:16rem;
+  }
+  .desk[data-view] .desk-title { height:auto; gap:.55rem; padding:.28rem .55rem; min-height:2.8rem }
+  .desk[data-view] .desk-title>a:first-child { padding:.2rem 0; background:none; font-size:.8rem }
+  .desk[data-view] .desk-title h1 { font-size:.92rem; white-space:nowrap; min-width:0 }
+  .desk .foreword .review-title { display:block; font:650 1.15em/1.5 var(--sans); margin:.45em 0; border:0; padding:0 }
+  .desk .foreword .review-title::before { content:none }
+  .desk .foreword .review-title + strong { font-size:.9em; color:var(--dim); font-weight:500 }
+  .paper-views { display:flex; flex-shrink:0; margin-left:auto; padding:2px; background:var(--bg-3); border-radius:.52rem }
+  .desk .paper-views button { font:550 .82rem/1.4 var(--sans); padding:.35rem .52rem; min-height:2rem; background:none; color:var(--dim); border:none; border-radius:.42rem; cursor:pointer }
+  .desk .paper-views button[aria-pressed=true] { color:var(--acc); background:var(--bg); box-shadow:0 1px 3px #14274921 }
+  .desk[data-view] .panes { height:auto; min-height:0; grid-template:minmax(0,1fr) / minmax(0,1fr); gap:0 }
+  .desk[data-view=both] .panes { grid-template-rows:minmax(0,44fr) minmax(0,56fr) }
+  .desk[data-view] .panes>section { border-radius:0; border-width:1px 0 0 }
+  .desk[data-view]:not([data-view=both]) .panes>section { grid-area:1/1 }
+  .desk[data-view=pdf] .panes>section:last-child,.desk[data-view=notes] .original { visibility:hidden; pointer-events:none }
+  .desk[data-view=notes] .original { height:44% }
+  .desk[data-view=pdf] .panes>section:last-child { height:56% }
+  .desk[data-view] .desk-tools { scrollbar-width:thin; padding-block:.24rem }
+  .desk[data-view] .desk-tools :is(button,select,input) { min-height:2.2rem }
+  .desk[data-view] #page-num { font-size:1rem; width:2.45rem }
+  .desk #page-memo,.desk #memo-body,.desk #find-query { font-size:1rem }
+  .desk[data-view] #zoom { width:4.18rem }
+  .desk[data-view] #paper-caption { min-height:2.12rem }
+  .desk[data-view] .annotation-scroll { padding-inline:clamp(.7rem,3.6vw,1.8rem); padding-bottom:3rem }
+  .desk[data-view] .annotation .pin { min-height:2rem; align-items:center; text-align:left }
+  .desk[data-view] .paper-lab { padding:.65rem }
+  .desk[data-view] .paper-lab div>div { grid-template-columns:minmax(0,6em) minmax(2em,1fr) minmax(4em,auto); gap:.3em }
+  .desk[data-view] #paper-status { padding:.8rem; margin:0 auto; font-size:.9rem }
+}
+@media(max-width:900px) and (min-width:620px) and (max-height:540px) {
+  .desk[data-view=both] .panes { grid-template:minmax(0,1fr) / repeat(2,minmax(0,1fr)); gap:1px; background:var(--line) }
+  .desk[data-view=both] .panes>section { background:var(--bg) }
+  .desk[data-view=pdf] .panes>section:last-child,.desk[data-view=notes] .original { height:auto }
+}

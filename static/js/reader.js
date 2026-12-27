@@ -15,6 +15,9 @@
   const setPref = (key, value) => { try { localStorage.setItem(key, value); } catch { /* 本次阅读仍可使用 */ } };
   const {style, openOptions, setScale} = xhdReading;
   const TURN_MS = 680;
+  const compact = matchMedia('(max-width:760px), (max-height:520px) and (max-width:960px)');
+  // 横向拖动这些区域只浏览局部内容，避免在表格、公式或交互图内翻页。
+  const localPan = 'pre,.codehilite,.media-frame,.media-strip,.table-wrap,table,.math-inline,.math-display,.katex,.fig,.study-plot,.w-mount';
   const KATEX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';
   const MATH_OPTS = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false, trust: true, strict: false };
 
@@ -103,21 +106,24 @@
   /* ── 几何：一页多大、一屏几页 ── */
   function geometry() {
     const W = els.main.clientWidth, H = els.main.clientHeight;
-    const n = W >= 900 && W / H > 1.1 ? 2 : 1;
-    const full = n === 1 && W < 700;                       // 手机：纸张铺满
+    const n = !compact.matches && W >= 900 && W / H > 1.1 ? 2 : 1;
+    const full = compact.matches;  // 手机：纸张铺满
     const Hb = Math.floor(full ? H : Math.min(H - 28, 1000));
     const Wp = Math.floor(full ? W : Math.min(n === 2 ? (W - 144) / 2 : W - 112, Math.max(510, Hb * .86), 760));
-    const px = clamp(Math.round(Wp * (full ? .055 : .078)), 18, 58), pt = Hb < 480 ? 12 : 43, pb = Hb < 480 ? 12 : 42;
+    const px = clamp(Math.round(Wp * (full ? .051 : .078)), 16, 58);
+    const pt = full ? (Hb < 480 ? 10 : 36) : Hb < 480 ? 12 : 43;
+    const pb = full ? 10 : Hb < 480 ? 12 : 42;
     const cw = Wp - 2 * px, G = 2 * px, Hc = Hb - pt - pb;
-    return { n, Wp, Wb: n * Wp, Hb, px, pt, cw, G, Hc, vw: n * cw + (n - 1) * G, step: cw + G };
+    return { n, full, Wp, Wb: n * Wp, Hb, px, pt, cw, G, Hc, vw: n * cw + (n - 1) * G, step: cw + G };
   }
   function applyGeometry() {
     const g = S.g = geometry();
     const st = R.style;
     for (const [k, v] of Object.entries({ Wp: g.Wp, Wb: g.Wb, Hb: g.Hb, px: g.px, pt: g.pt, cw: g.cw, G: g.G, Hc: g.Hc, vw: g.vw })) st.setProperty('--' + k, v + 'px');
     R.dataset.n = g.n;
+    R.classList.toggle('rd-short', g.Hb < 480);
     // 正文字号随「一页有多高」自动放大缩小：大屏不再显得稀疏，小屏不会挤；用户的 A−/A+ 在此基础上再缩放
-    const base = S.mode === 'scroll' ? 16 : clamp(Math.round(g.Hb / 48 * 2) / 2, 15, 18);
+    const base = g.full || S.mode === 'scroll' ? 16 : clamp(Math.round(g.Hb / 48 * 2) / 2, 15, 18);
     document.documentElement.style.setProperty('--rd-base', base);
     document.documentElement.style.setProperty('--rd-scale', style.scale);
   }
@@ -180,17 +186,32 @@
       label = `${Math.round(frac * 100)}%`;
     }
     els.pos.textContent = label;
+    if (S.mode === 'flip') {
+      els.seek.max = spreadsOf(c);
+      els.seek.value = c.spread + 1;
+      els.seek.disabled = spreadsOf(c) < 2;
+      els.seek.style.setProperty('--progress', (100 * c.spread / Math.max(1,spreadsOf(c)-1)).toFixed(2) + '%');
+      els.seek.setAttribute('aria-valuetext',label);
+    }
     els.prog.style.width = (clamp(frac,0,1)*100).toFixed(2) + '%';
     scheduleSave();
     const first = c.i === 0 && (S.mode === 'scroll' || c.spread === 0);
     const last = c.i === M.units.length - 1 && (S.mode === 'scroll' || c.spread >= spreadsOf(c) - 1);
     for (const btn of $$('button[data-a=prev]', R)) btn.disabled = first;
     for (const btn of $$('button[data-a=next]', R)) btn.disabled = last;
-    if (els.title.dataset.unit === String(c.i)) return;
+    if (els.title.dataset.unit === String(c.i) && els.title.dataset.mode === S.mode) return;
+    els.title.dataset.mode = S.mode;
     els.title.dataset.unit = c.i;
     const before = M.units[c.i - 1], after = M.units[c.i + 1];
     $('.rd-endnav [data-a=prev]', R).textContent = before?.k === 'c' ? '← 章首' : '← 上一节';
     $('.rd-endnav [data-a=next]', R).textContent = after?.k === 'c' ? '下一章 →' : u.k === 'c' ? '开始本章 →' : '下一节 →';
+    if (S.mode === 'scroll') {
+      const prev = $('.rd-foot [data-a=prev]', R), next = $('.rd-foot [data-a=next]', R);
+      prev.textContent = before?.k === 'c' ? '章首' : '上一节';
+      next.textContent = after?.k === 'c' ? '下一章' : u.k === 'c' ? '开始本章' : '下一节';
+      prev.setAttribute('aria-label',prev.textContent);
+      next.setAttribute('aria-label',next.textContent);
+    }
     // PDF 链接：本节 / 本章
     const ch = u.c, sl = u.u.replace(/^\/book\/|\/$/g, '');
     els.pdfSec.href = `${BASE}/book/pdf/?${u.k === 's' ? 's=' + sl : 'c=' + ch}`;
@@ -258,18 +279,23 @@
       }
       c.flow.__cols = c.cols; dst.u.flow.__cols = dst.u.cols;
       const n = g.n, sA = c.spread, sB = dst.spread;
-      if (!reduced) await animate(dir, n, c, sA, dst.u, sB);
+      // 手机不复制整节的公式、插图和交互组件来制作翻页动画。
+      if (!reduced && !g.full) await animate(dir, n, c, sA, dst.u, sB);
       if (!S.open || S.cur !== c) return;
       // 提交
       if (dst.u !== c) { mount(dst.u, sB); dst.u.spread = sB; setX(dst.u.flow, sB); watch(dst.u); remember(); prefetch(dst.u.i + dir); }
       else { c.spread = sB; setX(c.flow, sB); }
       els.anim.replaceChildren();
+      if (!reduced && g.full) els.view.animate(
+        [{ transform: 'translateX(' + dir * 16 + 'px)', opacity: .75 }, { transform: 'none', opacity: 1 }],
+        {duration: 145, easing:'ease-out'});
       paint();
     } catch (e) { console.error(e); els.anim.replaceChildren(); }
     S.busy = false; R.classList.remove('loading');
   }
 
   function bump(dir) {   // 到头了：书页轻轻弹一下
+    if (reduced) return;
     els.book.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${dir > 0 ? -14 : 14}px)` }, { transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' });
   }
 
@@ -387,6 +413,14 @@
 
   /* ── 模式 / 字号 / 主题 ── */
   function syncMode() {
+    const flip = S.mode === 'flip';
+    els.seek.hidden = !flip;
+    for (const [dir, word] of [['prev','上'], ['next','下']]) {
+      const b = $('.rd-foot [data-a=' + dir + ']',R);
+      const label = word + (flip ? '一页' : '一节');
+      b.setAttribute('aria-label', label);
+      b.textContent = flip ? (dir === 'prev' ? '←' : '→') : label;
+    }
     for (const b of $$('.rd-seg button', R)) {
       b.classList.toggle('on', b.dataset.mode === S.mode);
       b.setAttribute('aria-pressed', b.dataset.mode === S.mode);
@@ -607,8 +641,10 @@
     }
     els.toc.innerHTML = h;
     const active = $('.rd-ts[data-i="' + S.cur.i + '"]', els.toc);
+    const selected = active || $('.rd-tc.open', els.toc);
+    selected?.classList.add('cur');
+    selected?.setAttribute('aria-current', 'page');
     if (!active) return;
-    active.classList.add('cur');
     const entries = document.createDocumentFragment();
     for (const title of $$('.notes h2[id], .notes details.supplement > summary, .chapter-lab[id]', S.cur.flow)) {
       const link = document.createElement('a');
@@ -622,9 +658,17 @@
   function openToc() {
     if (!S.cur) return;
     buildToc(); S.tocOpen = true; $('[data-a=toc]',R).setAttribute('aria-expanded','true'); els.toc.classList.add('open');
-    $('.rd-tc.open, .rd-ts[data-i="' + S.cur.i + '"]', els.toc)?.scrollIntoView({ block: 'center' });
+    const selected = $('.cur',els.toc);
+    selected?.focus({preventScroll:true});
+    selected?.scrollIntoView({ block:'center', behavior:'instant' });
   }
-  function closeToc() { $('[data-a=toc]',R).setAttribute('aria-expanded','false'); S.tocOpen = false; els.toc?.classList.remove('open'); }
+  function closeToc() {
+    const b = $('[data-a=toc]',R);
+    if (els.toc.contains(document.activeElement)) b.focus({preventScroll:true});
+    b.setAttribute('aria-expanded','false');
+    S.tocOpen = false;
+    els.toc.classList.remove('open');
+  }
 
   /* ── DOM ── */
   function build() {
@@ -651,18 +695,24 @@
           <nav class="rd-endnav"><button type="button" class="btn-ghost" data-a="prev">← 上一节</button><button type="button" class="btn-ghost" data-a="next">下一节 →</button></nav>
         </div>
         <div class="rd-loadmsg">加载中…</div>
-        <aside class="rd-toc" aria-label="目录"></aside>
+        <aside id="rd-toc" class="rd-toc" aria-label="阅读目录"></aside>
       </div>
-      <footer class="rd-foot"><div class="rd-prog"><i></i></div><button type="button" data-a="prev" aria-label="向前">←</button><span class="rd-pos"></span><button type="button" data-a="next" aria-label="向后">→</button><span class="rd-keys hide-sm">← → 翻页 · Esc 退出 · F 全屏</span></footer>`;
+      <footer class="rd-foot"><div class="rd-prog"><i></i></div><button type="button" data-a="prev" aria-label="向前">←</button><input class="rd-seek" type="range" aria-label="本节翻页进度" min="1" max="1" value="1"><span class="rd-pos"></span><button type="button" data-a="next" aria-label="向后">→</button><span class="rd-keys hide-sm">← → 翻页 · Esc 退出 · F 全屏</span></footer>`;
     document.body.append(R);
     const q = s => $(s, R);
     els = {
       main: q('.rd-main'), book: q('.rd-book'), view: q('.rd-view:not(.ghost)'), ghost: q('.rd-view.ghost'), anim: q('.rd-anim'),
-      scroll: q('.rd-scroll'), sheet: q('.rd-sheet'), toc: q('.rd-toc'), title: q('.rd-title'), pos: q('.rd-pos'), prog: q('.rd-prog i'),
+      scroll: q('.rd-scroll'), sheet: q('.rd-sheet'), toc: q('.rd-toc'), title: q('.rd-title'), pos: q('.rd-pos'), seek: q('.rd-seek'), prog: q('.rd-prog i'),
       runL: q('.rd-runs .l'), runR: q('.rd-runs .r'), folL: q('.rd-folios .l'), folR: q('.rd-folios .r'),
       pdfSec: q('[data-pdf=sec]'), pdfCh: q('[data-pdf=ch]'),
     };
     if (!R.requestFullscreen) q('[data-a=full]').hidden = true;
+    q('[data-a=toc]').setAttribute('aria-controls', 'rd-toc');
+    els.seek.addEventListener('input', () => {
+      if (!S.cur || S.busy) return;
+      closeToc();
+      goSpread(+els.seek.value - 1);
+    });
     upgradePdf(R);
     syncMode();
 
@@ -699,15 +749,24 @@
     });
     els.scroll.addEventListener('scroll', () => { if (S.cur) paint(); }, { passive: true });
     // 触摸 / 鼠标拖拽翻页
-    let sx = 0, sy = 0, sid = null, st = 0;
+    let sx = 0, sy = 0, sid = null, st = 0, lastSwipe = -Infinity;
+    els.book.addEventListener('click',e => {
+      if (e.detail && performance.now() - lastSwipe < 320) { e.preventDefault(); e.stopPropagation(); }
+    },true);
     els.book.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' || e.target.closest('input,select,button,a,summary,pre,.math-display,.katex-display,.w-mount,svg.wsvg')) { sid = null; return; }
+      if (!S.cur || S.tocOpen || !e.isPrimary || e.pointerType === 'mouse' || window.visualViewport?.scale > 1.01 ||
+          e.target.closest(localPan + ',input,select,button,a,summary,textarea,[contenteditable]')) { sid = null; return; }
       sid = e.pointerId; sx = e.clientX; sy = e.clientY; st = Date.now();
     });
     els.book.addEventListener('pointerup', e => {
       if (sid !== e.pointerId) return; sid = null;
       const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - st < 900) turn(dx < 0 ? 1 : -1);
+      if (!document.getSelection()?.isCollapsed || Date.now() - st > 850) return;
+      if (Math.abs(dx) > clamp(S.g.Wp * .11, 34, 60) && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        // 部分浏览器会在滑动后向页边补发 click。
+        lastSwipe = performance.now();
+        turn(dx < 0 ? 1 : -1);
+      }
     });
     els.book.addEventListener('pointercancel', () => { sid = null; });
     // 窗口大小
@@ -722,12 +781,14 @@
     if (!S.open || $('dialog[open]')) return;
     if (!S.cur) { if (e.key === 'Escape') close(); return; }
     if (e.key === ' ' && e.target.closest('button,summary')) return;
+    if (e.key.startsWith('Arrow') && e.target.closest(localPan)) return;
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
     if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.stopImmediatePropagation(); e.preventDefault(); return; }  // 阅读器里不弹全站搜索
-    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((typing && e.key !== 'Escape') || e.metaKey || e.ctrlKey || e.altKey) return;
     const flip = S.mode === 'flip';
     const k = e.key;
     if (k === 'Escape') { if (S.tocOpen) closeToc(); else if (!document.fullscreenElement) close(); }
+    else if (S.tocOpen && k.toLowerCase() !== 't') return;
     else if (k === 'ArrowRight' || (flip && (k === 'PageDown' || (k === ' ' && !e.shiftKey)))) { if (flip || k === 'ArrowRight') { e.preventDefault(); turn(1); } }
     else if (k === 'ArrowLeft' || (flip && (k === 'PageUp' || (k === ' ' && e.shiftKey)))) { if (flip || k === 'ArrowLeft') { e.preventDefault(); turn(-1); } }
     else if (flip && k === 'Home') { e.preventDefault(); goSpread(0); }
@@ -746,6 +807,7 @@
     const position = path && path === unitPath() ? currentPosition() : null;
     if (position != null) savePosition();
     if (!R) build();
+    S.returnFocus = document.activeElement;
     S.origin = null;
     S.open = true;
     R.hidden = false; document.documentElement.classList.add('rd-on');
@@ -783,6 +845,7 @@
     S.open = false; S.busy = false; R.classList.remove('loading'); closeToc(); mo?.disconnect();
     if (document.fullscreenElement) document.exitFullscreen?.();
     R.hidden = true; document.documentElement.classList.remove('rd-on');
+    S.returnFocus?.focus?.({preventScroll:true});
     const o = S.origin, i = S.cur?.i;
     if (article && S.cur && i === o?.unit) mirrorExercises(S.cur.flow, article);
     els.view.replaceChildren(); els.sheet.replaceChildren(); els.ghost.replaceChildren(); els.anim.replaceChildren();

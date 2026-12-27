@@ -7,8 +7,11 @@
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout rs-page" data-track="{{ topic.slug }}" data-rs-topic="{{ topic.slug }}" data-rs-page="{{ page.id }}">
   <aside class="sidebar" aria-label="专题目录">
-    <button type="button" id="rs-toggle" aria-expanded="false" aria-controls="rs-toc" hidden>专题目录 <span>＋</span></button>
     <div class="sidebar-in" id="rs-toc">
+      <div class="rs-find" hidden>
+        <input type="search" aria-label="搜索本专题文章" placeholder="查找本专题 {{ topic.written }} 篇文章">
+        <output></output>
+      </div>
       <a class="rs-back" href="{{ base }}/project/{{ topic.slug }}/">← {{ topic.title }}</a>
       {% for g in topic.groups %}
       <details {% if g.id == page.group.id %}open{% endif %}>
@@ -24,7 +27,7 @@
   </aside>
 
   <main id="main" class="article">
-    <nav class="crumbs"><a lang="en" href="{{ base }}/project/">{{ site.navigation.project.label }}</a> / <a href="{{ base }}/project/{{ topic.slug }}/">{{ topic.title }}</a> / <span>{{ page.no }}</span></nav>
+    {% include "_project_reader.html" %}
     <header class="rs-pagehead">
       <div class="eyebrow">{{ page.no }}　/　{{ page.group.title }}</div>
       <h1 class="post-title">{{ page.title }}</h1>
@@ -88,15 +91,18 @@
     </nav>
   </main>
 
-  <aside class="rail" aria-label="本页目录">
+  <aside class="rail" aria-label="本篇目录">
     <div class="rail-in">
       <div class="rail-title">本页 <span id="read-pct" class="muted">0%</span></div>
-      <ul>{% for h in page.toc %}<li class="lv{{ h.level }}"><a href="#{{ h.id }}">{{ h.name }}</a></li>{% endfor %}</ul>
+      <ul>{% for h in page.toc %}<li class="lv{{ h.level }}"><a href="#{{ h.id }}">{{ h.name }}</a></li>{% endfor %}
+        {% if page.sources %}<li><a href="#refs">参考资料</a></li>{% endif %}
+      </ul>
     </div>
   </aside>
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="{{ base }}/static/js/project-reader.js" defer></script>
 <script src="{{ base }}/static/js/research.js" defer></script>
 {% if 'data-widget=' in page.html %}<script src="{{ base }}/static/js/widgets.js" defer></script>{% endif %}
 {% endblock %}

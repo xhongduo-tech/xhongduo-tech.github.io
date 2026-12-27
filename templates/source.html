@@ -11,6 +11,7 @@
     <a href="{{ base }}/article/?source-q={{ guide.slug|urlencode }}#sources">‹ 来源索引</a>
     <h1>原文自读 <span>· {{ source.topic }}</span></h1>
     {% endif %}
+    {% include "paper_views.html" %}
     <a href="{{ source.url }}" target="_blank" rel="noopener">出版信息 ↗</a>
   </header>
   <div class="panes">
@@ -24,6 +25,7 @@
       <div class="annotation-scroll prose source-reader">
         <header class="foreword">
           <div>{{ source.priority }}　·　{{ source.study.kind }}　·　{{ source.first_author }}</div>
+          {% if review %}<h2 class="review-title">{{ review.question }}</h2>{% endif %}
           <strong lang="en">{{ source.title }}</strong>
           {% if guide.acl %}<small>原件未修改 · <a href="{{ source.url }}">ACL Anthology</a> · <a href="{{ base }}/static/acl/README.md">署名与许可</a></small>{% endif %}
           {% if review %}
