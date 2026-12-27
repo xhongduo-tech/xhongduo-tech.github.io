@@ -245,6 +245,8 @@ def check(page, base):
     }""")
     page.wait_for_function("document.querySelector('#sheet').dataset.stamp?.split('/')[1] === '3'")
     expect(page.locator("#sheet canvas")).to_have_count(1)
+    # 离开前不额外等待写历史，普通翻页的页码应已同步。
+    assert page.url.endswith("#page=3"), page.url
 
     page.goto(base + "/project/llm-inference/memory-ledger/")
     screen(page, 390, 844)
@@ -258,7 +260,9 @@ def check(page, base):
     expect(page.locator("#reading-options")).not_to_be_visible()
     keyboard(page)
     page.go_back(wait_until="commit")
-    expect(page.locator("#page-num")).to_have_value("2")
+    expect(page.locator("#page-num")).to_have_value("3")
+    page.wait_for_function("""() => location.hash === '#page=3' &&
+        document.querySelector('#sheet').dataset.stamp?.split('/')[1] === '3'""")
     page.go_forward(wait_until="commit")
     expect(page.locator("#rs-toggle")).to_be_visible()
     expect(page.locator("#search")).not_to_be_visible()

@@ -10,20 +10,28 @@ for (const b of views) b.onclick = () => layout(b.dataset.pane);
 layout('both');
 // WebKit limits History API writes. Coalesce rapid paging without delaying
 // navigation itself or overwriting an unrelated back/forward navigation.
-let lastWrite = -Infinity, writeTimer;
+// A short burst of normal page turns must reach history before the reader
+// leaves. Collapse same-task updates, then pace only sustained rapid paging.
+let credits = 8, lastRefill = performance.now(), writeTimer, writeId = 0;
 export function rememberURL(url) {
   clearTimeout(writeTimer);
+  const id = ++writeId;
   const original = location.href;
   if (new URL(url,original).href === original) return;
   function write() {
-    if (location.href !== original) return;
-    lastWrite = performance.now();
+    if (id !== writeId || location.href !== original) return;
+    const now = performance.now();
+    credits = Math.min(8, credits + (now - lastRefill) / 360);
+    lastRefill = now;
+    if (credits < 1) {
+      writeTimer = setTimeout(write, Math.ceil((1 - credits) * 360));
+      return;
+    }
+    credits--;
     try { history.replaceState(null,'',url); }
     catch (error) { if (error.name !== 'SecurityError') throw error; }
   }
-  const delay = lastWrite + 180 - performance.now();
-  if (delay > 0) writeTimer = setTimeout(write,delay);
-  else write();
+  queueMicrotask(write);
 }
 
 // Rotation reflows every earlier note. Keep the paragraph at the top in place
