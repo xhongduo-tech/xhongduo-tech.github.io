@@ -20,6 +20,8 @@
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 .pdf-doc .page { background: none; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+/* KaTeX resets the font stack inside formulas, including Chinese subscripts. */
+.pdf-doc .katex .cjk_fallback { font-family: "Book CJK", serif; }
 .pdf-doc .sec-page .notes { font-size: 1rem; line-height: 1.85; }
 .pdf-doc .sec-page .notes h2 { margin-top: 2rem; }
 .pdf-doc .codehilite pre { white-space: pre-wrap; word-break: break-all; overflow: visible; }

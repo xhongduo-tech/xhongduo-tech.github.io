@@ -58,6 +58,20 @@ class BookServer(http.server.ThreadingHTTPServer):
     request_queue_size = 64
 
 
+def check_printed_glyphs(reader):
+    """Chromium emits glyph zero for missing characters, even with all fonts loaded."""
+    missing = []
+    for number, page in enumerate(reader.pages, 1):
+        # Chromium uses hexadecimal strings for glyph IDs. Decode text only on
+        # candidate pages so the full book does not need a second text pass.
+        content = page.get_contents()
+        if content is not None and re.search(rb"<[0-9a-fA-F]*0000[0-9a-fA-F]*>", content.get_data()):
+            if "\x00" in page.extract_text():
+                missing.append(number)
+    if missing:
+        raise ValueError(f"PDF 出现缺失字形，请检查公式及字体，第 {missing} 页")
+
+
 def add_outline(path, index, title):
     """Use Chrome's internal anchors, so page numbers follow the actual print layout."""
     from pypdf import PdfReader, PdfWriter
@@ -68,6 +82,7 @@ def add_outline(path, index, title):
     expected = []
     with raw.open("rb") as underlying:
         reader = PdfReader(underlying)
+        check_printed_glyphs(reader)
         targets = reader.named_destinations
         writer = PdfWriter(reader, incremental=True)
         writer.add_metadata({"/Title": title + " · xhongduo", "/Author": "Hongduo"})
