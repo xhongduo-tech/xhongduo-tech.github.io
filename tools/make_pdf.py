@@ -26,6 +26,7 @@ import threading
 from pathlib import Path
 
 import pypdfium2 as pdfium
+import yaml
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -85,7 +86,8 @@ def add_outline(path, index, title):
         check_printed_glyphs(reader)
         targets = reader.named_destinations
         writer = PdfWriter(reader, incremental=True)
-        writer.add_metadata({"/Title": title + " · xhongduo", "/Author": "Hongduo"})
+        site = yaml.safe_load((ROOT / "site.yml").read_text(encoding="utf-8"))
+        writer.add_metadata({"/Title": title + " · " + site["title"], "/Author": site["author"]})
         volumes = {v["id"]: v for v in index["volumes"]}
         volume = part = chapter = None
         for unit in index["units"]:

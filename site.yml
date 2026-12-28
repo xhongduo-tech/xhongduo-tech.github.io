@@ -1,6 +1,6 @@
-title: xhongduo
+title: "xuhongduo's blog"
 tagline: 读书 · 读论文 · 做项目 —— 大模型，从零到前沿
-description: xhongduo：读书、读论文、做项目——从选书学会点积与注意力，按五卷探索大模型，配套论文笔记与项目实践。
+description: xuhongduo's blog：读书、读论文、做项目——从选书学会点积与注意力，按五卷探索大模型，配套论文笔记与项目实践。
 url: https://xhongduo-tech.github.io
 base_path: ""          # 用户站点部署在根路径；本地预览时保持为空即可
 author: Hongduo
@@ -9,7 +9,7 @@ repo: https://github.com/xhongduo-tech/xhongduo-tech.github.io
 
 navigation:
   home: {path: /, label: Home, title: LLM Field Notes}
-  book: {path: /book/, label: LLM Book, kicker: 01 / Foundations}
+  book: {path: /book/, label: Books, kicker: 01 / Foundations}
   article: {path: /article/, label: Papers, kicker: 02 / Research}
   project: {path: /project/, label: Projects, kicker: 03 / Engineering}
 
@@ -37,4 +37,4 @@ book:
   days_per_week: 5
   edition: 2026 年 12 月 · 第二版
   edition_short: 2026.12 · 2ND ED.
-  publisher: xhongduo 出版社（自印）
+  publisher: xuhongduo's blog（自印）
