@@ -270,7 +270,7 @@ def hardware_stack():
 
 def hardware_build():
     f = Fig("deepinfer-hardware-build", 720, 300, "build.sh：export 一个变量，走两条构建链")
-    f.add(text(20, 24, "export DEEPINFER_ACCELERATOR=nvidia|ascend 之后执行 ./build.sh", "ts td"), step=0)
+    f.add(text(20, 24, "先把 DEEPINFER_ACCELERATOR 设为 nvidia 或 ascend 并导出，再执行 ./build.sh", "ts td"), step=0)
     f.add(box(20, 44, 150, 60, "DEEPINFER_\nACCELERATOR", "cw", sub="必须显式给出"), step=1)
     f.add(arrow(174, 74, 204, 74, "build", "i"), step=1)
     f.add(box(208, 44, 150, 60, "requirements-\n<平台>.txt", "cb", sub="+ torch 轮子"), step=2)
@@ -279,11 +279,11 @@ def hardware_build():
     f.add(arrow(550, 74, 580, 74, "build", "i"), step=3)
     f.add(box(584, 44, 120, 60, "scripts/\nbuild.sh", "c0", sub="in-tree 扩展"), step=4)
     f.add(frame(20, 110, 330, 122, "nvidia 分支"), step=5)
-    f.add(lines(32, 138, ["CUDA >= 13.2，GCC >= 13.0，Python 3.12",
+    f.add(lines(32, 151, ["CUDA >= 13.2，GCC >= 13.0，Python 3.12",
                           "torch==2.13.0+cu132；另装 nvidia-nccl-cu13==2.32.3",
                           "vendor：FlashMLA / DeepGEMM / DeepEP / DeepSelect"], "ts td", "", 18), step=5)
     f.add(frame(366, 110, 338, 122, "ascend 分支"), step=6)
-    f.add(lines(372, 138, ["CANN 9.3，aarch64 主机，Python 3.12",
+    f.add(lines(378, 151, ["CANN 9.3，aarch64 主机，Python 3.12",
                            "torch 2.13.0+cpu+torch_npu 2.13.0+triton 3.7.1",
                            "vendor：加 DeepEP-Ascend / DeepGEMM-Ascend"], "ts td", "", 18), step=6)
     f.add(text(20, 260, "两个分支最后都落到同一个 in-tree 扩展（csrc/，含 C++ 调度器、块管理、zos、EPLB 洗牌）。", "ts td"), step=7)
@@ -395,28 +395,30 @@ def runtime_determinism():
 
 
 def runtime_varlen():
-    f = Fig("deepinfer-runtime-varlen", 720, 330, "置信度调度验证：少验 30% 的草稿，换 +4–7% 吞吐")
+    f = Fig("deepinfer-runtime-varlen", 720, 330, "按并发量比较固定验证与动态验证的平均长度、吞吐变化")
     f.add(text(20, 24, "Q&A 的表（EP64/DP64，Open-PerfectBlend）：固定验证 5 个 vs 置信度动态选取", "ts td"), step=0)
-    x0, y0, w, h = 76, 46, 420, 180
+    x0, y0, w, h = 58, 52, 342, 174
     conc = [16, 32, 48, 60, 72, 96]
     fixed_v = [5.0] * 6
     dyn_v = [4.44, 3.65, 3.94, 3.58, 3.24, 3.24]
     gain = [-1.5, 1.6, 3.6, 5.4, 6.7, 11.0]
-    f.add(axes(x0, y0, w, h, xticks=[(i / 5, str(c)) for i, c in enumerate(conc)],
+    f.add(axes(x0, y0, w, h, xticks=[((c-16)/80, str(c)) for c in conc],
                yticks=[(0.0, "0"), (0.5, "2.5"), (1.0, "5.0")]), step=1)
-    f.add(text(x0 + w / 2, y0 + h + 30, "并发序列数（seqs/rank）", "ts td", "m"), step=1)
-    f.add(polyline([(x0 + i / 5 * w, y0 + h - v / 5 * h) for i, v in enumerate(fixed_v)], "va"), step=2)
-    f.add(polyline([(x0 + i / 5 * w, y0 + h - v / 5 * h) for i, v in enumerate(dyn_v)], "vb"), step=2)
+    f.add(text(x0 + w / 2, y0 + h + 38, "并发序列数（seqs/rank）", "ts td", "m"), step=1)
+    f.add(polyline([(x0 + (conc[i]-16) / 80 * w, y0 + h - v / 5 * h) for i, v in enumerate(fixed_v)], "va"), step=2)
+    f.add(polyline([(x0 + (conc[i]-16) / 80 * w, y0 + h - v / 5 * h) for i, v in enumerate(dyn_v)], "vb"), step=2)
     f.add(text(x0 + w - 6, y0 + 16, "固定 5", "ts td", "e"), step=2)
     f.add(text(x0 + w - 6, y0 + h - 3.24 / 5 * h + 22, "动态长度", "ts td", "e"), step=2)
     for i, g in enumerate(gain):
-        bx = 524 + i * 29
+        bx = 446 + i * 45
         hh = abs(g) / 11 * 110
-        f.add(rect(bx, 210 - hh, 22, hh, "ca" if g > 0 else "c0", 2), step=3)
-        f.add(text(bx + 11, 228, f"{g:+.1f}%", "ts td", "m"), step=3)
-    f.add(text(520, 42, "吞吐增益", "ts tb"), step=3)
+        f.add(rect(bx, min(208, 208 - g*10), 22, hh, "ca" if g > 0 else "c0", 2), step=3)
+        f.add(text(bx + 11, 208 - g*10 + (15 if g<0 else -7), f"{g:+.1f}%", "ts td", "m"), step=3)
+        f.add(text(bx + 11, 264, str(conc[i]), "ts td", "m"), step=3)
+    f.add(line(436, 208, 704, 208, "axis"), step=3)
+    f.add(text(438, 58, "同档并发相对固定方案的吞吐变化", "ts tb"), step=3)
     f.add(lines(20, 294, [
-        "复算（代码块）：接受长度 3.30 → 3.21（−2.7%），但每步验证长度 5.00 → 3.58（−28.4%），",
+        "每卡并发 60 条时，接受长度 3.30 → 3.21（−2.7%），但每步验证长度 5.00 → 3.58（−28.4%），",
         "反推每步耗时下降 → SPS +8.4% → 吞吐 13730 → 14466 tok/s/rank（+5.4%）。",
     ], "ts td", "", 17), step=4)
     f.save(OUT, anim=True)
@@ -431,14 +433,14 @@ def recipe_pipeline():
               ("token ids", "cw"), ("DeepInfer", "ca"), ("token 流", "ca"), ("事件流", "cp")]
     x = 16
     for i, (lab, cls) in enumerate(stages):
-        w = 88
+        w = 84
         f.add(box(x, 46, w, 46, lab, cls, size=11.3, label_cls="ts tb"), step=1)
         if i < len(stages) - 1:
             f.add(arrow(x + w + 2, 69, x + w + 14, 69, "recipe", "i"), step=1)
         x += w + 16
-    f.add(bracket(212, 396, 110, "DeepInfer 只做这一段：给定 token ids，出 token 流", "ln"), step=2)
-    f.add(frame(16, 132, 686, 84, "DeepInfer 这一侧的编码来源"), step=3)
-    f.add(lines(28, 160, [
+    f.add(bracket(316, 600, 98, "DeepInfer 接收 token ids，返回 token 流", "ln", up=False), step=2)
+    f.add(frame(16, 132, 686, 90, "DeepInfer 这一侧的编码来源"), step=3)
+    f.add(lines(28, 170, [
         "· 测试与评测：从 checkpoint 目录加载 encoding/encoding.py（eval/common/encoder.py::load_encoder）。",
         "· 生产：deepseek-recipe（Rust 库 + Python 绑定），与官方 API 的处理逻辑对齐，支持 V4 / V4.1 模板。",
         "· 引擎只拿 token ids；tokenizer 用 HF transformers，再按 _apply_release_fixups 钉 BOS/PAD 与图像占位。",
@@ -516,10 +518,10 @@ def recipe_align():
 def vsvllm_map():
     f = Fig("deepinfer-vs-vllm-map", 720, 350, "模块级对照：vLLM 的东西在 DeepInfer 里变成了什么")
     f.add(text(20, 24, "左：vLLM（main @ 2bf3418，V1 架构）；右：DeepInfer（@ cdd32f0）。中列标出变化性质", "ts td"), step=0)
-    f.add(text(20, 54, "vLLM", "ts tb") + text(292, 54, "变化", "ts tb") + text(420, 54, "DeepInfer", "ts tb"), step=1)
+    f.add(text(20, 54, "vLLM", "ts tb") + text(309, 54, "变化", "ts tb") + text(420, 54, "DeepInfer", "ts tb"), step=1)
     f.add(line(16, 62, 704, 62, "axis"), step=1)
-    rows = [("v1/core/sched/scheduler.py（4537 行，Python）", "去掉前缀哈希", "csrc/engine/scheduler.hpp（C++）", "cw"),
-            ("v1/core/kv_cache_manager.py + block_pool.py", "去掉前缀缓存", "csrc/engine/block_manager.hpp", "cw"),
+    rows = [("v1/core/sched/scheduler.py（Python）", "去掉前缀哈希", "csrc/engine/scheduler.hpp（C++）", "cw"),
+            ("kv_cache_manager.py + block_pool.py", "去掉前缀缓存", "csrc/engine/block_manager.hpp", "cw"),
             ("v1/engine/core.py（EngineCore 进程）", "合并", "engine/llm_engine.py（单进程）", "cw"),
             ("entrypoints/openai/* 等", "未移植", "只有 entrypoints/llm.py", "cp"),
             ("v1/attention/backends/*（多后端注册表）", "只留一条路", "layers/attention_backend.py", "cw"),
@@ -533,8 +535,8 @@ def vsvllm_map():
         if i % 2 == 0:
             f.add(rect(16, y - 14, 688, 24, "c0", 2), step=2)
         f.add(text(22, y + 4, l, "ts td"), step=2)
-        f.add(rect(292, y - 10, 96, 18, cls, 2), step=2)
-        f.add(text(340, y + 4, chg, "ts tb", "m"), step=2)
+        f.add(rect(309, y - 10, 96, 18, cls, 2), step=2)
+        f.add(text(357, y + 4, chg, "ts tb", "m"), step=2)
         f.add(text(420, y + 4, r, "ts"), step=2)
     f.add(text(20, 344, "沿用的判据：文件头写着 Derived from vLLM 且类名对得上（如 config / EngineArgs / LLM / SamplingParams）。", "ts td"), step=3)
     f.save(OUT, anim=True)

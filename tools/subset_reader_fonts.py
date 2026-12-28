@@ -14,7 +14,7 @@ def characters():
     requested = set(map(ord, "⊂⊃⊆⊇"))
     for directory in ("content", "templates", "static/css", "static/js"):
         for path in (ROOT / directory).rglob("*"):
-            if path.suffix in {".study", ".md", ".yml", ".svg", ".html", ".css", ".js"} and "drafts" not in path.parts:
+            if path.suffix in {".study", ".md", ".psv", ".yml", ".svg", ".html", ".css", ".js"} and "drafts" not in path.parts:
                 requested.update(ord(c) for c in path.read_text(encoding="utf-8") if ord(c) > 127)
     return requested
 

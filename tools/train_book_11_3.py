@@ -202,6 +202,11 @@ def report(data):
     blind=data["tests"]["blind"]["pred"]
     print("fixed",sum(p==g and b!=g for g,p,b in zip(gold,pair,blind)),
           "lost",sum(p!=g and b==g for g,p,b in zip(gold,pair,blind)))
+    shuffled=data["tests"]["shuffled"]["pred"]
+    changes=Counter("unchanged" if p==s else "fixed" if p==g else "lost" if s==g
+                    else "both_wrong" for p,s,g in zip(pair,shuffled,gold,strict=True))
+    assert changes["fixed"]-changes["lost"]==data["tests"]["paired"]["correct"]-data["tests"]["shuffled"]["correct"]
+    print("shuffled to paired",dict(changes))
 
 
 if __name__=="__main__":

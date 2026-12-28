@@ -51,7 +51,7 @@ notes:
   ref: 两种顺序
   kind: 方法
   heading: 编码与建树要配合
-  text: 若两套顺序互相冲突，较早的训练记录可能已通过类别编码读取了当前行的标签。顺着两条依赖链分别检查。
+  text: 假设甲乙属于同一类别，编码顺序是甲在乙前，建树顺序却是乙在甲前。预测甲的模型虽只见过乙，乙的类别编码里已经混入甲的标签。让两次排列一致，才能在这两条路径上同时排除当前标签。
 - id: 5
   page: 6
   box:
@@ -84,7 +84,7 @@ notes:
   ref: 表4
   kind: 实验
   heading: 单独换编码方案
-  text: Amazon 上贪心统计的对数损失相对有序方案增加 40%，留一法增加 4.5%。这是相对变化，不能写成百分点。
+  text: 表 4 保持有序类别统计为参照。Amazon 改用贪心统计，对数损失相对增加 40%，分类错误相对增加 32%。若只换提升规则，表 3 普通模式相对有序模式的两项反而分别少 0.6%、1.5%。两张表分别回答标签如何编码、梯度如何估计。
 - id: 8
   page: 22
   box:
@@ -109,8 +109,8 @@ diagram: 随机排序~给记录编号|只读前缀~估计同类均值|预测本�
 derive: 设同类历史有 n 条、正例和为 s，先验均值 p、强度 a。编码 $v=(s+ap)/(n+a)$。若把当前标签 y 也算入，编码变化为 $(s+y+ap)/(n+1+a)-v=(y-v)/(n+1+a)$。历史越短，自己的标签影响越大。只用前缀就移除了这条直接路径。
 quiz: 先验为一半，强度一，同类前三条标签为一、零、一，逐行读到什么？
 answer: 第一条读到一半，第二条读到四分之三，第三条读到一半。第三条标签只在随后更新时使用。
-experiment: 翻转第二条记录的标签，验证前两条的输入保持不变而第三条改变。真实时间预测还要遵守事件可见时间，随机顺序不能代替按时间划分。
+experiment: 两类记录交错出现。翻转一条标签，比较只用历史与把本行计入这两种编码。检查泄漏会落在哪个位置，同类的后续样本与另一类样本是否会受影响。顺序代表可见次序，不代替真实预测时的时间切分。
 bridge: 后续 TabArena 把树模型与表格基础模型一起评测。比较前先查类别预处理是否在训练折内完成，以及双方拥有多少搜索时间。
 related: '1708.03888'
-implementation: "def encode(labels):\n    s, result = 0, []\n    for n, y in enumerate(labels):\n        result.append((s+.5)/(n+1))\n        s += y\n    return result\na, b = encode([1,0,1]), encode([1,1,1])\nprint(a,b)\nassert a[:2] == b[:2] and a[2] != b[2]\n"
+implementation: "from collections import defaultdict\nfrom math import isclose\n\ndef encode(labels, include_self=False):\n    history = defaultdict(list)\n    result = []\n    for cat, y in zip('甲乙甲乙甲', labels):\n        seen = history[cat]\n        chosen = seen + [y] if include_self else seen\n        result.append((sum(chosen)+.5)/(len(chosen)+1))\n        seen.append(y)\n    return result\n\nold = [1, 0, 0, 1, 1]\nnew = [1, 0, 1, 1, 1]\na, b = encode(old), encode(new)\nprint(a, b)\nassert a[:4] == b[:4] and a[4] != b[4]\n\nleaky = encode(old, True)\nassert leaky[2] != encode(new, True)[2]\n# 第三行仅有一条同类历史，加一份先验，再计入自己，分母为三\nassert isclose(leaky[2] - a[2], (old[2] - a[2])/3)\n"
 focus: 先查再写

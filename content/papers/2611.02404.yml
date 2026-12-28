@@ -62,7 +62,7 @@ notes:
   ref: 式6·团队归因
   kind: 公式
   heading: 不能只删掉原来的一个分数
-  text: 拿掉第 i 份回答后，剩余成员之间的距离或覆盖也可能变化，要按新组重新计算。乘 $K/(K-1)$ 是为了把基线换算回相同人数尺度。
+  text: 设奖励规则是组内答案独一无二就得 1 分。三份为甲、甲、乙，总分为 1。移去一个甲，剩余甲乙各自唯一，总分变成 2。式 6 给被移除的甲记 1−(3/2)×2＝−2。只删掉它原来的零分，看不见它压低了另一份甲的奖励。
 - id: 6
   page: 4
   box:
@@ -73,7 +73,7 @@ notes:
   ref: §3·复杂度
   kind: 方法
   heading: 重新评分是否需要更多裁判调用
-  text: 若奖励基于已经算好的两两距离，可复用矩阵的行列和，主要增加组内算术。一般黑箱组奖励可能需要重新调用，不能照搬这一开销结论。
+  text: 八份回答若已算出两两相似度，删去一个成员只需从矩阵排除对应行列，能共用原来的比较结果。若裁判必须连着全文读完一组才给分，就还要重评八个七人组。两种实现虽然计算同一种留一参照，额外模型调用次数却大不相同。
 - id: 7
   page: 6
   box:
@@ -120,10 +120,10 @@ intro: 先用两份回答说明共同奖金为何消失，再看剔除一份回�
 primer: 组相对训练把每条奖励减去组平均。若别人的奖励也依赖自己写了什么，这个参照值就会带有自己的影响，更新方向也可能改变。
 diagram: 组内作答~同题独立采样|整组计分~包括质量与差异|移除一条~对剩余组重新计分|归因~看该回答让整组改变多少
 derive: 两份回答质量为 $q_1,q_2$，彼此不同就各得共同奖金 d。组中心化后 $A_1=(q_1-q_2)/2$，d 被消去。令 R 为整组奖励和，式 6 对第一份给 $R(1,2)-2R(2)$，若单份无奖金，得到 $q_1-q_2+2d$。留下的基线仅依赖另一份回答，给定它时第一份回答的对数概率梯度期望为零，所以不会改写期望梯度。
-quiz: 若两个答案都得基础分 1，彼此不同各奖励 0.3，两种优势各是多少？
-answer: 组中心化两条均为零。整组得 2.6，移除任一条后剩 1，按式 6 每条优势均为 0.6，不必一正一负。
-experiment: 枚举两次独立二元采样，核对整组奖励的期望梯度，并验证普通组中心化无法学习共同奖金。
+quiz: 两个回答基础分均为 1。两者不同便各奖励 0.3，只剩一个时不给奖金。普通组中心化和 Team-GRPO 式 6 分别让这两份回答得到多少优势？
+answer: 两份都是 1.3，减去组均值后均为零。整组奖励和为 2.6，移除任一条后另一条也失去奖金，只剩 1。按式 6，每条的优势都是 $2.6-2\times1=0.6$，可以同时为正。
+experiment: 枚举两次独立的二元采样，让不同的回答各得 0.3 奖金。分别计算组中心化与移除后重评的优势。检查共同奖金对两种更新的影响，再看答案概率越过一半时，追求多样性的梯度如何反向。
 bridge: Aperture 关注二元判分时组内是否存在差异。这里即使奖励相同，联合选择也可能给团队创造价值。先检查奖励函数能否逐条独立定义，再选择归因方式。
 related: '2504.13837'
-implementation: "from itertools import product\nfrom math import isclose\np = 0.3\nteam = ordinary = 0\nfor x,y in product((0,1),repeat=2):\n    prob = p**(x+y)*(1-p)**(2-x-y)\n    d = 0.3*(x!=y)\n    ordinary += prob*(x+y-2*p)*((1+d)-(1+d))\n    team += prob*(x+y-2*p)*2*d\n# 总奖励期望为 2 + 1.2 p(1-p)，对二元策略的 logit 求导\nassert ordinary==0 and isclose(team,1.2*p*(1-p)*(1-2*p))\nprint(team,ordinary)\n"
+implementation: "from itertools import product\nfrom math import isclose\n\ndef rewards(group):\n    bonus = .3 if len(set(group)) > 1 else 0\n    return [1 + bonus for _ in group]\n\ndef advantages(pair):\n    a, b = rewards(pair)\n    ordinary = (a-(a+b)/2, b-(a+b)/2)\n    team = tuple(a+b - 2*sum(rewards([other])) for other in pair[::-1])\n    return ordinary, team\n\ndef expected(p):\n    plain, team = 0., 0.\n    for pair in product((0, 1), repeat=2):\n        n = sum(pair)\n        prob = p**n * (1-p)**(2-n)\n        a, b = advantages(pair)\n        # 二元采样的对数概率对 logit 的导数是 x - p\n        plain += prob * sum((x-p)*v for x, v in zip(pair, a))\n        team += prob * sum((x-p)*v for x, v in zip(pair, b))\n    return plain, team\n\nassert all(isclose(a, .6) for a in advantages((0, 1))[1])\nfor p in (.3, .5, .7):\n    plain, team = expected(p)\n    print(p, plain, team)\n    assert plain == 0 and isclose(team, 1.2*p*(1-p)*(1-2*p))\n"
 focus: 不能只删掉原来的一个分数

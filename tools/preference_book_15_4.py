@@ -1,16 +1,16 @@
 """15.4.2: exact replay of the 8.1 SFT arm, plus matched SFT and DPO controls."""
+import argparse
 from copy import deepcopy
 from hashlib import sha256
 from itertools import product
 from pathlib import Path
 import json
 import random
-import sys
 
 import torch
 from torch.nn import functional as F
 
-from train_book_8_1 import Model, book_judge, configure, dialogue, epoch, splits
+from train_book_8_1 import Model, TASKS, QUESTIONS, book_judge, configure, dialogue, epoch, splits, examples
 
 BETA=.1
 SEED=81
@@ -90,7 +90,29 @@ def review(folder,duels):
     return dict(digest=digest,choices=ids,duels=duels)
 
 
-def run(folder):
+def paired_wording(nets,tokens,encoder):
+    # Same card order, recipient book and task. Only the final phrase changes.
+    texts = [examples("WX", [form]) for form in range(3)]
+    gold = [row[2]["content"]+"<e>" for row in texts[0]]
+    sets = [dialogue(encoder, rows) for rows in texts]
+    for pair in sets[1:]:
+        assert torch.equal(pair[0][:, :-10], sets[0][0][:, :-10])
+        assert torch.equal(pair[0][:, -6:], sets[0][0][:, -6:])
+    results = {}
+    for name,net in nets.items():
+        hits = []
+        for batch in sets:
+            guesses = predictions(net,batch,tokens)
+            hits.append("".join("1" if x==y else "0" for x,y in zip(guesses,gold,strict=True)))
+        common = sum(a==b==c=="1" for a,b,c in zip(*hits))
+        print(name, [h.count("1") for h in hits], "all three", common)
+        for task in range(5):
+            print(TASKS[task], [h[task::5].count("1") for h in hits])
+        results[name]=hits
+    return dict(seed=SEED, books="WX", tasks=TASKS, wordings=QUESTIONS, hits=results)
+
+
+def run(folder,wording=False):
     torch.set_num_threads(1)
     torch.manual_seed(SEED)
     sets=splits()
@@ -114,6 +136,17 @@ def run(folder):
     epoch(continued,torch.optim.AdamW(continued.parameters(),lr=.0002),train,85)
     pref=deepcopy(sft)
     losses=dpo(pref,sft,train[0],dialogue(d,rejected(sets[0]))[0])
+    if wording:
+        nets = dict(sft=sft,again=continued,dpo=pref)
+        paired = paired_wording(nets,tokens,d)
+        prior = json.loads((ROOT/"docs/experiments/15-4/preference.json").read_text())
+        for name,net in nets.items():
+            test_hits = [int(x==row[2]["content"]+"<e>") for x,row in
+                         zip(predictions(net,test,tokens),sets[2],strict=True)]
+            assert sum(test_hits) == prior["arms"][name]["test"]["exact"]
+            for i in range(2):
+                assert list(map(int,paired["hits"][name][i])) == test_hits[i::2]
+        return paired
     result=dict(torch=str(torch.__version__),parameters=sum(t.numel() for t in base.parameters()),
                 sizes=list(map(len,sets)),beta=BETA,losses=losses,arms={})
     preds={}
@@ -138,8 +171,13 @@ def run(folder):
 
 
 if __name__=="__main__":
-    if len(sys.argv)!=3:
-        raise SystemExit("python tools/preference_book_15_4.py model_folder out.json")
-    with Path(sys.argv[2]).open("x") as out:
-        json.dump(run(Path(sys.argv[1])),out,indent=2,ensure_ascii=False)
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model_folder",nargs="?",type=Path)
+    parser.add_argument("out",type=Path)
+    parser.add_argument("--wording",action="store_true",help="compare three phrasings on matched cards, without the judge")
+    args=parser.parse_args()
+    if not args.wording and not args.model_folder:
+        parser.error("the judge requires model_folder")
+    with args.out.open("x") as out:
+        json.dump(run(args.model_folder,args.wording),out,indent=2,ensure_ascii=False)
         out.write("\n")

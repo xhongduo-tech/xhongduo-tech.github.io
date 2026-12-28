@@ -1,4 +1,4 @@
-"""Pair successes, intervention controls, and one missed move on the same evaluation episodes."""
+"""Pair successes, intervention controls, and missed moves on the same evaluation episodes."""
 from collections import Counter
 from pathlib import Path
 import argparse
@@ -7,7 +7,7 @@ import json
 from train_book_11_8 import ROOT,cases,teacher,trial
 
 
-def replay(table,i,p,open_loop=False):
+def replay(table,i,p,open_loop=False,misses=1):
     _,r,b,c,_=cases()[i]
     target=(r,b)[c]
     planned=p
@@ -20,13 +20,13 @@ def replay(table,i,p,open_loop=False):
             return history,"goal" if actual==target else "wrong"
         d=1 if move=="R" else -1
         if not 0<=actual+d<4:return history,"edge"
-        if step>0:actual+=d
+        if step>=misses:actual+=d
         planned+=d
         if open_loop and not 0<=planned<4:return history,"plan_edge"
     return history,"timeout"
 
 
-def inspect(runs):
+def inspect(runs,misses=1):
     groups={}
     for split in ("familiar","new"):
         rows=[]
@@ -44,9 +44,9 @@ def inspect(runs):
                     if ending=="goal":
                         starts[str(abs(p-goal))]+=1
                     if ending=="goal" and normal[0]!="P":
-                        key=replay(table,i,p,True)[1]
+                        key=replay(table,i,p,True,misses)[1]
                         nofeedback[key]+=1
-                        key=replay(table,i,p,False)[1]
+                        key=replay(table,i,p,False,misses)[1]
                         feedback[key]+=1
                     if c==0:
                         second=trial(table[i+1],b,p)[1]=="goal"
@@ -71,12 +71,16 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--read",type=Path,default=ROOT/"actions.json")
     p.add_argument("--out",type=Path)
+    p.add_argument("--misses",type=int,choices=(1,2,3),default=1,
+                   help="consecutive missed steps at the start of each selected route")
     args=p.parse_args()
-    data=inspect(json.loads(args.read.read_text())["runs"])
+    if args.out and args.misses!=1:
+        p.error("--out is reserved for the archived single-miss experiment")
+    data=inspect(json.loads(args.read.read_text())["runs"],args.misses)
     if args.out:
         with args.out.open("x",encoding="utf-8") as f:
             json.dump(data,f,indent=2)
             f.write("\n")
-    else:
+    elif args.misses==1:
         assert data==json.loads((ROOT/"paired.json").read_text())
     report(data)

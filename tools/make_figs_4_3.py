@@ -46,8 +46,8 @@ def examples(folder):
     return words, ids, freq, np.array(pairs)
 
 
-def train(dim, freq, pairs):
-    init = np.random.default_rng(1)
+def train(dim, freq, pairs, init_seed=1):
+    init = np.random.default_rng(init_seed)
     rng = np.random.default_rng(2)
     center = init.uniform(-0.5/dim, 0.5/dim, (len(freq), dim))
     context = np.zeros_like(center)
@@ -131,13 +131,22 @@ def plot(neighbors):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    words, ids, freq, pairs = examples(parser.parse_args().folder)
+    parser.add_argument("--init-seed", type=int, help="另换初始化，打印对照，不覆盖原档和插图")
+    args = parser.parse_args()
+    words, ids, freq, pairs = examples(args.folder)
     results = {}
     for dim in [32, 64]:
-        x, losses = train(dim, freq, pairs)
+        seed = 1 if args.init_seed is None else args.init_seed
+        x, losses = train(dim, freq, pairs, seed)
         neighbors, tasks = evaluate(x, words, ids)
         results[dim] = {"loss": losses, "neighbors": neighbors, "tasks": tasks}
         print(dim, losses, neighbors, tasks[:1])
+    if args.init_seed is not None:
+        for dim, trial in results.items():
+            ranks = [t["offset"]["rank"] for t in trial["tasks"]]
+            print("初始化、维度、首位、前五", args.init_seed, dim,
+                  sum(r == 1 for r in ranks), sum(r <= 5 for r in ranks))
+        return
     path = ROOT / "docs/experiments/4-3"
     path.mkdir(exist_ok=True, parents=True)
     (path / "sgns.json").write_text(json.dumps(results, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")

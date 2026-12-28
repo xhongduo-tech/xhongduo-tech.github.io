@@ -22,7 +22,7 @@
 - **全站搜索**：`/` 或 `Ctrl/⌘+K`，可检索知识点、案例、论文导读、阅读路线、项目与章末实验。默认加载目录索引，选择「批注全文」后按需加载完整批注。
 - **三个入口**：`book`（读书）、`article`（读论文）、`project`（做项目），首页 `/` 交错展示各类内容。
 - **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 分为论文库、阅读路线、来源索引和推导笔记。可按研究方向、批注范围和阅读层次筛选，分页与筛选条件保存在网址中。桌面左右对照原文和批注。手机可以在解读、对照和原文视图之间切换。查看有定位的批注时，选「选区」可按标注宽度缩放原文。[导读角标](docs/PAPER_ANNOTATIONS.md) 可直达原文图表、公式和段落。个人笔记保存在浏览器，可按篇导出。
-- **做项目**　[项目实验](https://xhongduo-tech.github.io/project/) 支持跨专题搜索标题、分组和摘要。专题首页可继续阅读第一篇未标记已读的文章。[动手实验](https://xhongduo-tech.github.io/project/#mine) 支持在线调参和下载 Python 代码。点「设为基线」后再调参，可逐项比较差值。手机阅读工程文章时，点「专题」查找同专题文章，点「目录」跳转到本篇小节。书中章末实验可直接跳转到相应任务，已读标记与练习状态保存在本机浏览器。
+- **做项目**　[项目实验](https://xhongduo-tech.github.io/project/) 支持跨专题搜索标题、分组和摘要。专题首页可继续阅读第一篇未标记已读的文章。[动手实验](https://xhongduo-tech.github.io/project/#mine) 可按方向、关键词与完成状态筛选，支持在线调参和下载 Python 代码。点「设为基线」后再调参，可逐项比较差值。手机阅读工程文章时，点「专题」查找同专题文章，点「目录」跳转到本篇小节。书中章末实验可直接跳转到相应任务，已读标记与练习状态保存在本机浏览器。
 - **一套内容**：大纲里的每一小节就是书里的一篇文章，写在 `content/book/<章>/<序号>.md`；目录、章节页里的知识点都是链接，直达文章对应位置。文章支持 KaTeX 公式、内联 SVG 图（可逐步动画）、可拖动的小实验、公式分步高亮、可折叠的「深入」块，代码由 `tools/verify_notes.py` 实跑校验。写作规范见 `docs/WRITING_STANDARD.md`。
 - **静态部署**：无框架、无打包器、无第三方统计；明暗主题；RSS、sitemap、404。KaTeX、PDF.js 和字体随站点分发，原文 PDF 按来源加载。
 - **构建与发布**：Python 静态生成器 + GitHub Actions → GitHub Pages。
@@ -137,6 +137,8 @@ subtitle: 一句话
 [原文自读与笔记](https://xhongduo-tech.github.io/article/?study=all#sources)支持按页跳转、逐页保存笔记和导出带原文页码的 Markdown 文件。笔记只保存在当前浏览器，按文献和版本隔离。自读页的教学算例用于练习读表、推导和对照方法，不计入独立精读稿。固定版本、页数、文件摘要与定位见 [source-pages.json](content/source-pages.json)。
 
 [精读顺序与分卷覆盖情况](docs/PAPER_PROGRESS.md) 由 `python tools/paper_progress.py` 更新。
+
+[专题精读](docs/PAPER_ANNOTATIONS.md)在方法、证据和边界之间插入一段复核。点「复核」会打开编辑选定的原文位置，可以重算差值、核对对照条件或检验假设。正文与自测答案引用其他页时，下方的「对照」可以直接跳转。改动复核稿后，用 `python tools/index_paper_values.py 原文缓存目录 --checks --write` 重建定位，再用 `python tools/check_close_reads.py 原文缓存目录` 验证。
 
 专题精读的「页内查找」按证据段里的小数定位到 PDF 字形。只收录在指定物理页上唯一出现、至少有三位数字且能可靠取框的值，每段最多三个。数字匹配只帮助定位，读表时仍需对照行列名、量纲和实验条件。切换页面清除高亮。安装 `requirements-pdf.txt` 后，运行 `python tools/index_paper_values.py 原文缓存目录` 复核，核对版本后加 `--write` 更新 [数字索引](content/paper-values.json)。
 

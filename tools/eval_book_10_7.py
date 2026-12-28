@@ -110,7 +110,7 @@ def snapshot(db,day,embed):
     return dict(day=day, tests=tests)
 
 
-def choose(test,method,threshold=THRESHOLD):
+def ranked(test,method):
     scores = dict(test["working"])
     if method!="working":
         scores.update(test["notes"])
@@ -122,7 +122,30 @@ def choose(test,method,threshold=THRESHOLD):
             key = max(sorted(pool),key=pool.get)
             scores[key] = pool[key]
     best = max(sorted(scores),key=scores.get)
-    return best if scores[best]>=threshold else "-"
+    return best,scores[best]
+
+
+def choose(test,method,threshold=THRESHOLD):
+    best,score = ranked(test,method)
+    return best if score>=threshold else "-"
+
+
+def forward(data):
+    """只从已经揭晓的测验构造候选门槛。"""
+    def loss(tests,limit):
+        return sum(5 if t["gold"]=="-" else 1 for t in tests
+                   if choose(t,"three",limit)!=t["gold"])
+    previous = []
+    for row in data["runs"]:
+        if previous:
+            candidates = {ranked(t,"three")[1] for t in previous}
+            candidates.update({0.,1.})
+            best = min(loss(previous,x) for x in candidates)
+            tied = [x for x in candidates if loss(previous,x)==best]
+            for x in sorted({min(tied),max(tied)}):
+                print("已见",len(previous),"门槛",x,"已见损失",best,
+                      "第",row["day"],"天损失",loss(row["tests"],x))
+        previous.extend(row["tests"])
 
 
 def report(data):
@@ -179,6 +202,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model",type=Path)
     parser.add_argument("--run",type=Path)
+    parser.add_argument("--forward",action="store_true",help="在过去的测验上选门槛，再查下一次的损失")
     args = parser.parse_args()
     if args.run:
         if not args.model:
@@ -190,3 +214,5 @@ if __name__=="__main__":
     else:
         data = json.loads(REF.read_text(encoding="utf-8"))
     report(data)
+    if args.forward:
+        forward(data)

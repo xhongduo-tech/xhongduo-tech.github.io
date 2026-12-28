@@ -1,4 +1,4 @@
-import {createViewer, revealPane, rememberURL} from './paper-viewer.js';
+import {alignNote, createViewer, revealPane, rememberURL} from './paper-viewer.js';
 const $ = id => document.getElementById(id);
 const notes = [...document.querySelectorAll('.annotation')];
 const pane = document.querySelector('.annotation-scroll');
@@ -262,7 +262,7 @@ function choose(i, scroll=true) {
   $('note-num').parentElement.style.setProperty('--position', (position + 1) / route.length * 100 + '%');
   $('note-back').disabled = !position;
   $('note-next').disabled = position===route.length-1;
-  if (scroll) pane.scrollTop += notes[i].getBoundingClientRect().top-pane.getBoundingClientRect().top-10;
+  if (scroll) alignNote(notes[i]);
   turn(pageOf(i));
   if (scroll) {
     save('.cursor',pinOf(i)-1);
@@ -330,7 +330,7 @@ if (pane.scrollTop) {
   window.addEventListener('load',async () => {
     await document.fonts.ready;
     if (current === target && pane.scrollTop === initial)
-      pane.scrollTop += notes[target].getBoundingClientRect().top-pane.getBoundingClientRect().top-10;
+      alignNote(notes[target]);
   },{once:true});
 }
 window.addEventListener('hashchange', () => {

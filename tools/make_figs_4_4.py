@@ -58,6 +58,9 @@ def statistical(vocab, train, dev, test):
     nt = {key: counts.total() for key, counts in tri.items()}
     nb = {key: counts.total() for key, counts in bi.items()}
     n1, nr = uni.total(), raw.total()
+    occupied = sum(len(row) for (a, b), row in tri.items() if BOS not in (a, b))
+    print("非零三元组、不含句首的非零三元组、稠密格数",
+          sum(map(len, tri.values())), occupied, len(vocab)**3)
 
     def kn(a, b, w, d):
         value = uni[w] / n1

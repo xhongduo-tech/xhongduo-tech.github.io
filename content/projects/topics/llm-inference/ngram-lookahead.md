@@ -1,15 +1,15 @@
 ---
 title: 零训练方案：n-gram、lookahead 与 prompt lookup
-summary: 不训练任何草稿模型，直接从上下文里找最长后缀匹配、把命中点之后的 token 抄过来当草稿——验证仍走标准拒绝采样，所以无损；收益完全取决于请求里有多少可抄的片段。本页把 prompt lookup、vLLM/llama.cpp 的实现与默认值、SuffixDecoding 的跨请求后缀树，以及 Lookahead decoding 的窗口 Jacobi 迭代放在一起对照。
+summary: 把同一条合成记录分别逐位置检查与逐轮推进，量出重复命中如何高估可兑现的收益。再对照后缀树、跨请求缓存与 Lookahead 解码的适用条件。
 points:
-  - 从提示词和历史里直接抄答案
-  - 适用场景与失效场景
-  - 实现简单到什么程度
+  - 从历史后缀检索已有片段
+  - 按位置与按实际轮次回放的区别
+  - 后缀树与 Lookahead 的验证预算
 src: "[Lookahead Decoding](https://arxiv.org/abs/2402.02057) · [SuffixDecoding](https://arxiv.org/abs/2411.04975) · [vLLM 源码](https://github.com/vllm-project/vllm) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [SGLang 投机解码文档](https://docs.sglang.io/)"
-verified: 2026-12-23
-updated: 2026-12-23
+verified: 2026-12-28
+updated: 2026-12-28
 math: true
-ran: Python 3.14
+ran: Python 3.12.16
 see_also: [llm-inference/spec-basics, llm-inference/dspark, llm-inference/spec-engineering]
 tags: [prompt lookup, n-gram, Lookahead decoding, SuffixDecoding, 投机解码]
 ---
@@ -18,157 +18,167 @@ tags: [prompt lookup, n-gram, Lookahead decoding, SuffixDecoding, 投机解码]
 
 前几页的草稿器都要「造」：MTP 头、Medusa 的多个解码头、EAGLE 的草稿模型、DFlash 与 DSpark 的并行主干，都要有训练数据、要对齐目标模型、要分发权重。
 
-但有一大类请求，答案**已经在上下文里**：改 bug 时把一段代码复制过去、只改个变量名；RAG 摘要逐字引用原文；Agent 反复调用同一套工具模板；模型上一轮已经吐过的 JSON 结构现在要再吐一遍。这类文本的**可预测部分是可以「抄」的**——于是有了零训练这一支：不加载任何模型，就在当前请求的 token 历史里做后缀匹配，把命中点之后的几个 token 当草稿，交给目标模型按**同一套拒绝采样**验证。
+代码编辑、文档摘抄和工具调用经常需要复用上下文里已经出现过的内容。如果当前结尾能匹配历史里的某个片段，就可以取它后面的几个词元作为草稿。这样的提议器不需要额外训练，仍有查找、存储和验证成本。
 
-这条路线最吸引人的地方是它什么都不需要：没有草稿模型、没有训练、没有额外的 KV、没有额外的对齐工作。最要命的地方也同样清楚：**它是无损的，所以永远不会把输出质量搞坏；但它也是靠天吃饭的，所以不命中的时候就是纯亏**——白付一次匹配开销，白占一格验证预算。
+要分开看三个事件。找到相同的前缀只是一次候选命中。目标真正接受了几个词元，要在每个位置验证。最后能省下多少轮前向，还取决于验证之后跳到了哪个新位置。下文用同一条记录分别算这三件事。
 
 {{fig:ngram-lookup|上下文里出现了 A B C D E F A B C，当前后缀是 A B C；在历史里找最长的相同后缀，把命中点之后的 token（这里 D E F）抄过来当草稿，再由目标模型一次验证。}}
 
 ## 技术点一：后缀匹配（prompt lookup / n-gram）
 
-**解决什么问题**。给「上下文里本来就有重复片段」的请求提供零成本的草稿源。
+以下采用一个明确的教学规则。把末尾长度从 3 到 8 的片段都作为键，每种键只保留它最近一次出现的结束位置。若同时命中多个长度，优先取最长的，再复制它后面最多八个已有词元。匹配长度与草稿长度是两个独立设置。如果没有匹配，这一轮正常解出一个词元。
 
-**怎么实现**。对当前上下文取末尾 $n$ 个 token 当模式，在 $[n_{\min}, n_{\max}]$ 里从大到小试（优先长匹配，越长的匹配越可信），在**已经出现过的位置**里找最后一次出现，把该位置之后的 $m$ 个 token 抄过来。几条容易搞错的细节：
+### 一次离线扫描，两个不同分母
 
-- **匹配长度与草稿长度是两个参数**：vLLM 的 `prompt_lookup_min` / `prompt_lookup_max` 只管模式长度（两个都不填时默认都取 5），草稿能出多少位由 `num_speculative_tokens` 管；
-- **只能往回看**：必须在当前位置之前找，往当前位置之后找就是偷看答案（违反因果）；
-- **匹配失败就不出草稿**（$\gamma=0$），这一轮退回普通解码，不能硬凑；
-- **验证不变**：还是逐位拒绝采样，所以开关这个功能不会改变输出分布——零训练方案只影响「有没有收益」，不影响「输出对不对」。
+用 Python 3.12.16 构造 200 块、每块 12 个词元的记录。每块以给定概率复用固定小库中的片段，否则产生随机内容。移动复用概率时保留同一组随机选择和噪声。这个概率控制输入构成，不保证每次复用都能找到匹配。把前 200 个词元当作已知历史，余下 2200 个作为确定性参考回答。
 
-下面用一段自写模拟把「可抄比例」和收益的关系量出来（合成负载，**不是论文数字**）：
+程序提前建立每个位置的候选表。表中 pos 表示已经有 pos 个词元可见。每次先用已有索引取历史候选，并把复制的右边界限制在 pos，之后才把本位置记入索引。因而即使在离线构造中，也不会读到该位置后面的真实答案。正式服务只需保留正在使用的历史索引。
+
+一组对每个位置都做一次检查，另一组在成功接受 k 枚草稿后向前跳 k+1 个位置。为避免末尾超出回答预算，给最后一枚目标输出留一个位置。假设普通解码成本为 1，每轮查表额外花 0.05，每个候选的附加验证花 0.02。以下倍率是按这个假设推算的，没有测量机器速度。
 
 ```python
 import random
 
-random.seed(7)
-
-V = 60                      # 词表大小
-CHUNKS = [[random.randrange(V) for _ in range(12)] for _ in range(30)]
-
-def make_stream(n_tok, copy_p):
-    """合成请求：copy_p 的块从「可抄片段」里取，其余是随机 token（抄不到）。"""
+def stream(copy_p):
+    rng = random.Random(7)
+    def block():
+        return [rng.randrange(60) for _ in range(12)]
+    library = [block() for _ in range(30)]
     out = []
-    while len(out) < n_tok:
-        if random.random() < copy_p:
-            out += CHUNKS[random.randrange(len(CHUNKS))]
-        else:
-            out += [random.randrange(V) for _ in range(12)]
-    return out[:n_tok]
+    for _ in range(200):
+        u, pattern, noise = rng.random(), rng.choice(library), block()
+        out.extend(pattern if u < copy_p else noise)
+    return out
 
-def prompt_lookup(ctx, n_min=3, n_max=8, m=8):
-    """在 ctx 里找最长后缀匹配（n_max 到 n_min 由长到短），抄命中点之后的 m 个 token。"""
-    for n in range(n_max, n_min - 1, -1):
-        if len(ctx) <= n:
-            continue
-        pat = ctx[-n:]
-        for i in range(len(ctx) - n - 1, -1, -1):   # 只能往回看
-            if ctx[i:i + n] == pat:
-                return ctx[i + n:i + n + m]
-    return []
+def index(seq, n_min=3, n_max=8, m=8):
+    recent, table = {}, {}
+    for pos in range(1,len(seq)):
+        guess = []
+        for n in range(n_min,min(pos,n_max)+1):
+            pat = tuple(seq[pos-n:pos])
+            if pat in recent:
+                end = recent[pat]
+                guess = seq[end:min(end+m,pos)]
+            recent[pat] = pos
+        table[pos] = guess
+    return table
 
-def run(copy_p, c=0.02, n_tok=2400, m=8):
-    s = make_stream(n_tok, copy_p)
-    hits, drafts, acc = 0, [], []
-    for i in range(200, n_tok - 1):                 # 跳过预热，逐位模拟
-        d = prompt_lookup(s[:i], m=m)
-        if d:
-            hits += 1
-            truth = s[i:i + len(d)]
-            k = 0
-            while k < len(d) and k < len(truth) and d[k] == truth[k]:
-                k += 1
-            drafts.append(len(d)); acc.append(k)
-        else:
-            drafts.append(0); acc.append(0)
-    tau = 1 + sum(acc) / len(acc)                   # 含目标模型补的那个 token
-    gamma = sum(drafts) / len(drafts)
-    return hits / len(acc), gamma, tau, tau / (1 + c * gamma)
+def replay(seq, table, actual):
+    pos = 200
+    rounds = hits = checked = written = 0
+    while pos < len(seq):
+        candidates = table[pos]
+        remain = len(seq)-pos
+        d = candidates[:max(0,remain-1)]
+        k = 0
+        while k < len(d) and d[k] == seq[pos+k]:
+            k += 1
+        rounds += 1
+        hits += bool(d)
+        checked += len(d)
+        written += k+1
+        pos += k+1 if actual else 1
+    if actual:
+        assert written == len(seq)-200
+    spent = 1.05*rounds + 0.02*checked
+    return rounds, hits/rounds, written/rounds, written/spent
 
-print("copy_p  命中率  平均草稿长  平均接受长度τ  加速比(c=0.02)")
-for p in (0.0, 0.3, 0.6, 0.9):
-    h, g, t, s = run(p)
-    print(f"{p:5.1f}  {h:6.1%}  {g:9.2f}  {t:12.2f}  {s:12.2f}×")
+for p in (0.0,0.3,0.6,0.9):
+    seq = stream(p)
+    table = index(seq)
+    all_pos = replay(seq,table,False)
+    rounds, hit, mean, speed = replay(seq,table,True)
+    print(p, "轮数", rounds, f"命中 {hit:.1%}",
+          f"逐点 {all_pos[2]:.2f} 逐轮 {mean:.2f} 模型倍率 {speed:.2f}")
 ```
 
 ```output
-copy_p  命中率  平均草稿长  平均接受长度τ  加速比(c=0.02)
-  0.0    0.8%       0.06          1.00          1.00×
-  0.3   15.4%       1.23          1.66          1.62×
-  0.6   38.5%       3.08          2.70          2.54×
-  0.9   71.9%       5.76          4.28          3.84×
+0.0 轮数 2200 命中 0.6% 逐点 1.00 逐轮 1.00 模型倍率 0.95
+0.3 轮数 1902 命中 4.2% 逐点 1.74 逐轮 1.16 模型倍率 1.09
+0.6 轮数 1492 命中 12.1% 逐点 2.77 逐轮 1.47 模型倍率 1.38
+0.9 轮数 978 命中 31.0% 逐点 4.12 逐轮 2.25 模型倍率 2.05
 ```
 
-读这张表要抓三个数。可抄比例为 0 时命中率只有 0.8%（随机 3-gram 偶尔撞上）、加速比 1.00×——匹配开销白付；可抄 0.3 时 1.62×；可抄 0.9 时命中 71.9%、平均接受长度 4.28、加速比 3.84×。这里的 $c=0.02$ 是假设的草稿相对耗时（零训练草稿很便宜，但匹配本身要 CPU/GPU 扫描，不是零），接受长度按「草稿与真值的最长公共前缀」算——等价于贪心验证。
+最后一行最容易误读。逐位置看似每次可交付 4.12 枚。实际从每个已提交位置出发，只有 978 次真实决策，交付量恰好是 $2200/978\approx2.25$ 枚每轮。若第一轮已经跨过一整段可复用文本，就不能在段内的每个位置重新领取一次同样的收益。把那些从未到达的位置都放入平均，会高估长重复片段的价值。
 
-**代价**：
+第一组几乎没有可复用内容，但每轮依然要付查找成本，所以倍率降到 0.95。若只给成功找到的候选计费，部署前就会漏算这类未命中开销。真实测量还应记录查找时间随上下文的变化、额外缓存和每轮目标查询数。
 
-- 每步都要做一次匹配（CPU 上的扫描，或 vLLM 把匹配放到 GPU 的 `ngram_gpu` 路径）；
-- 长上下文下「扫全历史」的成本与上下文长度相关，长提示词的匹配开销要单独测；
-- 不命中时白付这份开销——训练式草稿器至少还会「猜」，n-gram 不会。
+### 两条可以自己查的边界
 
-**何时不该用**：
+在只有 A、B、C、A、B、C 的前缀上查 ABC，早先那一次之后已有 ABC 可以复制。哪怕离线记录里紧接着是 D，D 在此时也尚不可见。改变所有后续答案后重新建表，位置六的候选必须保持不变。
 
-- 输出不是从上下文里抄的（开放问答、创作、长推理链）——命中率接近 0，纯亏；
-- 上下文里重复片段本来就少（一次性长文生成、自由对话）；
-- 匹配窗口设得太小导致命中率低、设得太大导致误命中变多（后者只是浪费验证位，不影响正确性，但会吃吞吐）。
+再将最小匹配长度从三改为四，仍使用同一份历史。原先只有三位匹配的候选会消失。提高长度门槛一般会减少匹配机会，缩短门槛则更容易碰到相同开头、不同后续的片段。用每个请求最终提交的草稿数、实际验证位和整段计时判断是否值得保留。
 
-## 技术点二：两个引擎里的实现与默认参数
+## 技术点二：三个引擎里的匹配与验证预算
 
-{{fig:ngram-engines|vLLM 与 llama.cpp 对同一思想的实现：vLLM 用 ngram / ngram_gpu / suffix 三种 speculator 方法，llama.cpp 把 ngram-simple / ngram-mod / ngram-map-k / map-k4v / ngram-cache 分成五个独立的 --spec-type。}}
+{{fig:ngram-engines|vLLM 与 llama.cpp 对同一思想的实现：vLLM 用 ngram / ngram_gpu / suffix 三种 speculator 方法，llama.cpp 把 ngram-simple / ngram-mod / ngram-map-k / ngram-map-k4v / ngram-cache 分成五个独立的 --spec-type。}}
 
 | 引擎（main 分支） | 开关 | 默认参数 | 备选方法 |
 |---|---|---|---|
 | vLLM（2bf3418） | `method="ngram"` | `prompt_lookup_min/max` 默认都为 5；草稿上限由 `num_speculative_tokens` 定 | `ngram_gpu`（匹配放 GPU）、`suffix` |
-| llama.cpp（962e7fd） | `--spec-type ngram-simple` | `size_n=12`、`size_m=48`、`min_hits=1` | `ngram-mod`（`n_match=24`、`n_max=64`、`n_min=48`）、`ngram-map-k` / `map-k4v`、`ngram-cache` |
-| SGLang | NGRAM | — | 公开文档（2026-12 抓取）注明：不支持 DP attention、会关闭混合分块预填充 |
+| llama.cpp（962e7fd） | `--spec-type ngram-simple` | `size_n=12`、`size_m=48`、`min_hits=1` | `ngram-mod`（`n_match=24`、`n_max=64`、`n_min=48`）、`ngram-map-k` / `ngram-map-k4v`、`ngram-cache` |
+| [SGLang](https://docs.sglang.io/docs/advanced_features/speculative_decoding#ngram-speculative-decoding) | `--speculative-algorithm NGRAM` | 默认每步验证 12 个节点，含根节点 | 可配置外部语料，非根预算需分给外部索引与在线树 |
 
-三点读表心得。一，**默认值就是态度**：vLLM 默认用 5-gram 匹配，是保守设定（长匹配误命中少、命中率低）；llama.cpp 的 ngram-simple 用 12 长模式配 48 长草稿，是「宁可长匹配、宁可贵一点」。二，llama.cpp 把「一个 key 对多个 m-gram」（map-k）与「mod 求模」分成不同实现，是在**匹配召回率与内存**之间做不同取舍；`min_hits` 参数就是「同一个 n-gram 至少命中几次才拿来当草稿」，本质是置信度门槛。三，这些参数没有普适最优——先用你自己的请求分布量一遍再调（见下一节）。
+**匹配长度、提议长度和验证节点数分开读。** 假设用 12 个历史词元作查找键，找到一段长达 48 个词元的后文，仍需看草稿长度上限和剩余输出空间。在另一套引擎里，若验证预算为含根的 12 个节点，最多只有 11 个非根位置。若这 11 个位置分到不同分支，一次可沿单条路径接收的草稿还会更短。
+
+[llama.cpp 这版说明](https://github.com/ggml-org/llama.cpp/blob/962e7fd/docs/speculative.md)里，`ngram-map-k` 在当前上下文中建表，`ngram-map-k4v` 为一个键保存至多四个后续片段。保存四个备选并不等于引擎会把它们同时送入验证。`ngram-mod` 共享池的值是下一个词元，不是整段后文。对共享池做压测时，应分别测冷启动、同请求复用和不同请求间复用。
 
 ## 技术点三：SuffixDecoding——后缀树加跨请求语料
 
-**解决什么问题**。prompt lookup 只在**单个请求**的历史里找，长度还固定。可 Agent 负载里重复的不只是本请求：多智能体各自在跑相似子任务、自反思循环反复改同一段输出、同一套工具的返回格式一遍遍出现。把搜索范围从「这个请求」扩到「最近所有请求的 prompt 与输出」，命中率会完全不同。
+**解决什么问题**。上面的历史匹配只查**单个请求**，匹配长度在预先给定的范围内选择。可 Agent 负载里重复的不只是本请求：多智能体各自在跑相似子任务、自反思循环反复改同一段输出、同一套工具的返回格式一遍遍出现。把搜索范围扩到允许共享的历史输入与输出，就有机会利用跨请求的重复。
 
-**怎么实现**（[2411.04975](https://arxiv.org/abs/2411.04975)，v3 修订于 2025-10）：
+**怎么实现**（[论文第三版](https://arxiv.org/html/2411.04975v3)）：
 
 - 用**后缀树**缓存 prompt 与之前输出里的长 token 序列，查询成本与序列长度线性相关；
 - 投机长度**自适应**：接受可能性高就多猜几个、低就少猜几个（按后缀树里后缀的匹配统计来定），而不是固定 $\gamma$；
-- 论文自报在 SWE-Bench、Text-to-SQL 这类 agent 基准上最高 **5.3×**（作者口径，基线是 EAGLE-2 / EAGLE-3 这类训练式草稿器）；
+- [论文图 4](https://arxiv.org/html/2411.04975v3)中，AgenticSQL 上相对普通解码为 **5.3 倍**，相对 EAGLE-2/3 为 **2.8 倍**。SWE-Bench 上相对普通解码为 2.5 倍，EAGLE-2/3 受到最大序列长度限制，不能沿用前一组对照。重复较少的 Spec-Bench 上，单用后缀树反而落后于 EAGLE-2/3；
 - vLLM main 的 speculator 注册表里有独立的 `suffix` 方法（`spec_decode/suffix/`），它也有自己的一套草稿置信度数组。
 
 **代价**。要维护跨请求的缓存与树结构（内存占用、淘汰策略、并发读写）；多租户场景下「谁的输出进了同一份缓存」需要按安全策略隔离（这条是工程注意，不是论文结论）；对重复少的负载退化成白算。
 
 **何时不该用**。请求之间没有相似性；内存紧张（缓存要占内存）；对租户隔离有硬要求的场景。
 
-## 技术点四：Lookahead decoding——不猜下一段，改「一窗同推」
+## 技术点四：Lookahead 解码的生成窗口与验证分支
 
-**解决什么问题**。既不训练草稿模型、也不依赖历史重复，能不能用**多算一点**换**少走几步**？自回归解码是带宽受限的，每步只算一个位置，算力大量闲置——那就把这部分闲置算力花掉。
+若一个请求没有可抄的长段，还能从哪里得到候选？Lookahead 在解码时自己产生候选。生成分支维护一个宽度为 $W$ 的窗口，使用上一轮的猜测并行更新各位置，把迭代过程中得到的连续 $N$ 元组放进池里。验证分支用当前已知词元匹配这些元组的首项，取至多 $G$ 条候选，每条最多还要核对 $N-1$ 个词元。两条分支可以同轮计算，因此当轮新产生的片段供后续检索。
 
-**怎么实现**（[2402.02057](https://arxiv.org/abs/2402.02057)，2024-02）：
+[论文图 1 和第 3.2 节](https://arxiv.org/html/2402.02057v1)给出的例子是 $W=5,N=3,G=2$。若池中有 ABC、ADE、AFG，当前词元为 A，最多同时取两条。假设取 BC、DE，总共有四个待核对的候选位置，但最终最多沿一条路径接收两个草稿词元。调大 $G$ 扩大并行验证的候选条数，保持 $N=3$ 时单条仍然只有两个待核对词元。
 
-- 维护一个 lookahead **窗口**（长度 $W$）与每步**猜测长度** $G$；窗口里「还没确定」的位置用窗口尾部已经确定的 token 去并行猜——这就是 **Jacobi 迭代**：不管对错，先把窗口铺开；
-- 猜出来的「$n$ 元组到 $m$ 元组」的对应关系记进一个 **n-gram 池**；
-- 验证时从池子里取候选，一次前向并行验证，接受最长的一致前缀。
-- 论文强调它 **exact**（无损）、不需要辅助模型也不需要数据存储、与 FlashAttention 这类并发注意力兼容；代价的官方表述是「用每步的 $\log(\text{FLOPs})$ 换总步数」。
-- 数字（作者自报）：MT-bench 最高 **1.8×**；代码补全任务上多 GPU 强扩展 **4×**。
+论文第 5 节在 MT-Bench 上对比开启 FlashAttention 的自回归基线，7B 模型报告约 **1.8 倍**。代码补全最高 **4 倍**来自 8 张 GPU 上的强扩展，工作量固定但占用的设备数增加。要比较设备成本，还需同时报告 GPU 秒、单卡吞吐与并发。对于已经算力饱和的批次，增加窗口和验证分支即便省下几个解码步骤，也可能使总耗时更长。
 
-**代价**。每步的算力变大（窗口内多位置并行算），所以在 batch 已经把 GPU 填满、或 decode 阶段已偏 compute-bound 的部署里，这一步换不回来；窗口 $W$、猜测长度 $G$ 是敏感超参；实现要改注意力（多位置并行验证），不是开个开关就行。
-
-**仓库现状**。vLLM main 的 `SpeculativeMethod` 里**没有 lookahead**（有 ngram / suffix / dflash / dspark / eagle 等）；llama.cpp 只有 `examples/lookahead` 示例程序，不在 `--spec-type` 的取值表里。也就是说：论文可复现，生产很少见。
+**怎么识别实现。** 检查是否存在并行更新窗口、收集候选和从池中检索验证这两条分支。只有从历史输入直接抄后文的 prompt lookup，缺少前一条分支。不能把某个库的同名参数直接当成论文的实现。
 
 {{fig:ngram-lookahead|Lookahead decoding 的两个循环：Jacobi 迭代把窗口铺开产生候选，验证分支从 n-gram 池里取候选一次验证；同一步里既产生候选又验证候选。}}
 
 ## 两个容易忽略的细节
 
-**其一，采样温度会直接打到命中率上**。n-gram 草稿是「点质量」分布（只有抄来的那一个 token 概率为 1）；在标准拒绝采样下，这样的草稿位被接受的概率就是目标模型自己在该位置给出这个 token 的概率质量。温度调高，目标分布变平、这个质量被摊薄，同一份草稿的接受率就往下掉。所以**零训练草稿在低温、贪心、结构化输出（JSON、SQL、补丁）时最灵，在高温度自由创作时最不灵**——这条和「有没有重复片段」是两个独立的影响因素，评估时别混在一起。
+**其一，温度对候选命中概率的影响取决于抄到的是哪一项。** 若提议固定为词元 d，则 q 在 d 上的概率是 1。标准拒绝采样接受它的概率就是 $P(d)$。在[目标先抽样再比较]({{base}}/project/llm-inference/llama-spec/)的路径中，命中概率也一样。
 
-**其二，零训练不代表零准备**。llama.cpp 有一对参数 `--lookup-cache-static` / `--lookup-cache-dynamic`，以及配套的 `examples/lookup` 程序：可以离线把常用语料（固定的系统提示、工具说明、反复出现的文档片段）建成一份静态 n-gram 缓存，运行时再叠一份随对话增长的动态缓存。这相当于给零训练草稿**加了一点先验**——不需要训练任何参数，只需要准备语料。vLLM 侧的机制更简单：`method=ngram` 只看请求自己的历史（`suffix` 才跨请求），所以同一个请求里的重复要靠「上下文里已经有」这件事，跨请求的重复要靠 SuffixDecoding。
+假设两项分数为 $\ln 9$ 和零，关闭其他处理。只改变温度，打印目标对这两项的概率。
+
+```python
+from math import log, exp
+for temp in (0.5,1.0,2.0):
+    w = [exp(z/temp) for z in [log(9),0]]
+    print(temp, [round(x/sum(w),4) for x in w])
+```
+
+```output
+0.5 [0.9878, 0.0122]
+1.0 [0.9, 0.1]
+2.0 [0.75, 0.25]
+```
+
+如果历史恰好复制第一项，命中概率随着升温从约 0.988 降到 0.75。若历史复制的是第二项，情况刚好相反。判断线上效果时，既要记录是否存在可复制片段，也要记录这些候选在实际目标策略下获得的概率。不能仅凭任务名字或采样温度下结论。
+
+**其二，外部语料和在线命中要分开测。** [llama.cpp 参数定义](https://github.com/ggml-org/llama.cpp/blob/962e7fd/common/arg.cpp)把 `--lookup-cache-static` 与 `--lookup-cache-dynamic` 区分开。前者不随生成更新，后者随生成更新。用同一组请求回放两次，若没有恢复动态缓存的初始状态，第二次就可能读到第一次积累的统计量。
+
+再看 [SGLang 的外部语料配置](https://docs.sglang.io/docs/advanced_features/speculative_decoding#ngram-speculative-decoding)。设整树验证预算是 12，外部索引预算是 4。扣去根节点，剩下 11 个非根位置。若只有一个外部索引，它分到 4 个，在线树只剩 7 个。要回答外部语料是否值得引入，应对照外部预算为 0 和为 4 的两次实验，保持相同的总预算与请求顺序。外部命中增加的同时，在线命中可能减少。最终判断仍要看每秒实际交付词元和尾延迟。
 
 ## 什么时候值得开
 
-{{fig:ngram-when|五类场景与「文本里可抄的部分」的对照：代码补全与跨文件改写收益最高，RAG 摘抄式摘要中高，多轮模板中低，开放问答与长推理链基本白算。}}
+{{fig:ngram-when|不同任务中可能出现重复片段的位置。图中以任务类型给出筛查线索，部署时需要用自己的请求重放。}}
 
-判断办法只有一条，而且必须自己量：**拿你的真实请求分布，统计「最长后缀匹配长度 ≥ n」的比例**。论文没有这个数，但它几乎是唯一能预测收益的量（上面的模拟里，可抄比例从 0 到 0.9，加速比从 1.00× 到 3.84×）。低于三成时，n-gram 草稿基本白算；高于六成，就值得开，并先把 $\gamma$ 压小（4–8）看引擎指标里的接受长度。另一个别忘了的约束是兼容性：零训练草稿在引擎里常和并行策略有冲突（SGLang 的 NGRAM 文档注明不支持 DP attention、会关闭混合分块预填充，属公开文档口径，2026-12 抓取）。
-
-最后把这条路线最容易被误用的地方再强调一次：**它是「免费，但看运气」，不是「免费，所以该开」**。在开放问答或长链推理上开 n-gram 草稿，效果是每步多花时间、输出一个 token 都不多。真正让它有价值的是路由：**按请求类型决定用不用**——工具返回、代码编辑、文档摘抄这些路由走零训练草稿，其余走训练式草稿或干脆不用。
+用每类请求各自的真实起点重放，再把总提交量与总耗时相除。即使都是代码任务，大段复用与从空文件生成也可能有完全不同的查找收益。若使用跨请求共享缓存，要按业务边界隔离数据，并把首次填充和稳态分别统计。没有额外草稿模型，仍需要验证器按目标分布正确裁决。
 
 下一站是这一组的收尾：[工程落地]({{base}}/project/llm-inference/spec-engineering/)，把三个引擎里的开关、树注意力与变长验证的内核，以及和批处理、量化的相互影响对齐起来。

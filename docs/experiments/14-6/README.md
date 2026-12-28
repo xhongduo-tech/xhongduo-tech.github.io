@@ -34,3 +34,5 @@ python3.12 tools/prove_book_14_6.py "$(command -v lean)" "$d/fresh.json"
 ## 封顶规则的充要条件
 
 在仓库根目录运行 `lean docs/experiments/14-6/Cap.lean`。[独立证明](Cap.lean)使用 Lean 4.37.1，无需导入 Mathlib。输出列出 propext、Classical.choice、Quot.sound，并在上限 32 时算得 (31, 32)。变量范围是任意自然数，不额外限制小计必须能从货架上的单价和数量相乘得到。
+
+同一文件中 `shelfGain` 则把两个原始小计限制在十种允许值内。旧分不足 32 时，单独增加一分练习小计能拿足两分。运行时会多打印这条引理依赖的公理。它没有证明新小计也是允许值，更没有规定如何从旧卡改出新卡。

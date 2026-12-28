@@ -62,7 +62,7 @@ notes:
   ref: 式8
   kind: 公式
   heading: 看清交叉的乘数
-  text: 对 a 求导时前面留下 b。若另一个因子很小，误差再大也难推动这一层，解释初始平台。
+  text: 设目标为正，若两个因子都从零出发，乘积虽远低于目标，式 8 的两条导数却都为零。只把 a 改成很小的正数，b 就先开始增大，再推动 a。这解释了为什么不能用精确的零来代替“小随机初值”。
 - id: 6
   page: 5
   box:
@@ -73,7 +73,7 @@ notes:
   ref: 守恒量
   kind: 公式
   heading: 直接求导就能检验
-  text: 两个平方的时间导数同为两倍乘积乘剩余误差。连续时间内它们的差不变，有限步长通常会引入二阶误差。
+  text: 令时间尺度为一，记残差为 e。同步做一步长度为 h 的欧拉更新，得到 a＋hbe 和 b＋hae。平方相减后，交叉项抵消，原来的平方差被乘以 1−h²e²。因此连续流的守恒量在离散训练时会漂移。
 - id: 7
   page: 6
   box:
@@ -88,14 +88,14 @@ notes:
 - id: 8
   page: 10
   box:
-  - 14.89
-  - 42.36
-  - 70.22
-  - 11.36
+  - 15
+  - 12.2
+  - 70
+  - 18.25
   ref: 图6
   kind: 实验
   heading: 固定深度换初始化
-  text: 先在相同深度对照正交与独立随机初值，再看增加深度后的变化。单层方差符合要求仍可能让乘积的奇异值很分散。
+  text: 图 6A 左边固定深度比较，正交初始化的红线与预训练的绿线重合，独立均匀初始化的蓝线却随深度上升。中间图还分别选了学习率。右图画一张正交矩阵的复特征值，下方 B 排才是多个高斯矩阵乘积的奇异值，不能把两图的横轴混读。
 sources_extra:
 - title: 神经切线核与预测轨迹
   url: https://arxiv.org/abs/1806.07572
@@ -107,10 +107,10 @@ intro: 把输入先乘 a 再乘 b，预测仍然只是一条直线。训练却�
 primer: 把某个输入方向需要学到的比例叫作 s，模型当前学到的比例为 ab。下面只看一个已经与其他方向分开的模式，时间按连续梯度流计算。
 diagram: 确定目标~希望乘积接近s|两层耦合~更新各含另一层系数|平衡起步~跟踪乘积u|读速度~中段快两端慢
 derive: 令损失为 $(s-ab)^2/2$，时间尺度取一。梯度流给出 $\dot a=b(s-ab),\dot b=a(s-ab)$。相减得到 $d(a^2-b^2)/dt=0$。取 $a=b>0,u=ab$，则 $\dot u=2u(s-u)$。分离变量得 $\log[u/(s-u)]=2st+C$，故 $u(t)=s/[1+(s/u_0-1)e^{-2st}]$，这里 $0<u_0<s$。
-quiz: 在正目标下，初始 a 和 b 都为零，等得足够久能学会吗？
-answer: 不会。两条导数同时为零。极小正值会让起步很慢，严格为零则在这个确定性系统里永远不动。
-experiment: 用小步长同时更新两个因子，与解析解逐点对照。若第二个因子使用已更新的第一个因子，平衡性就可能被破坏。
+quiz: 取损失 $(1-ab)^2/2$。从 $a=b=0$ 开始做确定性梯度下降，只要等得足够久，能到达最优点吗？
+answer: 此处两条偏导数均为零，更新永远停在原点，损失保持 0.5。只要换成 $a=b=0.01$，两条导数就都是负的，参数开始一起增长。起步很慢和根本不动是两种情形。
+experiment: 先用小步长同时更新两个因子，与连续时间解逐点对照。接着只做一步，比较同时更新与先更新一个因子再用新值算另一个的结果。最后从原点起步，检验零梯度。
 bridge: 与固定核近似对读时要分清对输入线性和对参数线性。乘积参数化会改变雅可比矩阵，简单网络也可能产生非恒定的学习速度。
 related: '1710.10345'
-implementation: "from math import exp\na = b = .1\ndt = .0001\nfor i in range(40001):\n    if i%10000==0:\n        exact = 1/(1+99*exp(-2*i*dt))\n        print(i*dt,a*b,exact)\n        assert abs(a*b-exact)<.001\n    d = dt*(1-a*b)\n    a,b = a+d*b,b+d*a\n"
+implementation: "from math import exp\n\ndef update(a, b, dt, sequential=False):\n    new_a = a + dt*b*(1-a*b)\n    x = new_a if sequential else a\n    return new_a, b + dt*x*(1-x*b)\n\na = b = .1\ndt = .0001\nfor i in range(40001):\n    if i % 10000 == 0:\n        exact = 1 / (1 + 99*exp(-2*i*dt))\n        print(i*dt, a*b, exact)\n        assert a == b and abs(a*b - exact) < .001\n    a, b = update(a, b, dt)\n\nassert update(0, 0, .1) == (0, 0)\nx, y = update(.1, .1, .1, sequential=True)\nassert x != y\nprint('先后更新的平方差', x*x - y*y)\n"
 focus: 看清交叉的乘数

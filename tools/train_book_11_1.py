@@ -101,7 +101,7 @@ def evaluate(net,x,y):
         return score(y,output.argmax(1))
 
 
-def experiment(train,valid,p,use_pos,seed):
+def experiment(train,valid,p,use_pos,seed,*,fresh=False):
     import torch
     import torch.nn.functional as F
     torch.manual_seed(seed)
@@ -109,12 +109,18 @@ def experiment(train,valid,p,use_pos,seed):
     net=construct(p,use_pos)
     optim=torch.optim.AdamW(net.parameters(),lr=.003,weight_decay=.01)
     x,y=train
+    width = 4000 if fresh else len(x)
+    if fresh and len(x)<EPOCHS*width:
+        raise ValueError("每轮换新训练记录需要至少 24000 条")
     history=[]
     start=time.perf_counter()
     for epoch in range(1,EPOCHS+1):
         total=0.
         net.train()
-        for index in torch.randperm(len(x),generator=rng).split(64):
+        order=torch.randperm(width,generator=rng)
+        if fresh:
+            order += (epoch-1)*width
+        for index in order.split(64):
             loss=F.cross_entropy(net(x[index]),y[index])
             optim.zero_grad(set_to_none=True)
             loss.backward()
@@ -122,7 +128,7 @@ def experiment(train,valid,p,use_pos,seed):
             total+=float(loss.detach())*len(index)
         net.eval()
         result=evaluate(net,*valid)
-        history.append(dict(epoch=epoch,train_loss=total/len(x),val=result["correct"]))
+        history.append(dict(epoch=epoch,train_loss=total/width,val=result["correct"]))
         print(seed,p,use_pos,epoch,result["correct"],round(time.perf_counter()-start,1),flush=True)
     elapsed=round(time.perf_counter()-start,3)
     with torch.no_grad():

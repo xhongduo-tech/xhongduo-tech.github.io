@@ -48,6 +48,13 @@ function recordPassage() {
   else passage = null;
 }
 reading.addEventListener('scroll',recordPassage,{passive:true});
+// A note link can arrive between reflow and ResizeObserver. The reader chose a
+// new passage, so discard the pre-rotation position before scrolling to it.
+export function alignNote(note) {
+  passage = null;
+  readingWidth = reading.clientWidth;
+  reading.scrollTop += note.getBoundingClientRect().top - reading.getBoundingClientRect().top - 10;
+}
 new ResizeObserver(() => {
   if (readingWidth !== reading.clientWidth && !desk.dataset.editing && passage?.offsetHeight) {
     reading.scrollTop += passage.getBoundingClientRect().top - reading.getBoundingClientRect().top - offset;

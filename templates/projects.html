@@ -59,9 +59,19 @@
 <section class="atlas-view" id="mine">
   <div class="atlas-row"><h2>动手实验</h2><span id="bench-count" role="status"></span></div>
   <p class="bench-lead">先调参数，再用 Python 复算。每个实验都提供代码、预期输出和验收任务。</p>
+  <div class="bench-filter" hidden>
+    <label class="atlas-query">{{ icon("search") }}<input id="bench-q" type="search" placeholder="搜索实验、技术或章节" aria-label="搜索动手实验"></label>
+    <select id="bench-track" aria-label="按方向筛选动手实验">
+      <option value="">全部方向</option>
+      {% for t in topics %}<option value="{{ t.slug }}">{{ t.title }}</option>{% endfor %}
+    </select>
+    <label><input type="checkbox" id="bench-todo"> 仅看未完成</label>
+  </div>
+  <p id="bench-empty" class="muted" hidden>没有符合条件的实验。<button type="button" class="btn-ghost">清除筛选</button></p>
   <div class="bench-grid">
   {% for p in items %}
-    <a class="bench-card" href="{{ base }}/project/{{ p.slug }}/" data-experiment="{{ p.slug }}" data-track="{{ p.lab.topic }}">
+    <a class="bench-card" href="{{ base }}/project/{{ p.slug }}/" data-experiment="{{ p.slug }}" data-track="{{ p.lab.topic }}"
+       data-keywords="{{ p.tags|join(' ') }} {{ p.chapters|join(' ') }} {{ p.slug }}">
       <div class="bench-art">{% with item={'art':p.slug} %}{% include "_thumb.html" %}{% endwith %}</div>
       <div>
         <small>{{ p.research.topic if p.research else "项目记录" }}　·　约 {{ p.lab.minutes or p.minutes }} 分钟</small>

@@ -18,7 +18,7 @@ h1,h2,h3,h4 { font-family: var(--display); text-wrap: balance; font-weight: 700;
 button, input, select { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 .icon { flex: none; vertical-align: middle; }
-.topbar { position: sticky; top: 0; z-index: 24; background: color-mix(in srgb,var(--bg) 94%,transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.topbar { position: sticky; top: 0; z-index: 24; background: var(--bg); border-bottom: 1px solid var(--line); }
 .topbar-inner,.brand,.nav,.tools,.tools button,.list-head,.entry-meta,.entry-meta span,.feature strong,.pathways a,.book-controls,.book-controls label,.toc-result { display: flex; align-items: center; }
 .topbar-inner { height: calc(var(--bar) - var(--safe-top)); justify-content: space-between; }
 .brand { color: var(--fg); font-size: 1.35rem; font-weight: 750; gap: .58rem; letter-spacing: -.045em; }

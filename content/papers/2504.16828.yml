@@ -51,7 +51,7 @@ notes:
   ref: 图5·输出格式
   kind: 边界
   heading: 没有结论也算系统故障
-  text: 生成很长的分析却没有能解析的最终判词，就无法稳定接入自动选解。建议把未完成、格式错误和判定错误分别计数，避免把解析改善都归为推理改善。
+  text: 纵轴是缺少可解析判词的比例，越低越好。R1-Qwen-14B 一组从 16.0% 降到 2.3%，但 QwQ-32B-preview 一组反从 9.4% 升到 11.5%。图注末句只提 14B，不能据此把四组都读成同一底座。格式有效也不保证判断正确。
 - id: 5
   page: 6
   box:
@@ -73,7 +73,7 @@ notes:
   ref: §4.1·计算
   kind: 方法
   heading: 验证器后面的数字代表什么
-  text: '@4 表示同一候选采四条验证链后平均分数。另一种策略让一条链在原上下文中复检。后者能利用上文，也更可能延续早先偏见。'
+  text: "@4 表示针对同一个候选独立生成四份验证链，再平均分数。串行复查则把第一次判断也放进上下文。若两种方式都生成四千词元，前者有四个独立起点，后者能回看推导，也可能一直围绕第一次误判打转。应同时记录总词元量与串行等待时间。"
 - id: 7
   page: 7
   box:
@@ -133,10 +133,10 @@ intro: 本文让模型生成整段批改说明，再借助人类给每步贴的�
 primer: 原解答和验证链是两个序列。前者写怎样解题，后者写怎样检查解答。验证链里每个判词对应原解答的一步。判别模型直接给分，生成模型还要生成检查文字。
 diagram: 候选~同一份解答生成多份批改记录|解析~提取逐步判词并检查长度|筛选~逐步与人工判定比较|微调~学习保留下来的批改记录|评估~检查选解质量和计算量
 derive: 设第 i 步的判词和人工标签分别为 $h_i,y_i$。通过格式与长度检查后，整条记录保留的指示量是 $\prod_i\mathbf1[h_i=y_i]$。若各步独立且匹配率都为 p，长为 L 的记录通过概率为 $p^L$。采 K 份相互独立的记录，至少一份通过的概率为 $1-(1-p^L)^K$。现实中早期误判会传到后面，使用这个估计前应按长度测实际通过率。
-quiz: 取 p 为 0.9。八步和十六步的解答各生成四份批改记录，至少找到一份合格记录的机会各有多大？
-answer: 在独立假设下约为 89.5% 和 55.9%。即使验证器每步能力不变，长题也更容易在筛选后消失。
-experiment: 先构造判错位置不同的批改记录，再计算逐步筛选对不同长度解答的影响。
+quiz: 假设格式与长度检查都通过，每步判词独立地有 90% 机会与标签相符。一份记录必须每步都对，独立采四份。8 步和 16 步的解答各有多大机会至少留下一份？
+answer: 单份通过的概率分别为 $0.9^8$ 与 $0.9^{16}$。用 1 减去四份全被淘汰的概率，得到约 89.5% 和 55.9%。即使验证器每步能力不变，长题也更容易在筛选后消失。若错误跨步骤传播，独立性假设还需重查。
+experiment: 两份批改记录都判定解答有错，却在出错位置上不一致。再固定单步匹配率为 0.9，比较独立采四份和把同一份复制四次的差异。最后计算 16 步解答至少要独立采几份，才能达到 8 步采四份的保留率。
 bridge: 与 GenPRM 的相对进度标签对读。两文都要筛掉分歧样本，但参照标签的来源不同。若要判断哪种训练方式更省钱，需同时记录获得标签的代价、生成后被丢弃的词元和线上验证开销。
 related: '2412.06559'
-implementation: "gold = [1,0,1]\nreview = [1,1,0]\nassert min(gold)==min(review)==0\nassert not all(x==y for x,y in zip(gold,review))\ndef keep(length,k=4,p=0.9):\n    return 1-(1-p**length)**k\nprint(keep(8),keep(16))\nassert 0.89<keep(8)<0.90 and 0.55<keep(16)<0.57\n"
+implementation: "from itertools import count\ngold = [1, 0, 1]\nreview = [1, 1, 0]\nassert min(gold) == min(review) == 0\nassert gold != review\n\ndef keep(length, k=4, p=.9):\n    return 1 - (1 - p**length)**k\n\ntarget = keep(8)\nindependent = keep(16)\ncopies = keep(16, 1)\nprint(target, independent, copies)\nassert .89 < target < .90\nassert .55 < independent < .57\nassert .18 < copies < .19\n\nneed = next(k for k in count(1) if keep(16, k) >= target)\nprint(need)\nassert keep(16, need-1) < target <= keep(16, need)\n"
 focus: 训练数据先过三道检查

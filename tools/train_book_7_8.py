@@ -69,6 +69,41 @@ def cross_entropy(n=17, h=32, vocab=103, block=16):
     return check(loss, ref)
 
 
+def cross_entropy_backward():
+    """重算七个词表分块，将输入与投影的梯度分别和双精度自动微分对照。"""
+    g = torch.Generator().manual_seed(70803)
+    x, w = torch.randn(17, 32, generator=g), torch.randn(103, 32, generator=g)
+    labels = torch.arange(17) * 6
+    labels[:3] = torch.tensor([15, 16, 102])
+    labels[-1] = 102
+    weights = torch.arange(1., 18.) / sum(range(1, 18))
+    lse = torch.full((17,), -torch.inf)
+    for table in w.split(16):
+        lse = torch.logaddexp(lse, torch.logsumexp(x @ table.T, dim=1))
+    dx = torch.zeros_like(x)
+    dw = torch.empty_like(w)
+    wrong = torch.zeros_like(x)
+    for i, table in enumerate(w.split(16)):
+        logits = x @ table.T
+        start = 16*i
+        ids = start + torch.arange(len(table))
+        truth = labels[:, None] == ids
+        for dest, z in [(dx, lse), (wrong, torch.logsumexp(logits, dim=1))]:
+            dlogit = (torch.exp(logits - z[:, None]) - truth.float()) * weights[:, None]
+            dest += dlogit @ table
+            if dest is dx:
+                dw[start:start+len(table)] = dlogit.T @ x
+
+    xd = x.double().requires_grad_()
+    wd = w.double().requires_grad_()
+    loss = F.cross_entropy(xd @ wd.T, labels, reduction="none")
+    (loss * weights.double()).sum().backward()
+    bad = (wrong.double() - xd.grad).abs().max().item()
+    assert bad > .01
+    return dict(seed=70803, input=check(dx, xd.grad), weight=check(dw, wd.grad),
+                local_denominator=bad)
+
+
 def grouped():
     sizes = [2, 0, 3]
     x, w = torch.randn(5, 8), torch.randn(3, 8, 4)
@@ -115,5 +150,6 @@ if __name__ == "__main__":
     result = dict(torch=str(torch.__version__), python=platform.python_version(), os=platform.system(),
                   machine=platform.machine(), threads=torch.get_num_threads(), seed=708, device="cpu",
                   norm=norm_test(), attention=attention(), cross_entropy=cross_entropy(),
-                  grouped=grouped(), compiled=compiled(), branch=branch_probe())
+                  grouped=grouped(), compiled=compiled(), branch=branch_probe(),
+                  backward=cross_entropy_backward())
     Path(sys.argv[1]).write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")

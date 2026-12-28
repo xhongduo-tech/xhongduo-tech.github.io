@@ -54,12 +54,17 @@ def ledgers():
 
 
 def latency():
-    for trial in load("15-2/cost")["trials"]:
+    data = load("15-2/cost")
+    for trial in data["trials"]:
         if trial["plan"] != "route":
             continue
         durations = trial["us"]
         assert len(durations)==100
         print("route microseconds",sorted(durations)[94],sorted(durations)[-5:])
+        dated = sorted(t for (_, _, expected), t in zip(data["workload"], durations, strict=True)
+                       if expected not in {"missing", "denied"})
+        assert len(dated) == 80
+        print("date-only p95 us", dated[75], "within 10 ms", sum(t <= 10_000 for t in dated))
     episodes = defaultdict(list)
     for phase in load("15-4/serve")["phases"]:
         for row in phase["rows"]:
@@ -76,8 +81,23 @@ def latency():
             print("cache",enabled,"deadline us",budget,"0,1,2 passes",*(both[j] for j in range(3)))
 
 
+def fusion_depth():
+    rows = load("15-4/rag")["rows"]
+    public = [r for r in rows if r["kind"] == "public"]
+    assert len(public) == 100 and len(rows) == 120
+    assert all(r["gold"] is None and r["answer"] is None for r in rows if r["kind"] != "public")
+    ranks = Counter(r["fusion"].index(r["gold"]) + 1 for r in public)
+    print("ranks of evidence", sorted(ranks.items()))
+    for k in (1, 2, 3, 20):
+        print("depth", k, "pairs", len(rows)*k, "evidence present", sum(n for i,n in ranks.items() if i<=k))
+    for alias in ("成套的书", "图画书"):
+        group = [r for r in public if alias in r["q"]]
+        print(alias, "missed at first", sum(r["fusion"][0]!=r["gold"] for r in group), "out of", len(group))
+
+
 if __name__ == "__main__":
     pages()
     speech()
     ledgers()
     latency()
+    fusion_depth()

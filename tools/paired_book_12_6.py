@@ -30,3 +30,16 @@ for dim, size in ((0, 4), (1, 5)):
     # 对固定题族集合做有放回整组重抽，枚举所有有序样本，保留重复项。
     rates = [sum(sample)/60 for sample in product(gains, repeat=size)]
     print("resamples", len(rates), min(rates), mean(rates), max(rates))
+
+# 同时改变两条轴。相同底稿或模板可以抽中多次，每格仍保留三个种子。
+cells = [[sum(b-a for (x,y,_), (a,b) in pairs.items() if (x,y)==(i,j))
+          for j in range(5)] for i in range(4)]
+print("gain grid", cells)
+hist = Counter()
+for numbers in product(range(4),repeat=4):
+    cols = [sum(cells[i][j] for i in numbers) for j in range(5)]
+    hist.update(map(sum, product(cols,repeat=5)))
+assert sum(hist.values()) == 4**4 * 5**5
+assert sum(delta*n for delta,n in hist.items()) == 15 * sum(hist.values())
+print("crossed", sum(hist.values()), "worse",sum(n for delta,n in hist.items() if delta<0),
+      "tied",hist[0], "min/max gains", min(hist), max(hist))

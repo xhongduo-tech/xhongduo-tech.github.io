@@ -40,18 +40,18 @@ notes:
   ref: 权重初始化
   kind: 方法
   heading: 两个和不要混淆
-  text: 权重之和影响均值，平方和影响独立输入下的方差。零均值初始化不能保证每个神经元的权重和严格为零。
+  text: 设四个输入相互独立且方差为一。四个权重都取 0.5，平方和为 1，权重和却是 2。若输入均值略偏到 0.1，加权后的均值就是 0.2。把其中两个权重换成 −0.5，方差不变，均值却归零。只校准权重尺度并不能同时控制这两个量。
 - id: 4
   page: 5
   box:
-  - 17.54
-  - 26.11
-  - 64.98
-  - 4.26
+  - 17.45
+  - 9.0
+  - 65.15
+  - 21.4
   ref: 图2
   kind: 图解
   heading: 箭头表示再过一层
-  text: 横纵坐标代表均值与方差。一支箭头把当前统计量连到下一层，沿箭头多走几步才能判断是否有吸引作用。
+  text: 先核对坐标。图注写均值在横轴、方差在纵轴，图中轴标与刻度却相反。横轴 ν 从 0.8 到 1.5，纵轴 μ 围绕 0。看箭头汇向横坐标 1、纵坐标 0，按正文的顺序写成（均值，方差）才是 (0, 1)。局部箭头仍不能代替收缩性的证明。
 - id: 5
   page: 5
   box:
@@ -73,7 +73,7 @@ notes:
   ref: 随机失活
   kind: 公式
   heading: 丢弃也要选替代值
-  text: 负侧饱和值是有意义的替代选项。填入常数会移动均值，所以后处理除了缩放还需要平移。
+  text: 设输入均值为 0，方差为 1。普通 dropout 保留八成，留下的值都除以 0.8，均值不变，二阶矩却变成 1.25。改填负侧饱和值后还会引入负均值。因此文中仿射校正既有乘数也有偏移，单改缩放无法同时还原均值和方差。
 - id: 7
   page: 7
   box:
@@ -107,10 +107,10 @@ intro: 一层把波动放大一点，叠许多层就可能失控。SELU 通过�
 primer: 均值描述整群数偏向哪里，方差描述它们散得多开。固定点表示经过一层后这两个量不变。还要检查稍微偏离时是否会回来。
 diagram: 线性组合~控制输入方差|非线性~负侧饱和正侧放大|看下一层~计算两个统计量|重复~检查是否靠近固定点
 derive: 假设输入独立、均值零、方差一，保留概率 q，丢弃时填常数 $c=-\lambda\alpha$。新变量 Y 的均值为 $(1-q)c$，二阶矩为 $q+(1-q)c^2$，故方差为 $q+q(1-q)c^2$。取 $a=1/\sqrt{\mathrm{Var}(Y)}$，$b=-a(1-q)c$，就能让 $aY+b$ 恢复零均值单位方差。这一步需要掩码独立且 q 大于零。
-quiz: 若直接把一半激活置零、剩下的乘二，方差还是一吗？
-answer: 变成二。均值仍为零，平方却被放大四倍，乘保留概率只抵消一半。
-experiment: 用正负一等概率的输入枚举丢弃与保留，比较普通反向缩放与 Alpha Dropout 的前两阶矩。
+quiz: 输入均值为 0、方差为 1。按独立随机掩码丢弃一半激活并填 0，留下的乘 2，输出方差还是 1 吗？
+answer: 均值仍为 0，但二阶矩变为 $0.5\times2^2=2$，所以方差也为 2。若把丢弃位置填成 SELU 的负饱和值，连均值也会偏移，需要同时做平移和缩放。
+experiment: 令输入以相同概率取正负一。改变保留概率，逐项枚举保留、丢弃两种情况。先对照普通反向缩放与 Alpha Dropout 的结果，再让掩码与输入相关，检查同样的系数能否维持均值和方差。
 bridge: Fixup 用深度相关的残差分支初始化训练无归一化网络。比较两种方案时，应分别观察层内统计量与残差相加后的尺度。
 related: '1502.01852'
-implementation: "from math import sqrt\nq, c = .5, -1.0507*1.6733\na = 1/sqrt(q+q*(1-q)*c*c)\ndef moments(xs):\n    return sum(xs)/4, sum(x*x for x in xs)/4\nfor xs in [[-2,2,0,0], [a*(y-(1-q)*c) for y in [-1,1,c,c]]]:\n    m, s = moments(xs)\n    print(m,s)\nassert abs(m)<1e-10 and abs(s-1)<1e-10\n"
+implementation: "from math import sqrt, isclose\n\ndef moments(events):\n    m = sum(p*x for p, x in events)\n    v = sum(p*(x-m)**2 for p, x in events)\n    return m, v\n\nc = -1.0507*1.6733\n\ndef alpha(y, q):\n    return (y - (1-q)*c) / sqrt(q + q*(1-q)*c*c)\n\nfor q in (.25, .5, .75, 1.):\n    plain = [(q/2, -1/q), (q/2, 1/q), (1-q, 0)]\n    events = [(q/2, -1), (q/2, 1), (1-q, c)]\n    normalized = [(p, alpha(y, q)) for p, y in events]\n    m, v = moments(normalized)\n    print(q, moments(plain), (m, v))\n    assert isclose(moments(plain)[1], 1/q)\n    assert abs(m) < 1e-12 and isclose(v, 1)\n\n# 仍保留一半，但只留正数，破坏独立性\nbiased = [(.5, alpha(1, .5)), (.5, alpha(c, .5))]\nassert moments(biased)[0] > 0\n"
 focus: 丢弃也要选替代值

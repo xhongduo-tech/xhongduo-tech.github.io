@@ -22,6 +22,11 @@ def law():
     return {(a,b):chart(a,b) for a in range(1,8) for b in range(1,8) if a!=b}
 
 
+def accepted_conditions():
+    return {format(int("".join(map(str, bits)), 2), "016x"): int(a>b)
+            for (a,b), bits in law().items()}
+
+
 def measure():
     import torch
     import torch.nn as nn
@@ -135,7 +140,10 @@ def measure():
             bitmaps=["%016x"%int("".join(map(str,row)),2) for row in (x>0).int().tolist()]
             # Aggregate identical bitmaps per condition. Also retain the first 8 paired draws.
             counts=[dict(Counter(bitmaps[i::2])) for i in range(2)]
-            rows.append(dict(kind=kind,k=k,scale=scale,ms=times,counts=counts,first=bitmaps[:8]))
+            valid=accepted_conditions()
+            passed="".join("1" if valid.get(code)==i%2 else "0" for i,code in enumerate(bitmaps))
+            rows.append(dict(kind=kind,k=k,scale=scale,ms=times,counts=counts,first=bitmaps[:8],
+                             passed=passed))
     return dict(torch=str(torch.__version__),n=N,steps=STEPS,updates=UPDATES,
                 params=sum(v.numel() for v in flow.parameters()),alpha_bar_end=float(ab[-1]),
                 diffusion_loss=dloss,v_loss=vloss,flow_loss=floss,rows=rows)
@@ -167,6 +175,7 @@ def report(data):
     assert data["params"]==84*128+129*128+129*64
     assert data["n"]==N==42*10 and len(data["rows"])==32
     assert len(set(law().values()))==42
+    valid=accepted_conditions()
     seen=set()
     for r in data["rows"]:
         key=r["kind"],r["k"],r["scale"]
@@ -175,6 +184,13 @@ def report(data):
         for j,code in enumerate(r["first"]):
             assert code in r["counts"][j%2]
         correct,wrong,invalid,coverage,tv=metrics(r)
+        if "passed" in r:
+            bits=r["passed"]
+            assert len(bits)==N and set(bits)<={"0","1"} and bits.count("1")==correct
+            for i,counts in enumerate(r["counts"]):
+                assert bits[i::2].count("1")==sum(n for code,n in counts.items() if valid.get(code)==i)
+            for i,code in enumerate(r["first"]):
+                assert (bits[i]=="1")==(valid.get(code)==i%2)
         assert correct+wrong+invalid==N and 0<=tv<=1
         print(*key,correct,wrong,invalid,coverage,round(tv,4),round(statistics.median(r["ms"]),2))
 

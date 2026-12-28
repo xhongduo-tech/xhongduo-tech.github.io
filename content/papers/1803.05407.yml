@@ -22,14 +22,14 @@ notes:
 - id: 2
   page: 4
   box:
-  - 11.65
-  - 30.1
-  - 36.98
-  - 7.53
+  - 12.9
+  - 9.1
+  - 35.0
+  - 19.8
   ref: 图2
   kind: 方法
   heading: 取样还要对齐周期
-  text: 在学习率较低的阶段采样，能减少偶然取到大步跳离低损失区的机会。对照时保留每次采样的真实步号。
+  text: 对齐上下两张图的空心圆。上图每个周期末尾学习率最低，下图对应的错误率也降到约 22%。周期重启时错误率会突然上升再回落。比较平均权重与单次检查点时，最好都取周期末尾，否则把采样时机也变成了实验变量。
 - id: 3
   page: 5
   box:
@@ -51,7 +51,7 @@ notes:
   ref: 算法1
   kind: 公式
   heading: 为什么分母要加一
-  text: 初始化时已保存一份。第一次周期结束时 i 除以周期长等于一，此时新旧各占一半。恒定学习率可将采样周期设为一步。
+  text: 若起点权重为 2，两个周期末分别为 4 和 9，第一次更新平均为 3，第二次应算 (3×2＋9)÷3＝5。若总是把新旧各取一半就得到 6，最近一次占了一半，已变成另一种加权方案。
 - id: 5
   page: 5
   box:
@@ -62,7 +62,7 @@ notes:
   ref: 批归一化
   kind: 方法
   heading: 哪些状态需要重新估计
-  text: 平均权重后，各层激活已经改变。用训练数据再前向一遍，重算运行均值和方差，避免沿用某一份快照的统计量。
+  text: 取最简单的一层，输入均值为 0、方差为 1。两个快照分别把输入乘 1 和 3，对应输出方差为 1 和 9。平均权重为 2，新输出方差应是 4，直接平均旧方差却得到 5。这就是作者要用训练数据另做一遍前向的原因。
 - id: 6
   page: 6
   box:
@@ -84,7 +84,7 @@ notes:
   ref: 表2
   kind: 实验
   heading: 增加五轮还值多少
-  text: ResNet-50 从预训练的 76.15% 到额外五轮 76.83%、十轮 76.97%。后一段仅多 0.14 个百分点，比较时还要计入额外训练。
+  text: 表 2 中 ResNet-50 前五轮增加 0.68 个百分点，后五轮只再多 0.14。ResNet-152 后五轮多 0.12，DenseNet-161 多 0.18。这里从同一预训练起点追加训练，尚不能据此分清多训练五轮和多收集几个快照各贡献多少。
 - id: 8
   page: 9
   box:
@@ -111,8 +111,8 @@ diagram: 从已有解开始~保留一份初值|继续优化~按周期抓快照|�
 derive: 已有 n 份快照，均值为 $m_n$。新权重为 w，则 $m_{n+1}=(nm_n+w)/(n+1)=m_n+(w-m_n)/(n+1)$。对标量预测 $f(w)=w^2$，两份权重为一和三时，先平均权重再预测得到四，先预测再平均得到五。差额正好是这两份权重的总体方差。
 quiz: 第一份快照已经用来初始化均值，再加入第二份时，旧均值占多少？
 answer: 占一半。若旧计数写成零就会直接覆盖第一份，所有后续平均都会漏算它。
-experiment: 按算法框把初始权重计入平均，逐轮对照直接求和结果。再把预测改成非线性平方函数，比较两种集成顺序。
+experiment: 按算法框将初始权重计为第一份快照。用平方函数预测，逐轮比较先平均权重与先平均预测的结果。检查两者之差和权重总体方差的关系，再用常量权重检验相等条件。
 bridge: 后续 Model Soups 把候选从一条轨迹扩到共同预训练起点的多次微调。检验能否合并时，先在验证集扫描两端之间的损失，保留独立测试集。
 related: '1608.03983'
-implementation: "from statistics import mean\nweights = [1., 3., 2., 6.]\navg = weights[0]\nfor n,w in enumerate(weights[1:],1):\n    avg += (w-avg)/(n+1)\n    assert avg == mean(weights[:n+1])\n    print(avg**2,mean(v*v for v in weights[:n+1]))\n"
+implementation: "from math import isclose\nfrom statistics import mean, pvariance\n\nfor weights in ([1., 3., 2., 6.], [3., 3., 3.]):\n    avg = weights[0]\n    for n, w in enumerate(weights[1:], 1):\n        avg += (w - avg) / (n + 1)\n        history = weights[:n+1]\n        prediction = avg**2\n        ensemble = mean(v*v for v in history)\n        print(history, prediction, ensemble)\n        assert isclose(avg, mean(history))\n        assert isclose(ensemble - prediction, pvariance(history))\n        assert (prediction == ensemble) == (len(set(history)) == 1)\n"
 focus: 为什么分母要加一

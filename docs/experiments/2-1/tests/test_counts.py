@@ -33,6 +33,22 @@ def test_reject_zero() -> None:
         top_words(["再版"], k=0)
 
 
+def test_reject_boolean_limit() -> None:
+    with pytest.raises(ValueError, match="正整数"):
+        top_words(["再版"], k=True)
+
+
+def test_reject_bare_string() -> None:
+    with pytest.raises(TypeError, match="一组文本行"):
+        top_words("再版 初版")
+
+
+def test_default_limit_and_consumption() -> None:
+    lines = iter(["甲 乙 丙", "丁 丁"])
+    assert top_words(lines) == [("丁", 2), ("甲", 1), ("乙", 1)]
+    assert top_words(lines) == []
+
+
 def test_cli(orders: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main([str(orders), "-k", "2"]) == 0
     assert json.loads(capsys.readouterr().out) == [["再版", 3], ["初版", 2]]

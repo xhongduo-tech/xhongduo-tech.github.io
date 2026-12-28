@@ -96,6 +96,25 @@ def fit(seed,train,mode):
     return scorer
 
 
+def early_exit(scores, right, valid):
+    """冻结每题的候选顺序，仅读前八份的评分来决定是否继续。"""
+    row = torch.arange(len(scores))
+    first = scores[:, :8].argmax(dim=1)
+    last = scores.argmax(dim=1)
+    more = scores[row, first].exp() < .5
+    selected = torch.where(more, last, first)
+
+    def compare(ok):
+        before, after, end = (ok[row, i] for i in (first, selected, last))
+        return dict(first8=int(before.sum()), selected=int(after.sum()), all32=int(end.sum()),
+                    gained=int((~before & after).sum()), lost=int((before & ~after).sum()),
+                    missed=int((~after & end).sum()), spared=int((after & ~end).sum()))
+
+    n = int(more.sum())
+    return dict(threshold=.5, continued=n, drafts=len(row)*8+n*(COUNT-8),
+                total=compare(right), complete=compare(valid))
+
+
 def run(sft,rows,holdout,seed):
     rng=torch.Generator().manual_seed(seed+870)
     tr=dataset(sft,rows,rng,True)
@@ -138,7 +157,8 @@ def run(sft,rows,holdout,seed):
                               ok_none=int((ok&(target==0)).sum()),
                               mean=float(target.mean())))
         return dict(seed=seed,nparams=sum(p.numel() for p in models["mc"].parameters()),
-                    train_labels=audit,train_outcome=int(tr["hit"].sum()),test_stats=stats)
+                    train_labels=audit,train_outcome=int(tr["hit"].sum()),test_stats=stats,
+                    early_exit=early_exit(rankers["local_product"], right, valid))
 
 
 def main():

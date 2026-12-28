@@ -55,7 +55,7 @@ def summarize(rows, indices, choices):
                 hit_ids=calls, recombined=rescued)
 
 
-def main(model, data):
+def main(model, data, *, confidence=False):
     baseline = json.loads((Path(__file__).resolve().parents[1]/"docs/experiments/8-9/calls.json").read_text())
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
@@ -80,7 +80,23 @@ def main(model, data):
     if losses != baseline["runs"]["ordered"]["loss"]:
         raise ValueError("每轮损失与顺序教材存档不一致，请核对模型与运行环境")
     with torch.no_grad():
-        choices = head(test[0]).masked_fill(test[1], -torch.inf).argmax(1).tolist()
+        logits = head(test[0]).masked_fill(test[1], -torch.inf)
+        choices = logits.argmax(1).tolist()
+        if confidence:
+            # 一个候选时归一化分数恒为 1。先锁定选择，不用测试答案挑阈值或字段。
+            cutoff = .80
+            scores = logits.softmax(1).amax(1).tolist()
+            mixed = choices.copy()
+            multiple = high = changes = 0
+            for ix, numbers in test[3]:
+                for j, t in enumerate(ix):
+                    base = min(j, len(numbers)-1)
+                    multiple += len(numbers) > 1
+                    if scores[t] < cutoff:
+                        mixed[t] = base
+                    elif len(numbers) > 1:
+                        high += 1
+                        changes += float(numbers[mixed[t]]) != float(numbers[base])
     result = summarize(rows, test[3], choices)
     for name, method in [("position", None), ("ordered", head)]:
         stored = baseline["runs"][name]["tests"]["bfcl"]
@@ -88,6 +104,12 @@ def main(model, data):
         assert result["hit_ids"][name] == stored["hits"]
         assert result["fields"]["both"] + result["fields"][name+"_only"] == stored["slots_correct"]
     assert sum(result["fields"].values()) == 212
+    if confidence:
+        gated = summarize(rows, test[3], mixed)
+        before = set(result["hit_ids"]["position"])
+        after = set(gated["hit_ids"]["ordered"])
+        result["gate"] = dict(threshold=cutoff, multiple=multiple, high=high, changes=changes,
+                              correct=len(after), gained=sorted(after-before), lost=sorted(before-after))
     return result
 
 
@@ -95,7 +117,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     for name in ("model", "data", "out"):
         ap.add_argument(name, type=Path)
+    ap.add_argument("--confidence", action="store_true", help="在输出中附上按候选分数选择的对照")
     args = ap.parse_args()
-    result = main(args.model, args.data)
+    result = main(args.model, args.data, confidence=args.confidence)
+    if args.confidence:
+        print(result["gate"])
     print(result["fields"], result["correct"], result["recombined"])
     args.out.write_text(json.dumps(result, indent=2)+"\n", encoding="utf-8")

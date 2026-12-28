@@ -51,7 +51,7 @@ notes:
   ref: 评分设计
   kind: 公式
   heading: 为什么以一千为参照
-  text: 默认随机森林固定为 1000 分，为什么图 1 还有误差棒？附录 D.1 先对数据集做 200 轮重采样，每轮以所有方法的均分为零，最后用原榜的同一个偏移量平移区间。每一轮的随机森林分数仍会变。要比较两种方法，可在同一轮内先相减，再看差值分布。
+  text: 默认随机森林校准到 1000，1400 与它相差 400 分，对应胜算 10 比 1。若两模型各自比同一基准高 400 和 200，彼此只差 200，预测胜率约 76%。这里要求在同一批任务上拟合。两榜都把随机森林写作 1000，并不能让换过试卷的分差直接可比。
 - id: 5
   page: 7
   box:
@@ -62,7 +62,7 @@ notes:
   ref: 图4
   kind: 实验
   heading: 两张榜单的对手不同
-  text: 左图 TabPFNv2 排首位，右图 TabICL 排第三。前者只看训练集不超过一万行的 33 份数据，后者看十万行以内的 36 份分类数据。要比两个模型，先取都能跑的分类任务交集，固定划分后逐项配对。
+  text: 左榜允许至多 1 万训练样本、500 个特征，留 33 份数据。右榜放宽到 10 万训练样本，却限于分类，留 36 份。多出三份只是净数，不能推断右榜恰好包含左榜。若要比较两个受限方法，先取数据集交集，再按相同划分和调参预算逐项比较。
 - id: 6
   page: 8
   box:
@@ -109,8 +109,8 @@ diagram: 筛任务~排除重复和不适用数据|同场对阵~共用外层划�
 derive: 按文中四百分对应十比一胜算的刻度，分差 d 对应 $p/(1-p)=10^{d/400}$。移项得 $p=1/(1+10^{-d/400})$。当 $d=400$，有 $p=10/11$。这描述评分模型给出的期望结果，不代表实测每十一份数据就赢十份，更不代表误差减少九成。
 quiz: 双方分数都上调两百分，预测结果改变吗？
 answer: 不变。分差没有变化。预测公式还隐含比较对象与任务分布，不能把不同版本榜单的分数直接相减。
-experiment: 计算分差为零、正负四百的胜率。再构造只在简单任务上提交结果的模型，比较补齐覆盖前后的胜率。
+experiment: 先按 Elo 分差换算期望胜率，验证整张榜平移不会改变预测。再看一份只提交两题的假想记录。其余三题尚未提交，先求可能的胜率区间，随后补齐三次失败，比较排名怎样变化。
 bridge: 后来的 TabPFN-3.5 报告在 51 份 TabArena 数据上评测。回看本版小模型兼容子集时，要重算共同任务上的差距，不能跨版本直接排位。
 related: '1706.09516'
-implementation: "def chance(d):\n    return 1/(1+10**(-d/400))\nprint([chance(d) for d in (-400,0,400)])\nassert abs(chance(400)+chance(-400)-1)<1e-10\noutcomes = [1,1,0,0,0]\nprint(sum(outcomes[:2])/2, sum(outcomes)/len(outcomes))\n"
+implementation: "from math import isclose\n\ndef chance(a, b):\n    return 1 / (1 + 10**((b-a)/400))\n\nassert isclose(chance(1400, 1000), 10/11)\nassert chance(1400, 1000) == chance(1600, 1200)\nassert chance(1000, 1000) == .5\n\ndef bounds(results):\n    wins = results.count(1)\n    missing = results.count(None)\n    return wins / len(results), (wins + missing) / len(results)\n\na = [1, 1, None, None, None]\nb = [1, 1, 1, 0, 0]\nprint(bounds(a), bounds(b))\nassert bounds(a) == (.4, 1.)\nassert bounds(a)[0] < bounds(b)[0] < bounds(a)[1]\nassert bounds([1, 1, 0, 0, 0])[1] < bounds(b)[0]\n"
 focus: 为什么以一千为参照

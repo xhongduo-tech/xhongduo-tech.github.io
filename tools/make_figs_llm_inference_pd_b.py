@@ -288,9 +288,9 @@ def pd_transport_nixl():
     f.add(text(24, 92, "worker：register_kv_caches → add_remote_agent → prep_xfer_dlist → transfer → check_xfer_state", "ts td"), step=1)
     f.add(frame(12, 110, 342, 148, "NIXL Agent（ai-dynamo/nixl）"), step=2)
     f.add(lines(24, 142, [
-        "Memory Section：注册的 DRAM/VRAM 缓冲区（rkey、描述符）",
+        "Memory Section：注册主机或设备缓冲区",
         "Metadata Handler：本地与远端 agent 元数据",
-        "Notification：send_notif / get_new_notifs（完成与心跳）",
+        "通知：send_notif / get_new_notifs",
         "Telemetry：xfer time / post time / descriptors",
     ], "ts td", "", 22), step=2)
     f.add(frame(366, 110, 342, 148, "传输后端插件（按内存类型与共同能力选）"), step=3)
@@ -298,7 +298,7 @@ def pd_transport_nixl():
         "UCX：RDMA / cuda_ipc / TCP（默认后端）",
         "GDS：GPUDirect Storage",
         "LIBFABRIC、Mooncake 等插件",
-        "kv_buffer_device=cuda 注册显存；=cpu 先落主机缓冲",
+        "kv_buffer_device：cuda 用显存，cpu 用主机缓冲",
     ], "ts td", "", 22), step=3)
     f.add(arrow(180, 100, 180, 108, name, "i") + arrow(540, 100, 540, 108, name, "i"), step=3)
     f.add(frame(12, 270, 696, 98, "同层对照：Mooncake Transfer Engine"), step=4)
@@ -360,7 +360,7 @@ def pd_capacity_ratio():
         ("8192 / 8192", "1", "0.10", "0.10", "约 0.7 : 7.3 → 1P 7D"),
     ]
     tb, _ = table(12, 128, [116, 86, 140, 108, 248],
-                  ["L / O（输入 / 输出）", "L / O", "R_d / R_p（假设）", "n_p / n_d", "8 张同构卡时"], rows)
+                  ["输入 / 输出", "L / O", "r_d / r_p（假设）", "n_p / n_d", "8 张同构卡时"], rows)
     f.add(tb, step=3)
     notes = [
         "教学假设 r_p = 10000 词元/秒，r_d = 1000 词元/秒。上表只比较两个阶段的计算量。",

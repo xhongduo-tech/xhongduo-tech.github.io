@@ -11,14 +11,14 @@ notes:
 - id: 1
   page: 2
   box:
-  - 17.54
-  - 64.58
-  - 65.13
-  - 2.96
+  - 27.35
+  - 49.35
+  - 44.7
+  - 14.25
   ref: 图1
   kind: 图解
   heading: 一份尺度服务多少数
-  text: 图中的 X 只存一次，每个位置单独保存短值。两块里相同的位串可能代表不同数值。
+  text: 图中一个缩放量 X 对应 k 个元素。设其中一个短值解码为 1.5。在 X＝2 的块里它表示 3，挪到 X＝0.5 的块里，保留同一位串就变成了 0.75。做跨块重排时若没把缩放量一起搬走，需要按目标块的尺度重新编码。
 - id: 2
   page: 3
   box:
@@ -29,7 +29,7 @@ notes:
   ref: 表1
   kind: 公式
   heading: 四位只指元素
-  text: 表中具体格式的块长为 32，共享尺度 E8M0 占八位。MXFP6 又有两种指数与尾数分配，位数相同也可能有不同范围。
+  text: 32 个 MXFP4 元素先占 128 位，共享尺度再占 8 位，整块 136 位，即 17 字节。若有 33 个数并要求按完整块独立存储，就要分两块，载荷达到 34 字节。4.25 位的平均成本只有在块填满、未另加对齐空间时才成立。
 - id: 3
   page: 3
   box:
@@ -66,14 +66,14 @@ notes:
 - id: 6
   page: 5
   box:
-  - 17.48
-  - 29.76
-  - 64.99
-  - 4.24
+  - 17.45
+  - 29.55
+  - 65.1
+  - 25.8
   ref: 表2
   kind: 边界
   heading: 直接转换的含义
-  text: 权重和激活从已有基线直接量化。若额外做微调或误差补偿，就属于不同预算，不能合并排名。
+  text: 只读 WMT-17 的 Transformer-Base，FP32 得 26.85 BLEU，MXINT8 得 26.64。再固定同为六位的浮点元素，E2M3 得 26.38、E3M2 得 25.97。这里权重和激活一起直接转换，多给尾数一位的优势不能归到权重单侧。
 - id: 7
   page: 7
   box:
@@ -107,10 +107,10 @@ intro: 三十二个数共用一个表示数量级的刻度，每个数再记录�
 primer: 把数据按块切开，块内每个元素由一个共享倍率和一个短浮点数相乘得到。元素内部还可以有自己的指数，别把两层尺度混在一起。
 diagram: 分块~每组三十二项|找最大绝对值~决定共享指数|除以倍率~舍入到短格式|做点积~合并两块倍率
 derive: 每块存 k 个 b 位元素和一个八位共享尺度，平均 $b+8/k$ 位。代入 $k=32,b=4$ 得 $4.25$。若两个向量同一块内分别为 $x_i=Xp_i,y_i=Yq_i$，则 $\sum_i x_iy_i=XY\sum_i p_iq_i$。跨块时 XY 不一定相同，必须分别恢复尺度才能求和。
-quiz: 一百个数按整块补零，采用 MXFP4，至少要多少字节？
-answer: 四块，每块 136 位即十七字节，共六十八字节。未计硬件对齐、索引或其他副本。
-experiment: 枚举 E2M1 非负取值，固定小数为一，只改变同一块中的最大值，观察共享倍率变大后小数何时被舍入为零。
+quiz: 100 个标量使用 MXFP4，每块固定 32 个元素，共用一个 8 位尺度。最后一块补齐，至少需要多少字节？为什么按平均位宽会低估？
+answer: 每块 $32\times4+8=136$ 位，即 17 字节。100 个数需要 4 块，共 68 字节。直接乘平均位宽 4.25 只得到 425 位，漏算了末块的空位和完整尺度。实际分配还可能有额外对齐开销。
+experiment: 列出 E2M1 非负取值。当块中另一个数从 4 增大到 32，检查 1 何时舍入为零。教学算例规定正好居中时选最低位为偶数的候选。再放入 7，观察最大值本身也可能被截断。末尾按固定块复查空间占用。
 bridge: 后续 MXFP4 训练研究把离群值和随机舍入方差联系起来，引入随机哈达玛变换。比较结果时要先确定权重、激活和梯度各用了多少位。
 related: '2209.05433'
-implementation: "from math import floor, log2\nlevels = (0, .5, 1, 1.5, 2, 3, 4, 6)\ndef recover_one(peak):\n    scale = 2**(floor(log2(peak))-2)\n    return scale*min(levels, key=lambda v: abs(v-1/scale))\nprint([recover_one(p) for p in (4, 8, 32)])\nassert recover_one(4) == 1 and recover_one(32) == 0\n"
+implementation: "from math import ceil, floor, log2\n\nlevels = (0, .5, 1, 1.5, 2, 3, 4, 6)\n\ndef recover(block):\n    peak = max(block)\n    if peak == 0:\n        return list(block)\n    scale = 2**(floor(log2(peak)) - 2)\n    def nearest(x):\n        i = min(range(len(levels)),\n                key=lambda j: (abs(levels[j] - x/scale), j % 2))\n        return scale * levels[i]\n    return [nearest(x) for x in block]\n\nrestored = [recover([1, p])[0] for p in (4, 8, 16, 32)]\nprint(restored)\nassert restored == [1, 1, 0, 0]\nassert recover([0, 0]) == [0, 0]\nassert recover([1, 7]) == [1, 6]\nassert recover([2.5, 4])[0] == 2\n\ndef padded_bytes(count):\n    return ceil(count / 32) * (32*4 + 8) // 8\n\nassert padded_bytes(96) == 51 and padded_bytes(100) == 68\n"
 focus: 四位只指元素

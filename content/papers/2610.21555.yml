@@ -84,7 +84,7 @@ notes:
   ref: 表4
   kind: 图解
   heading: 横着读同一行
-  text: 沿 Language–small 一行读，正值表示 Muon 更好。等数据量的验证损失曲线面积改善 4.46%，横轴改成时间后变为负 3.38%。两项视觉任务的时间面积增益仍为正。不能把语言小模型上的翻转推广到全部任务。
+  text: 同看小语言模型，按训练数据量积分的验证损失增益为 4.46%，沿实际时间积分却为 −3.38%。小一号的语言模型也从 3.25% 转为 −6.96%。两种视觉任务的面积增益则在两列都为正。比较前先选定资源约束，不能从语言行的翻转推到所有任务。
 - id: 8
   page: 12
   box:
@@ -95,7 +95,7 @@ notes:
   ref: 表4下方
   kind: 边界
   heading: 末端差值跨过零
-  text: 到共同停表时刻，Language–small 的增益是负 0.73%，五对种子重采样得到的 95% 区间从负 1.60% 到正 0.22%，包含零。早期损失较高、后期追上就能出现面积落后而终点接近。最右侧的 7.01% 又回到了等数据量测试。
+  text: 在共同停表时刻，小语言模型的端点增益为 −0.73%。用五对种子做配对重采样，95% 区间从 −1.60% 到 0.22%。这个范围既允许 AdamW 略占优，也允许 Muon 略占优。若部署方只接受最多 1% 的退步，区间下端仍越过容差，不能把跨零当作通过验收。
 - id: 9
   page: 14
   box:
@@ -120,8 +120,8 @@ diagram: 配对~共享初始化|等数据~比较学习轨迹|等时间~吞吐改
 derive: 若达到同一损失需数据量 $D$，稳定吞吐为 $q$，则时间 $T=D/q$。两方法的时间比为 $(D_M/D_A)/(q_M/q_A)$。表 1 的小语言模型吞吐比为 0.468，因此在恒速假设下 Muon 必须用不到对方 46.8% 的数据才能更早抵达。这个比值不能从曲线面积改善百分比直接换算。
 quiz: 时间曲线的面积更大，能断言最后一步也更差吗？
 answer: 不能。前期落后而末期追平就会出现这种情况。还须检查末端配对差值的不确定区间。
-experiment: 固定吞吐比，只改变达到同一损失所需的数据比例，找出训练时间优势翻转的点。示例数据比例是教学假设。
+experiment: 固定吞吐比，只改变达到同一损失所需的数据比例，找出训练时间优势翻转的点。示例数据比例是教学假设。再构造三次等间隔验证的损失，检查时间曲线的面积与终点能否给出不同结论。
 bridge: 与大模型扩展研究对读时要核对权重衰减、矩阵参数分配、批量与内核。单卡参考实现的耗时不构成分布式系统上限。
 related: '2502.16982'
-implementation: "def relative_time(data_ratio, throughput=.468):\n    return data_ratio/throughput\nfor r in (.35, .468, .8):\n    print(r, round(relative_time(r), 3))\nassert relative_time(.35) < 1 < relative_time(.8)\n"
+implementation: "def relative_time(data_ratio, throughput=.468):\n    return data_ratio/throughput\nfor r in (.35, .468, .8):\n    print(r, round(relative_time(r), 3))\nassert relative_time(.35) < 1 < relative_time(.8)\n\ndef area(losses):\n    # 采样间隔为一个时间单位，用梯形面积近似积分\n    return sum((a+b)/2 for a, b in zip(losses, losses[1:]))\n\nearly = [4, 2, 1]\nlate = [4, 3, 1]\nprint(area(early), area(late))\nassert early[-1] == late[-1]\nassert area(early) == 4.5 and area(late) == 5.5\nassert relative_time(.468) == 1\n"
 focus: 吞吐比是盈亏线

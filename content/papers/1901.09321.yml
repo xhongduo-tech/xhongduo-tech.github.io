@@ -40,7 +40,7 @@ notes:
   ref: 规则1与2
   kind: 公式
   heading: 哪些参数要归零
-  text: 分类头和每个残差支路的最后一层置零。其余层先按标准方案初始化，再只对支路内部的权重施加深度因子。
+  text: 设网络有 100 条残差分支，每条两层。按规则 1 末层归零，按规则 2 把前一层初始化权重再乘 0.1。若改为三层分支，前两层的倍率各变成约 0.316，乘积仍是 0.1。指数中的 L 数的是分支，不能直接写成卷积层总数。
 - id: 4
   page: 5
   box:
@@ -55,14 +55,14 @@ notes:
 - id: 5
   page: 6
   box:
-  - 17.54
-  - 67.66
-  - 64.93
-  - 3.05
+  - 27.5
+  - 45.45
+  - 43.0
+  - 21.9
   ref: 图3
   kind: 实验
   heading: 万层数字读到哪里
-  text: 这里比较的是训练第一轮结束后的测试准确率。能在极深网络启动训练，并不直接说明最终精度或运行成本。
+  text: 读最右的万层点。Fixup 的红线约 40%，批归一化绿线约 35%，误差条有交叠。横轴每格深度扩大十倍，纵轴只记 CIFAR-10 第一轮结束的测试准确率。能在这种深度启动训练，不能直接推断最终精度或耗时。
 - id: 6
   page: 7
   box:
@@ -73,7 +73,7 @@ notes:
   ref: 表1
   kind: 实验
   heading: 把训练稳定和泛化拆开
-  text: CIFAR-10 上 Fixup 的测试错误率为 7.24%，带批归一化的对照为 6.61%。初始化解决了部分优化问题，仍有泛化差距。
+  text: 图 3 把一万层放在第一轮测试，用来考察能否起步。表 1 完整训练的 CIFAR-10 对照换成 ResNet-110，Fixup 的测试错误率为 7.24%，比 Xavier 的 7.78% 少 0.54 点，比带批归一化的 6.61% 多 0.63 点。不能把这两行当成万层模型的最终成绩。
 - id: 7
   page: 15
   box:
@@ -109,8 +109,8 @@ diagram: 数分支~共有L条|末层归零~初始支路不改主路|缩小前层
 derive: 设前 $m-1$ 个标量都为 s，最后一个 b 初值为零，输入和上游梯度取一。支路 $f=bs^{m-1}$，一步后 $b=-\eta s^{m-1}$，故 $\Delta f=-\eta s^{2m-2}$。令 L 条同向支路合计变化为 $-\eta$，得到 $s=L^{-1/(2m-2)}$。这是支路局部算例，整网还受分类头初始化影响。
 quiz: 一百条分支，每条有两层，第一层的标准初始化应该再乘多少？
 answer: 乘十分之一。三层分支则取一百的负四分之一次幂，约为 0.316。分母里的 m 指分支内部层数。
-experiment: 比较每条支路不缩放和按深度缩放的总更新，保持学习率不变。另查末层为零时，前面各层的首轮梯度为何为零。
+experiment: 固定输入和上游梯度为 1。用实际的乘积求每个标量的偏导，同时更新后比较有无深度缩放的分支总变化。第二步重算梯度，检查第一步的零梯度会不会延续。
 bridge: 后续无归一化架构还使用权重标准化与自适应梯度裁剪。比较时先分开训练是否稳定、达到目标所需步数和最终泛化。
 related: '1706.02515'
-implementation: "from math import isclose\nfor L in (1,100,10000):\n    for m in (2,3):\n        s = L**(-1/(2*m-2))\n        b = -.1*s**(m-1)\n        change = L*b*s**(m-1)\n        print(L,m,change,-.1*L)\n        assert isclose(change,-.1)\n"
+implementation: "from math import isclose, prod\n\ndef grad(weights):\n    # 逐项省去一层，避免除以零初始化的权重\n    return [prod(weights[:j] + weights[j+1:])\n            for j in range(len(weights))]\n\nfor L in (1, 100, 10000):\n    for m in (2, 3):\n        for s in (1, L**(-1/(2*m-2))):\n            start = [s]*(m-1) + [0]\n            g = grad(start)\n            assert not any(g[:-1]) and g[-1] > 0\n            end = [w - .1*d for w, d in zip(start, g)]\n            delta = L * (prod(end) - prod(start))\n            print(L, m, s, delta)\n            assert isclose(delta, -.1*L if s == 1 else -.1)\n            assert all(d != 0 for d in grad(end))\n"
 focus: 哪些参数要归零

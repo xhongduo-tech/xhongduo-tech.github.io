@@ -74,7 +74,7 @@ notes:
   ref: 算法2
   kind: 方法
   heading: 便宜的估计省了什么
-  text: 找两段蓝色 HOpt 的位置。算法 1 把它放在循环内，每次划分都重新挑超参数。算法 2 把它移到循环外，只搜一次，再把同一个选择交给各次训练。即使两个循环次数相等，后者也没覆盖调参本身的波动。
+  text: 把调参移到循环外会漏掉哪一项波动？假设搜索等概率选出两套配置，重新训练的平均分分别为 80、84，组内方差均为 1。锁定任意一套，反复训练只看到方差 1。若每轮独立重选，组间均值相对 82 的平方偏差为 4，总方差就达到 5。
 - id: 7
   page: 7
   box:
@@ -96,7 +96,7 @@ notes:
   ref: 图6
   kind: 图解
   heading: 检出率需要已知真相
-  text: 横轴是模拟中 A 胜过 B 的真实概率，纵轴是重复做比较时宣告 A 胜出的比例。绿色单点法在左侧约有 10% 误报，右侧约漏掉 75%。灰色区域专门隔开“胜过一半”和“优势大到有实际意义”，不能把右侧的漏报率当成全图平均。
+  text: 横轴是真实胜率，纵轴是判定 A 胜出的频率。按图例，橙实线是固定超参数的胜率检验，在横轴 0.75 附近检出率约七成，漏报率约三成。越往右，漏报率越低。图注将橙紫两色和虚实线的对应关系都写成了图例的反面。可用左栏正文中偏保守的均值法核对，它应是较低的紫线。
 sources_extra:
 - title: 从估计波动到设计等效性实验
   url: https://arxiv.org/abs/2610.23700
@@ -108,10 +108,10 @@ intro: 固定一次数据划分和一套调好的超参数，再重复初始化�
 primer: 方差衡量结果偏离均值的平方幅度，标准误衡量估计均值有多不稳定。两次运行共享条件时，它们的误差可能一起向上或向下。
 diagram: 列出随机源~采样与训练|选择重做范围~是否重新调参|检查共享部分~估计相关性|按预算分配~优先覆盖主要波动
 derive: 设 k 次结果方差都为 $\sigma^2$，任意两次相关系数为 $\rho$。均值方差展开为 $[k\sigma^2+k(k-1)\rho\sigma^2]/k^2=\sigma^2[\rho+(1-\rho)/k]$。若共享条件引入正相关，重复次数再多也不能消掉第一项。等相关是便于手算的假设。
-quiz: 每次标准差为二，十次运行相关系数为四分之一，均值标准误是多少？
-answer: 均值方差为 4 乘 0.325，标准误约为 1.14。误当成独立会得到约 0.63。
-experiment: 把每个成绩拆成共享偏移和独立扰动，枚举所有正负组合，验证增加重复次数时只有后一部分会缩小。
+quiz: 同一评测重复十次，每次标准差为 2，任意两次结果的相关系数都是 0.25。均值的标准误是多少？增加到无限多次能否趋近零？
+answer: 均值方差为 $4[0.25+0.75/10]=1.3$，标准误约 1.14。误当成独立会得到约 0.63。若任意两次的相关系数一直保持 0.25，增加重复次数只能让方差趋近 1，标准误仍趋近 1。
+experiment: 把每个成绩拆成共享偏移和独立扰动，枚举所有正负组合。再把同样的十次实验分成两组或十组，每组重新抽一次共享偏移，比较三种方案的标准误。这里的分组只模拟共享条件，不估计论文中具体任务的方差。
 bridge: 后续等效性研究把训练波动与测试样本波动分开。想证明两方法足够接近，应先规定多大差异会影响决策，再估算需要多少次运行。
 related: '2506.16791'
-implementation: "from itertools import product\nfrom statistics import pvariance\nfor k in (1, 2, 5, 10):\n    means = [a+3**.5*sum(d)/k for a in (-1,1)\n             for d in product((-1,1), repeat=k)]\n    print(k, pvariance(means)**.5)\n    assert abs(pvariance(means)-(1+3/k)) < 1e-9\n"
+implementation: "from itertools import product\nfrom math import sqrt, isclose\nfrom statistics import pvariance\n\ndef var_of_average(k):\n    means = [a + sqrt(3)*sum(d)/k for a in (-1, 1)\n             for d in product((-1, 1), repeat=k)]\n    return pvariance(means)\n\nfor k in (1, 2, 5, 10):\n    assert isclose(var_of_average(k), 1 + 3/k)\n\n# 各组等大而且组间独立，先求组均值，再求总均值\ndef variance(groups):\n    return var_of_average(10 // groups) / groups\n\nfor groups in (1, 2, 10):\n    print(groups, sqrt(variance(groups)))\nassert isclose(variance(1), 1.3)\nassert isclose(variance(2), .8)\nassert isclose(variance(10), .4)\n"
 focus: 哪一步用了独立性

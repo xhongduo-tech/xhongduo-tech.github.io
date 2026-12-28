@@ -44,6 +44,68 @@
   <circle cx="28" cy="{{ y }}" r="10" fill="currentColor" fill-opacity=".24"/>
   <rect x="118" y="{{ y-10 }}" width="20" height="20" rx="4" fill="currentColor" fill-opacity=".55"/>
   {% endfor %}
+{% elif item.art == 'link-overlap' %}
+  <g stroke-width="2.1">
+    <path d="M16 78H140M16 30H44L74 50H140M16 54H44L74 34H140" opacity=".3" stroke-dasharray="3 3"/>
+    <path d="M16 22H38L78 42H140M16 62H38L78 42" />
+    <path d="M129 34l11 8-11 8M78 67H140l-6-5m6 5-6 5"/>
+  </g>
+  <circle cx="78" cy="42" r="5" fill="var(--tile)" stroke-width="2"/>
+  <rect x="16" y="75" width="88" height="9" fill="currentColor" fill-opacity=".22"/>
+  <rect x="104" y="75" width="36" height="9" fill="currentColor" fill-opacity=".65"/>
+{% elif item.art == 'snapshot-queue' %}
+  <path d="M18 18V93H141" stroke-opacity=".5"/>
+  {% for i in range(5) %}
+  <path d="M{{ 29+16*i }} 17V{{ 24+i*14 }}H{{ 29+22*i }}" stroke-dasharray="3 3" opacity=".55"/>
+  <rect x="{{ 29+22*i }}" y="{{ 19+i*14 }}" width="21" height="10" rx="1.5" fill="currentColor" fill-opacity="{{ 0.18+i*0.13 }}"/>
+  {% endfor %}
+{% elif item.art == 'arena-gaps' %}
+  {% for row in [0,1,2] %}
+    {% for i in range(16) %}
+    <rect x="{{ 15+i*8 }}" y="{{ 19+row*27 }}" width="6.4" height="16" rx="1.4" stroke-opacity=".6" fill="currentColor" fill-opacity="{{ 0.84 if i in [6,7,12,13] else 0.38 if (row==1 and i<4) or (row==2 and 8<=i<12) else 0.02 }}"/>
+    {% endfor %}
+  {% endfor %}
+  <path d="M15 92v3h46v-3" stroke-width="1.5"/>
+{% elif item.art == 'attention-shards' %}
+  <path d="M42 41L77 68L114 41M77 68V90" stroke-width="1.8"/>
+  {% for x,h in [(20,12),(32,22),(44,16),(56,10),(90,15),(102,10),(114,16),(126,32)] %}
+  <rect x="{{ x }}" y="{{ 43-h }}" width="9" height="{{ h }}" rx="1" fill="currentColor" fill-opacity="{{ 0.22 if x<80 else 0.67 }}"/>
+  {% endfor %}
+  <circle cx="77" cy="68" r="9" fill="var(--tile)" stroke-width="2"/>
+  <path d="M73 68h8m-4-4v8m-6 10 6 8 6-8" stroke-width="2"/>
+{% elif item.art == 'prefill-turn' %}
+  <path d="M17 42H140M17 77H140" stroke-opacity=".45"/>
+  <rect x="19" y="23" width="104" height="14" rx="2" fill="currentColor" fill-opacity=".22"/>
+  {% for i in range(4) %}
+  <rect x="{{ 19+30*i }}" y="57" width="23" height="15" rx="2" fill="currentColor" fill-opacity=".3"/>
+  <path d="M{{ 45+30*i }} 53V83" stroke-width="3"/>
+  {% endfor %}
+  <path d="M127 19V48" stroke-width="3"/>
+{% elif item.art == 'ring-commit' %}
+  <circle cx="78" cy="54" r="33" stroke-dasharray="3 3"/>
+  {% for i in range(8) %}
+  <rect x="70" y="13" width="16" height="16" rx="3" transform="rotate({{ i*45 }} 78 54)" fill="var(--tile)"/>
+  <rect x="70" y="13" width="16" height="16" rx="3" transform="rotate({{ i*45 }} 78 54)" fill="currentColor" fill-opacity="{{ 0.73 if i<3 else 0.15 }}"/>
+  {% endfor %}
+  <path d="M65 62A15 15 0 1 1 92 60l-6-5m6 5 5-6" stroke-width="2"/>
+{% elif item.art == 'canary-clusters' %}
+  {% for x in [26,44,62,80,98,116] %}
+    <path d="M{{ x }} 25V77" stroke-dasharray="2 4"/>
+    {% for y in [25,43,61] %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="4.6" fill="currentColor" fill-opacity="{{ 0.25 if x in [44,116] else 0.78 }}"/>
+    {% endfor %}
+    <rect x="{{ x-5 }}" y="79" width="10" height="10" fill="currentColor" fill-opacity="{{ 0.25 if x in [44,116] else 0.78 }}"/>
+  {% endfor %}
+{% elif item.art == 'window-risk' %}
+  {% for i in range(6) %}{% for j in range(8) %}
+  <rect x="{{ 19+15*j }}" y="{{ 14+i*14 }}" width="12" height="10" rx="2" stroke-opacity=".45" fill="currentColor" fill-opacity="{{ 0.85 if j==0 else 0.53 if i==j-2 else 0.025 }}"/>
+  {% endfor %}{% endfor %}
+{% elif item.art == 'case-weight' %}
+  <path d="M21 18V90H139M22 49H139" stroke-dasharray="3 3" opacity=".5"/>
+  <path d="M37 36L116 22M37 83L116 66" stroke-width="2"/>
+  <path d="M37 44L116 58" stroke-width="2.4" stroke-dasharray="5 3"/>
+  {% for x,y in [(37,36),(116,22),(37,83),(116,66)] %}<circle cx="{{ x }}" cy="{{ y }}" r="4" fill="currentColor"/>{% endfor %}
+  <path d="M107 50l9 8-11 4" stroke-width="2"/>
 {% elif item.art == 'gradient-buckets' %}
   <path d="M17 86H143M17 18V86M105 16V90" stroke-dasharray="3 3" opacity=".55"/>
   {% for i in range(4) %}

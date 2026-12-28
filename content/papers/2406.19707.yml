@@ -40,7 +40,7 @@ notes:
   ref: 表1
   kind: 实验
   heading: 为何可以借上一层的输入
-  text: 多个模型的相邻块输入平均余弦相似度在 0.89 至 0.97 之间。样本取自一段 PG-19 文本，平均方向相近仍不保证投影后近邻名次一致。
+  text: 表 1 在 PG-19 抽取的一段 2000 词元材料上测量。相邻块输入的平均余弦相似度为 0.89 到 0.97，高于上一块单独的注意力或前馈输出。若两个候选键的得分本来就很近，输入方向只变一点也可能交换名次，还需另测实际预取命中。
 - id: 4
   page: 7
   box:
@@ -73,7 +73,7 @@ notes:
   ref: 分数阈值
   kind: 概念
   heading: 允许的落差越大取回越多
-  text: 预估分大于最大分减去 α 时入选。softmax 中两个位置共用分母，分差可以换算为比值，但这里比的是预估分。
+  text: 若预估最高分是 12，α＝5，严格大于 7 的才会入选。恰为 7 的位置，归一化权重约是最大项的 1/148。假设有 150 项都处在这条线上，总权重就可能超过最高项。逐项看起来很小，不能保证合起来也可忽略。
 - id: 7
   page: 9
   box:
@@ -89,24 +89,24 @@ notes:
   page: 12
   box:
   - 51.75
-  - 60.61
-  - 39.82
-  - 30.71
+  - 8.84
+  - 19.65
+  - 10.77
   ref: 图17a
   kind: 实验
   heading: 增加传输换回准确率
-  text: OPT-6.7B、批量八的实验用 WinoGrande 观察质量，放宽阈值会多取数据。复现时还应固定输入 1,920 词和输出 128 词。
+  text: 金色菱形读左轴准确率，蓝色方块读右轴延迟。第 12 页 §6.1 用 OPT-6.7B、批量 8，固定输入 1920 和输出 128 个词元。α 从 1 增到 4 会降低取回阈值，让更多位置被预取。过了 4，WinoGrande 准确率趋平，延迟却仍明显上升。
 - id: 9
-  page: 13
+  page: 12
   box:
-  - 8.65
-  - 24.58
-  - 39.78
-  - 18.07
+  - 71.68
+  - 8.84
+  - 19.82
+  - 10.77
   ref: 图17b
   kind: 实验
   heading: 保留几列和取回几行
-  text: 固定 α 为四，增加预估所用列数对这组延迟影响很小，部分权重和键缓存却占更多显存。不能据此推出列数可以免费增加。
+  text: 图 17b 改变的是估计分数所用的权重比例，α 固定为 4。横轴从 0.3 继续增大时，蓝线约在 20 秒附近，准确率提升也有限。第 13 页解释了额外的显存开销。保留更多列以估计分数和放宽阈值取回更多位置是两个调节方向。
 - id: 10
   page: 13
   box:
@@ -133,8 +133,8 @@ diagram: 上一层还在计算~先借用它的输入|用少量列预估~给历�
 derive: 把查询和键排成行，正交矩阵满足 $AA^\top=I$，因此 $(QA)(KA)^\top=QAA^\top K^\top=QK^\top$。若 $Q=U\Sigma V^\top$，取 $A=V$ 就得到 $QA=U\Sigma$，可让主要能量落在较少的列上。若只取列集 S，单个内积丢掉的部分是 $\sum_{j\notin S}\tilde q_j\tilde k_j$，绝对值不超过这两段剩余向量的范数乘积。这个界只管删列，借用上一层输入引入的误差还要另算。
 quiz: 比最高分低五分的键，softmax 权重是最高者的几倍？一千个这样的键能否忽略？
 answer: 单个为 $e^{-5}$，约 0.00674 倍。一千个加起来是最高者的 6.74 倍。逐项小无法保证总和小，尤其要检查长而分散的注意力。
-experiment: 选二维正交变换，验证完整内积守恒，展示删去一列后的差异，再构造许多低分键来计算被丢掉的总权重。
+experiment: 完整正交变换不改变两个键的排序。但若只留第一列，即使保留了查询向量 80% 的平方范数，也可能把两者排反。最后算一千个低分位置合起来占多少注意力。这里把缩放后的分差设为 5。
 bridge: 对照 RetrievalAttention 的向量检索，两者都须付候选选择的成本。前者依赖层间相似，后者依赖索引召回。应在同一硬件上同步报告候选覆盖的真实概率质量、传输字节和解码延迟分位数，避免只比较选择条数。
 related: '2307.08691'
-implementation: "from math import sqrt,exp,isclose\ndef rotate(v):\n    x,y=v\n    return [(x+y)/sqrt(2),(x-y)/sqrt(2)]\ndot=lambda a,b:sum(x*y for x,y in zip(a,b))\nq,k=[3,1],[2,1]\na,b=rotate(q),rotate(k)\nassert isclose(dot(a,b),dot(q,k))\nassert not isclose(a[0]*b[0],dot(q,k))\ntail=1000*exp(-5)\nassert tail/(1+tail)>.87\nprint(dot(q,k),a[0]*b[0],tail/(1+tail))\n"
+implementation: "from math import sqrt, exp, isclose\n\ndef rotate(v):\n    x, y = v\n    return [(x+y)/sqrt(2), (x-y)/sqrt(2)]\n\ndef dot(a, b):\n    return sum(x*y for x, y in zip(a, b))\n\nq = [3, 1]\nkeys = [[2, 1], [0, 4]]\na = rotate(q)\nbefore = [dot(q, k) for k in keys]\nafter = [dot(a, rotate(k)) for k in keys]\npartial = [a[0] * rotate(k)[0] for k in keys]\nprint(before, after, partial)\nassert all(isclose(x, y) for x, y in zip(before, after))\nassert isclose(a[0]**2 / dot(a, a), .8)\nassert before[0] > before[1] and partial[0] < partial[1]\n\ntail = 1000 * exp(-5)\nshare = tail / (1 + tail)\nprint(share)\nassert .87 < share < .88\n"
 focus: 两边必须一起转

@@ -5,9 +5,9 @@ subtitle: 从一次请求的完整生命周期，到 vLLM、vLLM-Ascend、llama.
 status: done
 order: 2
 started: 2026-12-23
-updated: 2026-12-26
-summary: 把「让大模型跑得快、跑得省、跑得稳」拆开讲透：先算清显存和时间的账，再钻进四个主流推理引擎的实现，接着分析投机解码和 PD 分离，最后核验生成与缓存是否正确，并检查实时音视频推理的时间边界。
-tags: [推理引擎, vLLM, vLLM-Ascend, llama.cpp, DeepInfer, 投机解码, PD 分离, KV cache]
+updated: 2026-12-28
+summary: 把「让大模型跑得快、跑得省、跑得稳」拆开讲透：先算清显存和时间的账，再钻进四个主流推理引擎的实现，接着分析投机解码和 PD 分离，最后核验生成与缓存是否正确。沿实时音视频管线，从解码、预处理一路核对到叠框和字幕。
+tags: [推理引擎, vLLM, vLLM-Ascend, llama.cpp, DeepInfer, 投机解码, PD 分离, KV cache, 视频推理, 语音识别]
 hero: topic-landscape
 hero_caption: 三个专题的依赖关系，以及贯穿它们的四本账：显存、时间、互联、成本。
 questions:
@@ -22,6 +22,10 @@ questions:
   - 给我一堆卡和一个模型，我该怎么选引擎、怎么调参、怎么验收？
   - 开启批量、滑窗或前缀缓存后，为什么输出变了？
   - 实时字幕为什么越来越晚，模型看到的是哪一帧？
+  - 画面变了，为什么视觉位置、缓存命中和叠框对不上？
+  - 按包处理音频时，字幕为什么多字、少字或反复改动？
+  - 更换注意力后端或缓存策略，怎样验证每一行读到正确的历史？
+  - 流式终止、词表分片、向量池化与专家路由怎样独立验收？
 scope:
   - 讲实现思路与迭代改进点，不只罗列参数；关键结论给出源码位置、论文出处，或可复算的数字。
   - 以 2026 年 12 月的公开版本为准；涉及版本差异的地方单独标注，不把旧版本行为写成现状。
@@ -129,10 +133,10 @@ groups:
         title: 采样与 logits 处理
         minutes: 30
         points:
-          - 温度、top-k、top-p、min-p 各自在做什么
-          - 惩罚项：重复、频率、存在
-          - logprobs 与结构化输出的约束解码
-          - 随机数与可复现性：种子在批里怎么用
+          - 截断顺序、并列分数与有效候选数
+          - 重复、频率与存在惩罚的状态开销
+          - 区分模型、语法约束与实际抽样的分数
+          - 请求级噪声与可复现性
       - id: attention-backends
         title: Attention 后端全家桶
         minutes: 40
@@ -302,9 +306,9 @@ groups:
         title: llama.cpp 里的投机解码
         minutes: 30
         points:
-          - 草稿模型与分词一致性要求
-          - DSpark 草稿在 llama.cpp 里的接入方式
-          - 接受率与线程开销的取舍
+          - 从草稿模型到分词一致性
+          - DSpark 在 llama.cpp 中的接入方式
+          - 枚举目标先抽样与拒绝采样的差别
       - id: llama-vs-vllm
         title: 选型：什么时候用 llama.cpp
         minutes: 30
@@ -362,62 +366,63 @@ groups:
 
   - id: spec
     title: 投机解码与多 token 预测
-    blurb: 解码阶段受带宽限制，那就让一次前向多出几个 token。这一组把 MTP、Medusa、EAGLE、DFlash、DSpark 放在同一条演进线上讲。
+    blurb: 从拒绝采样的精确性出发，比较多词元预测、树验证、并行草稿和后缀检索。最后把交付量与真实验证开销放在同一张表里。
     pages:
       - id: spec-basics
         title: 投机解码基础：拒绝采样为什么无损
         minutes: 35
         points:
-          - 草稿与验证的两个动作
-          - 接受规则与输出分布不变性
-          - 平均接受长度与加速比公式
-          - 什么情况下投机解码反而更慢
+          - 草稿、拒绝点与每轮的最后一个词元
+          - 用分数验证残差校正和错误重抽
+          - 逐位置计数与条件接受率
+          - 何时关闭投机更快
       - id: mtp
         title: MTP：DeepSeek 的多 token 预测
         minutes: 40
         points:
-          - MTP 头的结构：共享主干加轻量头
-          - 训练时为什么要用多 token 目标
-          - 推理时怎样变成草稿器
-          - 与 DSpark 的关系：MTP-1 基线是怎么被替换的
+          - 逐行核对 MTP 的输入与监督位置
+          - 训练深度与推理草稿长度
+          - 从解码倍率能反推出哪些成本
+          - MTP-1 与 DSpark 的比较口径
       - id: medusa-eagle
         title: Medusa、EAGLE 与 EAGLE-3
         minutes: 40
         points:
-          - Medusa：多个解码头与树状验证
-          - EAGLE：复用目标模型特征做自回归草稿
-          - EAGLE-2 与 EAGLE-3 的改进点
-          - 自回归草稿的准确与慢
+          - Medusa 各个头究竟预测哪一位
+          - EAGLE 怎样复用目标模型的特征
+          - EAGLE-2 和 EAGLE-3 的改动
+          - 同样的预算给分支还是给深度
       - id: dflash
         title: DFlash：并行草稿与后缀衰减
         minutes: 35
         points:
-          - 一次前向产出整块草稿
-          - 后缀衰减：后面的位置为什么越来越不准
-          - 与自回归草稿的取舍
+          - 目标特征如何注入并行草稿
+          - 条件接受率与前缀存活率
+          - 何时交付更多词元反而更慢
       - id: dspark
         title: DSpark：半自回归与置信度调度验证
         minutes: 45
         points:
-          - 并行主干加轻量顺序头：半自回归
-          - 置信度头与前缀存活概率
-          - 按负载动态决定验证长度
-          - 异步调度与变长内核的工程
-          - 论文里的数字该怎么看
+          - 并行主干与顺序 Markov 头
+          - 前缀存活概率与置信度校准
+          - 并列分数下如何保住完整前缀
+          - 阶梯成本为什么会让提前停止失效
+          - 按模型与负载复核论文结果
       - id: ngram-lookahead
         title: 零训练方案：n-gram、lookahead 与 prompt lookup
         minutes: 30
         points:
-          - 从提示词和历史里直接抄答案
-          - 适用场景与失效场景
-          - 实现简单到什么程度
+          - 从历史后缀检索已有片段
+          - 按位置与按实际轮次回放的区别
+          - 后缀树与 Lookahead 的验证预算
       - id: spec-engineering
         title: 工程落地：三个引擎里的开关与实现
         minutes: 35
         points:
-          - vLLM、SGLang、llama.cpp 的参数对照
-          - 树注意力与变长验证的内核
-          - 与批处理、量化的相互影响
+          - vLLM、SGLang 和 llama.cpp 的验证规则
+          - 同样的接受数背后有几个候选
+          - 树注意力与变长验证
+          - 把草稿耗时加回批处理模型
 
   - id: pd
     title: PD 分离：把预填充和解码拆开
@@ -524,11 +529,11 @@ groups:
         title: 量化算法：GPTQ、AWQ、SmoothQuant、FP8、W4A8
         minutes: 45
         points:
-          - 逐层误差补偿：GPTQ
-          - 保护重要通道：AWQ
-          - 把难度从激活移到权重：SmoothQuant
-          - FP8 与 W4A8 的硬件前提
-          - 选型与精度验证
+          - 量化步长、半步长界与相对误差
+          - 相关性变化如何影响 GPTQ 补偿
+          - AWQ 与 SmoothQuant 的成对缩放
+          - 核查 FP8 和 W4A8 的实际内核
+          - 按层定位与分域验收
       - id: moe-inference
         title: MoE 推理：路由、专家并行与负载均衡
         minutes: 40
@@ -678,3 +683,135 @@ groups:
           - 媒体时间与到达时间
           - 时间戳回绕和采样漂移
           - 在线可见性与缺失回退
+
+  - id: visual-input
+    title: 视频帧与视觉输入
+    blurb: 用可复现的小视频和测试图追踪展示时刻、视觉位置、缓存身份与跨切片坐标。
+    pages:
+      - id: video-pts
+        title: 查回第 170 毫秒的画面，为什么抓到了未来帧
+        minutes: 25
+        points:
+          - 复现解码顺序与呈现顺序不一致
+          - 按目标时刻回查已呈现的画面
+          - 区分离线可查与在线可用
+      - id: vision-budget
+        title: 六帧一次送入刚好能放下，分两段后为什么超出上下文
+        minutes: 25
+        points:
+          - 测量视觉塔入口与语言模型位置数
+          - 定位奇数分段引起的预算跳变
+          - 联合验收文本余量和证据时序
+      - id: media-cache
+        title: 镜头已经更新，模型为什么还在描述上一帧
+        minutes: 20
+        points:
+          - 实测同形输入的内容差异
+          - 为不同缓存层选择依赖条件
+          - 用冷启动对照和更新次序验收
+      - id: spatial-backmap
+        title: 图上的框偏了，怎样找出哪一步丢了坐标
+        minutes: 25
+        points:
+          - 恢复预处理实际使用的几何参数
+          - 裁掉无图像支持的候选范围
+          - 用全局坐标复核跨切片重复框
+
+  - id: stream-speech
+    title: 流式语音识别
+    blurb: 从采样点、频谱和 CTC 路径一路跟到用户看到的字幕，找出每个包的边界条件。
+    pages:
+      - id: resample-state
+        title: 每包都转成 16 kHz，拼接后为什么仍会漂移
+        minutes: 25
+        points:
+          - 推导采样计数的累积误差
+          - 对照整段、连续分块和重建转换器
+          - 把丢包、重连与正常结束分开处理
+      - id: stft-causality
+        title: 语音帧标在 40 毫秒，什么时候才能真正算出
+        minutes: 25
+        points:
+          - 区分帧时间、样本就绪与收包时刻
+          - 维护重叠窗口和下一帧起点
+          - 按训练时的约定恢复首尾特征
+      - id: ctc-live
+        title: 「看」与「看看」之间，流式解码要记住什么
+        minutes: 25
+        points:
+          - 保留分包边界上的原始符号
+          - 用全部对齐路径校验识别结果
+          - 分开积累以空白和标签结尾的概率
+      - id: stream-edit
+        title: 两份字幕终稿相同，哪一份更值得信赖
+        minutes: 20
+        points:
+          - 用最长公共前缀复算撤回量
+          - 从最终文本倒推出每个前缀何时稳定
+          - 核查屏幕事件与已确认文字
+
+  - id: attention-checks
+    title: 注意力与缓存对照实验
+    blurb: 用坐标、切分和分组构造可手算的参照，再用两层 Llama 实际检查样本隔离与分支状态。
+    pages:
+      - id: causal-corner
+        title: 接着解码两个词元，因果三角形该对齐哪一角
+        minutes: 20
+        points:
+          - 根据查询和键的实际位置定义可见性
+          - 逐列对照完整预填充和增量结果
+          - 检验环形存储与未使用槽位
+      - id: packed-boundaries
+        title: 两段文本拼成一行，隔离了注意力还差什么
+        minutes: 25
+        points:
+          - 实测位置重置与掩码推断的版本条件
+          - 用替换前段的方式检查跨段影响
+          - 逐对核验因果标签移位
+      - id: gqa-map
+        title: 分组注意力的四个头，应该共用哪两份缓存
+        minutes: 25
+        points:
+          - 逐头核对连续分组与交错排列
+          - 实测展开视图何时变成独立存储
+          - 按每个分片的实际依赖估算缓存副本数
+      - id: cache-fork
+        title: 同一前缀继续两条回答，缓存应该从哪里分开
+        minutes: 25
+        points:
+          - 验证共享可变状态造成的分支串接
+          - 对齐已提交词元和实际缓存长度
+          - 区分缩短可见前缀与释放存储
+
+  - id: output-checks
+    title: 输出、检索与路由验收
+    blurb: 从文本终止到跨片排名、句向量和专家容量，定位输出管线中容易忽略的边界。
+    pages:
+      - id: stop-window
+        title: 终止串藏在词元中间，哪些字已经可以发给用户
+        minutes: 20
+        points:
+          - 重现完整匹配与词元越过边界的差别
+          - 将停止生成和裁剪可见文本分开
+          - 验证正常收尾与待决前缀的处理
+      - id: vocab-shard
+        title: 词表切到两张卡，第一名为什么可以直接合并，概率却不行
+        minutes: 25
+        points:
+          - 从本地前几名恢复全局排名
+          - 用两轮标量归约校正全词表分母
+          - 证明局部累计概率截断会改变候选集
+      - id: embedding-pool
+        title: 同一句话换一批队友，检索向量为什么变了
+        minutes: 20
+        points:
+          - 构造单条与混合批次的一致性检查
+          - 分别定位编码阶段和池化阶段的填充影响
+          - 按索引约定复核点积与余弦排名
+      - id: expert-capacity
+        title: 路由器选中了专家，为什么这个词元没有得到计算
+        minutes: 20
+        points:
+          - 区分首选概率与实际接纳
+          - 按输入顺序重放专家容量冲突
+          - 用非零对照核验实际专家调用

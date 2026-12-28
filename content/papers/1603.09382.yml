@@ -22,14 +22,14 @@ notes:
 - id: 2
   page: 5
   box:
-  - 8.11
-  - 26.08
-  - 83.78
-  - 5.24
+  - 8.1
+  - 4.75
+  - 83.8
+  - 19.1
   ref: 图2
   kind: 图解
   heading: 起始点不计入块数
-  text: 图中第零个位置代表输入。第一个可随机关闭的块已有小于一的生存率，不能把端点一算成第一块。
+  text: 图中最左侧的 1.0 对应输入。五个残差块的保留概率是 0.9、0.8、0.7、0.6、0.5，总和为 3.5，所以平均执行七成。下方叉掉两块，画的是这一次实际执行三块的结果。正文说的约四分之三是深度很大时的近似。
 - id: 3
   page: 6
   box:
@@ -51,7 +51,7 @@ notes:
   ref: 期望深度
   kind: 方法
   heading: 换回论文里的网络
-  text: 对 54 个块，代入得到 40.25 个活动块。它是多轮运行平均值，单次路径长度一定是整数。
+  text: 把第一个残差块到第 L 个的保留概率相加，得到 (3L−1)/4。代入 54 个残差块时平均活动 40.25 个，省下 13.75 个。若把恒定启用的输入也当成第一个块，会误算成 40.5 个。
 - id: 5
   page: 7
   box:
@@ -62,7 +62,7 @@ notes:
   ref: 测试规则
   kind: 方法
   heading: 让一次测试保留平均幅度
-  text: 论文在测试时让每条支路都参与，并乘以训练中的存活概率。若训练时已经做了反向缩放，测试时再乘就会压低输出。
+  text: 假设测试时旁路输入为 1，残差为 −3，存活概率为一半。按原文先缩放再过 ReLU，输出为零。训练时整支随机开关，输出却以相同概率为 0 或 1。故缩放只对齐激活前的平均贡献，不能精确还原全部随机子网的平均输出。
 - id: 6
   page: 7
   box:
@@ -84,7 +84,7 @@ notes:
   ref: 表2
   kind: 实验
   heading: 省下的是真实时间吗
-  text: CIFAR-10 加增强的列从 20 小时 42 分钟降至 15 小时 7 分钟，节约约 27%。先计算完整支路再乘零，未必得到这项收益。
+  text: CIFAR-10+ 一列从 1242 分钟降到 907 分钟，节约约 27.0%。SVHN 则从 2023 分钟到 1533 分钟，约省 24.2%。理论少算的残差块数不能按同一比例换算到所有任务，尤其要确认实现有没有真的跳过分支。
 - id: 8
   page: 13
   box:
@@ -107,10 +107,10 @@ intro: 把每个残差块看成一条直路和一条绕行支路。每批样本�
 primer: 概率为 p 的开关只有零和一两种取值，平均值为 p。这里统计的是实际经过的残差块数量，一个块内部可以有多层。
 diagram: 保留捷径~输入直接通过|抽取开关~按深度设存活率|仅算活动支路~减少训练计算|预测用全网~按概率缩放
 derive: 令 $p_l=1-(1-p_L)l/L$。随机深度 $D=\sum_{l=1}^L b_l$ 的期望为 $\sum_l p_l=L-(1-p_L)(L+1)/2$，只用到期望的线性性。取 $p_L=1/2$ 得 $(3L-1)/4$。对固定输入，支路贡献满足 $\mathbb E[b_lF(x)]=p_lF(x)$。经过后续非线性后一般无法逐层把期望移进函数。
-quiz: 有四个块，末块生存率一半，平均会经过三个块吗？
-answer: 精确值是 2.75。三个来自大深度近似，少算了四分之一个块的修正。
-experiment: 枚举四个独立开关的全部十六种组合。每条路线按自己的概率加权，再把全网均匀保留一半作为对照。
+quiz: 四个残差块按论文的线性方案降低生存率，第 4 块的生存率是 0.5。一次前向平均会启用 3 个残差分支吗？
+answer: 四个概率依次为 0.875、0.75、0.625、0.5，相加得 2.75。第一块的生存率已经低于 1。把 1 和 0.5 直接取平均再乘 4，会多算四分之一个分支。
+experiment: 四个开关的保留概率沿深度递减。先枚举 16 条独立路径，再让各层共享同一个随机数，算出的平均深度相同，波动却不同。最后把开关放进平方函数，看看测试时按概率缩放能否复现均值。
 bridge: 后续深层视觉 Transformer 也采用随机深度。读实现时先看训练时是否已除以保留概率，并确认关闭支路时有没有真的省去计算。
 related: '1512.03385'
-implementation: "from itertools import product\nfrom math import prod,isclose\ndef expected(probs):\n    return sum(sum(bits)*prod(p if bit else 1-p for bit,p in zip(bits,probs))\n               for bits in product([0,1],repeat=len(probs)))\nlinear = [1-i/8 for i in range(1,5)]\nprint(expected(linear),expected([.5]*4))\nassert isclose(expected(linear),2.75)\n"
+implementation: "from itertools import product\nfrom math import prod, isclose\n\ndef moments(paths):\n    mass = sum(p for p, depth in paths)\n    mean = sum(p*depth for p, depth in paths)\n    var = sum(p*(depth-mean)**2 for p, depth in paths)\n    assert isclose(mass, 1)\n    return mean, var\n\nrates = [1 - i/8 for i in range(1, 5)]\nindependent = []\nfor bits in product((0, 1), repeat=4):\n    prob = prod(p if b else 1-p for b, p in zip(bits, rates))\n    independent.append((prob, sum(bits)))\n\n# 生存率都是 1/8 的整数倍，可用八个等概率小区间精确枚举\nshared = [(1/8, sum(x/8 < p for p in rates)) for x in range(8)]\nmi, vi = moments(independent)\nms, vs = moments(shared)\nprint((mi, vi), (ms, vs))\nassert mi == ms == 2.75 and vi < vs\n\n# 一个二值开关，保留率为 1/2\ntraining_mean = .5*0**2 + .5*1**2\ntest_value = (.5*1)**2\nassert training_mean == .5 and test_value == .25\n"
 focus: 从末端反推每层

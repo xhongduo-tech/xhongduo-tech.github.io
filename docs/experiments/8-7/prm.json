@@ -193,6 +193,29 @@
             64
           ]
         }
+      },
+      "early_exit": {
+        "threshold": 0.5,
+        "continued": 73,
+        "drafts": 2552,
+        "total": {
+          "first8": 40,
+          "selected": 59,
+          "all32": 58,
+          "gained": 21,
+          "lost": 2,
+          "missed": 0,
+          "spared": 1
+        },
+        "complete": {
+          "first8": 35,
+          "selected": 56,
+          "all32": 55,
+          "gained": 21,
+          "lost": 0,
+          "missed": 0,
+          "spared": 1
+        }
       }
     },
     {
@@ -384,6 +407,29 @@
             73
           ]
         }
+      },
+      "early_exit": {
+        "threshold": 0.5,
+        "continued": 67,
+        "drafts": 2408,
+        "total": {
+          "first8": 51,
+          "selected": 70,
+          "all32": 69,
+          "gained": 23,
+          "lost": 4,
+          "missed": 0,
+          "spared": 1
+        },
+        "complete": {
+          "first8": 42,
+          "selected": 68,
+          "all32": 67,
+          "gained": 27,
+          "lost": 1,
+          "missed": 0,
+          "spared": 1
+        }
       }
     },
     {
@@ -574,6 +620,29 @@
             77,
             75
           ]
+        }
+      },
+      "early_exit": {
+        "threshold": 0.5,
+        "continued": 65,
+        "drafts": 2360,
+        "total": {
+          "first8": 45,
+          "selected": 67,
+          "all32": 69,
+          "gained": 24,
+          "lost": 2,
+          "missed": 2,
+          "spared": 0
+        },
+        "complete": {
+          "first8": 41,
+          "selected": 67,
+          "all32": 69,
+          "gained": 26,
+          "lost": 0,
+          "missed": 2,
+          "spared": 0
         }
       }
     }

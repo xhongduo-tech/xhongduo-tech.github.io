@@ -43,6 +43,8 @@ def version(rules):
 def run_case(folder,scenario):
     """Each iteration reopens storage. The mock backend commits separately from the event log."""
     trace = []
+    # Test harness only. Never available to the simulated client deciding whether to retry.
+    effects = []
     state = folder/"work.sqlite"
     service = folder/"review.sqlite"
     with closing(sqlite3.connect(service)) as gateway:
@@ -99,11 +101,14 @@ def run_case(folder,scenario):
                 else:
                     attempt = attempts[-1]
                     key = attempt["key"]
-                    retry = scenario in ("lost_receipt","unsafe_retry","outage")
-                    if scenario!="outage":
+                    retry = scenario in ("lost_receipt","unsafe_retry","outage","first_unreachable")
+                    if scenario=="outage" or (scenario=="first_unreachable" and len(attempts)==1):
+                        effects.append("unreachable")
+                    else:
                         with closing(sqlite3.connect(service)) as gateway:
-                            gateway.execute("INSERT OR IGNORE INTO prs VALUES (?,?)",(key,encode(patch)))
+                            cursor = gateway.execute("INSERT OR IGNORE INTO prs VALUES (?,?)",(key,encode(patch)))
                             gateway.commit()
+                            effects.append("created" if cursor.rowcount else "existing")
                             ident,stored = gateway.execute("SELECT rowid,body FROM prs WHERE key=?",(key,)).fetchone()
                             assert stored==encode(patch)
                     if retry and (len(attempts)==1 or scenario=="outage"):
@@ -123,7 +128,13 @@ def run_case(folder,scenario):
         count = db.execute("SELECT COUNT(*) FROM prs").fetchone()[0]
     status = trace[-1]["step"]
     n = sum(t["step"]=="sending" for t in trace)
-    assert (status,count,n)==SCENARIOS[scenario]
+    if scenario=="first_unreachable":
+        assert (status,count,n)==("done",1,2)
+        assert effects==["unreachable","created"]
+    else:
+        assert (status,count,n)==SCENARIOS[scenario]
+    if scenario=="lost_receipt":
+        assert effects==["created","existing"]
     return dict(status=status,proposals=count,attempts=n,trace=trace)
 
 
@@ -156,6 +167,7 @@ def comparison():
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--record",type=Path)
+    p.add_argument("--recovery",action="store_true",help="另测首次未到、第二次可达，对比丢回执轨迹")
     args=p.parse_args()
     data = dict(runs={},comparison=comparison())
     for name in SCENARIOS:
@@ -163,6 +175,15 @@ if __name__=="__main__":
             result=run_case(Path(d),name)
         print(name,result["status"],result["proposals"],result["attempts"])
         data["runs"][name]=result
+    if args.recovery:
+        with TemporaryDirectory() as d:
+            recovered=run_case(Path(d),"first_unreachable")
+        assert [(r["step"],r["details"]) for r in recovered["trace"]] == [
+            (r["step"],r["details"]) for r in data["runs"]["lost_receipt"]["trace"]]
+        print("first_unreachable",recovered["status"],recovered["proposals"],recovered["attempts"])
+        print("首次未到和丢回执，去掉耗时后客户端轨迹相同")
+        if args.record:
+            data["runs"]["first_unreachable"]=recovered
     if args.record:
         with args.record.open("x",encoding="utf-8") as f:
             json.dump(data,f,ensure_ascii=False,indent=2)

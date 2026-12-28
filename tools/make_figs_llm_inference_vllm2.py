@@ -25,7 +25,7 @@ OUT = Path(__file__).resolve().parent.parent / "content" / "projects" / "topics"
 def sampling_logits_pipeline():
     name = "sampling-logits-pipeline"
     f = Fig(name, 720, 344, "logits 加工流水线：顺序不可交换")
-    f.add(text(20, 26, "一条 logits 向量的加工顺序（Sampler.apply_sampling_params）", "tb"), step=0)
+    f.add(text(20, 26, "通用路径的 logits 加工与取分位置", "tb"), step=0)
     stages = [("logits", "cb"), ("bias", "cw"), ("惩罚", "cw"), ("禁词", "cw"), ("强制", "cw"),
               ("÷T", "ca"), ("min_p", "ca"), ("top-k/p", "ca"), ("采样", "ca")]
     for i, (lab, cls) in enumerate(stages):
@@ -35,12 +35,12 @@ def sampling_logits_pipeline():
             f.add(arrow(x - 8, 66, x - 1, 66, name, "i"), step=1)
     f.add(bracket(9, 79, 112, "raw 取分点", "lnd", up=False), step=2)
     f.add(bracket(555, 625, 112, "processed", "lnd", up=False), step=2)
-    f.add(text(20, 146, "logprobs_mode 默认 raw_logprobs：在 top-k/top-p 之前取分；processed_* 在 top-k/top-p 之后取分。", "ts td"), step=2)
+    f.add(text(20, 146, "raw 系列使用采样器入口的值。processed 系列使用截断后保留的值。", "ts td"), step=2)
     f.add(text(20, 176, "① logit_bias 先加、惩罚项再缩放：加性和乘性不可交换（sampler.py 里有注释说明）。", "ts td"), step=3)
     f.add(text(20, 202, "② min_p 在 ÷T 之后算阈值；top-k / top-p 只把不保留的 logits 置 −inf，不改剩下的比例。", "ts td"), step=4)
-    f.add(text(20, 228, "③ 强制（thinking 预算）放在最后：任何前序阶段都不能把强制出来的结束符改掉。", "ts td"), step=5)
-    f.add(text(20, 254, "④ 采样本身是 argmax(z/T + Gumbel)，不需要排序；温度 0 时退化成普通 argmax。", "ts td"), step=6)
-    f.add(text(20, 280, "⑤ 整条流水线只在批里有任何请求需要时启动：全 greedy 且无惩罚的批直接走 argmax。", "ts td"), step=7)
+    f.add(text(20, 228, "③ 思考预算的强制结束逻辑在各个处理器之后运行，早于温度和截断。", "ts td"), step=5)
+    f.add(text(20, 254, "④ 通用随机路径加噪后取最大值。贪心行跳过温度缩放和加噪。", "ts td"), step=6)
+    f.add(text(20, 280, "⑤ 没有额外处理的批可跳过分数复制。融合路径可以把最终截断与采样放在一起。", "ts td"), step=7)
     f.add(text(20, 318, "来源：vllm/v1/worker/gpu/sample/sampler.py、states.py、penalties.py、min_p.py、topk_topp_sampler.py", "ts td"), step=8)
     f.save(OUT, anim=True)
 
@@ -48,7 +48,7 @@ def sampling_logits_pipeline():
 def sampling_truncate_stages():
     name = "sampling-truncate-stages"
     z = np.array([3.0, 2.2, 1.5, 1.0, 0.2, -0.5, -1.2, -2.0])
-    T, min_p, top_k, top_p = 0.8, 0.1, 4, 0.9
+    T, min_p, top_k, top_p = 0.8, 0.025, 4, 0.9
 
     def softmax(a):
         e = np.exp(a - a.max())
@@ -59,30 +59,22 @@ def sampling_truncate_stages():
     # min_p：阈值 = max + ln(min_p)
     thr = zt.max() + math.log(min_p)
     keep_mp = zt >= thr
-    # top_k：保留第 k 大以上（并列全留）
-    kth = np.sort(zt)[-top_k]
-    keep_k = zt >= kth
-    # top_p：按升序累积，掩掉 cumsum <= 1-p 的尾巴；至少留一个
-    asc = np.sort(zt)
-    probs_asc = softmax(asc)
-    tail = np.cumsum(probs_asc) <= 1 - top_p
-    tail[-1] = False
-    cutoff = asc[tail][-1] if tail.any() else -math.inf
-    keep_p = zt > cutoff
-
-    stages = [
-        ("logits z", z, ["cb"] * 8, "{:.2f}"),
-        ("÷T 后 p", p1, ["cw"] * 8, "{:.3f}"),
-    ]
-    rows = []
-    rows.append(("z / p", [f"{v:.2f}" for v in z], [f"{v:.3f}" for v in p1]))
-    rows.append(("min_p", zt >= thr, p1))
-    rows.append(("top_k", (zt >= thr) & keep_k, p1))
-    rows.append(("top_p", (zt >= thr) & keep_k & keep_p, p1))
+    zm = np.where(keep_mp, zt, -np.inf)
+    kth = np.sort(zm)[-top_k]
+    zk = np.where(zm >= kth, zm, -np.inf)
+    # top-p 的累计质量要在前面两次截断的结果上重新归一化。
+    order = np.argsort(zk)
+    drop = softmax(zk[order]).cumsum() <= 1 - top_p
+    drop[-1] = False
+    zp = zk.copy()
+    zp[order[drop]] = -np.inf
+    scores = (zm, zk, zp)
+    probabilities = [softmax(logits) for logits in scores]
 
     f = Fig(name, 720, 380, "三层截断逐级筛掉哪些 token")
     f.add(text(20, 26, f"z = [3.0, 2.2, 1.5, 1.0, 0.2, −0.5, −1.2, −2.0]，T={T}，min_p={min_p}，top_k={top_k}，top_p={top_p}", "tb"), step=0)
-    f.add(text(120, 52, "token 0      1      2      3      4      5      6      7", "ts td"), step=0)
+    for c in range(8):
+        f.add(text(150 + c*66, 52, f"编号 {c}", "ts td", "m"), step=0)
     labels = ["z 原始", "÷T 后 p", "过 min_p", "过 top_k", "过 top_p"]
     for r in range(5):
         y = 60 + r * 44
@@ -94,11 +86,12 @@ def sampling_truncate_stages():
             elif r == 1:
                 val, kept, cls = f"{p1[c]:.3f}", True, "cw"
             else:
-                kept = bool(rows[r - 1][1][c])
-                val, cls = (f"{p1[c]:.3f}", "ca") if kept else ("×", "c0")
+                kept = bool(np.isfinite(scores[r - 2][c]))
+                val, cls = (f"{probabilities[r - 2][c]:.3f}", "ca") if kept else ("×", "c0")
             f.add(rect(x, y, 60, 30, cls, 3) + text(x + 30, y + 20, val, "ts", "m"), step=1 + r)
-    f.add(text(20, 342, "min_p 阈值 = max(z/T) + ln 0.1 = 3.75 − 2.303 = 1.447（min_p.py：max_val + log(min_p)）", "ts td"), step=7)
-    f.add(text(20, 366, "top_k 保留第 4 大的值及以上（并列全留）；top_p 按升序掩掉 cumsum ≤ 1−p 的尾巴，等价留质量 ≥ p 的最短后缀", "ts td"), step=8)
+    f.add(text(20, 304, "每行均在保留集合内归一化。灰色格子已被排除，显示值取三位小数。", "ts td"), step=6)
+    f.add(text(20, 331, f"min-p 的分数阈值为 3.75 + ln({min_p}) ≈ {thr:.3f}。共保留 5 项，随后取前 4 项。", "ts td"), step=7)
+    f.add(text(20, 358, "前三项在前 4 项中的占比约 0.949，仅前两项约 0.853。要达到 0.9，最终保留前三项。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
 
@@ -113,7 +106,7 @@ def sampling_gumbel_key():
 
     f = Fig(name, 720, 372, "Gumbel-max 采样：噪声由 (seed, pos, token) 决定")
     f.add(text(20, 26, "采样：对每个 token 加一份噪声再取 argmax —— 不用排序，也不需要多项式抽样", "tb"), step=0)
-    boxes = [("seed\npos\nid", "cb"), ("murmur3\n哈希", "cw"), ("u ∈ (0,1)", "cw"),
+    boxes = [("seed, pos\nid", "cb"), ("murmur3\n哈希", "cw"), ("u ∈ (0,1)", "cw"),
              ("g=−ln(−ln u)", "cw"), ("z/T + g", "ca"), ("argmax", "ca")]
     for i, (lab, cls) in enumerate(boxes):
         x = 14 + i * 112
@@ -133,8 +126,8 @@ def sampling_gumbel_key():
             f.add(text(x + 31, y + 17, f"{vals[c]:.2f}", "ts", "m"), step=3 + r)
     f.add(text(70 + win * 68 + 31, 248, f"argmax → token {win}", "ts ta", "m"), step=6)
 
-    f.add(text(20, 286, "① 同一请求每步 pos 不同 → 噪声独立；不同请求 seed 不同 → 批里多了谁都改不了我的噪声。", "ts td"), step=7)
-    f.add(text(20, 312, "② 贪心不是另一条采样器：同一条核里 temp=0 直接 argmax；但要确定性分布仍要显式 seed。", "ts td"), step=8)
+    f.add(text(20, 286, "① 给定同一实现和三个索引，再加入一条请求不会直接改变这三个数。", "ts td"), step=7)
+    f.add(text(20, 312, "② 温度为 0 时直接取最大项，不需要随机种子。上图为 T = 1 的 NumPy 演示。", "ts td"), step=8)
     f.add(text(20, 338, "③ n>1 时每个子请求 seed = 父 seed + index（vllm/v1/engine/parallel_sampling.py）。", "ts td"), step=9)
     f.add(text(20, 364, "④ 显式 seed 或批里有 greedy 请求 → 不用 fused FlashInfer/XPU 采样器，退回通用路径。", "ts td"), step=10)
     f.save(OUT, anim=True)
@@ -152,12 +145,12 @@ def sampling_grammar_mask():
         if i:
             f.add(arrow(x - 12, 72, x - 1, 72, name, "i"), step=1)
     f.add(frame(15, 118, 690, 92, "位掩码的账（V = 128000 的模型）"), step=2)
-    f.add(text(30, 152, "每行：128000 位 = 4000 个 int32 = 16 KB", "ts td"), step=2)
-    f.add(text(30, 176, "批内 256 条语法请求 → 每步 256 行 = 4 MB 的掩码要填、要拷", "ts td"), step=3)
-    f.add(text(30, 200, "投机解码或 diffusion 时，一个请求占 1 + 投机位 行（mask_stride）", "ts td"), step=3)
-    f.add(text(20, 240, "代价一：CPU 推进语法状态并逐行 fill_bitmask；请求超过 128 条时并行填（fill_bitmask_parallel_threshold）。", "ts td"), step=4)
-    f.add(text(20, 266, "代价二：每步一次 H2D 拷贝 + 一次 triton 扫描；每行只读 32 位字，所以走 UVA 而不是普通拷贝。", "ts td"), step=5)
-    f.add(text(20, 292, "后端：xgrammar / guidance / outlines，默认 auto（vllm/config/structured_outputs.py）。", "ts td"), step=6)
+    f.add(text(30, 152, "每行 128000 位 = 4000 个 int32 = 16000 字节", "ts td"), step=2)
+    f.add(text(30, 176, "普通自回归且无投机时，256 条语法请求对应 256 行，约 3.906 MiB。", "ts td"), step=3)
+    f.add(text(30, 200, "若最大验证位数为 s，自回归模式每个请求使用 1 + s 行，扩散模式使用 s 行。", "ts td"), step=3)
+    f.add(text(20, 240, "仅当没有投机验证位且结构化请求数超过 128 时，才进入对应的并行填充路径。", "ts td"), step=4)
+    f.add(text(20, 266, "工作端通过 UVA 准备位掩码。设备内核按位判断，每个 32 位字只需读一次。", "ts td"), step=5)
+    f.add(text(20, 292, "位掩码的有效容量不包含请求索引、对齐和传输开销。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 

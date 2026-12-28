@@ -4,8 +4,10 @@ import argparse
 import hashlib
 import json
 
-from eval_book_13_4 import (AutoTokenizer, GPT2LMHeadModel, SETS, SHA, TransformerBridge,
-                            measure, torch)
+import torch
+from transformer_lens.model_bridge import TransformerBridge
+from transformers import AutoTokenizer, GPT2LMHeadModel
+from eval_book_13_4 import SETS, SHA, measure
 
 
 def by_position(row):

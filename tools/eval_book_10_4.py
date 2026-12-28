@@ -130,7 +130,7 @@ def report(body):
             print(item["knob"], item["hits"], item["recall"], item["p95_ms"], item["qps"])
 
 
-def check_embeddings(work):
+def check_embeddings(work, *, cosine_only=False):
     """读回 10.3 的向量，只让第四版入选。回传前 10 名的重合数，另查首位与前三位是否含已标注的条文。"""
     import numpy as np
     from eval_book_10_3 import corpus, REF as original
@@ -143,10 +143,18 @@ def check_embeddings(work):
     # 只取前 40 道有标准段号的题。
     v = np.vstack((x[active],x[20000:20000+len(gold)]))
     exact = None
-    for mode in ("512","256","128","64","int8","sign"):
-        if mode=="int8":
+    modes = ("512","256","128","64","int8","sign")
+    if cosine_only:
+        modes += ("int8-no-scale",)
+    for mode in modes:
+        if mode.startswith("int8"):
             step = np.max(np.abs(v),axis=1,keepdims=True)/127
-            y = np.rint(v/step).astype(np.int8).astype(np.float32)*step
+            if not np.all(step>0):
+                raise ValueError("本次余弦比较不接受零向量")
+            codes = np.rint(v/step).astype(np.int8)
+            y = codes.astype(np.float32)
+            if mode=="int8":
+                y *= step
         elif mode=="sign":
             y = np.where(v>=0,1.,-1.).astype(np.float32)
         else:
@@ -156,8 +164,14 @@ def check_embeddings(work):
         rows = active[np.argsort(-scores,axis=1,kind="stable")[:,:10]]
         if exact is None:
             exact = rows.copy()
+        if mode=="int8":
+            scaled_scores,scaled_rows = scores,rows
         common = sum(len(set(a).intersection(b)) for a,b in zip(rows,exact))
         print(mode,common,int((rows[:,0]==gold).sum()),int((rows[:,:3]==gold[:,None]).sum()))
+        if mode=="int8-no-scale":
+            print("每排字节",codes[0].nbytes,"前十顺序有变的题数",
+                  int((scaled_rows!=rows).any(axis=1).sum()),"分数最大绝对差",
+                  float(np.max(np.abs(scaled_scores-scores))))
 
 
 def run(n, target):
@@ -181,9 +195,12 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run",type=Path)
     parser.add_argument("--embeddings",type=Path,help="另测第 10.3 章生成的向量目录")
+    parser.add_argument("--cosine-only",action="store_true",help="另测每排八位整数不存尺度的余弦排序")
     parser.add_argument("--n",type=int,default=N)
     parser.add_argument("--worker",nargs=3,help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.cosine_only and not args.embeddings:
+        parser.error("--cosine-only 需要 --embeddings 指向 10.3 的向量目录")
     if args.worker:
         mode,algo,path = args.worker
         if mode=="build":
@@ -191,7 +208,7 @@ if __name__=="__main__":
         else:
             benchmark(algo,Path(path))
     elif args.embeddings:
-        check_embeddings(args.embeddings)
+        check_embeddings(args.embeddings,cosine_only=args.cosine_only)
     elif args.run:
         if not 40000 <= args.n <= N:
             parser.error("请选 40000 至 1000000 条向量")

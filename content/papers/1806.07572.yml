@@ -29,7 +29,7 @@ notes:
   ref: 核的定义
   kind: 公式
   heading: 训练样本通过参数发生联系
-  text: 按参数逐项乘两个输出的导数再求和，得到一对样本的核值。核矩阵半正定，因为任意二次型都能写成平方长度。
+  text: 设两个样本的标量输出对同两个参数的梯度分别为 (1,2) 和 (2,−1)。内积为零，沿第一个样本的梯度走一小步，第二个输出的一阶变化为零。参数仍然变了，若网络非线性，下一次再算内积就未必仍为零。
 - id: 3
   page: 5
   box:
@@ -88,25 +88,25 @@ notes:
 - id: 8
   page: 8
   box:
-  - 17.75
-  - 28.26
-  - 31.93
-  - 2.85
+  - 17.5
+  - 9.1
+  - 32.2
+  - 22.1
   ref: 图1
   kind: 实验
   heading: 宽度与训练时间分开比较
-  text: 固定时刻换宽度，看随机波动。固定宽度换时刻，看训练引起的漂移。两个变化回答不同问题。
+  text: 左图中绿色表示宽度 500，红色为 10000。先看横轴为零附近，实线对应初始时刻，虚线对应 t＝200。同色曲线随训练偏离多少，与不同初始化之间散开多少，是两件事。红线更集中，并不能证明有限宽度下的核严格不变。
 - id: 9
   page: 8
   box:
-  - 50.32
-  - 28.22
-  - 32.2
-  - 4.26
+  - 50.2
+  - 9.1
+  - 32.6
+  - 23.6
   ref: 图2
   kind: 图解
   heading: 为什么有多条预测曲线
-  text: 多次初始化的函数仍有分布。分位线展示其离散程度，不能直接解读成新观测的置信区间。
+  text: 右图改画训练接近收敛时的函数，有限宽度也换成了 50 与 1000。蓝色实线为极限分布的中位数，两条虚线是各输入位置的第十和第九十百分位。逐点覆盖中间八成，不能解释为整条随机曲线有八成概率都在带内。
 sources_extra:
 - title: 无限宽极限与特征学习的参数化条件
   url: https://arxiv.org/abs/2011.14522
@@ -118,10 +118,10 @@ intro: 把两个输入分别送进同一个模型，问哪些参数稍微一动�
 primer: 将每个样本的标量输出对所有参数求导，逐行排成雅可比矩阵。两行的内积衡量两组敏感方向有多一致。
 diagram: 输出对参数求导~每条样本一行|两行内积~得到核矩阵|乘残差~推断输出变化|分解方向~比较学习快慢
 derive: 设 $L=\|f-y\|^2/2$，暂不按样本数平均。梯度流满足 $\dot\theta=-J^\top(f-y)$，故 $\dot f=J\dot\theta=-JJ^\top(f-y)$。若 $K=JJ^\top$ 恒定，残差在特征值 $\lambda$ 对应方向上满足 $\dot r=-\lambda r$，解为 $r(t)=r(0)e^{-\lambda t}$。取平均损失时需把速率除以样本数。
-quiz: 两个输出的参数梯度正交，更新第一条对第二条有何影响？
-answer: 一阶变化为零。非线性模型走有限一步后，梯度方向可以改变，不能推断永远没有影响。
-experiment: 令核对角为一、非对角为 0.9，比较两条样本同向误差和反向误差衰减。再把非对角改为零，检查速度差消失。
+quiz: 两个输出分别为 $f_1=a$ 和 $f_2=b+a^2$。在原点它们的参数梯度正交。若只把 $a$ 增加 0.1，第二个输出真能保持不变吗？
+answer: 原点的两个梯度是 $(1,0)$ 和 $(0,1)$，一阶近似预言第二个输出不动。实际变化为 $0.1^2=0.01$。把步长减半后变化降至 0.0025，正好显出被线性化略去的二阶项。
+experiment: 两个样本的核矩阵对角元为 1、非对角元为 c。把 c 从 0 调到 1，检查反向误差何时完全不再下降。随后比较样本求和与求平均的损失在相同时间下相差多少。
 bridge: 后续研究展示了允许特征学习的另一类无限宽参数化。讨论宽网络会不会改变特征时，需一并说明初值、层宽和学习率的缩放。
 related: '1712.09913'
-implementation: "from math import exp\ndef remaining(c, t):\n    return exp(-(1+c)*t), exp(-(1-c)*t)\nfor c in (0, .9):\n    print(c, remaining(c, 2))\nassert remaining(0, 2)[0] == remaining(0, 2)[1]\nassert remaining(.9, 2)[0] < remaining(.9, 2)[1]\n"
+implementation: "from math import exp, isclose\n\ndef remaining(c, t, average=False):\n    time = t / 2 if average else t\n    return exp(-(1+c)*time), exp(-(1-c)*time)\n\nfor c in (0, .9, 1):\n    same, opposite = remaining(c, 2)\n    print(c, same, opposite)\n    assert same <= opposite\n    assert remaining(c, 2, True) == remaining(c, 1)\n\nassert remaining(0, 2)[0] == remaining(0, 2)[1]\nassert isclose(remaining(.9, 2)[1], exp(-.2))\n# 核矩阵两行相同，反向残差落在零特征值的方向上\nassert remaining(1, 100)[1] == 1\n"
 focus: 训练样本通过参数发生联系

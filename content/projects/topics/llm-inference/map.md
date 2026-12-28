@@ -1,9 +1,9 @@
 ---
 title: 专题地图与读法
-summary: 这个专题按「先算账 → 再看引擎 → 最后看关键技术」展开；每页给出源码位置、论文出处或可复算的数字。
-src: "[vLLM 源码](https://github.com/vllm-project/vllm) · [vLLM-Ascend 源码](https://github.com/vllm-project/vllm-ascend) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [Mooncake](https://github.com/kvcache-ai/Mooncake) · [DeepInfer](https://openlm.ai/deepinfer/)"
+summary: 从显存与时间预算出发，按引擎、关键技术和排障问题选读。先核验生成结果，再深入直播画面、语音和字幕的处理细节。
+src: "[vLLM 0.35.0 缓存配置](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py) · [vLLM-Ascend 源码](https://github.com/vllm-project/vllm-ascend) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [Mooncake](https://github.com/kvcache-ai/Mooncake) · [DeepInfer](https://openlm.ai/deepinfer/)"
 verified: 2026-12-23
-updated: 2026-12-26
+updated: 2026-12-28
 math: false
 see_also: [ai-servers/accelerator-card, inference-deployment/deploy-planning]
 tags: [地图, 读法, 版本基线]
@@ -21,11 +21,11 @@ tags: [地图, 读法, 版本基线]
 2. **关键技术**——PagedAttention、连续批处理、分块预填充、前缀缓存、量化、投机解码（MTP、DFlash、DSpark）、PD 分离。
 3. **跑在什么机器上**——GPU/NPU、显存、互联、供电散热。这部分在[算力服务器]({{base}}/project/ai-servers/)专题展开，本专题只在需要时链接过去。
 
-## 十一组内容与依赖关系
+## 十五组内容与依赖关系
 
-专题一共 11 组、78 页。下图给出主线和各组的先修关系。
+专题一共 15 组、94 页。下图给出主线和各组的先修关系。
 
-{{fig:map-groups-deps|十一组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组用于选型与排障，第 10 组验证生成结果，第 11 组处理实时语音与图像。}}
+{{fig:map-groups-deps|十五组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组用于选型与排障，第 10 组验证生成结果，第 11 组是实时推理入口，第 12、13 组追踪画面和声音，第 14、15 组独立验证推理结果。}}
 
 - **第 1 组 先把账算清楚（6 页）**：所有页面的前提。后面每一条优化都要回答「它省的是显存还是时间、省在哪一段」，答案只能回到这一组。
 - **第 2–5 组 四个引擎（33 页）**：vLLM、vLLM-Ascend、llama.cpp、DeepInfer。彼此是并列的参照关系，不是先后顺序：读完 vLLM 再看 llama.cpp 的取舍，最容易看出「哪些设计是模型决定的、哪些是硬件决定的」。
@@ -33,6 +33,10 @@ tags: [地图, 读法, 版本基线]
 - **第 9 组 实战与选型（4 页）**：决策树、部署清单、排障、最小实验。这一组将前面的结论整理为实际操作步骤。
 - **第 10 组 生成与缓存正确性（5 页）** 通过五个反例检查[批量输入]({{base}}/project/llm-inference/padding-mask/)、[滑动窗口]({{base}}/project/llm-inference/rope-window/)、[束搜索]({{base}}/project/llm-inference/beam-parents/)、[序列评分]({{base}}/project/llm-inference/sequence-scoring/)与[混合缓存]({{base}}/project/llm-inference/hybrid-kv/)。
 - **第 11 组 多模态流式推理（2 页）** 从[字幕积压]({{base}}/project/llm-inference/streaming-chunks/)追踪到[音视频同步]({{base}}/project/llm-inference/modality-clock/)，再用[语音事件回放]({{base}}/project/voice-replay/)验证实际交付边界。
+- **第 12 组 视频帧与视觉输入（4 页）** 从[视频选帧]({{base}}/project/llm-inference/video-pts/)进入[视觉位置预算]({{base}}/project/llm-inference/vision-budget/)，选定模型实际看过的画面，再排查[旧画面复用]({{base}}/project/llm-inference/media-cache/)与[跨切片叠框]({{base}}/project/llm-inference/spatial-backmap/)。
+- **第 13 组 流式语音识别（4 页）** 依次核对[重采样]({{base}}/project/llm-inference/resample-state/)、[短时频谱]({{base}}/project/llm-inference/stft-causality/)、[CTC 接缝]({{base}}/project/llm-inference/ctc-live/)与[字幕稳定性]({{base}}/project/llm-inference/stream-edit/)。每层都能用固定输入独立复测。
+- **第 14 组 注意力与缓存对照实验（4 页）** 从[因果矩阵对齐]({{base}}/project/llm-inference/causal-corner/)进入[样本隔离]({{base}}/project/llm-inference/packed-boundaries/)、[键值分组]({{base}}/project/llm-inference/gqa-map/)与[缓存分支]({{base}}/project/llm-inference/cache-fork/)。每次只改变一个输入约定。
+- **第 15 组 输出、检索与路由验收（4 页）** 逐份检查[终止串]({{base}}/project/llm-inference/stop-window/)、[分片排序]({{base}}/project/llm-inference/vocab-shard/)、[向量池化]({{base}}/project/llm-inference/embedding-pool/)与[专家容量]({{base}}/project/llm-inference/expert-capacity/)。
 
 读法建议：不必按组号顺序读。先在第 1 组把两本账算清，再挑一个与你硬件相同的引擎组，按需要读关键技术，最后用第 9 组做选型，用第 10 组验证优化前后的正确性。
 
@@ -45,7 +49,7 @@ tags: [地图, 读法, 版本基线]
 | 预填充 prefill | 一次前向算完提示词所有 token 的 KV；这一段决定 TTFT | lifecycle、metrics |
 | 解码 decode | 每步前向新增一个 token（投机解码下可多个）；受显存带宽限制 | lifecycle、roofline |
 | KV cache | 每个 token 在每层的 K 与 V；字节数与层数、KV 头数、头维、精度、序列长度成正比 | memory-ledger |
-| 块 block | KV 的分配单位，默认 64 token（`vllm/config/cache.py` 第 201 行） | paged-attention |
+| 块 block | KV 的分配单位。vLLM v0.35.0 的 `CacheConfig.DEFAULT_BLOCK_SIZE` 为 64，实际块长按后端与配置确认 | paged-attention |
 | 块表 block table | 逻辑块到物理块的映射；注意力内核按它寻址 | paged-attention |
 | 连续批处理 | 每一步重新组批：结束的退出，等待的补进来（Orca 的迭代级调度） | scheduler |
 | 分块预填充 | 长提示词切成 chunk，与解码 token 混在同一批、同一次前向 | scheduler |
@@ -61,7 +65,7 @@ tags: [地图, 读法, 版本基线]
 
 三个最容易乱用的换算：
 
-- **token 数与块数**：一块默认装 64 个 token，不够一块按一块算；算并发时按块算，不要按 token 直接除。
+- **token 数与块数**：先读实际生效的块长。对等长分块、无共享的独立序列，逐条向上取整后再相加。混合层与多组缓存按[各组容量]({{base}}/project/llm-inference/hybrid-kv/)核验。
 - **KV 头数与查询头数**：GQA 模型里两者不同（例：32 个查询头、8 个 KV 头），KV 账只认 KV 头。
 - **GB 与 GiB**：本专题的显存按 GiB（1024³ 字节）；带宽写清厂商口径（H100 SXM 3.35 TB/s、A100 80G SXM 2.04 TB/s）。
 
@@ -89,7 +93,7 @@ tags: [地图, 读法, 版本基线]
 
 硬件以 NVIDIA A100/H100 与昇腾 910B/950 两类为例，具体参数在各页标注。凡是没有核实到一手来源的数字，页面会写明是量级估计，不写成结论。
 
-## 十一个问题 → 对应页面
+## 十五个问题 → 对应页面
 
 先找到自己的问题，再决定读哪几页。
 
@@ -106,8 +110,12 @@ tags: [地图, 读法, 版本基线]
 | 9 | 给我一堆卡和一个模型，我该怎么选引擎、怎么调参、怎么验收？ | [decision-tree]({{base}}/project/llm-inference/decision-tree/) → deploy-checklist、troubleshooting、lab |
 | 10 | 开启批量、滑窗或前缀缓存后，为什么输出变了？ | [padding-mask]({{base}}/project/llm-inference/padding-mask/) → rope-window、hybrid-kv、beam-parents、sequence-scoring |
 | 11 | 实时字幕为什么越来越晚，模型看到的是哪一帧？ | [streaming-chunks]({{base}}/project/llm-inference/streaming-chunks/) → [modality-clock]({{base}}/project/llm-inference/modality-clock/) |
+| 12 | 画面变了，为什么视觉位置、缓存命中和叠框对不上？ | [video-pts]({{base}}/project/llm-inference/video-pts/) → [vision-budget]({{base}}/project/llm-inference/vision-budget/) |
+| 13 | 按包处理音频时，字幕为什么多字、少字或反复改动？ | [resample-state]({{base}}/project/llm-inference/resample-state/) → [stft-causality]({{base}}/project/llm-inference/stft-causality/) |
+| 14 | 更换注意力后端或缓存策略，怎样验证每一行读到正确的历史？ | [causal-corner]({{base}}/project/llm-inference/causal-corner/) → [packed-boundaries]({{base}}/project/llm-inference/packed-boundaries/) |
+| 15 | 流式终止、词表分片、向量池化与专家路由怎样独立验收？ | [stop-window]({{base}}/project/llm-inference/stop-window/) → [vocab-shard]({{base}}/project/llm-inference/vocab-shard/) |
 
-{{fig:map-question-index|十一个问题到入口页的索引：一个问题通常读一到两页就能回答，展开页按需再看。}}
+{{fig:map-question-index|十五个问题到入口页的索引：先按问题选择入口，沿相关研究继续复核。}}
 
 同一个问题往往横跨两本账：问题 2（显存）的另一半答案在问题 1（时间）里——算完显存，下一步就落到 [Roofline]({{base}}/project/llm-inference/roofline/)。这也是第 1 组被放在最前面的原因。
 

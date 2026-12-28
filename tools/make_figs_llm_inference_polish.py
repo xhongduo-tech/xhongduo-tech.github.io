@@ -20,8 +20,8 @@ OUT = Path(__file__).resolve().parent.parent / "content" / "projects" / "topics"
 # ---------------------------------------------------------------- map
 
 def map_groups_deps():
-    f = Fig("map-groups-deps", 720, 480, "十一组内容与依赖关系")
-    f.add(text(20, 26, "十一组内容与依赖关系：先算账 → 四个引擎 → 关键技术 → 实战与验证", "tb"), step=0)
+    f = Fig("map-groups-deps", 720, 602, "十五组内容与依赖关系")
+    f.add(text(20, 26, "十五组内容与依赖关系：先算账 → 四个引擎 → 关键技术 → 实战与验证", "tb"), step=0)
     f.add(box(20, 42, 680, 40, "① 先把账算清楚：map · lifecycle · metrics · memory-ledger · roofline · history（6 页）", "cb"), step=1)
     f.add(arrow(360, 84, 360, 100, "map-groups-deps", "i"), step=1)
     row2 = [("② vLLM 深入\n12 页", "cb"), ("③ vLLM-Ascend\n7 页", "cw"),
@@ -38,13 +38,20 @@ def map_groups_deps():
     f.add(box(20, 318, 680, 44, "⑩ 生成与缓存正确性：批量生成 · 旋转位置 · 束搜索 · 序列评分 · 混合缓存（5 页）", "cp"), step=11)
     f.add(arrow(360, 364, 360, 380, "map-groups-deps", "i"), step=12)
     f.add(box(20, 382, 680, 44, "⑪ 多模态流式推理：字幕积压 · 音视频采集时间与可见性（2 页）", "ca"), step=12)
-    f.add(text(20, 456, "选型看第 9 组，生成结果异常查第 10 组，实时音频与画面不同步查第 11 组。", "ts td"), step=12)
+    for x, label, cls in [(20, "⑫ 视频帧与视觉输入（4 页）", "cb"),
+                          (368, "⑬ 流式语音识别（4 页）", "ca")]:
+        f.add(arrow(x + 166, 428, x + 166, 444, f.name), step=13)
+        f.add(box(x, 446, 332, 44, label, cls), step=13)
+    f.add(line(20, 505, 700, 505, "lnd"), step=14)
+    f.add(box(20, 520, 332, 44, "⑭ 注意力与缓存对照实验（4 页）", "cb"), step=14)
+    f.add(box(368, 520, 332, 44, "⑮ 输出、检索与路由验收（4 页）", "ca"), step=15)
+    f.add(text(20, 586, "第 14、15 组可独立实跑，按问题直接进入。", "ts td"), step=15)
     f.save(OUT, anim=True)
 
 
 def map_question_index():
-    f = Fig("map-question-index", 720, 580, "十一个问题到入口页的索引")
-    f.add(text(20, 26, "十一个问题 → 对应入口与延伸阅读", "tb"), step=0)
+    f = Fig("map-question-index", 720, 756, "十五个问题到入口页的索引")
+    f.add(text(20, 26, "十五个问题 → 对应入口与延伸阅读", "tb"), step=0)
     rows = [
         ("一次请求中间发生哪几步、卡在哪", ["lifecycle · metrics"]),
         ("显存里装了什么，KV 为何常比权重还大", ["memory-ledger · roofline"]),
@@ -57,13 +64,17 @@ def map_question_index():
         ("一堆卡一个模型：怎么选、怎么调、怎么验收", ["decision-tree · deploy-checklist", "troubleshooting · lab"]),
         ("开启批量、滑窗或前缀缓存后，为什么输出变了", ["padding-mask · rope-window · hybrid-kv", "beam-parents · sequence-scoring"]),
         ("实时字幕为什么越来越晚，模型看到的是哪一帧", ["streaming-chunks · modality-clock"]),
+        ("画面变了，为什么视觉位置、缓存命中和叠框对不上", ["video-pts · vision-budget", "media-cache · spatial-backmap"]),
+        ("按包处理音频时，字幕为什么多字、少字或反复改动", ["resample-state · stft-causality", "ctc-live · stream-edit"]),
+        ("更换注意力后端或缓存策略，怎样验证每一行读到正确的历史", ["causal-corner · packed-boundaries", "gqa-map · cache-fork"]),
+        ("流式终止、词表分片、向量池化与专家路由怎样独立验收", ["stop-window · vocab-shard", "embedding-pool · expert-capacity"]),
     ]
     for i, (q, pages) in enumerate(rows):
         y = 44 + i * 44
         f.add(box(20, y, 320, 34, q, "c0", size=11.5, label_cls="ts tb"), step=1 + i)
         f.add(arrow(344, y + 17, 358, y + 17, "map-question-index", "i"), step=1 + i)
         f.add(lines(366, y + 13, pages, "ts td", "", 15), step=1 + i)
-    f.add(text(20, 551, "从入口页开始读，按需查看页尾的相关研究和正文链接。", "ts td"), step=11)
+    f.add(text(20, 727, "从入口页开始读，按需查看页尾的相关研究和正文链接。", "ts td"), step=15)
     f.save(OUT, anim=True)
 
 

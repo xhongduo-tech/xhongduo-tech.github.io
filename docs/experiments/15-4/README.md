@@ -9,6 +9,7 @@ Python 3.12 标准库即可。汇总脚本检查参数、偏好变化、分组�
 ```sh
 d=$(mktemp -d)
 python3.12 tools/capstone_book_15_4.py
+python3.12 tools/pairs_book_15_4.py
 python3.12 tools/make_figs_15_4.py "$d/figs"
 ```
 
@@ -51,6 +52,17 @@ HF_HUB_OFFLINE=1 "$p" tools/preference_book_15_4.py "$MODEL_DIR" "$d/preference.
 ```
 
 [记录](preference.json)里 `audit` 用种子 1542 从五百题均匀抽十题，供纸笔核验。另用种子 1543 从 SFT 与 DPO 正确性不同的 88 题抽二十题。`votes` 存两次判决映射回来的模型名，第一次 SFT 在 A，第二次 SFT 在 B。原始分数只比较 A 与 B 对应的一格。不能把二十道困难题的结果当作总体估计。未训练 7B 模型，也未收集人工评分。
+
+### 只换问法
+
+复用第一项的 Python 3.12、PyTorch 2.16.0 和 NumPy 2.5.5 环境。无需下载裁判权重。程序从头重建上述训练，用已有记录核对换书卷总分，再逐题检查换书卷奇偶两组与前两种说法一致。没有用新句式更新权重。
+
+```sh
+"$p" tools/preference_book_15_4.py --wording "$d/wording.json"
+cmp "$d/wording.json" docs/experiments/15-4/wording.json
+```
+
+[记录](wording.json)中每个检查点有三串各 250 位的 `hits`，顺序对应 `wordings` 各行的三列。同一位使用相同的卡片和标准答复，贪心输出的三个字符与结束标记全对才记 1。从外到内依次遍历书号 W、X，图数 0 至 4，题数 0 至 4，以及 `tasks` 列出的五种任务。以零为起点，每隔五位取一位便得到同一任务的五十次结果。三串按位同时为 1 的数量就是三种说法都对的题数。原改写卷使用 A 至 D，不要混入这个配对。
 
 ## 三 · 重跑 8.6 并在评估点扩展统计
 

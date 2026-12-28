@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """第 3.12 章，REINFORCE 和 PPO 在 CartPole-v1 上的配对实验。
 python tools/make_figs_3_12.py
+追加 --no-clip 可单独重跑去掉比值裁剪的对照，不覆盖原图。
 Python 3.12，PyTorch 2.16.0，NumPy 2.3.5，Gymnasium 1.4.0，CPU 单线程。
 目标是本回合前 500 步内的未折扣总奖励。达到时限即完成这项计分任务。
 """
-import math
+import argparse
 from pathlib import Path
 import statistics
 
@@ -63,7 +64,7 @@ def logp(policy, x, a):
     return policy(x).log_softmax(1).gather(1, a[:, None]).squeeze(1)
 
 
-def learn(episodes, actor, critic, pi_opt, v_opt, ppo):
+def learn(episodes, actor, critic, pi_opt, v_opt, ppo, *, clip=True):
     parts = [targets(ep, critic, ppo) for ep in episodes]
     x, actions, adv, ret = [torch.cat(group) for group in zip(*parts)]
     if not ppo:
@@ -77,7 +78,9 @@ def learn(episodes, actor, critic, pi_opt, v_opt, ppo):
     for _ in range(4):
         for ix in torch.randperm(len(x)).split(128):
             ratio = (logp(actor, x[ix], actions[ix])-previous[ix]).exp()
-            reward = torch.minimum(ratio*adv[ix], ratio.clamp(.8, 1.2)*adv[ix])
+            reward = ratio*adv[ix]
+            if clip:
+                reward = torch.minimum(reward, ratio.clamp(.8, 1.2)*adv[ix])
             pi_opt.zero_grad(set_to_none=True)
             (-reward.mean()).backward()
             pi_opt.step()
@@ -86,7 +89,7 @@ def learn(episodes, actor, critic, pi_opt, v_opt, ppo):
             v_opt.step()
 
 
-def train(seed, ppo):
+def train(seed, ppo, *, clip=True):
     torch.manual_seed(seed)
     rng = torch.Generator().manual_seed(seed)
     env = gym.make("CartPole-v1")
@@ -105,10 +108,11 @@ def train(seed, ppo):
                 break
             batch = [play(env, actor, seed*1000+i*BATCH+j, rng) for j in range(BATCH)]
             total += sum(map(len, batch))
-            learn(batch, actor, critic, pi_opt, v_opt, ppo)
+            learn(batch, actor, critic, pi_opt, v_opt, ppo, clip=clip)
     finally:
         env.close()
-    print("PPO" if ppo else "REINFORCE", seed, "训练步数", total, "验证", curve, flush=True)
+    name = ("PPO" if clip else "无裁剪对照") if ppo else "REINFORCE"
+    print(name, seed, "训练步数", total, "验证", curve, flush=True)
     return curve
 
 
@@ -152,13 +156,19 @@ def draw(histories):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-clip", action="store_true",
+                        help="保留 PPO 的其余设定，仅去掉概率比裁剪，打印五次训练记录")
+    args = parser.parse_args()
     torch.set_num_threads(1)
     all_runs = []
-    for use_ppo in (False, True):
-        runs = [train(seed, use_ppo) for seed in SEEDS]
+    methods = (True,) if args.no_clip else (False, True)
+    for use_ppo in methods:
+        runs = [train(seed, use_ppo, clip=not args.no_clip) for seed in SEEDS]
         for j, rows in enumerate(zip(*runs)):
             print("回合、平均、样本方差、最小、最大", j*EVERY*BATCH,
                   round(statistics.mean(rows), 2), round(statistics.variance(rows), 2),
                   min(rows), max(rows))
         all_runs.append(runs)
-    draw(all_runs)
+    if not args.no_clip:
+        draw(all_runs)

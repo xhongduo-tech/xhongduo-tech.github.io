@@ -109,16 +109,64 @@
     if (e.target.matches('[data-lab]') && pending.checked) filter();
   });
   addEventListener('hashchange',reveal);
-  addEventListener('pageshow',()=>{
-    filter(); reveal();
-    const labs = document.querySelectorAll('[data-experiment]');
-    let count = 0;
-    for (const card of labs) {
+  addEventListener('pageshow',()=>{ filter(); reveal(); });
+})();
+
+// Keep the experiment list usable without JS. Back from a lab restores the
+// filters for this history entry and re-reads completion from this browser.
+(() => {
+  const input = document.querySelector('#bench-q'), track = document.querySelector('#bench-track');
+  const pending = document.querySelector('#bench-todo'), empty = document.querySelector('#bench-empty');
+  const cards = [...document.querySelectorAll('[data-experiment]')].map(card => ({
+    card, text: (card.dataset.keywords+' '+card.textContent).toLowerCase()
+  }));
+  function apply() {
+    const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let found = 0, done = 0;
+    for (const {card,text} of cards) {
+      const complete = card.classList.contains('complete');
+      if (complete) done++;
+      card.hidden = (pending.checked && complete) || (track.value && track.value !== card.dataset.track)
+        || !terms.every(term=>text.includes(term));
+      if (!card.hidden) found++;
+    }
+    empty.hidden = found > 0;
+    const total = done+' / '+cards.length+' 已完成';
+    document.querySelector('#bench-count').textContent =
+      found === cards.length ? total : '找到 '+found+' 个 · '+total;
+  }
+  function remember() {
+    if (location.hash !== '#mine') return;
+    const experiments = {query:input.value, track:track.value, pending:pending.checked};
+    try { history.replaceState({...history.state, experiments}, ''); } catch {}
+  }
+  function refresh() {
+    for (const {card} of cards) {
       let on = false;
       try { on = localStorage.getItem('xhd.lab.' + card.dataset.experiment) === 'done'; } catch {}
       card.classList.toggle('complete',on);
-      if (on) count++;
     }
-    document.getElementById('bench-count').textContent = count + ' / ' + labs.length + ' 已完成';
+    apply();
+  }
+  const saved = history.state?.experiments;
+  if (saved) {
+    input.value = saved.query;
+    track.value = saved.track;
+    pending.checked = saved.pending;
+  }
+  bindAtlasFilter(input, apply, remember);
+  track.onchange = pending.onchange = () => { apply(); remember(); };
+  empty.querySelector('button').onclick = () => {
+    input.value = track.value = '';
+    pending.checked = false;
+    apply(); remember();
+    input.focus();
+  };
+  document.querySelector('.bench-filter').hidden = false;
+  refresh();
+  addEventListener('pageshow', refresh);
+  addEventListener('pagehide', remember);
+  addEventListener('storage', event => {
+    if (!event.key || event.key.startsWith('xhd.lab.')) refresh();
   });
 })();

@@ -11,10 +11,10 @@ notes:
 - id: 1
   page: 1
   box:
-  - 17.54
-  - 89.16
-  - 64.95
-  - 2.86
+  - 17.45
+  - 65.25
+  - 65.4
+  - 22.8
   ref: 图1
   kind: 图解
   heading: 跳连的影响
@@ -51,7 +51,7 @@ notes:
   ref: 滤波器归一化
   kind: 公式
   heading: 一组权重共用一把尺
-  text: 两个滤波器长度分别为 5 和 500。同时加长度为 0.5 的扰动，前者改了 10%，后者只改了 0.1%。按滤波器归一化后，横轴走 0.1 格，二者的扰动长度分别为 0.5 和 50。整层只算一个比例无法纠正这种层内差别。
+  text: 若两个滤波器范数分别为 2 和 20，同一个长度 0.2 的噪声会让前者偏移 10%，后者只偏移 1%。重标方向后，横轴走 0.1 就各偏移 0.2 和 2。全连接层也按每个输出神经元对应的整组输入权重做这件事，逐元素归一会改变随机方向。
 - id: 5
   page: 7
   box:
@@ -106,7 +106,7 @@ notes:
   ref: 表2
   kind: 实验
   heading: 学习率也会改结果
-  text: 表 2 的 56 层无跳连网络把初始学习率从 0.1 降到 0.01 后，训练错误率从 6.494% 降到 0.704%，测试错误率从 13.31% 降到 10.83%。训练端的改善更大。原先的测试差距混入了拟合困难，不能直接全部记为泛化损失。
+  text: 在 56 层无跳连模型里，把初始学习率从 0.1 降到 0.01，训练错误率从 6.494% 降到 0.704%，测试从 13.31% 降到 10.83%。对照带跳连的 5.89%，测试差距由 7.42 缩至 4.94 个百分点。部分差距能靠调参收回，二维切面无法单独解释剩下的差距。
 sources_extra:
 - title: ASAM 对尺度敏感性的处理
   url: https://arxiv.org/abs/2102.11600
@@ -122,8 +122,8 @@ diagram: 冻结中心~保存已训练权重|抽两组方向~每个滤波器单�
 derive: 对非零方向 $d_j$，令 $\tilde d_j=d_j\|w_j\|/\|d_j\|$。单轴位移的相对长度为 $\|\alpha\tilde d_j\|/\|w_j\|=|\alpha|$，要求权重非零。两方向时画的是 $L(w+\alpha\tilde d+\beta\tilde e)$，相对长度还包含夹角的交叉项。
 quiz: 一个切面上所有等高线都是同心圆，能排除中心是鞍点吗？
 answer: 取三维函数 $f(x,y,z)=x^2+y^2-z^2$。固定 z 为零，等高线就是一组圆，中心在切面上最低。沿 z 轴稍微离开零点，函数值却会下降。图 7 检查完整海森矩阵的负曲率，正是为了寻找这类被切面遗漏的方向。
-experiment: 用两组相差百倍的权重，对比同一绝对扰动和相对扰动。注意这个实验只验证横轴单位，不能证明平坦必然带来泛化。
+experiment: 用两组相差百倍的权重对比绝对扰动与相对扰动。再让两条轴的夹角从零变到直角和反向，比较二维图上同一个点对应的实际位移。最后构造圆形等高线，却让第三个方向呈现负曲率。
 bridge: 下一篇《鞍点与牛顿步》把图 7 的负曲率变成更新方向问题。对自测里的 z 坐标，从非零位置做一次普通牛顿更新，检查它把参数送向原点还是远离原点，再比较将负特征值替换成绝对值的结果。
 related: '1406.2572'
-implementation: "from math import hypot, isclose\nfor scale in (1, 100):\n    w = (3*scale, 4*scale)\n    d = (1, -1)\n    ratio = hypot(*w)/hypot(*d)\n    step = [.1*ratio*x for x in d]\n    print(.1*hypot(*d)/hypot(*w), hypot(*step)/hypot(*w))\n    assert isclose(hypot(*step)/hypot(*w), .1)\n"
+implementation: "from math import hypot, isclose\n\ndef offset(w, d, step=.1):\n    scale = step*hypot(*w)/hypot(*d)\n    return [scale*x for x in d]\n\nfor scale in (1, 100):\n    w = (3*scale, 4*scale)\n    d = (1, -1)\n    ratio = hypot(*offset(w, d)) / hypot(*w)\n    print(.1*hypot(*d)/hypot(*w), ratio)\n    assert isclose(ratio, .1)\n\ndef distance(d, e):\n    shift = [a+b for a, b in zip(offset(w, d), offset(w, e))]\n    return hypot(*shift)/hypot(*w)\n\nassert isclose(distance(d, d), .2)\nassert isclose(distance(d, (1, 1)), .1*2**.5)\nassert distance(d, (-1, 1)) == 0\n\ndef f(x, y, z):\n    return x*x + y*y - z*z\n\nassert f(1, 0, 0) == f(0, 1, 0) > f(0, 0, 0) > f(0, 0, 1)\n"
 focus: 一组权重共用一把尺

@@ -69,15 +69,15 @@ def acceptance_correctness():
     f.add(text(400, 52, "判定写法（阈值来自你的 SLO 与噪声带）", "ts tb"), step=1)
     f.add(line(16, 60, 704, 60, "lnd"), step=1)
     rows = [
-        ("输出对齐", "换后端 / 换参数 / 升级引擎",
-         "同 prompt、同 seed 贪心解码，比逐 token 前缀一致与首个分歧位置",
-         "分歧率 ≤ x%（示例 0.1%），且分歧点落在语义容错窗口之后", "cb"),
-        ("精度回归", "换权重 / 量化 / 精度档",
-         "固定评测集上的任务分数，与基线在同一张卡上重跑两次的差",
-         "Δ 落在重跑噪声带内（示例 ±0.5 分，量级）；不看单题", "cw"),
-        ("确定性", "RL rollout / 审计回放",
-         "同一条请求在 batch=1 与 batch=N 下是否逐 token 相同",
-         "VLLM_BATCH_INVARIANT=1 + 固定 seed；用批不变基准量代价", "cp"),
+        ("输出对齐", "引擎与后端变更",
+         "同输入贪心解码，比前缀与首个分歧位置",
+         "按请求统计分歧率，逐条检查关键字段与提前结束", "cb"),
+        ("精度回归", "权重与精度变更",
+         "同一评测集的配对分数差与重复运行波动",
+         "按业务域比较退化上界和预先约定的容许损失", "cw"),
+        ("确定性", "生成轨迹回放",
+         "测试单条与混批，改变顺序后再次回放",
+         "固定种子，对照词元编号序列，另测吞吐代价", "cp"),
     ]
     for i, (name, sub, what, judge, cls) in enumerate(rows):
         y = 74 + i * 62
@@ -87,7 +87,7 @@ def acceptance_correctness():
         f.add(wrapped(180, y + 16, what, 206, "ts td", ""), step=2 + i)
         f.add(wrapped(400, y + 16, judge, 296, "ts td", ""), step=2 + i)
     f.add(text(20, 262, "三条路径不是三选一：换运行时先跑输出对齐，换权重先跑精度回归，要回放再加确定性。", "ts td"), step=6)
-    f.add(text(20, 284, "阈值不写死：先跑基线两次量出噪声带，再定「差多少算差」。", "ts td"), step=6)
+    f.add(text(20, 284, "重复运行用于估计波动。可接受的业务损失要独立约定。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -145,9 +145,9 @@ def rollout_versions():
         f.add(line(322, y + 21, 366, y + 21, "ln"), step=1 + i)
     f.add(line(366, 65, 366, 215, "ln"), step=5)
     f.add(arrow(366, 128, 416, 128, "rollout-versions", "i"), step=5)
-    f.add(box(420, 78, 280, 100, "版本 ID\nsha256(四元组) 前 12 位\n→ v2026-12-24-a", "ca"), step=5)
-    f.add(text(20, 240, "发布、灰度、回滚都只引用版本 ID：出事时不用现查「上次是什么」。", "ts td"), step=6)
-    f.add(text(20, 262, "两个版本只差一个参数，也必须有不同 ID——否则回滚会退到半路。", "ts td"), step=6)
+    f.add(box(420, 78, 280, 100, "版本 ID\n指向完整的发布记录\n如 v2026-12-24-a", "ca"), step=5)
+    f.add(text(20, 252, "发布、灰度、回滚都只引用版本 ID：出事时不用现查「上次是什么」。", "ts td"), step=6)
+    f.add(text(20, 272, "两个版本只差一个参数，也必须有不同 ID——否则回滚会退到半路。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -308,14 +308,14 @@ def case_studies_batch():
         t = (W + b * K) / BW + fixed
         pts.append((ox + (b - 1) / 511 * pw, oy + ph - (b / t) / ymax * ph))
     f.add(axes(ox, oy, pw, ph,
-               xticks=[(0, "1"), (0.25, "128"), (0.5, "256"), (0.75, "384"), (1, "512")],
+               xticks=[((b-1)/511, str(b)) for b in (1, 128, 256, 384, 512)],
                yticks=[(0, "0"), (0.25, "12k"), (0.5, "24k"), (0.75, "36k"), (1.0, "48k")]), step=1)
     f.add(polyline(pts, "va"), step=2)
     asym = BW / K
     ay = oy + ph - asym / ymax * ph
     f.add(line(ox, ay, ox + pw, ay, "lnd"), step=3)
     f.add(text(ox + pw - 4, ay - 8, "渐近线 = TP × 带宽 ÷ 每请求 KV ≈ 44k token/s", "ts td", "e"), step=3)
-    f.add(text(24, 50, "输出\n token/s", "ts td"), step=1)
+    f.add(text(20, 42, "输出 token/s", "ts td"), step=1)
     f.add(text(ox + pw, 278, "单步批量（条）", "ts td", "e"), step=4)
     f.add(text(20, 302, "批量 512 条比 256 条多 43% 吞吐，单步从 14.4 ms 涨到 20.1 ms。", "ts td"), step=5)
     f.save(OUT, anim=True)

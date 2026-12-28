@@ -2,6 +2,114 @@
 // an independent check at the defaults. Inputs always use the displayed units.
 (() => {
   const models = {
+    'link-overlap': {
+      controls: [['存档开始',[0,20,40,60,70,80,90,100],20,'ms'],['存档大小',[240,480,960,1440],480,'MB'],['反向计算',[60,80,90,100,120],90,'ms']],
+      run(start, size, compute) {
+        const shared = Math.min(Math.max(80-start,0),size/12);
+        const grad = 80+shared, save = start+size/12+shared;
+        return ['ms',[['梯度发完',grad],['存档发完',save],['开始更新',Math.max(grad,compute)]],
+          '两条流均分带宽 '+2*shared+' ms。计算结束后再等 '+Math.max(0,grad-compute)+' ms 就能更新。存档'+(save<=130?'按时完成。':'超出期限 '+(save-130)+' ms。')];
+      }
+    },
+    'snapshot-queue': {
+      controls: [['暂存槽位',[1,2,3,4],2,'个'],['每段计算',[2,4,7,10],4,'秒'],['写一份存档',[3,4,7,9,15],7,'秒']],
+      run(slots, interval, write) {
+        const published = [];
+        let sent = 0;
+        for(let i=0;i<6;i++) {
+          sent = Math.max(sent+interval, published[i-slots] || 0);
+          published.push(Math.max(sent,published[i-1] || 0)+write);
+        }
+        return ['秒',[['累计阻塞',sent-6*interval],['末次提交',sent],['末次发布',published[5]]],
+          '预留 '+8*slots+' GiB。六次发布分别在第 '+published.join('、')+' 秒完成。最后一次提交后，仍要等 '+(published[5]-sent)+' 秒才全部可用。'];
+      }
+    },
+    'arena-gaps': {
+      controls: [['常驻 A',[1,2,3,4,5,6],4,'GiB'],['工作区 B',[2,4,5,6,7,8,9],5,'GiB'],['释放 Y（1 为是）',[0,1],0]],
+      run(a,b,release) {
+        const gaps = release ? [6,8] : [6,4,2];
+        const first = gaps.find(x=>x>=a), best = Math.min(...gaps.filter(x=>x>=a));
+        const space = gaps.reduce((s,v)=>s+v)-a;
+        const assess = pick=>Math.max(...gaps.map(v=>v===pick?v-a:v));
+        const r = [assess(first),assess(best),space];
+        const fits = x=>x>=b?'可分配':'放不下';
+        return ['GiB',[['首次适配',r[0]],['最佳适配',r[1]],['理想压紧',space]],
+          '剩余 '+space+' GiB。申请 '+b+' GiB 时，首次适配'+fits(r[0])+'，最佳适配'+fits(r[1])+'。'+
+          (space<b?'总容量不足。':r[0]<b||r[1]<b?'总量够用，受限于连续空间。':'无需搬移已有对象。'),16];
+      }
+    },
+    'attention-shards': {
+      controls: [['左边位置数',[1,2,3],1,'个'],['末项分数增量',[-12,-2,0,2,12],0],['末尾屏蔽',[0,1,2,3],0,'个']],
+      run(cut,delta,hidden) {
+        const scores = [0,0,0,delta].slice(0,4-hidden), values = [1,3,7,9];
+        const max = Math.max(...scores);
+        const weight = scores.map(x=>Math.exp(x-max));
+        const sum = list=>list.reduce((a,b)=>a+b,0);
+        const total = sum(weight);
+        const gold = sum(weight.map((v,i)=>v*values[i]))/total;
+        const parts = [[0,cut],[cut,scores.length]].filter(([i])=>i<scores.length).map(([start,end])=>{
+          const block = scores.slice(start,end), peak = Math.max(...block);
+          const exp = block.map(s=>Math.exp(s-peak)), norm = sum(exp);
+          return {y:sum(exp.map((v,i)=>v*values[start+i]))/norm, mass:norm*Math.exp(peak-max)};
+        });
+        const mean = sum(parts.map(p=>p.y))/parts.length;
+        const merged = sum(parts.map(p=>p.mass*p.y))/sum(parts.map(p=>p.mass));
+        return ['', [['整行参考',gold],['局部平均',mean],['按质量合并',merged]],
+          '左卡占全部注意力的 '+Number((parts[0].mass/total*100).toFixed(3))+'%。'+
+          (parts.length===1?'右卡全部被屏蔽，本轮只采用左卡结果。':'局部平均的绝对误差为 '+Number(Math.abs(mean-gold).toFixed(5))+'。'),9];
+      }
+    },
+    'prefill-turn': {
+      controls: [['提示长度',[512,1024,1056,1536],1024,'词元'],['块上限',[64,128,256,320,512,1024],256,'词元'],['每轮启动',[0,3,6,10],3,'ms']],
+      run(n,chunk,launch) {
+        const rounds = Math.ceil(n/chunk), first = n/16+rounds*(launch+2);
+        const gap = Math.min(n,chunk)/16+launch+2;
+        return ['ms',[['字幕最长间隔',gap],['新请求首词',first],['字幕平均间隔',first/rounds]],
+          '共 '+rounds+' 轮，最后一轮处理 '+(n-(rounds-1)*chunk)+' 个输入词元。字幕'+(gap<=25?'达标':'超时')+'，新请求'+(first<=100?'达标':'超时')+'。'];
+      }
+    },
+    'ring-commit': {
+      controls: [['窗口宽度',[4,8,16],4,'格'],['写入块长',[1,2,3,4],3,'格'],['暂存上限',[0,1,2,3],0,'格']],
+      run(width,batch,scratch) {
+        const lost = Math.max(0,batch-1-scratch);
+        const text = lost?'第一行还缺位置 '+Array.from({length:lost},(_,i)=>i+1).join('、')+'。':'各行历史均完整。';
+        return ['次',[['首行缺失',lost],['全块缺失',lost*(lost+1)/2],['末行缺失',0]],
+          '查询 '+width+' 至 '+(width+batch-1)+' 共覆盖 '+batch+' 个旧位置。'+text+' 整批先写至少需暂存 '+(batch-1)+' 格旧键值。'];
+      }
+    },
+    'canary-clusters': {
+      controls: [['新版独赢',[6,7,8,9,10],9,'个会话'],['每会话副本',[1,2,3],2,'份']],
+      run(wins,copies) {
+        // Probability mass after n independent fair assignments.
+        const tail = scale=>{
+          let mass = [1];
+          for (let i=0;i<12*scale;i++) {
+            mass = Array.from({length:i+2},(_,j)=>((mass[j-1]||0)+(mass[j]||0))/2);
+          }
+          return 100*mass.reduce((s,p,i)=>s+(i<=(12-wins)*scale || i>=wins*scale ? p : 0),0);
+        };
+        return ['%', [['按行误计',tail(copies)],['按会话去重',tail(1)]],
+          '相同的 80 个会话，记录 '+80*copies+' 行。新版独赢 '+wins+' 个，旧版独赢 '+(12-wins)+' 个。新版通过率较旧版变化 '+(wins*2-12)*1.25+' 个百分点。'];
+      }
+    },
+    'window-risk': {
+      controls: [['观察天数',[1,3,7,14,30,90],30,'天'],['日失败率',[0,1,2,5,10,25,100],1,'%']],
+      run(days,rate) {
+        const high = Math.min(100,days*rate);
+        const expected = (1-(1-rate/100)**days)*100;
+        return ['%', [['集中下界',rate],['独立期望',expected],['分散上界',high]],
+          '一万名用户中，累计失败 '+days*rate*100+' 人次。至少一次失败的用户数在 '+rate*100+' 到 '+high*100+' 之间。独立抽样下期望约为 '+Math.round(expected*100)+' 人。',100];
+      }
+    },
+    'case-weight': {
+      controls: [['五月跨会话占比',[5,15,25,50,75],15,'%'],['六月跨会话占比',[5,15,25,30,50,75,95],50,'%'],['六月跨会话通过率',[30,40,50,60,80],50,'%']],
+      run(may,june,hard) {
+        const old = 90-.5*may, fixed = 95-(95-hard)*may/100, now = 95-(95-hard)*june/100;
+        const change = value=>value===0?'不变':(value>0?'增加':'减少')+Number(Math.abs(value).toFixed(2))+' 个百分点';
+        return ['%', [['五月实况',old],['六月按五月权重',fixed],['六月实况',now]],
+          '固定五月权重，组内成绩变化使总分'+change(fixed-old)+'。再换成六月权重，总分'+change(now-fixed)+'。两个月实际通过率相比'+change(now-old)+'。',100];
+      }
+    },
     'gradient-buckets': {
       controls: [['单向有效带宽',[1,2,4,8],2,'GB/s'],['启动开销',[0,1,4,10,18],1,'ms'],['第一组额外延迟',[0,6,18,42],0,'ms']],
       run(rate, setup, delay) {

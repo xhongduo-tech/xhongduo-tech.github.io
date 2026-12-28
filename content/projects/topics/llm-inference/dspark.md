@@ -1,16 +1,17 @@
 ---
 title: DSpark：半自回归与置信度调度验证
-summary: DSpark 在 DFlash 的并行主干上加一个轻量 Markov 头补回块内依赖，再加一个置信度头与硬件感知前缀调度器，按当前负载决定每个请求验证多长。离线接受了长度超过 Eagle3 三成左右，线上相对 MTP-1 在同等吞吐下把每用户速度提高约六成；收益依赖校准与成本表，低并发或不能变长验证的后端用不上。
+summary: 从 Markov 头的条件分布推到置信度调度。用两个小例子检查同分候选会不会打断前缀，硬件成本出现台阶时提前停止又会错过什么。最后按模型分别复核论文的接受长度和线上指标。
 points:
-  - 半自回归：并行主干管第 1 位，顺序头接住尾部
-  - 置信度头预测的是解析的接受概率，但要校准
-  - 调度器把「验多长」变成按负载最大化 τ·SPS(B)
-  - 线上数字的口径：基线是 MTP-1，不是 EAGLE
+  - 并行主干与顺序 Markov 头
+  - 前缀存活概率与置信度校准
+  - 并列分数下如何保住完整前缀
+  - 阶梯成本为什么会让提前停止失效
+  - 按模型与负载复核论文结果
 src: "[DSpark: Confidence-Scheduled Speculative Decoding](https://arxiv.org/abs/2607.05147) · [DeepSpec 源码](https://github.com/deepseek-ai/DeepSpec) · [vLLM 源码](https://github.com/vllm-project/vllm) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [SGLang 投机解码文档](https://docs.sglang.io/)"
-verified: 2026-12-23
-updated: 2026-12-23
+verified: 2026-12-28
+updated: 2026-12-28
 math: true
-ran: Python 3.14
+ran: Python 3.12.16
 see_also: [llm-inference/dflash, llm-inference/mtp, llm-inference/spec-basics, llm-inference/spec-engineering, llm-inference/medusa-eagle, llm-inference/llama-spec, llm-inference/ngram-lookahead]
 tags: [DSpark, 置信度调度, 半自回归, Markov 头, 投机解码]
 ---
@@ -19,7 +20,7 @@ tags: [DSpark, 置信度调度, 半自回归, Markov 头, 投机解码]
 
 [上一页]({{base}}/project/llm-inference/dflash/) 留下的两句话是这一页的起点：并行主干一次前向就出整块，$T_{\text{draft}}$ 几乎不随块长涨；但块内各位置独立预测，越靠后越不准（后缀衰减）。
 
-还有第二件事，DFlash 那一页没展开：**块再长，目标模型都要照单全收地去验证**。验证是整轮最贵的一步，多验证一个大概率被拒的位置，就等于白占一份 batch 容量——在低并发时这不痛不痒，在高并发时这是从别人手里抢 token。
+还有一个独立的问题。即使能一次生成整块草稿，是否每个位置都值得交给目标模型验证？在空闲批次里，多验一位可能不影响步时。在繁忙批次里，多验一个很可能被拒的位置，可能挤掉另一个请求的高价值位置。
 
 DSpark（[2607.05147](https://arxiv.org/abs/2607.05147)，DeepSeek，2026-07）就是给这两件事各配一副药：
 
@@ -56,7 +57,7 @@ DeepSpec 里这个量由 `loss.py` 的 `_compute_accept_rate_3d` 算出来，置
 
 **代价**。多一个很小的头加一份校准集（论文的整轮延迟数字已经把它和顺序头一起算进去了）。
 
-**何时不该用**。并发恒定很低时（比如单用户），多验一位的边际成本几乎为零，全验就对了，不需要头也不需要校准；任务分布与校准集差得很远时（线上漂移），$a$ 的系统性偏差会让调度器系统性剪错；只有固定块长的离线评测里（论文表 1 就是关掉调度的），置信度头不产生任何端到端收益。
+**何时不该用**。低并发下若测得多验一个位置的边际成本接近零，可与固定全验作对照；任务分布与校准集差得很远时（线上漂移），$a$ 的系统性偏差会让调度器系统性剪错；只有固定块长的离线评测里（论文表 1 就是关掉调度的），置信度头不产生任何端到端收益。
 
 ## 技术点三：硬件感知前缀调度器
 
@@ -64,20 +65,20 @@ DeepSpec 里这个量由 `loss.py` 的 `_compute_accept_rate_3d` 算出来，置
 
 **怎么实现（Algorithm 1）**。
 
-1. 对每个请求算 $a_{r,j} = \prod_{i\le j} c_{r,i}$，把所有 $(r,j)$ 放进候选集按 $a$ 降序排（同一请求内 $a$ 天然递减，所以排序不会乱序）；
+1. 对每个请求算 $a_{r,j} = \prod_{i\le j} c_{r,i}$，把所有 $(r,j)$ 放进候选集按 $a$ 降序排（同一请求内 $a$ 单调不增，遇到相同数值时优先较早的位置）；
 2. 初值：$B \leftarrow R$（每请求至少要验目标自己的那个位置、至少收 1 个 token），$\tau^* \leftarrow R$，$\Theta_{\text{best}} \leftarrow R \cdot \mathrm{SPS}(R)$；
 3. 按顺序逐个纳入 $(r,j)$：$B \leftarrow B+1$、$\tau^* \leftarrow \tau^* + a_{r,j}$，算 $\Theta = \tau^* \cdot \mathrm{SPS}(B)$；只要 $\Theta$ 还在涨就记下当前长度，一旦不涨就 **break**（早停）；
 4. $\mathrm{SPS}(B)$ 是引擎初始化时 profile 一次存下的「步/秒」表。
 
-**为什么要早停，而不是从头搜到尾**。无损投机要求 non-anticipating：准入决定不能依赖未来候选 token 的取值。置信度头要拿上一位采出来的 token 才能算下一位，回溯式全局搜索会把 $x_{r,k}$ 泄漏进第 $k$ 步的准入，引入选择偏差（论文附录 A 给了反例）。逐步早停把截断决定隔离在已经处理完的前缀上。论文也坦白：早停等于全局最优**当且仅当** $\Theta(B)$ 单峰，也就是假设硬件容量曲线光滑下降。
+**为什么要早停，而不是从头搜到尾**。无损投机要求 non-anticipating：准入决定不能依赖未来候选 token 的取值。置信度头要拿上一位采出来的 token 才能算下一位，回溯式全局搜索会把 $x_{r,k}$ 泄漏进第 $k$ 步的准入，引入选择偏差（论文附录 A 给了反例）。逐步早停把截断决定隔离在已经处理完的前缀上。论文也坦白：若 $\Theta(B)$ 在最大值之前严格上升、随后不再上升，逐步扫描遇到首次未改善就足以找到全局最大值。真实容量曲线若有台阶，需要另做反例测试。
 
 {{fig:dspark-scheduler|左边：4 个请求各提 5 个位置，按前缀存活概率 a(r,j)=∏c(r,i) 降序排成 20 个候选位，在吞吐最大的位置截断；右边：Θ=τ·SPS(B) 随验证批大小 B 先升后降，峰值处就是本步的验证长度。}}
 
-**生产里还有三道坎（论文 §5.2，vLLM main 的实现也照这个思路走）**：
+**论文的部署调整（论文 §5.2，vLLM main 的实现也照这个思路走）**：
 
-- 真实 $\mathrm{SPS}(B)$ 是锯齿台阶（CUDA graph 捕获粒度等原因），不是光滑曲线，早停会被卡在局部极小；
+- 真实 $\mathrm{SPS}(B)$ 是锯齿台阶（CUDA graph 捕获粒度等原因），不是光滑曲线，早停可能被卡在较低的局部峰值；
 - 连续 CUDA graph replay 与零开销调度（ZOS）要求「下一步的 batch 大小在本步结束前已知」，同步调度会卡住 GPU 流水线；
-- 所以生产版异步化：用**两拍前**的置信度预测决定本步容量上限 $K$，候选 token 仍按**当前最新**的 $a$ 排序——准入变成动态 top-$K$ 选取。$K$ 有轻微滞后，但选取保序，最高置信的 token 总是优先被验；同时**去掉早停**做全局搜索（锯齿台阶不怕了），而搜索只吃两拍前的历史预测，因果屏障仍然成立，无损性质保住。
+- 所以生产版异步化：用**两拍前**的置信度预测决定本步容量上限 $K$，候选 token 仍按**当前最新**的 $a$ 排序——准入变成动态 top-$K$ 选取。$K$ 有轻微滞后，但选取保序，最高置信的 token 总是优先被验；同时**去掉早停**做全局搜索（锯齿台阶不怕了），而搜索只吃两拍前的历史预测，因果屏障仍然成立，这项保证依赖于容量选择和候选排序使用的信息边界。
 - 变长验证还要内核配合：标准 decode kernel 假定 query 长度固定，直接把变长前缀塞进去会因为 padding 与负载不均严重浪费 GPU。论文的做法是把不同请求的 token 摊平成独立元素、用稀疏注意力里的标记张量恢复序列内依赖，在 V4 上只改了 index-attention 与 compress 两个核。
 
 **vLLM main 里的对应物**（`vllm/v1/worker/gpu/spec_decode/adaptive_verification.py` 与两处配置开关）：
@@ -87,20 +88,20 @@ DeepSpec 里这个量由 `loss.py` 的 `_compute_accept_rate_3d` 算出来，置
 | SPS(B) 成本表 | `fit_verify_cost_model` 拟合 `forward_ms ≈ dense_ms[num_target_tokens] + kv_ms·num_kv_tokens`，比论文多一条 KV 项 |
 | 按 a 降序贪心 | `_assign_draft_token_budget_kernel` 二分找阈值，恰好放行 `draft_budget` 个槽位 |
 | 两拍前的预测定 K | 一圈 D2H 环形槽（`num_slots = max(2, max_concurrent_batches)`）保存过期置信度，调度读最老的那份 |
-| 开关 | `enable_adaptive_verification` 默认 False，注释写明目前只支持 method=\"dspark\"；无置信度头时退回在线接受率估计（`use_confidence_head=False`） |
+| 开关 | `enable_adaptive_verification` 默认 False，注释写明目前只支持 method=dspark；无置信度头时退回在线接受率估计（`use_confidence_head=False`） |
 
 顺带一提：`draft_early_exit` 把同一套成本模型拿去让 EAGLE / MTP 这类自回归草稿「提前停」，代价是要 FULL CUDA graphs 且依赖 adaptive verification。
 
-**代价**。要 profile 成本表；要一条两拍延迟的置信度队列；要能处理变长 query 的内核（或摊平方案）。调度本身是 CPU 上的 $O(R\gamma \log R\gamma)$ 排序，每步几百个请求的量级。
+**代价**。要 profile 成本表；要一条两拍延迟的置信度队列；要能处理变长 query 的内核（或摊平方案）。教学算法使用 CPU 上的 $O(R\gamma \log R\gamma)$ 排序，每步几百个请求的量级。
 
 **何时不该用**。后端只支持定长 query 又不愿改 kernel：只能退化成静态阈值或固定块长；并发恒定或 SPS 曲线抖得厉害（成本表拟合不准）：调度器会追着噪声剪；在线 batch 一直很小（还没吃满）：剪了也没收益。论文 Limitations 还自己说了一条：对天生接受率就很低的请求，草稿侧那一整块并行前向的开销仍然白花，调度器只省验证侧、省不了草稿侧。
 
-用一段自己写的演示看它的行为（**注意：置信度序列是按论文图 2 的锚点重建的示意值，不是论文原图数据**）：
+下面用 Python 3.12.16 检查一份构造成本表。三组置信度是演示输入，没有从论文图中提取曲线。表中约定每步耗时的单位是秒，仅用于看参数变化的影响。各请求按三个组分配，前两组各取请求数除以三的整数部分，余下进入第三组。
 
 ```python
 import math
 
-# 示意置信度序列 c_{r,1..7}：锚点取自论文图 2（Math 起始 0.93、Code 约 0.88、Chat 约 0.72）
+# 三条构造的条件接受率曲线，长度均为 7
 C = {
     "math": [0.93, 0.88, 0.86, 0.85, 0.84, 0.83, 0.82],
     "code": [0.88, 0.85, 0.84, 0.83, 0.82, 0.81, 0.80],
@@ -117,9 +118,10 @@ def sched(seqs):                 # Algorithm 1：按 a_{r,j} 降序贪心 + 吞�
     R = len(seqs)
     cand = sorted(((math.prod(c[:j]), r, j)
                    for r, c in enumerate(seqs)
-                   for j in range(1, len(c) + 1)), reverse=True)
+                   for j in range(1, len(c) + 1)), key=lambda x:(-x[0],x[1],x[2]))
     B, tot, best, L, bestL = R, float(R), R * sps(R), [0] * R, [0] * R
     for a, r, j in cand:
+        assert j == L[r] + 1
         B, tot, L[r] = B + 1, tot + a, j
         if tot * sps(B) > best:
             best, bestL = tot * sps(B), list(L)
@@ -127,7 +129,7 @@ def sched(seqs):                 # Algorithm 1：按 a_{r,j} 降序贪心 + 吞�
             break
     return best, bestL
 
-def batch(R):                    # 三类请求各三分之一
+def batch(R):
     k = R // 3
     return [C["math"]] * k + [C["code"]] * k + [C["chat"]] * (R - 2 * k)
 
@@ -170,11 +172,44 @@ thr      R=8      R=32     R=128
 0.65         17.1     55.2    113.5
 ```
 
-读这段输出有三层意思：
+R=8 时，固定全验和调度器的结果都四舍五入为 25.1，静态 0.5 阈值只有 20.4。R=128 时，固定全验把验证批撑到 1024 个位置，得到 92.6。调度器给三组的平均长度为 4、3、1，按组大小 42、42、44 加权，平均每请求验证 338/128≈2.64 枚草稿，结果 114.6，较全验高约 24%。这些只是在演示成本模型中的数值。
 
-- 低并发（$R=8$）：调度器与「固定全验」几乎一样（25.1 对 25.1），只是把 chat 的最末一位（存活概率只剩两成多）剪掉了；静态 0.5 阈值在这里反而亏 19%。
-- 高并发（$R=128$）：固定全验把 batch 撑到 1024 个 token、吞吐只剩 92.6；调度器把每请求平均长度压到 2.64（math 4 / code 3 / chat 1），吞吐 114.6，比固定全验高 24%。
-- 静态阈值没有全局最优解：0.20 在 $R=8$ 最好（24.9）却在 $R=128$ 最差（100.5），0.65 正好反过来；而调度器在三个负载下都取到该行的最大值。这就是论文说「阈值忽略负载」的定量版本。
+### 两个会破坏前缀调度的边界
+
+某请求第一位条件率 0.8，第二位为 1。前两位的累计存活率恰好都是 0.8。若直接对「分数、位置」做整对降序，位置二会排在位置一之前。只有一个额外预算时，这会让可验证长度超出预算。上面的代码只把分数按降序排，同一个请求分数并列时按位置升序，并逐次断言前缀完整。
+
+第二个边界是成本表具有平台与跳跃。给一个请求零至三个额外验证位，假定整轮耗时分别是 1、2、2.1、5 个单位。看看第一次没有改善时就停止，会漏掉什么。
+
+```python
+from math import prod
+
+def rank(c):
+    return sorted((-prod(c[:j]),j) for j in range(1,len(c)+1))
+
+data = [0.8,1.0,0.5]
+wrong = sorted([(prod(data[:j]),j) for j in range(1,4)],reverse=True)
+print("第一名位置",wrong[0][1], rank(data)[0][1])
+
+cost = [1.0, 2.0, 2.1, 5.0]
+values = [1.0]
+for score, j in rank(data):
+    values.append(values[-1]-score)
+rate = [v/t for v,t in zip(values,cost)]
+print("每档收益", [round(x,3) for x in rate])
+print("首次未改善",next(i-1 for i in range(1,len(rate)) if rate[i]<=rate[i-1]))
+print("全局最优",max(range(len(rate)),key=rate.__getitem__))
+```
+
+```output
+第一名位置 2 1
+每档收益 [1.0, 0.9, 1.238, 0.6]
+首次未改善 0
+全局最优 2
+```
+
+第一行显示直接整对降序先挑了位置二，修正后先挑位置一。随后只加一位导致收益从 1 降为 0.9。再加第二位，耗时只增加 0.1，收益却回升到约 1.238。遇到首个下降就停止会选零位，完整搜索会选两位。
+
+这是静态构造表上的反例，所有输入在选择前都可见。在线服务若用到由本轮未来候选反推的置信度，不能据此直接改成全局回看。先确认容量决策可使用哪些历史信息，再分别验证前缀完整、额外位置总量不超预算以及最终抽样分布。
 
 ## 离线结果：表 1 与位置条件接受率
 

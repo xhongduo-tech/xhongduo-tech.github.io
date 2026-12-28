@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """第 3.11 章，两份增强视图的对比学习与冻结特征的岭回归探测。
 python tools/make_figs_3_11.py cifar-10-binary.tar.gz
+追加 --shift-pairs，使用错位搭档做对照，只打印结果，不重绘原图。
 Python 3.12，PyTorch 2.16.0，CPU 单线程。数据 https://www.cs.toronto.edu/~kriz/cifar.html
 """
 import argparse
@@ -43,11 +44,18 @@ def view(x):
     return (crops*gain+bias).clamp(0, 1)
 
 
-def contrast(z):
+def targets(shift_pairs):
+    i = torch.arange(BATCH)
+    if shift_pairs:
+        # 首组 i ↔ 次组 i+1（循环）。保留一一配对，不消耗额外随机数。
+        return torch.cat([BATCH + (i+1) % BATCH, (i-1) % BATCH])
+    return torch.cat([BATCH + i, i])
+
+
+def contrast(z, target):
     z = F.normalize(z, dim=1)
     scores = z @ z.T / TAU
     scores.fill_diagonal_(-torch.inf)
-    target = (torch.arange(2*BATCH)+BATCH) % (2*BATCH)
     return F.cross_entropy(scores, target)
 
 
@@ -65,7 +73,7 @@ def probe(net, x, labels):
     return int((logits.argmax(1) == labels[1200:]).sum())
 
 
-def train(seed, x, labels):
+def train(seed, x, labels, *, shift_pairs=False):
     torch.manual_seed(seed)
     layers = []
     incoming = 3
@@ -76,6 +84,11 @@ def train(seed, x, labels):
     net = nn.Sequential(*layers, nn.AdaptiveAvgPool2d(1), nn.Flatten())
     head = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 32))
     opt = torch.optim.Adam([*net.parameters(), *head.parameters()], lr=.002)
+    target = targets(shift_pairs)
+    assert torch.equal(target[target], torch.arange(2*BATCH))
+    assert not torch.any(target == torch.arange(2*BATCH))
+    if shift_pairs:
+        assert not torch.any(target == targets(False))
     # 同一网络的未训练对照也用训练图校准 BN，不用标签。
     with torch.no_grad():
         net.train()
@@ -88,7 +101,7 @@ def train(seed, x, labels):
         loss_sum = 0.
         for ix in torch.randperm(1200).split(BATCH):
             batch = x[ix]
-            loss = contrast(head(net(torch.cat([view(batch), view(batch)]))))
+            loss = contrast(head(net(torch.cat([view(batch), view(batch)]))), target)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
@@ -126,10 +139,13 @@ def draw(values):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--shift-pairs", action="store_true",
+                        help="将第二组视图的搭档编号循环错开一张，打印对照成绩")
     args = parser.parse_args()
     torch.set_num_threads(1)
     X, y = load(args.archive)
     print("训练多数类", int(y[:1200].bincount().argmax()),
           "验证判对", int((y[1200:] == y[:1200].bincount().argmax()).sum()))
-    outcomes = [train(seed, X, y) for seed in (0, 1, 2)]
-    draw(outcomes)
+    outcomes = [train(seed, X, y, shift_pairs=args.shift_pairs) for seed in (0, 1, 2)]
+    if not args.shift_pairs:
+        draw(outcomes)

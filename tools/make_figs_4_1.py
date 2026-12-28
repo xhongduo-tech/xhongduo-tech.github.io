@@ -91,7 +91,8 @@ def main():
     folder = parser.parse_args().folder
     counts = Counter()
     growth = []
-    for rows in zip_longest(*(load(folder, language) for language in FILES)):
+    zh, en = (load(folder, language) for language in ("zh_gsd", "en_ewt"))
+    for rows in zip_longest(zh, en):
         for row in rows:
             if row is not None:
                 for token in row[1]:
@@ -102,6 +103,19 @@ def main():
     print("高频词", counts.most_common(5))
     print("排名、频次", [(r, freq[r-1]) for r in (1, 10, 100, 1000, 10000)])
     print("词次、词种", [growth[n-1] for n in (10, 100, 1000, 10000, 100000)])
+    for name, ordered in (("中文在前", zh + en), ("英文在前", en + zh)):
+        seen = set()
+        n = 0
+        checks = []
+        for _, words in ordered:
+            for token in words:
+                seen.add(token)
+                n += 1
+                if n in (10000, 100000):
+                    checks.append(len(seen))
+        assert seen == set(counts) and n == len(growth)
+        print(name, "一万、十万、全部的词种", *checks, len(seen),
+              "两点指数", round(log10(checks[1]/checks[0]), 3))
     ranks = range(10, 1001)
     print("排名 10 到 1000 的双对数回归斜率",
           linear_regression([log10(r) for r in ranks], [log10(freq[r-1]) for r in ranks]).slope)

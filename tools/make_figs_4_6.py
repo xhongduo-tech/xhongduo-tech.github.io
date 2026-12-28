@@ -20,8 +20,6 @@ from statistics import correlation
 
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
-import torch
-from bert_score import BERTScorer
 from sacrebleu.metrics import BLEU, CHRF
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,11 +32,13 @@ HASHES = {
 NAMES = ("BLEU", "chrF", "BERTScore")
 
 
-def load(folder):
+def load(folder, *, bleu_only=False):
     for name, digest in HASHES.items():
+        if bleu_only and name.startswith("tiny/"):
+            continue
         if hashlib.sha256((folder/name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"校验不符 {name}")
-    if set(p.name for p in (folder/"tiny").iterdir()) != {Path(k).name for k in HASHES if k.startswith("tiny/")}:
+    if not bleu_only and set(p.name for p in (folder/"tiny").iterdir()) != {Path(k).name for k in HASHES if k.startswith("tiny/")}:
         raise ValueError("请将指定的三个文件单独放入 tiny 文件夹")
     ratings = defaultdict(dict)
     doc, text = {}, {}
@@ -112,7 +112,27 @@ def compare(scores, doc):
     return result
 
 
+def bleu_pairs(folder):
+    """Cross-tabulate the same pairs under both references, without a model."""
+    systems, _, text, ratings, ids, _ = load(folder, bleu_only=True)
+    bleu = BLEU(lowercase=False, tokenize="13a", smooth_method="exp", effective_order=True)
+    table = [[0] * 3 for _ in range(3)]
+    for i in ids:
+        votes = {s: sum(ratings[i, s].values()) for s in systems}
+        scores = [{s: round(bleu.sentence_score(text[i, s], [text[i, ref]]).score, 6)
+                   for s in systems} for ref in ("Human-A.0", "Human-B.0")]
+        for a, b in combinations(systems, 2):
+            difference = votes[a] - votes[b]
+            if not difference:
+                continue
+            products = [difference * (score[a] - score[b]) for score in scores]
+            row, col = [0 if d > 0 else 2 if d < 0 else 1 for d in products]
+            table[row][col] += 1
+    return table
+
+
 def run(folder):
+    from bert_score import BERTScorer
     systems, doc, text, ratings, ids, omit = load(folder)
     print("排除", omit, "保留", len(ids))
     bleu = BLEU(lowercase=False, tokenize="13a", smooth_method="exp", effective_order=True)
@@ -177,9 +197,19 @@ def plot(stats):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--bleu-pairs", action="store_true",
+                        help="只需 psqm.tsv 和 sacrebleu，打印参考 A × B 判定表，同向、打平、反向")
+    args = parser.parse_args()
+    if args.bleu_pairs:
+        table = bleu_pairs(args.folder)
+        for row in table:
+            print(*row)
+        print("总数", sum(map(sum, table)), "直接翻转", table[0][2] + table[2][0])
+        return
+    import torch
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    stats = run(parser.parse_args().folder)
+    stats = run(args.folder)
     out = ROOT / "docs/experiments/4-6"
     out.mkdir(exist_ok=True, parents=True)
     (out / "scores.json").write_text(json.dumps(stats, indent=2)+"\n", encoding="utf-8")

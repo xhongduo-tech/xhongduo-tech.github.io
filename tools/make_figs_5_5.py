@@ -14,16 +14,21 @@ OUT = ROOT/"docs/experiments/5-5/norm.json"
 L, D, H, T = 24, 32, 4, 8
 
 
-def train():
+def train(shape=None):
     import torch
     from torch import nn
     from torch.nn import functional as F
 
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
+    L, D, H = shape if shape is not None else (24, 32, 4)
     digits = Random(42).sample(range(4**T), 4096+512)
     sequences = torch.tensor([[(n//4**i) % 4 for i in range(T)] for n in digits])
     inputs, dev = sequences[:4096], sequences[4096:]
+    if shape is not None:
+        rest = sorted(set(range(4**T)).difference(digits))
+        extra = Random(43).sample(rest, 512)
+        test = torch.tensor([[(n//4**i) % 4 for i in range(T)] for n in extra])
 
     class Block(nn.Module):
         def __init__(self, pre):
@@ -109,8 +114,27 @@ def train():
                     result["validation"].append(dict(
                         step=step, loss=float(F.cross_entropy(logits, dev[:, 0])),
                         hits=int((logits.argmax(1)==dev[:, 0]).sum())))
+        if shape is not None:
+            return result, model
         print(seed, peak, pre, warmup, scaled, result["validation"][-1], flush=True)
         return result
+
+    if shape is not None:
+        candidates = {}
+        for lr in (.001, .003):
+            trials = [run(s, True, False, False, lr) for s in range(3)]
+            scores = [row["validation"][-1]["loss"] for row, _ in trials]
+            print(shape, "参数", trials[0][0]["parameters"], "学习率", lr,
+                  "验证损失", round(mean(scores), 5), flush=True)
+            candidates[lr] = mean(scores), trials
+        best = min(candidates, key=lambda lr: candidates[lr][0])
+        with torch.no_grad():
+            for row, model in candidates[best][1]:
+                logits = model(test)
+                print(shape, "学习率", best, "种子", row["seed"], "测试命中",
+                      int((logits.argmax(1) == test[:, 0]).sum()), "测试损失",
+                      round(float(F.cross_entropy(logits, test[:, 0])), 5), flush=True)
+        return
 
     outputs = [run(s, pre, warm, False) for s in range(3)
                for pre in (True, False) for warm in (False, True)]
@@ -161,8 +185,15 @@ def plot(out):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plot", action="store_true")
-    if parser.parse_args().plot:
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--plot", action="store_true")
+    mode.add_argument("--shapes", action="store_true", help="固定投影预算，比较 24×32 和 6×64，只打印结果")
+    args = parser.parse_args()
+    if args.shapes:
+        for shape in ((24, 32, 4), (6, 64, 8)):
+            train(shape)
+        raise SystemExit(0)
+    if args.plot:
         data = json.loads(OUT.read_text())
     else:
         data = train()

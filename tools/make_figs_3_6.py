@@ -3,11 +3,13 @@
 
 用法：python tools/make_figs_3_6.py /path/to/cifar-10-binary.tar.gz
 使用 NumPy 2.3.5，数据来自 https://www.cs.toronto.edu/~kriz/cifar.html
-不提取到磁盘，只读取 data_batch_1.bin 的 1500 条，检查这部分的 SHA-256。
+不提取到磁盘，默认只读 data_batch_1.bin 前 1500 条并核对 SHA-256。
+追加 --follow-up 输出路径 时，另取 300 张留出图做日程复查，不重绘原图。
 """
 import argparse
 import hashlib
 import itertools
+import json
 import math
 import tarfile
 from pathlib import Path
@@ -17,21 +19,23 @@ import numpy as np
 OUT = Path(__file__).resolve().parents[1] / "content/book/3-6/figs"
 SOURCE = "cifar-10-batches-bin/data_batch_1.bin"
 PREFIX_SHA = "1a897df19eda87a41823c083ed615fccb25feb72d5dc5ef4ad0caf26c5aad7c5"
+FOLLOWUP_SHA = "caa185667f6d12d94d6f68cff034691ee3f187d9d85ee2189a93388f89c3cedd"
 RATES = [0.001, 0.01, 0.1]
 CONFIGS = list(itertools.product(["SGD", "AdamW"], (0, 10), (0.0, 0.1)))
 
 
-def load(archive):
+def load(archive, *, follow_up=False):
+    count = 1800 if follow_up else 1500
     with tarfile.open(archive, "r|gz") as stream:
         for member in stream:
             if member.name == SOURCE and member.isfile():
-                payload = stream.extractfile(member).read(1500 * 3073)
+                payload = stream.extractfile(member).read(count * 3073)
                 break
         else:
             raise ValueError(f"找不到 {SOURCE}")
-    if hashlib.sha256(payload).hexdigest() != PREFIX_SHA:
-        raise ValueError("前 1500 条图像的校验值不同，请核对数据版本。")
-    rows = np.frombuffer(payload, np.uint8).reshape(1500, 3073)
+    if hashlib.sha256(payload).hexdigest() != (FOLLOWUP_SHA if follow_up else PREFIX_SHA):
+        raise ValueError(f"前 {count} 条图像的校验值不同，请核对数据版本。")
+    rows = np.frombuffer(payload, np.uint8).reshape(count, 3073)
     y = rows[:, 0].astype(int)
     # 三色通道各自用 4×4 方块的平均亮度，降到 8×8。
     X = rows[:, 1:].reshape(-1, 3, 8, 4, 8, 4).mean(axis=(3, 5)).reshape(-1, 192)
@@ -57,7 +61,7 @@ def learning_rate(step, peak, warmup, total=120):
     return peak * (1 + math.cos(math.pi * progress)) / 2
 
 
-def train(data, optimizer, warmup, decay, peak, seed=0):
+def train(data, optimizer, warmup, decay, peak, seed=0, *, tail=None, final_test=None):
     X, y, valid, labels = data
     rng = np.random.default_rng(seed)
     params = [rng.normal(size=(192, 32))*np.sqrt(2/192), np.zeros(32),
@@ -74,7 +78,7 @@ def train(data, optimizer, warmup, decay, peak, seed=0):
             D = p / len(ix)
             hidden = (D @ params[2].T) * (H > 0)
             grads = [X[ix].T @ hidden, hidden.sum(0), H.T @ D, D.sum(0)]
-            eta = learning_rate(step, peak, warmup)
+            eta = learning_rate(step, peak, warmup if step <= 10 or tail is None else tail)
             for k, (a, g) in enumerate(zip(params, grads)):
                 if optimizer == "AdamW":
                     first[k] = 0.9*first[k] + 0.1*g
@@ -89,7 +93,43 @@ def train(data, optimizer, warmup, decay, peak, seed=0):
         b, _, probs = forward(valid, labels, params)
         hits = int((probs.argmax(1) == labels).sum())
         history.append((round(float(a), 4), round(float(b), 4), hits))
+    if final_test is not None:
+        test, target = final_test
+        return forward(test, target, params)[2].argmax(1) == target
     return history
+
+
+def follow_up(data, output):
+    """同一初值、同一读图次序。前十步和其余日程分开切换。"""
+    pairs = [(0, 0), (10, 0), (0, 10), (10, 10)]
+    X, y, test, target = data
+    original = (X, y, test[:300], target[:300])
+    rows = []
+    for seed in range(25):
+        n = 300 if seed < 5 else 600
+        masks = [train(original, "AdamW", head, 0., .01, seed, tail=tail,
+                       final_test=(test[:n], target[:n]))
+                 for head, tail in pairs]
+        assert all(mask.shape == (n,) for mask in masks)
+        row = {"seed": seed}
+        for name, start in (("validation", 0), ("held_out", 300)):
+            if start >= n:
+                continue
+            part = [mask[start:start+300] for mask in masks]
+            row[name] = [int(m.sum()) for m in part]
+            gained = int((part[3] & ~part[0]).sum())
+            lost = int((part[0] & ~part[3]).sum())
+            row[name+"_gains_losses"] = [gained, lost]
+            assert row[name][3]-row[name][0] == gained-lost
+        rows.append(row)
+    with output.open("x", encoding="utf-8") as out:
+        json.dump(dict(numpy=np.__version__, source_prefix_sha256=FOLLOWUP_SHA,
+                       head_tail=pairs, rows=rows), out, indent=2)
+        out.write("\n")
+    for name in ("validation", "held_out"):
+        scores = np.array([row[name] for row in rows[5:]])
+        print(name, scores.mean(0), "wins/ties/losses",
+              [int((np.sign(scores[:, 3]-scores[:, 0]) == x).sum()) for x in (1, 0, -1)])
 
 
 def label(x, y, value, cls="tc"):
@@ -121,7 +161,11 @@ def heatmap(matrix):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--follow-up", type=Path, help="写入日程交叉对照，目标文件必须尚不存在")
     args = parser.parse_args()
+    if args.follow_up:
+        follow_up(load(args.archive, follow_up=True), args.follow_up)
+        return
     data = load(args.archive)
     print("训练、验证类别计数", np.bincount(data[1]), np.bincount(data[3]))
     matrix = []

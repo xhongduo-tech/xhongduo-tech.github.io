@@ -5,10 +5,6 @@ from importlib.metadata import version
 import json
 from pathlib import Path
 
-import torch
-from transformer_lens.model_bridge import TransformerBridge
-from transformers import AutoTokenizer, GPT2LMHeadModel
-
 
 SHA = "248dfc3911869ec493c76e65bf2fcf7f615828b0254c12b473182f0f81d3a707"
 SETS = [
@@ -20,6 +16,7 @@ SETS = [
 
 
 def examples(tok, template, pairs):
+    import torch
     texts, swaps, labels = [], [], []
     for a, b in pairs:
         for x, y in ((a, b), (b, a)):
@@ -48,6 +45,7 @@ def summarize(x):
 
 
 def measure(bridge, tok, dataset, selected=None):
+    import torch
     texts, good, bad, targets = examples(tok, *dataset)
     idx = torch.arange(len(texts))
 
@@ -105,7 +103,34 @@ def measure(bridge, tok, dataset, selected=None):
                 scan=scan, **{k: summarize(v) for k, v in metrics.items()})
 
 
+def validate(data):
+    """Check identities on rounded scores. No model or tensor library needed."""
+    scan = data["search"]["scan"]
+    ranks = sorted(scan, key=lambda h: -h["mean"])
+    coords = [(row["layer"], row["head"]) for row in ranks]
+    assert sorted(coords) == [(i, j) for i in range(12) for j in range(12)]
+    for key in ("search", "held_out"):
+        row = data[key]
+        assert [tuple(h) for h in row["selected"]] == coords[:3], key
+        assert len(row["sentences"]) == 16 and len(row["single_gains"]) == 3
+        for field, record in row.items():
+            if not isinstance(record, dict):
+                continue
+            scores = record["scores"]
+            assert len(scores) == 16
+            assert abs(record["mean"] - sum(scores)/16) < 2e-6, (key, field)
+            # A small positive value can round to 0 at six decimal places.
+            assert sum(s > 0 for s in scores) <= record["positive"] <= sum(s >= 0 for s in scores)
+        for i in range(16):
+            single = sum(head["scores"][i] for head in row["single_gains"])
+            gain = row["patched"]["scores"][i] - row["swapped"]["scores"][i]
+            assert abs(gain - row["joint_gain"]["scores"][i]) < 3e-6, (key, i)
+            assert abs(single - row["sum_single_gains"]["scores"][i]) < 4e-6, (key, i)
+            assert abs(gain-single - row["joint_minus_sum"]["scores"][i]) < 5e-6, (key, i)
+
+
 def report(data):
+    validate(data)
     for key in ("search", "held_out"):
         a = data[key]
         print(key, a["selected"])
@@ -132,6 +157,10 @@ def main():
         p.error("choose a new --out file")
     with (args.model / "model.safetensors").open("rb") as f:
         assert hashlib.file_digest(f, "sha256").hexdigest() == SHA
+    import torch
+    from transformer_lens.model_bridge import TransformerBridge
+    from transformers import AutoTokenizer, GPT2LMHeadModel
+
     torch.set_grad_enabled(False)
     torch.set_num_threads(3)
     tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True)

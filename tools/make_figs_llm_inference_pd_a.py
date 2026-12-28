@@ -282,15 +282,15 @@ def distserve_placement():
     f = Fig(name, 720, 372, "DistServe 放置：给两阶段各自找并行方案，再按到达率复制")
     f.add(text(20, 24, "DistServe 的放置：两阶段各自选并行方案，再按目标速率复制", "tb"), step=0)
     f.add(frame(20, 40, 200, 160, "输入"), step=0)
-    f.add(lines(32, 68, ["TTFT / TPOT 目标", "输入 / 输出长度分布", "到达率 R", "GPU 显存 C", "节点内 / 跨节点带宽"], "ts td", "", 22), step=1)
+    f.add(lines(32, 80, ["TTFT / TPOT 目标", "输入 / 输出长度分布", "到达率 R", "GPU 显存 C", "节点内 / 跨节点带宽"], "ts td", "", 22), step=1)
     f.add(box(240, 46, 220, 66, "Prefill 实例方案", "cw", sub="并行度 + 实例数 n=⌈R/goodput_p⌉"), step=2)
     f.add(box(240, 130, 220, 66, "Decoding 实例方案", "cb", sub="并行度 + 实例数 m=⌈R/goodput_d⌉"), step=2)
     f.add(arrow(222, 120, 236, 120, name, "i"), step=2)
     f.add(frame(480, 40, 220, 160, "放置约束（按集群带宽）"), step=3)
-    f.add(lines(492, 72, ["高节点亲和（IB）：", "两阶段可放任意两节点", "低亲和（25 Gb/s）：", "尽量同节点、少跨机", "枚举 + 二分 + 模拟", "复杂度 O(N · M²)"], "ts td", "", 20), step=3)
+    f.add(lines(492, 80, ["高节点亲和（IB）：", "两阶段可放任意两节点", "低亲和（25 Gb/s）：", "尽量同节点、少跨机", "枚举 + 二分 + 模拟", "复杂度 O(N · M²)"], "ts td", "", 20), step=3)
     f.add(arrow(462, 96, 476, 96, name, "i"), step=3)
     f.add(frame(20, 214, 680, 124, "运行时与重规划"), step=4)
-    f.add(lines(32, 242, [
+    f.add(lines(32, 254, [
         "· 服务器：4 节点 × 8×A100-80GB，节点内 NVLink，跨节点 25 Gb/s（论文实测环境）。",
         "· 目标函数：SLO 达成率（如 90%）约束下的最大每卡 goodput —— 比「最大吞吐」更贴近成本。",
         "· 调度：FCFS 下发；prefill 批按 token 数凑到 L_m；解码端「拉」KV，prefill 端显存当队列缓冲。",

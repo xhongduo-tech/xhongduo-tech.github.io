@@ -52,7 +52,7 @@ notes:
   ref: 式9至10
   kind: 公式
   heading: 重放为什么还需要重算
-  text: 选择掩码来自推理，分数与专家输出来自当前训练前向。若直接从缓存复制最终混合权重，门控部分失去这里的梯度路径。
+  text: 假设生成时选中甲、乙，训练时两者的当前分数为 ln 3 和 0。即使第三位丙此时分数更高，掩码仍只保留甲乙，式 9 给它们 3/4 和 1/4。缓存决定谁参赛，现算分数决定各自份额，反传仍能修改入选专家的相对权重。
 - id: 5
   page: 8
   box:
@@ -74,7 +74,7 @@ notes:
   ref: §4.3·重算检验
   kind: 实验
   heading: 对齐后是否完全相同
-  text: Qwen3-30B-A3B 上估计 KL 从 0.0015 降到 0.00075，接近稠密对照 0.00064。仍有差异，说明路由之外还有其他数值来源。
+  text: Qwen3-30B-A3B 的估计 KL 从 0.0015 到 0.00075，约减半，仍略高于稠密模型的 0.00064。文中另说减少到约十分之一的是大偏差词元的出现频率。一个统计整体分布差异，一个数尾部事件，不能把两种降幅对调。
 - id: 7
   page: 9
   box:
@@ -134,8 +134,8 @@ diagram: 生成~记录每层每词的专家编号|存储~随轨迹保存路由|�
 derive: 设生成时选中集合 S，训练端分数为 $s_i$。对入选专家用 $g_i=e^{s_i}/\sum_{j\in S}e^{s_j}$，输出 $y=\sum_{i\in S}g_iE_i(x)$。代入 softmax 导数得 $\partial y/\partial s_j=g_j(E_j(x)-y)$。固定集合时，集合外的门控分数没有这条路径的梯度，集合内仍可学习相对权重。
 quiz: 若只选一个专家，按式 9 在入选集合内重新归一化，门控权重还有导数吗？
 answer: 单个权重恒为一，导数为零。其他架构若保留全专家 softmax 后的原始权重，结果会不同。
-experiment: 构造一次边界换位，观察输出跳变及重放后的恢复，再分别计算吞吐下降与单位处理时间增加。
+experiment: 让入选线附近两个专家交换位置。比较直接选新专家和重放旧掩码的结果，再用中心差分检查门控分数的导数，分清集合外和集合内的梯度。最后按表 4 分别复算吞吐降幅与单位词元耗时增幅。
 bridge: PR² 进一步追问旧路由在多次更新后是否仍适合。先区分同权重重算的数值差异和参数已更新造成的真实路径变化，再选择要缓存什么。
 related: '2401.06066'
-implementation: "from math import exp\ndef output(scores,ids):\n    experts = [1,2,20]\n    return sum(exp(scores[i])*experts[i] for i in ids)/sum(exp(scores[i]) for i in ids)\nold,new = [1,0.001,0],[1,0,0.001]\na = output(old,[0,1])\nb = output(new,[0,2])\nc = output(new,[0,1])\nassert abs(a-b)>4 and abs(a-c)<0.001\nprint(a,b,c,round(100*(1-40910/42321),2),round(100*(42321/40910-1),2))\n"
+implementation: "from math import exp, isclose\n\nexperts = [1, 2, 20]\ndef route(s):\n    return sorted(range(len(s)), key=s.__getitem__, reverse=True)[:2]\n\ndef output(s, chosen):\n    total = sum(exp(s[i]) for i in chosen)\n    return sum(exp(s[i])*experts[i] for i in chosen) / total\n\nold, new = [1, .001, 0], [1, 0, .001]\nmask = route(old)\nbase = output(old, mask)\nchanged = output(new, route(new))\nreplayed = output(new, mask)\nprint(base, changed, replayed)\nassert abs(base-changed) > 4 and abs(base-replayed) < .001\n\ndef derivative(j, chosen, h=1e-5):\n    plus, minus = new.copy(), new.copy()\n    plus[j] += h\n    minus[j] -= h\n    return (output(plus, chosen) - output(minus, chosen))/(2*h)\n\nassert isclose(derivative(1, mask), (2-replayed)/(exp(1)+1))\nassert derivative(2, mask) == 0\nassert abs(derivative(0, [0])) < 1e-9\ndrop = 100*(1-40910/42321)\ncost = 100*(42321/40910-1)\nprint(drop, cost)\nassert round(drop, 2) == 3.33 and round(cost, 2) == 3.45\n"
 focus: 重放为什么还需要重算

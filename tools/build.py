@@ -226,7 +226,7 @@ REDIRECT = """<!doctype html><meta charset="utf-8"><title>moved</title>
 
 
 class Site:
-    def __init__(self, check_only: bool = False):
+    def __init__(self, check_only: bool = False, *, refresh_spots: bool = False):
         self.cfg = yaml.safe_load((ROOT / "site.yml").read_text(encoding="utf-8"))
         self.base = self.cfg.get("base_path", "").rstrip("/")
         self.bk = self.cfg["book"]
@@ -253,19 +253,6 @@ class Site:
         self.guides = load_guides(self.chapters)
         self.guides_by_id = {g["slug"]: g for g in self.guides}
         self.guides_by_id.update((g["source_id"], g) for g in self.guides if g["source_id"] != g["slug"])
-        self.paths = yaml.safe_load((ROOT / "content/reading-paths.yml").read_text(encoding="utf-8"))
-        self.routes_by_paper = {}
-        for number, path in enumerate(self.paths, 1):
-            path['anchor'] = f"route-{number}"
-            path['sequence'] = [(self.guides_by_id[key], why) for key, why in path['steps'].items()]
-            for i, (paper, why) in enumerate(path['sequence']):
-                self.routes_by_paper.setdefault(paper['slug'], []).append({
-                    'route': path, 'position': i + 1, 'why': why,
-                    'next': path['sequence'][i + 1] if i + 1 < len(path['sequence']) else None,
-                })
-        missing = {g['slug'] for g in self.guides} - self.routes_by_paper.keys()
-        if missing:
-            raise ValueError(f"精读稿尚未编入阅读路线 {sorted(missing)}")
         self.paper_sources = source_index(self.chapters, self.guides)
         for source in self.paper_sources:
             if source.get('guide'):
@@ -275,12 +262,26 @@ class Site:
                     guide['study'] = source['study']
         self.guides_by_chapter = {ch.id: [] for ch in self.chapters}
         indexed = {item['id']: item for item in self.paper_sources}
-        self.reviews = load_close_reads(self.paper_sources)
+        self.reviews = load_close_reads(self.paper_sources, refresh_spots=refresh_spots)
         self.library = self.guides + self.reviews
         self.reviews_by_slug = {g['slug']: g for g in self.reviews}
         for g in self.library:
             for cid in indexed[g['source_id']]['chapters']:
                 self.guides_by_chapter[cid].append(g)
+        self.paths = yaml.safe_load((ROOT / "content/reading-paths.yml").read_text(encoding="utf-8"))
+        readings = {**self.reviews_by_slug, **self.guides_by_id}
+        self.routes_by_paper = {}
+        for number, path in enumerate(self.paths, 1):
+            path['anchor'] = f"route-{number}"
+            path['sequence'] = [(readings[key], why) for key, why in path['steps'].items()]
+            for i, (paper, why) in enumerate(path['sequence']):
+                self.routes_by_paper.setdefault(paper['slug'], []).append({
+                    'route': path, 'position': i + 1, 'why': why,
+                    'next': path['sequence'][i + 1] if i + 1 < len(path['sequence']) else None,
+                })
+        missing = {g['slug'] for g in self.guides} - self.routes_by_paper.keys()
+        if missing:
+            raise ValueError(f"精读稿尚未编入阅读路线 {sorted(missing)}")
         self.articles = self.load_essays("articles")
         self.projects = self.load_essays("projects")
         self.projects.sort(key=lambda p: (p["lab"] or {}).get("order", 999))
@@ -581,7 +582,8 @@ class Site:
             review = self.reviews_by_slug.get(reading['slug'])
             if review:
                 self.page(f"article/{review['slug']}/index.html", "source.html",
-                          title=review["question"], review=review, **context)
+                          title=review["question"], review=review,
+                          routes=self.routes_by_paper.get(review["slug"], []), **context)
         for i, g in enumerate(self.guides):
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True,
@@ -715,7 +717,7 @@ class Site:
             idx.append({"t": route["title"], "k": "路线",
                         "u": self.url(f"/article/#{route['anchor']}"),
                         "s": f"论文精读 · {len(route['sequence'])} 篇",
-                        "x": " ".join(g["name"] for g, _ in route["sequence"]) + " " +
+                        "x": " ".join(g.get("name", g["question"]) for g, _ in route["sequence"]) + " " +
                              route.get("practice", {}).get("question", "")})
         for g in self.guides:
             idx.append({"t": g["name"]+" · "+g["question"],"u": self.url(f"/article/{g['slug']}/"),

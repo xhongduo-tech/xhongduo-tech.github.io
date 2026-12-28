@@ -1,5 +1,7 @@
 """8.1 固定 Qwen 分词器的全样本掩码检查，以及有条件的 FSDP2 全参数短训。
 本地分词检查：python3 tools/qwen_book_8_1.py /path/to/tokenizer mask.json
+分词目录需含 Qwen2.5-7B-Instruct 固定版本 a09a35458c702b33eeacc393d103063234e8bc28
+的 tokenizer.json、tokenizer_config.json 和 config.json。最后一份用于核算参数量。
 八卡短训：torchrun --standalone --nproc-per-node=8 tools/qwen_book_8_1.py /path/to/tokenizer new-folder --train /path/to/base
 不要把训练开关加到仅核对分词的命令。基座目录需为 Qwen/Qwen2.5-7B d149729398750b98c0af14eb82c78cfe92750796。
 """
@@ -23,10 +25,12 @@ from train_book_8_1 import splits, messages
 
 def load_tokenizer(folder):
     for f, digest in {
+        "config.json": "7463bb0ea78315365e6c6b74de4e73bbcc8359dfb0c5a737584e077d42c0b03c",
         "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
         "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
     }.items():
-        assert hashlib.sha256((folder/f).read_bytes()).hexdigest() == digest
+        if not (folder/f).is_file() or hashlib.sha256((folder/f).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"分词目录缺少 {f} 或与本章固定版本不符，请核对三份文件")
     t = AutoTokenizer.from_pretrained(folder,local_files_only=True)
     assert t.eos_token_id == 151645 and t.pad_token_id == 151643
     return t

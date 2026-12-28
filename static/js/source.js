@@ -83,7 +83,7 @@ $('write-memo').onclick = () => {
   field.focus({preventScroll:true});
   field.scrollIntoView({block:'center'});
 };
-// Digit lookup is opt-in. Keep the original selectable and restore the user's
+// Evidence lookup is opt-in. Keep the original selectable and restore the user's
 // previous magnification on ordinary page navigation.
 let match, previousZoom;
 function clearLookup() {
@@ -116,12 +116,12 @@ function turn(p) {
   clearLookup();
   renderPage(p);
 }
-const lookup = document.querySelector('.literal-lookup');
-if (lookup) lookup.onclick = e => {
-  const link = e.target.closest('a[data-box]');
+document.querySelector('.close-read')?.addEventListener('click', e => {
+  const link = e.target.closest('a[data-box], a[data-page]');
   if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   revealPane('pdf',$('viewer'));
+  if (link.dataset.page) return turn(Number(link.dataset.page));
   match?.removeAttribute('aria-current');
   match = link;
   match.setAttribute('aria-current','true');
@@ -132,7 +132,7 @@ if (lookup) lookup.onclick = e => {
     zoom.value = width < 430 ? '4' : width < 680 ? '3' : '2';
   }
   renderPage(Number(link.hash.slice(6)));
-};
+});
 for (const menu of menus) menu.onclick = e => {
   const target = e.target.closest('button[data-page]');
   if (!target) return;

@@ -315,7 +315,7 @@ def cloud_cost_portfolio():
         return y0 + h - v / ymax * h
 
     demand = [30, 26, 22, 20, 20, 24, 32, 44, 58, 70, 76, 78, 72, 70, 74, 78, 84, 92, 98, 100, 92, 76, 58, 42]
-    f.add(text(20, 26, "容量组合：预留基线按谷值定，峰值用按需补，谷段空出的卡跑竞价批处理（示例量级）", "tb"), step=0)
+    f.add(text(20, 26, "示意需求曲线：先预留 40 张卡，峰值按需补足，低谷时段利用空余容量", "tb"), step=0)
     f.add(axes(x0, y0, w, h,
                xticks=[(i / 24, f"{i}h") for i in (0, 4, 8, 12, 16, 20, 24)],
                yticks=[(0, "0"), (40 / 110, "40"), (80 / 110, "80"), (1.0, "100+")]), step=1)
@@ -323,12 +323,12 @@ def cloud_cost_portfolio():
     f.add(text(692, my(40) + 18, "预留基线 40 卡（覆盖谷值）", "ts td", "e"), step=2)
     pts = [(mx(i + 0.5), my(d)) for i, d in enumerate(demand)]
     f.add(polyline(pts, "vb"), step=3)
-    f.add(text(mx(3), 244, "谷段跑批处理（竞价 / MIG 切片）", "ts td", "m"), step=4)
-    for hr, d in ((1.5, 26), (18.5, 100)):
+    f.add(text(mx(4), 241, "低谷时段安排可延迟的批任务", "ts td", "m"), step=4)
+    for hr, d in ((1.5, 26), (19.5, 100)):
         f.add(dot(mx(hr), my(d), "dotc", 4), step=4)
     f.add(text(mx(20.5) + 4, my(95) - 6, "峰值段：按需补峰", "ts td", "e"), step=4)
-    f.add(text(20, 296, "组合：预留/承诺覆盖谷值基线（40 卡），按需补峰（需求 − 40），谷段空出的卡跑竞价批处理。", "ts td"), step=5)
-    f.add(text(20, 318, "预留基线取 P20–P30 分位：取均值会在谷段浪费，取峰值等于全按需（复算见正文）。", "ts td"), step=5)
+    f.add(text(20, 296, "按需补充量 = max(需求 − 40, 0)。示意峰值为 100 张卡，需补充 60 张。", "ts td"), step=5)
+    f.add(text(20, 318, "预留量取峰值时，全天都要承担预留费用。最合算的档位还取决于折扣和各档需求的持续时间。", "ts td"), step=5)
     f.add(text(20, 340, "错峰的前提是批任务可延迟、可重试；在线请求不能推迟，只能用弹性与混部。", "ts td"), step=5)
     f.save(OUT, anim=True)
 

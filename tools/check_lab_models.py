@@ -12,12 +12,33 @@ from math import comb
 from pathlib import Path
 from unittest.mock import patch
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 PROJECTS = Path(__file__).resolve().parents[1] / "dist/project"
 
 
 def reference(slug, data, args):
+    if slug == "link-overlap":
+        return data["transfer"](*args)
+    if slug == "snapshot-queue":
+        rows = list(data["log_saves"](*args))
+        return sum(r[1]-r[0] for r in rows), rows[-1][1], rows[-1][3]
+    if slug == "arena-gaps":
+        first, best = data["inspect"](*args)
+        return first[1], best[1], best[2]
+    if slug == "attention-shards":
+        return data["compare"](*args)
+    if slug == "prefill-turn":
+        return data["report"](*args)
+    if slug == "ring-commit":
+        misses = list(map(len, data["lost"](*args)))
+        return misses[0], sum(misses), misses[-1]
+    if slug == "canary-clusters":
+        return data["simulate"](*args)
+    if slug == "window-risk":
+        return data["coverage"](*args)
+    if slug == "case-weight":
+        return data["audit"](*args)
     if slug == "weight-stream":
         n, ms = args
         return data["load"](1, ms), data["load"](n, ms), 8+n*ms/1000
@@ -83,9 +104,36 @@ def reference(slug, data, args):
     raise ValueError(f"缺少参数实验的参考值 {slug}")
 
 
+def check_index(page, base):
+    page.goto(f"{base}/project/#mine")
+    query = page.locator("#bench-q")
+    tracks = page.locator("#bench-track")
+    pending = page.locator("#bench-todo")
+    cards = page.locator("[data-experiment]:visible")
+    expect(query).to_be_visible()
+    count = cards.count()
+    assert count == len(list(PROJECTS.glob("*/*.py")))
+    tracks.select_option("llm-inference")
+    query.fill("环形 KV")
+    query.press("Enter")
+    expect(cards).to_have_attribute("data-experiment", "ring-commit")
+    pending.check()
+    cards.tap()
+    page.locator("[data-finish]").tap()
+    page.go_back()
+    expect(query).to_have_value("环形 KV")
+    expect(tracks).to_have_value("llm-inference")
+    expect(pending).to_be_checked()
+    expect(cards).to_have_count(0)
+    page.locator("#bench-empty button").tap()
+    expect(cards).to_have_count(count)
+    expect(page.locator('[data-experiment="ring-commit"].complete')).to_be_visible()
+
+
 def check(page, base):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    check_index(page, base)
     totals = {}
     for path in sorted(PROJECTS.glob("*/*.py")):
         slug = path.stem
@@ -125,7 +173,7 @@ def check(page, base):
             throw Error('恢复默认值失败');
           return rows;
         }""")
-        tolerance = .0000051 if slug == "scale-error" else .000501
+        tolerance = .0000051 if slug in {"scale-error", "attention-shards"} else .000501
         for args, values in rows:
             expected = reference(slug, data, args)
             assert len(values) == len(expected) and all(

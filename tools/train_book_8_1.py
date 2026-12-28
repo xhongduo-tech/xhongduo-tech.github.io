@@ -126,16 +126,20 @@ def epoch(m, opt, pair, seed):
 
 
 @torch.no_grad()
-def judge(m, pair, tokens):
+def predict(m, x):
     m.eval()
-    x,y = pair
     out = []
     for part in x.split(64):
         prefix = part[:,:-4]
         for _ in range(4):
             prefix = torch.cat([prefix,m(prefix)[:,-1].argmax(-1,keepdim=True)],1)
         out.append(prefix[:,-4:])
-    pred = torch.cat(out)
+    return torch.cat(out)
+
+
+def judge(m, pair, tokens):
+    x, _ = pair
+    pred = predict(m, x)
     exact = (pred==x[:,-4:]).all(-1)
     # 每种题后面跟同一组改写，顺序与 examples 一致。
     return dict(n=len(x), exact=exact.sum().item(),
@@ -143,14 +147,41 @@ def judge(m, pair, tokens):
                 first="".join(tokens[t] for t in pred[0].tolist()))
 
 
-@torch.no_grad()
-def book_judge(m, pair, tokens, forms):
+def task_hits(m, pair, forms):
     x,_ = pair
     rows = []
     for task in range(5):
         subset = x.view(-1,5,forms,x.size(1))[:,task].reshape(-1,x.size(1))
-        rows.append(judge(m,(subset,None),tokens)["exact"])
-    return dict(zip(TASKS, rows), exact=sum(rows), n=len(x))
+        rows.append((predict(m, subset) == subset[:, -4:]).all(-1))
+    return torch.stack(rows)
+
+
+def summarize(hits):
+    return dict(zip(TASKS, hits.sum(1).tolist()), exact=hits.sum().item(), n=hits.numel())
+
+
+def book_judge(m, pair, tokens, forms):
+    return summarize(task_hits(m, pair, forms))
+
+
+def paired_judge(m, paired):
+    # 每种问法都按书号、图数、题数、任务排序。逐题核对问题前缀与金标准。
+    (x, _), (y, _) = paired
+    question_len = len(QUESTIONS[0][0])
+    assert all(len(q) == question_len for task in QUESTIONS for q in task)
+    split = -question_len - 6
+    assert torch.equal(x[:, :split], y[:, :split])
+    assert (x[:, split:-6] != y[:, split:-6]).any(1).all()
+    assert torch.equal(x[:, -6:], y[:, -6:])  # 用户结束、助手起始、回答及结束
+    old, new = (task_hits(m, p, 1) for p in paired)
+    counts = {}
+    for key, mask in (
+        ("both", old & new), ("lost", old & ~new),
+        ("gained", ~old & new), ("neither", ~old & ~new),
+    ):
+        counts[key] = dict(zip(TASKS, mask.sum(1).tolist()), count=mask.sum().item())
+    assert sum(c["count"] for c in counts.values()) == len(x)
+    return [summarize(old), summarize(new)], counts
 
 
 @torch.no_grad()
@@ -210,10 +241,11 @@ def main():
             if scores["exact"]>best:
                 best,selected = scores["exact"],ep
                 checkpoint = deepcopy(net)
+        paired_scores, changes = paired_judge(checkpoint, paired)
         row = dict(lr=lr, dev=history, selected=selected,
                    test=book_judge(checkpoint,test,tokens,2),
                    wording=book_judge(checkpoint,wording,tokens,1),
-                   paired=[book_judge(checkpoint,pair,tokens,1) for pair in paired],
+                   paired=paired_scores, transitions=changes,
                    ledger=ledger_judge(checkpoint,d),
                    sample=judge(checkpoint,(x,y),tokens),
                    changed=sum(not torch.equal(p,q) for p,q in zip(m.parameters(),checkpoint.parameters())),

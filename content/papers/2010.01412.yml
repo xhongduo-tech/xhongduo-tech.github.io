@@ -62,7 +62,7 @@ notes:
   ref: 表2
   kind: 实验
   heading: 先固定训练轮数
-  text: ResNet-101 训练 100 轮，前一名错误率由 21.2% 降到 20.2%。这相差一个百分点，尚未控制两次反传带来的时间差。
+  text: 在 ResNet-101 的 200 轮一行，Top-1 错误率从 20.9% 降到 19.4%，Top-5 从 5.66% 降到 4.76%。换成 400 轮，Top-1 差距扩大到 3.3 个百分点，其中 1.4 个百分点来自基线变差。把差距扩大都算作 SAM 自身的进步会高估收益。
 - id: 6
   page: 18
   box:
@@ -95,7 +95,7 @@ notes:
   ref: 内层迭代
   kind: 边界
   heading: 一步只是近似
-  text: 在大部分训练阶段，单步与多步结果接近。复现实验应在后期也量一次损失增量，防止只看到早期重合。
+  text: 临近收敛时，CIFAR-10 上用五步内层上升找到的批次最大损失比一步约高 3%。这里量的是搜索找到了多难的扰动，不能读成测试准确率提高 3%。表 11 另看泛化，作者特别指出 CIFAR-100 上多步有优势。
 sources_extra:
 - title: ASAM 重新定义权重附近的区域
   url: https://arxiv.org/abs/2102.11600
@@ -107,10 +107,10 @@ intro: 两个模型当前损失一样，轻轻拨动权重，一个立刻出错�
 primer: 把当前权重当作圆心，画一个半径固定的球。先问球里哪处损失可能最高，再问如何移动圆心，让那里的损失下降。
 diagram: 第一次反传~取本批梯度|临时上坡~按半径缩放|第二次反传~读取扰动处梯度|恢复原点~只正式更新一次
 derive: 记 $g=\nabla L(w)$，在半径 $\rho$ 内用 $L(w)+g^\top e$ 近似损失。由柯西不等式 $g^\top e\le\|g\|_2\rho$，非零梯度时 $e=\rho g/\|g\|_2$ 取等。把 e 暂视为常量，更新为 $w-\eta\nabla L(w+e)$。若梯度为零，一阶近似无法挑选最差方向。
-quiz: 梯度为三和四，半径为十分之一，临时扰动是多少？
-answer: 长度为五，归一后乘十分之一，得到 0.06 和 0.08。两项平方和为 0.01。
-experiment: 用两个方向曲率不同的二次函数验证第二次梯度。把恢复原点的操作故意略去一次，比较最后参数相差多少。
+quiz: 当前梯度为 $(3,4)$，欧氏半径为 0.1。SAM 第一步的临时扰动是多少？参数最终是否沿这个方向更新？
+answer: 临时扰动为 $0.1(3,4)/5=(0.06,0.08)$，沿损失增大的方向寻找邻域内的高损失点。随后在该点重新求梯度，回到原参数再沿新梯度的反方向更新。把扰动直接保留会多走一步。
+experiment: 取损失为横坐标平方的一半加纵坐标平方的两倍。一阶扰动会把第二次梯度改成多少？算一次忘记撤销扰动造成的偏移，再查一条略微旋转的方向能否比一阶方向得到更高的真实损失。
 bridge: 固定半径依赖坐标尺度。ASAM 按参数调节允许的扰动范围，检验改进时还应让普通训练有同样的计算预算。
 related: '1703.04933'
-implementation: "from math import hypot\nw = [3., 1.]\ndef grad(w):\n    return [w[0], 4*w[1]]\ng = grad(w)\ne = [.1*x/hypot(*g) for x in g]\nprobe = [x+y for x, y in zip(w, e)]\ng2 = grad(probe)\ndef update(start):\n    return [x-.1*y for x, y in zip(start, g2)]\nprint(e, update(w), update(probe))\nassert abs(hypot(*[x-y for x,y in zip(update(w),update(probe))])-.1)<1e-9\n"
+implementation: "from math import hypot, cos, sin, isclose\n\ndef grad(x, y):\n    return x, 4*y\n\ndef loss(x, y):\n    return .5*x*x + 2*y*y\n\nw = (3., 1.)\ngx, gy = grad(*w)\ndx, dy = .1*gx/hypot(gx, gy), .1*gy/hypot(gx, gy)\nprobe = (w[0]+dx, w[1]+dy)\ng2 = grad(*probe)\nassert isclose(g2[0], 3.06) and isclose(g2[1], 4.32)\n\ndef update(start):\n    return [x - .1*y for x, y in zip(start, g2)]\n\ncorrect, wrong = update(w), update(probe)\nprint(correct, wrong)\nassert isclose(hypot(*(a-b for a, b in zip(correct, wrong))), .1)\n\nangle = .02\nu = dx*cos(angle) - dy*sin(angle)\nv = dx*sin(angle) + dy*cos(angle)\nassert isclose(hypot(u, v), .1)\nassert gx*u + gy*v < gx*dx + gy*dy\nassert loss(w[0]+u, w[1]+v) > loss(*probe)\n"
 focus: 为什么沿正梯度走

@@ -37,6 +37,12 @@ check_rejection '[["初版",1]]' 7
 check_rejection '' 0
 check_rejection '[] []' 0
 check_rejection '[["再版",0]]' 0
+check_rejection '[["",1]]' 0
+check_rejection '[["再版",3],["再版",2]]' 0
+check_rejection '[["再版",1],["初版",2]]' 0
+printf '%s\n' '再版 初版' > "$file"
+bash report.sh "$file" "$work"
+jq -e '. == [["再版",1],["初版",1]]' "$work/report.json"
 : > "$file"
 bash report.sh "$file" "$work"
 jq -e '. == []' "$work/report.json"

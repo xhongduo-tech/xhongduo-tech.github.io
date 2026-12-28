@@ -73,7 +73,7 @@ notes:
   ref: 算法1
   kind: 方法
   heading: 实现前核对系数
-  text: 式 6 写出了信任系数，算法 1 的局部比值处却没有单独写这一乘子。移植实现时把全局学习率、信任系数、局部比值分别打印出来。先令旧动量为零、衰减为零，检查更新与权重的长度比是否等于前两个系数之积。
+  text: 算法 1 的局部比值少了式 6 单列的信任系数。若全局步长为 0.1、信任系数为 0.01，忽略衰减且旧动量为零时，非零层应走权重长度的 0.1%。若恰好走了 10%，先查系数是否已并入全局步长。下一步还会叠加旧动量，不能再按这个比例硬裁。
 - id: 7
   page: 5
   box:
@@ -95,7 +95,7 @@ notes:
   ref: 表4
   kind: 实验
   heading: 大批量没有单调改善
-  text: 表 4 中，ResNet-50 在 256 和 16K 批量下的首选类别准确率都为 73.0%，32K 时为 72.3%。论文脚注还说明该基线训练时采用较简单的数据增强，测试只用一次中心裁剪。和其他论文的 75% 比较前，先对齐增强与测试裁剪规则。
+  text: 表 4 的 16K 与 32K 两行都预热 5 轮，用二次多项式衰减。批量翻倍，表列学习率只从 2.5 调到 2.9，并未翻倍到 5。73.0% 降至 72.3% 描述的是两套训练配置的差距。跨论文再比较 ResNet-50 时，还需对齐增强与单次中心裁剪。
 - id: 9
   page: 7
   box:
@@ -118,10 +118,10 @@ intro: 若一层权重总长度只有十分之一，另一层长达十，同样�
 primer: 每层参数摊平后用平方和的平方根作为长度。把更新长度除以原参数长度，就得到不依赖计量单位的相对变化。
 diagram: 逐层统计~权重与梯度长度|比较~可承受多大相对变化|乘全局步长~随训练衰减|写入动量~积累方向
 derive: 令权重衰减系数 $\beta\ge0$，局部系数 $s=\eta\|w\|/(\|g\|+\beta\|w\|)$。因 $\|g+\beta w\|\le\|g\|+\beta\|w\|$，本轮新增的动量长度至多为 $\gamma s(\|g\|+\beta\|w\|)=\gamma\eta\|w\|$。这是新增量的界，叠加旧动量后未必成立。
-quiz: 梯度长度翻倍，忽略衰减和历史，保持方向不变，位移会翻倍吗？
-answer: 不会。局部系数减半，与梯度翻倍相抵。零梯度或零权重需要单独规定处理方式。
-experiment: 先核查表 2 显示的范数比，再把两层梯度放大不同倍数，观察相对步幅是否相同。
+quiz: 某层非零权重的范数为 100，局部系数取 $0.001\lVert w\rVert/\lVert g\rVert$，全局学习率取 0.1。忽略衰减与历史，梯度范数从 2 变成 4，方向不变，位移多大？
+answer: 局部系数从 0.05 减至 0.025。位移范数分别为 $0.1\times0.05\times2$ 和 $0.1\times0.025\times4$，都等于 0.01。这个抵消依赖分母恰为当前梯度范数，若另加衰减和稳定项，就需重新计算。
+experiment: 允许表 2 中卷积层的两个数各自有半个末位的舍入误差，检查比值还能否落到 69。再用同一层比较无衰减、衰减与梯度方向相反、保留旧动量三种情形，检查新增量和总步长的界限。
 bridge: 对照《大批量训练与预热》，先写出两篇各自如何处理训练初期的不稳定。线性放大学习率配合渐进预热，主要调节所有层共享的时间进度。LARS 还在同一步内分层调节尺度，表 4 的大批量实验本身也使用了预热。
 related: '1706.02677'
-implementation: "from math import isclose\nprint(.098/.017, .16/.0002)\ndef relative(w, g):\n    local = .001*w/g\n    return .5*local*g/w\nfor w, g in [(.1, 1), (10, .2)]:\n    assert isclose(relative(w,g), relative(w, 3*g))\n    print(relative(w,g))\n"
+implementation: "from math import isclose\n\nprint(.098/.017, .16/.0002)\nminimum = (.16-.005) / (.0002+.00005)\nmaximum = (.16+.005) / (.0002-.00005)\nassert minimum > 69.5 and minimum < 800 < maximum\n\ndef change(w, g, decay=0., old=0.):\n    local = .001*abs(w) / (abs(g) + decay*abs(w))\n    added = .1*local*(g + decay*w)\n    return added, .9*old + added\n\nassert change(100., 2.) == change(100., 4.)\nassert isclose(change(100., 2.)[0], .01)\n# 衰减项恰好抵消负梯度\nassert change(100., -2., decay=.02)[0] == 0\nnew, total = change(100., 2., old=.02)\nassert isclose(new, .01) and total > .01\nprint(minimum, maximum, new, total)\n"
 focus: 衰减为什么也进入分母

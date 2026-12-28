@@ -320,6 +320,40 @@ def show_generation(rows):
     print("直接抽取",dict(direct))
 
 
+def paired(rows):
+    """从已经保存的两路前二十名重排，不生成新答卷。"""
+    blocks = corpus()
+    labeled = [(i,r) for i,r in enumerate(rows,1) if r["gold"] is not None]
+    for depth in (1,2,3,5,10,20):
+        slots = 0
+        ranks = {}
+        for i,r in labeled:
+            scores = Counter()
+            for method in ("bm","dense"):
+                for j,idx in enumerate(r["ranking"][method][:depth],1):
+                    scores[idx] += 1/(60+j)
+            slots += len(scores)
+            ids = sorted(scores,key=lambda idx:(-scores[idx],idx))
+            if depth==20:
+                assert ids[:20]==r["ranking"]["fusion"]
+            if r["gold"] in ids:
+                ranks[i] = ids.index(r["gold"])+1
+        print("每路",depth,"去重合计",slots,"入池",len(ranks),
+              "前三",sum(v<=3 for v in ranks.values()),"第四题",ranks.get(4,"未入池"))
+    hits = {}
+    for method in ("fusion","rerank","guard"):
+        hits[method] = set()
+        for i,r in labeled:
+            a = r["answers"][method]
+            s = a["output"]["source"]
+            if (1<=s<=len(a["ids"]) and a["ids"][s-1]==r["gold"]
+                    and a["output"]["hours"]==blocks[r["gold"]].hours):
+                hits[method].add(i)
+    for method in ("rerank","guard"):
+        print("相对融合",method,"新增",sorted(hits[method]-hits["fusion"]),
+              "丢失",sorted(hits["fusion"]-hits[method]))
+
+
 def summarize(result):
     show_retrieval(result["rows"])
     show_generation(result["rows"])
@@ -329,8 +363,13 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work",type=Path,help="向量与模型的暂存路径")
     parser.add_argument("--run",type=Path,help="指定新的 JSON 记录路径，需有本机问答服务")
+    parser.add_argument("--paired",action="store_true",help="按存档比较候选深度与逐题得失")
     args = parser.parse_args()
-    if args.work is None:
+    if args.paired:
+        if args.work or args.run:
+            parser.error("--paired 仅读取随书记录，不能与 --work、--run 同用")
+        paired(json.loads(REF.read_text(encoding="utf-8"))["rows"])
+    elif args.work is None:
         if args.run:
             parser.error("请同时指定 --work")
         summarize(json.loads(REF.read_text(encoding="utf-8")))

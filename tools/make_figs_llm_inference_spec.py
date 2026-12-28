@@ -42,10 +42,10 @@ def spec_basics_cycle():
     n = "spec-basics-cycle"
     f = Fig(n, 720, 340, "一轮投机解码：一次验证最多换回 γ+1 个 token")
     f.add(text(20, 26, "一轮投机解码：草稿逐 token 生成，目标一次前向并行验证", "tb"), step=0)
-    f.add(box(16, 46, 128, 46, "目标 1 步", "cb", sub="产出锚点 x0", size=12), step=1)
+    f.add(box(16, 46, 128, 46, "上一轮", "cb", sub="确认锚点 x0", size=12), step=1)
     f.add(box(168, 46, 150, 46, "草稿 γ 步", "cw", sub="逐 token，慢", size=12), step=2)
     f.add(box(344, 46, 200, 46, "目标验证 1 次", "ca", sub="γ+1 个查询一起过", size=12), step=3)
-    f.add(box(568, 46, 136, 46, "接受 + bonus", "ca", sub="写回 KV", size=12), step=4)
+    f.add(box(568, 46, 136, 46, "提交已确认输出", "ca", sub="回滚多余缓存", size=12), step=4)
     for x1, x2 in ((148, 164), (322, 340), (548, 564)):
         f.add(arrow(x1, 69, x2, 69, n, "i"), step=3)
     toks = [("x0", "cb"), ("d1", "ca"), ("d2", "ca"), ("d3", "cw"), ("d4", "c0"), ("c*", "ca")]
@@ -57,8 +57,8 @@ def spec_basics_cycle():
     f.add(text(328, 112, "纠正", "ts td", "m"), step=5)
     f.add(text(152, 170, "✓", "ts ta", "m") + text(196, 170, "✓", "ts ta", "m") + text(240, 170, "✗", "ts tb", "m"), step=6)
     f.add(text(284, 170, "作废", "ts td", "m") + text(328, 170, "重采样", "ts td", "m"), step=6)
-    f.add(text(20, 212, "本轮产出 3 个 token：d1、d2，以及位置 3 上由目标分布纠正出的 c*；d3 之后全部作废。", "ts td"), step=7)
-    f.add(text(20, 238, "位置 3 的 c* 同时就是 bonus token：拒绝点上采出的那个 token 也算本轮产出。", "ts td"), step=7)
+    f.add(text(20, 212, "本轮产出 3 个 token：d1、d2，以及位置 3 上从残差分布重抽的 c*。d3 与 d4 均作废。", "ts td"), step=7)
+    f.add(text(20, 238, "若草稿全部通过，才从最后一行目标分布再采一个奖励词元。", "ts td"), step=7)
     f.add(text(20, 274, "每轮耗时 ≈ 1 次目标前向（γ+1 个查询）+ γ 次草稿前向；第 k 个位置只有前 k−1 个都被接受时才会被检查。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
@@ -99,11 +99,10 @@ def spec_basics_speedup():
     def tau(g, p):
         return (1 - p ** (g + 1)) / (1 - p)
 
-    f.add(text(20, 26, "τ = Σ_{k=0}^{γ} p^k（含 bonus），S = τ / (1 + γ·c)；每条曲线上的圆点是该 p、c 下的最优 γ", "tb"), step=0)
+    f.add(text(20, 26, "每轮交付 τ = 1 + p + … + p^γ，加速比 S = τ / (1 + γ·c)。圆点是图示范围内的最优 γ。", "tb"), step=0)
     f.add(axes(x0, y0, w, h, xticks=[(i / 11, str(i + 1)) for i in range(0, 12, 2)],
                yticks=[(0.0, "0"), (0.25, "1"), (0.5, "2"), (0.75, "3"), (1.0, "4")]), step=0)
     f.add(text(x0 + w / 2, y0 + h + 40, "草稿长度 γ", "ts td", "m"), step=0)
-    f.add(text(x0 - 44, y0 - 6, "加速比", "ts td"), step=0)
     place = [(0.9, 0.10, "va", "e", -8, -8), (0.8, 0.15, "vb", "e", -8, 16), (0.6, 0.15, "vb2", "", 8, 16)]
     for k, (p, c, cls, anc, dx, dy) in enumerate(place):
         pts = [(x0 + (g - 1) / 11 * w, y0 + h - tau(g, p) / (1 + g * c) / 4 * h) for g in range(1, 13)]
@@ -123,20 +122,20 @@ def spec_basics_speedup():
 def spec_basics_region():
     n = "spec-basics-region"
     f = Fig(n, 720, 364, "(p, c) 平面上最优草稿长度的加速比：哪里值得投机")
-    ps = [0.50 + 0.05 * i for i in range(9)]
-    cs = [0.30 - 0.035 * i for i in range(9)]
+    ps = [round(0.10 * i, 2) for i in range(1, 10)]
+    cs = [round(0.45 - 0.05 * i, 2) for i in range(9)]
 
     def tau(g, p):
         return (1 - p ** (g + 1)) / (1 - p)
 
     x0, y0, cw, ch, gap = 150, 56, 44, 22, 2
-    f.add(text(20, 26, "每格：给定接受率 p 与相对草稿耗时 c，遍历 γ=1..12 的最优加速比（格内数字是最优 γ）", "tb"), step=0)
+    f.add(text(20, 26, "给定接受率 p 与相对草稿耗时 c，比较 γ = 0 至 12。每格标记最优长度，0 表示关闭投机。", "tb"), step=0)
     for i, c in enumerate(cs):
         for j, p in enumerate(ps):
-            gb, sb = 1, 0.0
+            gb, sb = 0, 1.0
             for g in range(1, 13):
                 s = tau(g, p) / (1 + g * c)
-                if s > sb:
+                if s > sb + 1e-12:
                     gb, sb = g, s
             cls = "ca" if sb >= 1.5 else "cb" if sb >= 1.15 else "cw" if sb > 1.0 else "c0"
             x = x0 + j * (cw + gap)
@@ -147,9 +146,9 @@ def spec_basics_region():
     for i, c in enumerate(cs):
         f.add(text(x0 - 8, y0 + i * (ch + gap) + 15, f"{c:.3f}", "ts td", "e"), step=0)
     f.add(text(x0 + 9 * (cw + gap) / 2, 282, "每位置接受率 p →", "ts td", "m"), step=0)
-    f.add(text(20, 56 + 4 * (ch + gap), "草稿一步相对耗时 c", "ts td"), step=0)
+    f.add(text(20, 56 + 4 * (ch + gap), "耗时 c", "ts td"), step=0)
     f.add(legend(150, 320, [("ca", "S≥1.5"), ("cb", "1.15≤S<1.5"), ("cw", "1<S<1.15"), ("c0", "S≤1：不划算")], gap=120), step=2)
-    f.add(text(20, 348, "公式：S = τ/(1+γc)，τ=(1−p^(γ+1))/(1−p)，γ 取 1..12 里最优的那个", "ts td"), step=2)
+    f.add(text(20, 348, "公式：S = τ/(1+γc)，τ=(1−p^(γ+1))/(1−p)，γ 取 0 至 12 里最优的那个", "ts td"), step=2)
     f.save(OUT, anim=True)
 
 
@@ -175,8 +174,8 @@ def mtp_module():
     f.add(arrow(470, 114, 486, 114, n, "i"), step=5)
     f.add(box(602, 88, 100, 52, "OutHead", "ca", sub="与主模型共享", size=12), step=6)
     f.add(arrow(582, 114, 598, 114, n, "i"), step=6)
-    f.add(text(20, 210, "输出：P^{k}_{i+k+1} = OutHead(h^{k}_i)，预测第 k 个额外 token；Emb 与 OutHead 都与主模型共享参数（冻结）。", "ts td"), step=7)
-    f.add(text(20, 236, "每个深度只新增 M_k（d×2d 投影）与一个 TRM_k；D=1 时只多一个这样的模块（DeepSeek-V3 论文 2 节）。", "ts td"), step=7)
+    f.add(text(20, 210, "输出：P^{k}_{i+k+1} = OutHead(h^{k}_i)，预测第 k 个额外 token；Emb 与 OutHead 都与主模型共享参数。", "ts td"), step=7)
+    f.add(text(20, 236, "每个额外深度主要增加 M_k（d×2d 投影）与一个 TRM_k；D=1 时只多一个这样的模块（DeepSeek-V3 论文 2 节）。", "ts td"), step=7)
     f.add(text(20, 270, "k=1 时 h^{0}_i 就是主模型的表示：所以「主模型 h + 已采样 token 的嵌入」就能起第一个草稿头。", "ts td"), step=8)
     f.add(text(20, 296, "关键点：第 k 层吃的是第 k−1 层的输出，预测链是因果的——这一点与 EAGLE 的做法同源（论文原话）。", "ts td"), step=8)
     f.save(OUT, anim=True)
@@ -201,25 +200,25 @@ def mtp_lineage():
     f.add(arrow(570, 92, 578, 92, n, "i"), step=2)
     f.add(box(468, 134, 100, 36, "M2 + TRM2", "cw", size=12), step=3)
     f.add(box(382, 134, 70, 36, "OutHead", "ca", size=12), step=3)
-    f.add(arrow(615, 112, 615, 130, n, "i") + elbow(615, 152, 588, 152, n, "i", "ln", "h"), step=3)
-    f.add(text(540, 122, "第 2 层用第 1 层的输出", "ts td", "m"), step=3)
-    f.add(text(20, 258, "并行头：各头只看同一个 h_i，互相不知道对方预测了什么；串联：第 k 层以第 k−1 层的表示为输入，带着已预测的信息往下走。", "ts td"), step=4)
+    f.add(elbow(615, 112, 572, 152, n, "i", "ln", "v") + arrow(464, 152, 456, 152, n, "i"), step=3)
+    f.add(text(540, 122, "上一深度的表示", "ts td", "m"), step=3)
+    f.add(text(20, 258, "并行头：各头只看同一个 h_i，互相不知道对方预测了什么；串联的后续模块还看到此前的表示和对应词元。", "ts td"), step=4)
     f.add(text(20, 284, "V3 的做法保留了完整因果链，同时仍然是「在每个位置监督 k 个未来 token」；D=1、λ 从 0.3 退火到 0.1。", "ts td"), step=4)
-    f.add(text(20, 310, "代价：串联模块不能并行算出所有深度，D 越大训练越贵；所以 V3 只用 D=1。", "ts td"), step=5)
+    f.add(text(20, 310, "右图为两层示意，省略额外词元的嵌入输入和第一层输出分支。V3 报告使用 D=1。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
 @fig
 def mtp_cost():
     n = "mtp-cost"
-    f = Fig(n, 720, 345, "γ=1 的 MTP：给定接受率，草稿耗时 c 必须压到多低")
+    f = Fig(n, 720, 345, "单步 MTP 在简化串行模型下的成本敏感性")
     x0, y0, w, h = 70, 46, 600, 200
     f.add(text(20, 26, "γ=1 时 S = (1+p)/(1+c)：把 V3 报告的 1.8× 与 85%–90% 接受率代入，反推 c", "tb"), step=0)
     f.add(axes(x0, y0, w, h, xticks=[(i / 5, f"{0.05 * i:.2f}") for i in range(6)],
                yticks=[(0.0, "1.0"), (0.25, "1.3"), (0.5, "1.6"), (0.75, "1.9"), (1.0, "2.2")]), step=0)
     f.add(text(x0 + w / 2, y0 + h + 40, "草稿一步相对目标一步的耗时 c", "ts td", "m"), step=0)
     for k, (p, cls, c_at) in enumerate([(0.90, "vw", 0.02), (0.875, "va", 0.10), (0.85, "vb", 0.19)]):
-        pts = [(x0 + i / 40 * w, y0 + h - ((1 + p) / (1 + i / 200) - 1.0) / 1.2 * h) for i in range(0, 51)]
+        pts = [(x0 + i / 50 * w, y0 + h - ((1 + p) / (1 + i / 200) - 1.0) / 1.2 * h) for i in range(0, 51)]
         pts = [(px, py) for px, py in pts if py >= y0]
         f.add(polyline(pts, cls), step=1 + k)
         lx = x0 + c_at / 0.25 * w
@@ -230,8 +229,8 @@ def mtp_cost():
     cx = x0 + 0.0417 / 0.25 * w
     f.add(line(cx, y18, cx, y0 + h, "lnd") + dot(cx, y18, "dotc", 4), step=5)
     f.add(text(cx + 8, y18 + 22, "p=0.875 → c≈0.042", "ts ta"), step=5)
-    f.add(text(20, 300, "c 的物理含义：MTP 那一个 Transformer 块的前向（含读权重）占总时间的比例。", "ts td"), step=6)
-    f.add(text(20, 324, "p=0.85 时要 c<0.028，p=0.90 时要 c<0.056：接受率每差 5 个点，对草稿开销的容忍度就差一倍。", "ts td"), step=6)
+    f.add(text(20, 300, "横轴以普通解码一步耗时为分母。验证也恰好花一步，忽略调度与其他成本。", "ts td"), step=6)
+    f.add(text(20, 324, "p=0.85 和 0.90 时，示意曲线分别在 c 约 0.028 和 0.056 处达到 1.8 倍。这不是分项计时。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -292,21 +291,21 @@ def _tree_expect(shape, p):
 def medusa_eagle_heads():
     n = "medusa-eagle-heads"
     f = Fig(n, 720, 340, "Medusa：冻结主干上挂多个解码头，树状候选一次验证")
-    f.add(text(20, 26, "Medusa：不动主干，只挂 K 个解码头；多个候选拼成一棵树，一次前向验证", "tb"), step=0)
+    f.add(text(20, 26, "Medusa-1 冻结主干。左图为三个附加头，右图为一棵独立的验证树示意。", "tb"), step=0)
     f.add(box(16, 54, 118, 52, "冻结主干", "cb", sub="末层隐状态 h", size=12), step=1)
     for i in range(3):
         y = 54 + i * 56
         f.add(arrow(134, 80, 156, y + 22, n, "i"), step=2 + i)
-        f.add(box(160, y, 132, 44, f"解码头 {i + 1} → +{i + 1}", "cw", size=12), step=2 + i)
+        f.add(box(160, y, 132, 44, f"附加头 {i + 1} → +{i + 2}", "cw", size=12), step=2 + i)
     f.add(badge(420, 52, "0", "cb") + badge(360, 104, "1", "cw") + badge(480, 104, "2", "cw"), step=5)
     f.add(badge(325, 156, "3", "c0") + badge(395, 156, "4", "c0") + badge(445, 156, "5", "c0") + badge(515, 156, "6", "c0"), step=5)
     for x1, y1, x2, y2 in ((413, 60, 368, 96), (427, 60, 472, 96), (354, 112, 332, 148), (366, 112, 388, 148),
                            (474, 112, 452, 148), (486, 112, 508, 148)):
         f.add(line(x1, y1, x2, y2, "ln"), step=5)
-    f.add(text(420, 190, "树注意力：每个节点只看到自己的祖先，位置偏移按深度算", "ts td", "m"), step=6)
-    f.add(text(20, 222, "头 i 直接用主干最后一层隐状态预测 +i 位置的 token：不需要单独的草稿模型，也不改动主干。", "ts td"), step=6)
-    f.add(text(20, 248, "Medusa-1 只训头（主干冻结），论文称 &gt;2.2× 且不损质量；Medusa-2 头与主干联合微调，2.3–3.6×，需要专门训练配方。", "ts td"), step=7)
-    f.add(text(20, 274, "typical acceptance：按目标概率阈值放宽接受（论文引入，为了保质量换接受率）；要严格无损必须走标准拒绝采样。", "ts td"), step=7)
+    f.add(text(501, 190, "可见公共前缀、祖先与自身。位置偏移按深度算。", "ts td", "m"), step=6)
+    f.add(text(20, 222, "原始模型头预测位置 t+1。第 k 个附加头从位置 t 的隐状态预测 t+k+1。", "ts td"), step=6)
+    f.add(text(20, 248, "Medusa-1 只训练附加头，Medusa-2 则联合微调主干与附加头。", "ts td"), step=7)
+    f.add(text(20, 274, "typical acceptance 可以用阈值放宽接受条件，需要另验输出分布与质量。", "ts td"), step=7)
     f.add(text(20, 302, "代价：多个头要各自过 LM Head（或共享头的投影），树里有大量验证位在高并发下会挤占批容量。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
@@ -332,7 +331,7 @@ def medusa_eagle_feature():
     f.add(text(20, 196, "核心观察（论文）：特征层的自回归比 token 层「更简单」，但特征本身有不确定性；把输入 token 序列超前一步正好消掉它。", "ts td"), step=6)
     f.add(text(20, 222, "所以 EAGLE 的输入是 (f_i, Emb(t_{i+1}))，输出 f̂_{i+1} 再预测 t_{i+2}——token 比特征领先一步。", "ts td"), step=6)
     f.add(text(20, 248, "草稿只有 1 层 Transformer（DeepSpec 里 draft_num_hidden_layers=1），而 T_draft ∝ γ。", "ts td"), step=7)
-    f.add(text(20, 274, "验证与基础页相同：链或树交给目标模型，标准拒绝采样接受最长前缀；草稿准确时一个前向换回 γ+1 个 token。", "ts td"), step=7)
+    f.add(text(20, 274, "验证时只提交一条有效路径。每个位置都要依据这条路径的历史计算目标分布。", "ts td"), step=7)
     f.add(text(20, 302, "代价：草稿要拿目标中间层特征，换结构就得重训；γ 越大，前缀一旦错就整块作废。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
@@ -351,7 +350,7 @@ def medusa_eagle_versions():
         f.add(card(x, 46, 210, 150, title, rows, cls, lh=18), step=1 + i)
     f.add(text(20, 226, "EAGLE-3 两个关键改动：特征预测改直接预测 token；训练时就把多步串起来（TTT），让训练与推理的输入分布对齐。", "ts td"), step=4)
     f.add(text(20, 252, "DeepSpec eagle3 配置：target_layer_ids=[1,9,17,25,33]、ttt_length=7、step_loss_decay=0.8。", "ts td"), step=4)
-    f.add(text(20, 278, "三代共同的结构约束：自回归草稿 T_draft ∝ γ，所以草稿只能做浅（1 层）；这是 DFlash 要改的地方。", "ts td"), step=5)
+    f.add(text(20, 278, "多步自回归提议有顺序依赖。增加深度时应合计每步的前向、特征读取和投影时间。", "ts td"), step=5)
     f.add(text(20, 304, "数字口径：论文自报，模型/任务/硬件/批量不同，不能横向当成普适倍数。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
@@ -361,27 +360,25 @@ def medusa_eagle_tree():
     n = "medusa-eagle-tree"
     f = Fig(n, 720, 350, "同预算下链式与树状验证的期望接受长度（简化模型）")
     f.add(text(20, 26, "节点预算 1..16：链 vs 满二叉树 vs 满三叉树，每节点独立以概率 p 被接受", "tb"), step=0)
-    shapes = [("树", [2] * d) for d in range(1, 5)] + [("树", [3] * d) for d in range(1, 3)]
-    shapes.append(("树", [2, 2, 1, 1]))
-    shapes.append(("树", [3, 2, 1]))
+    shapes = [[2] * d for d in range(1, 4)] + [[3] * d for d in range(1, 3)]
     for k, (p, x0) in enumerate([(0.70, 66), (0.90, 400)]):
         y0, w, h = 56, 270, 180
         f.add(axes(x0, y0, w, h, xticks=[(0 / 15, "1"), (5 / 15, "6"), (9 / 15, "10"), (14 / 15, "15")],
-                   yticks=[(0.0, "0"), (0.25, "1.5"), (0.5, "3.0"), (0.75, "4.5"), (1.0, "6.0")]), step=1 + k)
+                   yticks=[(i/4, str(2*i)) for i in range(5)]), step=1 + k)
         f.add(text(x0 + w / 2, y0 + h + 38, f"每位置接受率 p = {p:.2f}，横轴：验证位预算", "ts td", "m"), step=1 + k)
-        pts = [(x0 + (b - 1) / 15 * w, y0 + h - p * (1 - p ** b) / (1 - p) / 6.0 * h) for b in range(1, 17)]
+        pts = [(x0 + (b - 1) / 15 * w, y0 + h - p * (1 - p ** b) / (1 - p) / 8.0 * h) for b in range(1, 17)]
         f.add(polyline(pts, "va"), step=2 + k)
-        for shape in (s for t, s in shapes):
+        for shape in shapes:
             levels, parent = _levels(shape)
             nodes = len(parent) - 1
             e = _tree_expect(shape, p)
             px = x0 + (nodes - 1) / 15 * w
-            py = y0 + h - e / 6.0 * h
+            py = y0 + h - e / 8.0 * h
             f.add(dot(px, py, "dotc", 4), step=3 + k)
         f.add(text(x0 + 8, y0 + 18, "— 链式（γ=预算）", "ts td"), step=2 + k)
         f.add(text(x0 + 8, y0 + 36, "● 树状（不同层数/分支）", "ts td"), step=3 + k)
-    f.add(text(20, 308, "√ 读法：p=0.70 时同一预算下树状更高（多分支兜底）；p=0.90 时链式更高（一条路走到底更赚）。", "ts td"), step=5)
-    f.add(text(20, 332, "这是简化模型（节点独立接受、取最深全接受路径）；EAGLE-2 的动态树正是按上下文估计 p 再选形状。", "ts td"), step=5)
+    f.add(text(20, 308, "预算同为 14 个非根节点时，左图满二叉树的期望深度更高，右图则是链更高。", "ts td"), step=5)
+    f.add(text(20, 332, "纵轴只计最深通过路径的深度。独立节点模型允许同一层多个候选同时通过，不能直接代替真实词元抽样。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
@@ -403,9 +400,9 @@ def dflash_arch():
     f.add(arrow(206, 160, 228, 160, n, "i"), step=3)
     f.add(arrow(428, 160, 450, 160, n, "i"), step=4)
     f.add(elbow(530, 92, 330, 134, n, "i", "ln", "v"), step=5)
-    f.add(text(20, 208, "草稿是块扩散：整块 mask 一起去噪，T_draft 与块长 γ 几乎无关——所以它能堆 5 层、也能把块拉到 16。", "ts td"), step=6)
-    f.add(text(20, 232, "与 EAGLE 的差别：EAGLE 把目标特征拼进输入（层数一多就被稀释）；DFlash 注入每一层的 K/V，层数越多接受长度越能涨。", "ts td"), step=6)
-    f.add(text(20, 258, "配置（config/dflash_qwen3_8b.py）：block_size=7、num_draft_layers=5、num_anchors=512。", "ts td"), step=7)
+    f.add(text(20, 208, "图示按 DeepSpec 的具体配置绘制。原论文训练布局只把掩码位置当作预测目标。", "ts td"), step=6)
+    f.add(text(20, 232, "一次前向可同时产生多个位置的分数。块长增大时，单次投影和注意力的成本仍可能增长。", "ts td"), step=6)
+    f.add(text(20, 258, "配置（config/dflash/dflash_qwen3_8b.py）：block_size=7、num_draft_layers=5、num_anchors=512。", "ts td"), step=7)
     f.add(text(20, 282, "目标特征取自 target_layer_ids=[1,9,17,25,33] 五个层；训练只留 CE 项（ce_loss_alpha=1.0）。", "ts td"), step=7)
     f.add(text(20, 306, "它和 DSpark 共用同一个 trainer：把 markov_rank 与 confidence_head_alpha 置 0 就是 DFlash。", "ts td"), step=7)
     f.add(text(20, 332, "代价：草稿要在目标模型的层间取特征（引擎要支持 aux hidden states），块内双向注意力需要非因果后端。", "ts td"), step=8)
@@ -461,7 +458,7 @@ def dflash_suffix():
             f.add(bar(x0, y + 18, p7 * bw, 12, "", "cw") + text(x0 + p7 * bw + 6, y + 29, f"{p7:.2f}", "ts td"), step=2)
         else:
             f.add(text(x0, y + 29, "位置 7 附近：论文正文未给出该数值", "ts td"), step=2)
-    f.add(text(20, 320, "上条 = 位置 1，下条 = 位置 7 附近。EAGLE3 在 Chat 上越往后越准（0.53→0.74）：上一 token 一确定，后面更好猜。", "ts td"), step=3)
+    f.add(text(20, 320, "上条 = 位置 1，下条 = 位置 7 附近。Eagle3 在 Chat 上从 0.53 到 0.74。前缀已经通过是后续位置的统计条件。", "ts td"), step=3)
     f.add(text(20, 342, "DFlash 反过来（Chat 0.72→0.63、Code 0.87→0.78）：位置各自独立，容易拼出跨模式组合。", "ts td"), step=3)
     f.add(text(20, 364, "例：of course 与 no problem 是两个模式，并行草稿会拼出 of problem；NAT 的老问题在块内重现。", "ts td"), step=3)
     f.save(OUT, anim=True)
@@ -473,17 +470,17 @@ def dflash_vs_ar():
     f = Fig(n, 720, 344, "草稿耗时随块长的变化：自回归线性涨，并行几乎不变")
     x0, y0, w, h = 70, 50, 590, 190
     f.add(text(20, 26, "以「目标模型一步」为 1 个单位：T_draft 决定 γ 能拉到多长（示意模型，非实测）", "tb"), step=0)
-    f.add(axes(x0, y0, w, h, xticks=[(i / 4, str(1 + 4 * i)) for i in range(5)],
+    f.add(axes(x0, y0, w, h, xticks=[((g-1)/15, str(g)) for g in (1,4,8,12,16)],
                yticks=[(0.0, "0"), (0.25, "2"), (0.5, "4"), (0.75, "6"), (1.0, "8")]), step=0)
     f.add(text(x0 + w / 2, y0 + h + 30, "草稿块长 γ（token 数）", "ts td", "m"), step=0)
     f.add(text(x0 - 46, y0 - 8, "草稿耗时", "ts td"), step=0)
     for k, (step, cls, lab) in enumerate([(0.25, "vb", "自回归草稿（每步 0.25）"), (0.15, "vb2", "浅草稿（每步 0.15）")]):
-        pts = [(x0 + (g - 1) / 16 * w, y0 + h - min(g * step, 8) / 8 * h) for g in range(1, 17)]
+        pts = [(x0 + (g - 1) / 15 * w, y0 + h - min(g * step, 8) / 8 * h) for g in range(1, 17)]
         f.add(polyline(pts, cls), step=1 + k)
         f.add(text(pts[-1][0] - 6, pts[-1][1] - 8 + 16 * k, lab, "ts td", "e"), step=1 + k)
     f.add(polyline([(x0, y0 + h - 0.5 / 8 * h), (x0 + w, y0 + h - 0.5 / 8 * h)], "va"), step=3)
     f.add(text(x0 + w - 6, y0 + h - 0.5 / 8 * h - 8, "并行草稿（5 层，恒定 0.5）", "ts ta", "e"), step=3)
-    f.add(text(20, 296, "自回归草稿 T_draft = γ·t_step（论文式 2），只能做浅做短；并行草稿 T_draft = t_parallel（式 3）。", "ts td"), step=4)
+    f.add(text(20, 296, "示意图中自回归草稿按每步计时，并行草稿按整块计时。实际整块耗时应按输入形状分别测量。", "ts td"), step=4)
     f.add(text(20, 320, "论文 Figure 3 口径：5 层 DFlash 出 16 个 token，延迟低于 EAGLE-3 出 8 个——代价是后缀衰减。", "ts td"), step=4)
     f.save(OUT, anim=True)
 
@@ -535,7 +532,7 @@ def dspark_scheduler():
         base = 100.0 / (1.0 + (B / 10.0) ** 1.5)
         return base * (0.55 if B > 14 else 1.0)
 
-    taus, thetas = [], []
+    taus, thetas = [R], [R * sps(R)]
     run = 0.0
     for k, v in enumerate(a_sorted, start=1):
         run += v
@@ -543,7 +540,7 @@ def dspark_scheduler():
         tau = R + run
         taus.append(tau)
         thetas.append(tau * sps(B))
-    best_k = max(range(1, len(thetas) + 1), key=lambda k: thetas[k - 1])
+    best_k = max(range(len(thetas)), key=thetas.__getitem__)
 
     x0, y0, w, h = 56, 56, 300, 186
     f.add(text(20, 26, "左：4 个请求各提 5 个位置，按 a_{r,j}=∏c 降序排；右：Θ = τ·SPS(B) 在哪个 B 取最大", "tb"), step=0)
@@ -559,14 +556,14 @@ def dspark_scheduler():
     f.add(axes(xs2, y0b, w2, h2, xticks=[(0.0, "4"), (6 / 20, "10"), (12 / 20, "16"), (18 / 20, "22")],
                yticks=[(0.0, "0"), (1.0, "最大")]), step=3)
     mx = max(thetas)
-    pts = [(xs2 + k / 20 * w2, y0b + h2 - t / mx * h2) for k, t in enumerate(thetas, start=1)]
+    pts = [(xs2 + k / 20 * w2, y0b + h2 - t / mx * h2) for k, t in enumerate(thetas)]
     f.add(polyline(pts, "va"), step=3)
     bx = xs2 + best_k / 20 * w2
-    by = y0b + h2 - thetas[best_k - 1] / mx * h2
+    by = y0b + h2 - thetas[best_k] / mx * h2
     f.add(dot(bx, by, "dotc", 4) + text(bx + 8, by - 8, f"B*={R + best_k}", "ts ta"), step=4)
     f.add(text(xs2 + w2 / 2, y0b + h2 + 40, "验证批大小 B = Σ(1+ℓ_r)", "ts td", "m"), step=4)
     f.add(text(20, 300, "每多验证一个位置：τ 加 a_{r,j}、B 加 1，Θ 可能涨也可能跌——取 Θ 最大的那个 B 作验证长度。", "ts td"), step=5)
-    f.add(text(20, 324, "SPS(B) 在引擎初始化时 profile 一次存成表；右图的灰色台阶就是真实硬件的「跌崖」。", "ts td"), step=5)
+    f.add(text(20, 324, "右图为构造成本表，B 超过 14 后人为调低每秒步数。实际部署需重新测量硬件。", "ts td"), step=5)
     f.add(text(20, 348, "生产修正（论文 5.2）：去掉早停做全局搜索，用两拍前的预测定容量 K、最新 c 定排序，借此保持无损。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
@@ -619,7 +616,7 @@ def dspark_evolution():
             cx = x0 + lw + j * (cw + 2)
             f.add(rect(cx, y, cw, 44, "c0", 4) + wrapped(cx + cw / 2, y + 17, c, 110, "ts td", "m", 14), step=2 + i)
     f.add(text(20, 296, "读法：横着看一行是「同一件事各家怎么做」；竖着看一列是「一家在这四件事上的全部取舍」。", "ts td"), step=6)
-    f.add(text(20, 322, "离线接受长度：DSpark &gt; DFlash &gt; Eagle3（同一口径重训，见本页表 1 复算）；线上收益取决于并发与 SLA。", "ts td"), step=6)
+    f.add(text(20, 322, "三档 Qwen3 复算均为 DSpark > DFlash > Eagle3，Gemma4-12B 上后两者次序反转。", "ts td"), step=6)
     f.add(text(20, 348, "MTP 的 85%–90% 与 1.8× 是 V3 报告自报口径（D=1）；DSpark 线上 +60–85% 对的是 MTP-1。", "ts td"), step=7)
     f.add(text(40, 374, "时间轴：Medusa/EAGLE 2024-01、EAGLE-2 2024-06、EAGLE-3 2025-03、DFlash 2026-02、DSpark 2026-07。", "ts td"), step=7)
     f.save(OUT, anim=True)
@@ -645,10 +642,10 @@ def ngram_lookup():
     f.add(box(430, 140, 150, 40, "目标一次验证", "ca", size=12), step=4)
     f.add(arrow(194, 160, 226, 160, n, "i"), step=3)
     f.add(arrow(394, 160, 426, 160, n, "i"), step=4)
-    f.add(text(20, 212, "算法：找长度 n…m 的最长后缀匹配（vLLM 的 prompt_lookup_min/max，默认 5），抄命中点之后的 m 个 token 当草稿。", "ts td"), step=5)
-    f.add(text(20, 238, "不用训练、不用草稿模型；验证仍是标准拒绝采样，所以对输出分布无损。", "ts td"), step=5)
-    f.add(text(20, 264, "命中率高：代码补全/改写、RAG 摘抄、摘要、多轮里重复的模板；自由对话几乎不命中 → 加速比 1/(1+γc) &lt; 1。", "ts td"), step=6)
-    f.add(text(20, 290, "SuffixDecoding（2411.04975）做成后缀树 + 跨请求语料，在重复性强的 agent 负载上自称最高 5.3×（作者口径）。", "ts td"), step=6)
+    f.add(text(20, 212, "先按允许的键长查找最长匹配，复制命中之后的已有片段。草稿上限与键长分别设置。", "ts td"), step=5)
+    f.add(text(20, 238, "查找后验收候选，精确性取决于最终交付规则。未命中仍然需要花费查找时间。", "ts td"), step=5)
+    f.add(text(20, 264, "按实际交付步长推进。跳过的位置没有独立的查找与验证机会。", "ts td"), step=6)
+    f.add(text(20, 290, "SuffixDecoding 图 4 在 AgenticSQL 上报告的倍率，普通解码作基线为 5.3，EAGLE-2/3 作基线为 2.8。", "ts td"), step=6)
     f.add(text(20, 316, "llama.cpp 把这类做法分成 ngram-simple / map-k / map-k4v / mod / cache（common.h 里的 speculative 枚举）。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
@@ -668,14 +665,14 @@ def ngram_engines():
     f.add(card(368, 46, 336, 170, "llama.cpp（main @ 962e7fd）", [
         "--spec-type ngram-simple：size_n=12、size_m=48",
         "ngram-mod：n_match=24、n_max=64、n_min=48",
-        "ngram-map-k / map-k4v：一个 key 对多个 m-gram",
-        "ngram-cache：--lookup-cache-static/dynamic",
+        "ngram-map-k4v：一个键可记多份后续片段",
+        "ngram-cache：缓存候选",
         "examples/lookup：离线建、并、查缓存",
     ], "cw", lh=20), step=2)
-    f.add(text(20, 244, "相同点：零训练、零额外模型；草稿来自历史 token，验证与其它方法共用同一套拒绝采样。", "ts td"), step=3)
-    f.add(text(20, 270, "差别在匹配结构与默认值：vLLM 的 ngram 用 Triton 内核扫 token 历史；llama.cpp 把 mod / map-k 分成独立实现。", "ts td"), step=4)
-    f.add(text(20, 296, "SGLang 的 NGRAM 文档注明：不支持 DP attention（dp&gt;1）、会关闭混合分块预填充（公开文档，2026-12 抓取）。", "ts td"), step=4)
-    f.add(text(20, 322, "工程建议：先按你的请求分布统计「后缀匹配 ≥ n 的比例」，再决定开不开；开的时候 γ 别拉太大。", "ts td"), step=5)
+    f.add(text(20, 244, "两组都可以从历史词元检索候选。提议、目标验证和最终提交应分别核查。", "ts td"), step=3)
+    f.add(text(20, 270, "匹配长度、草稿上限、验证批大小和实际采用长度需要分别记录。", "ts td"), step=4)
+    f.add(text(20, 296, "SGLang 的 NGRAM 默认每轮验证 12 个节点，含根节点。", "ts td"), step=4)
+    f.add(text(20, 322, "评估时按真实轮次重放。已跳过的前缀不能再次计入收益。", "ts td"), step=5)
     f.save(OUT, anim=True)
 
 
@@ -683,20 +680,20 @@ def ngram_engines():
 def ngram_lookahead():
     n = "ngram-lookahead"
     f = Fig(n, 720, 348, "Lookahead decoding：窗口 Jacobi 迭代 + n-gram 池 + 并行验证")
-    f.add(text(20, 26, "Lookahead decoding：不用草稿模型也不用数据存储，用固定窗口做 Jacobi 迭代，把候选存进 n-gram 池", "tb"), step=0)
+    f.add(text(20, 26, "Lookahead decoding 同步产生新候选和验证旧候选。以 W=5、N=3、G=2 为例。", "tb"), step=0)
     f.add(box(16, 48, 170, 42, "已确定的 token", "cb", size=12), step=1)
-    f.add(box(206, 48, 220, 42, "lookahead 窗口（W 个位）", "cw", sub="用窗口尾巴并行猜前面的位置", size=12), step=1)
-    f.add(box(446, 48, 258, 42, "n-gram 池", "cp", sub="收集 (n-gram → m-gram) 对", size=12), step=2)
-    f.add(arrow(190, 69, 202, 69, n, "i") + arrow(430, 69, 442, 69, n, "i"), step=2)
-    f.add(box(16, 126, 240, 42, "Jacobi 迭代：窗口内并行猜 γ 个", "cw", sub="不管对错，先铺开", size=12), step=3)
-    f.add(box(286, 126, 418, 42, "验证分支：从池里取候选 n-gram，一次前向验证，接受最长前缀", "ca", size=12), step=4)
-    f.add(arrow(316, 94, 316, 122, n, "i"), step=3)
-    f.add(arrow(260, 147, 282, 147, n, "i"), step=4)
-    f.add(text(20, 204, "与投机解码的区别：不「猜下一段」，而是维护固定窗口，把窗口内所有位置同时往前推——同一步里既产生候选又验证候选。", "ts td"), step=5)
-    f.add(text(20, 230, "零额外模型、零训练、无需预热数据；论文 2402.02057 报 MT-bench 最高 1.8×、代码补全多卡强扩展 4×（作者自报）。", "ts td"), step=5)
-    f.add(text(20, 256, "代价：拿每步 log(FLOPs) 换步数——单步算力变大；窗口长度与猜测长度是敏感的超参。", "ts td"), step=6)
-    f.add(text(20, 282, "仓库现状：vLLM 的 spec_decode 注册表里没有 lookahead 方法；llama.cpp 只有 examples/lookahead 示例程序。", "ts td"), step=6)
-    f.add(text(20, 308, "同一思想的零训练简化版（prompt lookup / n-gram 缓存）更常用：没有额外算力开销，代价是只对重复文本有效。", "ts td"), step=7)
+    f.add(box(206, 48, 220, 42, "lookahead 窗口（W 个位）", "cw", sub="每轮更新五个位置", size=12), step=1)
+    f.add(box(446, 48, 258, 42, "n-gram 池", "cp", sub="例如 ABC、ADE、AFG", size=12), step=2)
+    f.add(arrow(190, 69, 202, 69, n, "i"), step=2)
+    f.add(box(16, 126, 240, 42, "生成分支：并行更新", "cw", sub="将新的三元组送入池中", size=12), step=3)
+    f.add(box(286, 126, 418, 42, "验证分支：当前词元是 A，取两条检验，如 BC 和 DE", "ca", size=12), step=4)
+    f.add(arrow(246, 94, 165, 122, n, "i"), step=3)
+    f.add(arrow(570, 94, 570, 122, n, "i"), step=4)
+    f.add(text(20, 204, "G 是同时验证的候选条数上限。两条各含两个待查词元，占用四个待查位置。", "ts td"), step=5)
+    f.add(text(20, 230, "N 是元组长度。每条以已知的 A 开头，单条最多接收 N−1 个草稿词元。", "ts td"), step=5)
+    f.add(text(20, 256, "例如正确后续为 DF，第一条首位就不匹配，第二条只有 D 这一位通过。", "ts td"), step=6)
+    f.add(text(20, 282, "新产生的候选在后续轮次供检索，不会出现在本轮已发出的验证请求中。", "ts td"), step=6)
+    f.add(text(20, 308, "增加候选条数可能减少迭代轮次，也会增加当前一轮的计算。应对照完整解码耗时。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
 
@@ -707,13 +704,13 @@ def ngram_when():
     f.add(text(20, 26, "先问「文本里有多少可抄的片段」：这决定 n-gram 草稿的接受长度，也决定它值不值得占验证预算", "tb"), step=0)
     f.add(text(36, 58, "场景", "ts tb"), step=0)
     f.add(text(256, 58, "文本里可抄的部分", "ts tb"), step=0)
-    f.add(text(566, 58, "收益（经验判断）", "ts tb"), step=0)
+    f.add(text(566, 58, "对照条件", "ts tb"), step=0)
     rows = [
-        ("代码补全 / 跨文件改写", "大量重复的标识符、调用、模板", "高：草稿常能连中", "ca"),
-        ("RAG 摘抄式摘要", "原文片段会被逐字引用", "中高：命中看提示词长度", "ca"),
-        ("多轮对话（重复模板）", "结构重复，答案内容不重复", "中低：只有模板段命中", "cw"),
-        ("开放问答 / 创作", "几乎没有可抄的长片段", "很低：常常白算", "c0"),
-        ("长链数学推理", "推理链逐 token 新生成", "很低：不要开", "c0"),
+        ("代码补全 / 跨文件改写", "大量重复的标识符、调用、模板", "改写与从零生成", "ca"),
+        ("RAG 摘抄式摘要", "原文片段会被逐字引用", "摘抄与改述", "ca"),
+        ("多轮对话（重复模板）", "结构重复，答案内容不重复", "模板与自由文本", "cw"),
+        ("开放问答 / 创作", "几乎没有可抄的长片段", "固定与变化前缀", "c0"),
+        ("长链数学推理", "公式和中间步骤有时重复", "复述与新步骤", "c0"),
     ]
     for i, (sc, src, gain, cls) in enumerate(rows):
         y = 72 + i * 40
@@ -721,8 +718,8 @@ def ngram_when():
         f.add(text(36, y + 22, sc, "ts tb"), step=1 + i)
         f.add(text(256, y + 22, src, "ts td"), step=1 + i)
         f.add(rect(558, y + 10, 12, 12, cls, 2) + text(578, y + 22, gain, "ts td"), step=1 + i)
-    f.add(text(20, 302, "判断办法：把你的请求分布跑一遍，统计「最长后缀匹配长度 ≥ n」的比例；低于三成时 n-gram 草稿基本白算。", "ts td"), step=6)
-    f.add(text(20, 328, "零训练方案只影响「有没有收益」，不影响「输出质量」：验证仍走拒绝采样，天然无损。", "ts td"), step=6)
+    f.add(text(20, 302, "先测每类请求真实到达的起点、有效候选长度和整轮耗时。匹配率没有通用的开关阈值。", "ts td"), step=6)
+    f.add(text(20, 328, "保留没有任何重复片段的请求作负例，计入查找失败时额外付出的时间。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -739,7 +736,7 @@ def spec_eng_pipeline():
         f.add(box(x, 46, 160, 46, t, "cb" if i < 2 else "ca", sub=sub, size=12), step=1 + i)
         if i:
             f.add(arrow(x - 10, 69, x - 4, 69, n, "i"), step=1 + i)
-    labels2 = [("⑤ 回滚未接受的 KV", "块表 / 槽位回收"), ("⑥ 写回 token、判停", "更新请求状态"), ("⑦ SpecDecodingStats", "per-position 接受率")]
+    labels2 = [("⑤ 回滚未接受的 KV", "块表 / 槽位回收"), ("⑥ 写回 token、判停", "更新请求状态"), ("⑦ SpecDecodingStats", "逐位置接受数")]
     for i, (t, sub) in enumerate(labels2):
         x = 16 + i * 230
         f.add(box(x, 136, 214, 46, t, "c0" if i != 1 else "cb", sub=sub, size=12), step=5 + i)
@@ -749,7 +746,7 @@ def spec_eng_pipeline():
     f.add(text(20, 214, "speculator 按 method 注册（speculator_config.py）；拒绝采样在 rejection_sampler.py，支持四种采样方式。", "ts td"), step=7)
     f.add(text(20, 240, "并行草稿（DFlash、DSpark）整块一次前向，顺序草稿（EAGLE、MTP）逐 token；两者共用同一套验证与回滚路径。", "ts td"), step=7)
     f.add(text(20, 266, "统计口径在 v1/metrics/spec_decode.py：num_drafts、num_accepted_tokens 与逐位置接受数——排障先看逐位置曲线。", "ts td"), step=8)
-    f.add(text(20, 292, "DSpark 的置信度调度在 adaptive_verification.py；llama.cpp 侧对应 --spec-type dspark。", "ts td"), step=8)
+    f.add(text(20, 292, "DSpark 的置信度调度在 adaptive_verification.py；llama.cpp 的草稿器开关是 --spec-type draft-dspark。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
 
@@ -773,7 +770,7 @@ def spec_eng_batch():
     gs = [1, 4, 8, 16]
     best = [max(range(0, 17), key=lambda g: tput(B, g)) for B in bs]
     peak = max(tput(B, g) for B in bs for g in range(0, 17))
-    f = Fig(n, 720, 362, "当好批大小与验证长度互相牵制：最优 γ 随批大小下降")
+    f = Fig(n, 720, 362, "简化的验证时间模型与每个批大小下的最优草稿长度")
     f.add(text(20, 26, "示意模型：8B fp16、H100 SXM、seq 1024、每位置接受率 p=0.8，时间 ≈ (权重+KV)/带宽 + 2P·B(1+γ)/算力", "tb"), step=0)
     x0, y0, w, h = 62, 52, 300, 180
     f.add(axes(x0, y0, w, h, xticks=[(i / 8, str(B)) for i, B in enumerate(bs)],
@@ -788,12 +785,12 @@ def spec_eng_batch():
     f.add(text(bx0, 44, "最优 γ*（每个 B 上重算）", "ts tb"), step=6)
     for i, (B, g) in enumerate(zip(bs, best)):
         x = bx0 + i * 30
-        bh = (g + 1) * 8
+        bh = g * 8
         f.add(rect(x, by0 + 150 - bh, 24, bh, "ca", 2) + text(x + 12, by0 + 150 - bh - 6, str(g), "ts tb", "m"), step=6)
         f.add(text(x + 12, by0 + 168, str(B), "ts td", "m"), step=6)
     f.add(line(bx0 - 6, by0 + 150, bx0 + 276, by0 + 150, "axis"), step=6)
-    f.add(text(20, 316, "低并发（B≤4）时 γ 该拉长；批到 64 以上时，每多验证一个位置的算力开销已经超过它带来的接受收益。", "ts td"), step=7)
-    f.add(text(20, 342, "这就是 DSpark 用置信度 + SPS(B) 表按负载裁验证长度的定量理由；也可以先用 vLLM 的 batch 调度表近似。", "ts td"), step=7)
+    f.add(text(20, 316, "这里未计草稿生成成本。B 为 64 时最优长度为 5，B 为 128 或 256 时为 4。", "ts td"), step=7)
+    f.add(text(20, 342, "左图按全图吞吐峰值归一化。右图的搜索范围为 0 到 16，最优值在上界时仍需继续验证。", "ts td"), step=7)
     f.save(OUT, anim=True)
 
 

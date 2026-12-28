@@ -20,7 +20,7 @@
     <summary><span class="serial">{{ '%02d'|format(loop.index) }}</span>{{ route.title }} <small>{{ route.sequence|length }} 篇</small></summary>
     <ol>
     {% for paper, why in route.sequence %}
-      <li data-key="{{ paper.slug }} {{ paper.title }}"><a href="{{ base }}/article/{{ paper.slug }}/"><small>{{ paper.year }}</small> {{ paper.name }}</a><span>{{ why }}</span></li>
+      <li data-key="{{ paper.slug }} {{ paper.title }}"><a href="{{ base }}/article/{{ paper.slug }}/"><small>{{ paper.year|default("专题") }}</small> {{ paper.name|default(paper.question) }}</a><span>{{ why }}</span></li>
     {% endfor %}
     </ol>
     {% if route.practice %}
@@ -86,7 +86,7 @@
           <h2>{{ g.question }}</h2>
           <span lang="en">{{ g.title }}</span>
         </div>
-        <small>3 处对照 · 1 道自测</small>{{ icon('arrow',16) }}
+        <small>{% if g.calculations %}含复算{% else %}原文复核{% endif %} · 1 道自测</small>{{ icon('arrow',16) }}
       </a>
     </li>
       {% else %}

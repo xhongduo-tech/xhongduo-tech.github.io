@@ -540,24 +540,24 @@ def quant_algos_error_shape():
     def cls_fn(r, c):
         return "cw" if c in (0, 7) else "c0"
 
-    f.add(text(20, 26, "量化误差 = 步长 × 敏感度：离群通道既决定步长又最敏感", "tb"), step=0)
+    f.add(text(20, 26, "单个权重的舍入误差如何影响输出，取决于相应的输入通道", "tb"), step=0)
     f.add(grid(24, 62, 8, 16, 16, 16, cls_fn=cls_fn, gap=3), step=1)
     f.add(text(24, 216, "列 = 输入通道；高亮列激活幅度大", "ts td"), step=1)
     txt = [
-        "对称 int 量化：step = amax / (2^(b−1) − 1)",
-        "最大相对误差 = 1 / (2^(b−1) − 1)",
-        "b=4 → 14.3%；b=8 → 0.79%",
-        "FP8 E4M3：3 位尾数，相对步长 2^-3 → 6.25%",
-        "离群：激活按输入通道集中（SmoothQuant）",
-        "显著权重通道由激活幅度决定（AWQ）",
-        "分组：group-128 每 128 权重一个 scale，",
-        "  尺度开销 16 bit / 128 ≈ 0.125 bit/权重",
+        "对称整数网格，两侧各 M 个非零刻度",
+        "峰值 A，步长 Δ = A / M",
+        "范围内就近舍入，绝对误差 ≤ Δ / 2",
+        "4 位时 M = 7，步长约为 A 的 14.29%",
+        "按峰值计算，绝对误差最多为 A 的 7.14%",
+        "极小值归零时，相对自身的误差可达 100%",
+        "每 128 个权重共享一个 16 位尺度，",
+        "平均增加 0.125 位 / 权重",
     ]
-    f.add(lines(344, 78, txt, "ts td", "", 24), step=2)
+    f.add(lines(344, 74, txt, "ts td", "", 21), step=2)
     body, _ = paras(16, 256, [
-        "一个 scale 决定一个步长：4-bit 时即便最理想分布，相对误差也有 14.3%；而 Transformer 的输出误差 ≈ 权重误差 × 该输入通道的激活幅度 × 输出通道数——所以「哪些权重错得起」由激活决定。",
-        "三种方法处理同一个乘积：GPTQ 用二阶信息把每列误差摊给后面的列；AWQ 给显著通道乘 s>1 让它们的步长变小；SmoothQuant 先把激活的通道离群除到权重上，再让两者都能用 8-bit。",
-        "什么时候没救：某层若存在 >100× 的极端离群，per-tensor 的 scale 怎么调都覆盖不了——只能换格式（FP8/分块）或把该层留高精度。",
+        "在同一输出通道内，各项误差与相应输入相乘后求和。来自不同列的影响可以相消，也会叠加。将权重的相对误差直接乘上输出通道数，无法得到输出误差。",
+        "GPTQ 根据输入的二阶统计在剩余列间做补偿。AWQ 搜索缩放比例，保护重要通道。SmoothQuant 平衡激活与权重两侧的范围。",
+        "实验时同时记录尺度、超出标定范围的比例和层输出误差。出现裁剪时，半步长的误差上界不再适用。",
     ])
     f.add(body, step=3)
     f.save(OUT, anim=True)
@@ -576,22 +576,22 @@ def quant_algos_gptq_loop():
     f.add(text(20, 26, "逐层最小化 ‖W X − Ŵ X‖²：第 q 列量化完，立刻用还没量化的列抵消它的误差", "tb"), step=0)
     f.add(grid(24, 78, 4, 12, 24, 24, cls_fn=cols, gap=3), step=1)
     f.add(legend(24, 210, [("c0", "已量化"), ("cw", "当前列 q"), ("cb", "待更新")], gap=128), step=1)
-    f.add(lines(24, 240, ["每量化一列，就把它的误差按 H⁻¹ 摊给后面所有列；", "越往后误差越小，最后几列几乎免费。"], "ts td", "", 18), step=2)
+    f.add(lines(24, 240, ["每固定一列，调整尚未量化的列。", "最后一列没有后续补偿空间。"], "ts td", "", 18), step=2)
     formula = [
         "目标：min ‖W X − Ŵ X‖²",
-        "H = 2 X Xᵀ（加 λI 阻尼，防奇异）",
-        "δ_q = (w_q − quant(w_q)) / [H⁻¹]_qq",
-        "W[:, q+1:] ← W[:, q+1:] − δ_q · H⁻¹[q, q+1:]",
-        "块处理：每 128 列一块 + Cholesky 分解 H⁻¹，",
-        "  避免每列重复求逆",
-        "act-order：按激活方差从大到小排序列",
-        "  （desc_act=True），推理时按同序还原",
+        "H = 2 X Xᵀ + λI",
+        "F 为尚未固定的列，G 为 H[F, F] 的逆",
+        "e = w_q − quant(w_q)",
+        "w_j ← w_j − e × G[q, j] / G[q, q]",
+        "用 Cholesky 因子避免每列重算逆矩阵",
+        "可选 act-order 依据 H 的对角线排序",
+        "对应各输入通道未中心化的平方和",
     ]
-    f.add(lines(352, 80, formula, "ts td", "", 24), step=3)
+    f.add(lines(366, 80, formula, "ts td", "", 24), step=3)
     body, _ = paras(16, 300, [
-        "论文口径：175B 参数模型约 4 GPU 小时量化到 3 或 4 bit，相对未压缩基线「可忽略」的精度损失；极端 2-bit 下也能给出合理精度（arXiv 2210.17323 摘要）。",
-        "代价：需要校准集收集每层输入 X 与 H；层与层之间有依赖（前一层的输出分布决定后一层的 X），必须逐层前向；act-order 让列顺序依赖校准数据，推理内核要按同样顺序重排。",
-        "vLLM 侧：auto_gptq.py:104 的 AutoGPTQConfig 只接受 (4, sym) 与 (8, sym)，权重打包进 int32（pack_factor=32//bits）；加载期选 Marlin（kernels/linear/mixed_precision/marlin.py，最低算力 7.5）。",
+        "正文构造的单行权重为 [0.46, 0.15, 7]，步长为 1。第一、二个通道在校准集上同向，补偿使第二个权重从舍入到 0 变成舍入到 1。",
+        "输入同向时，输出绝对误差从 0.61 降至 0.39。输入反向时，误差却从 0.31 升至 1.31。各通道的绝对值完全相同，仅检查幅度无法发现该问题。",
+        "先固定分组、阻尼和列顺序，在留出样本复算层输出，再评估完整模型。",
     ])
     f.add(body, step=4)
     f.save(OUT, anim=True)
@@ -600,14 +600,14 @@ def quant_algos_gptq_loop():
 def quant_algos_awq_smoothquant():
     name = "quant-algos-awq-smoothquant"
     f = Fig(name, 720, 420, "AWQ 与 SmoothQuant：两种等价的尺度变换")
-    f.add(text(20, 26, "都不训练、都不改模型函数：只是把「谁承担量化难度」重新分配", "tb"), step=0)
-    f.add(frame(14, 44, 342, 220, "AWQ：保护约 1% 显著通道"), step=1)
+    f.add(text(20, 26, "在浮点下做等价变换，再检查舍入后误差如何变化", "tb"), step=0)
+    f.add(frame(14, 44, 342, 220, "AWQ：用激活统计选择通道"), step=1)
     f.add(frame(368, 44, 338, 220, "SmoothQuant：把激活离群搬到权重"), step=1)
     lw = [
         "· 不是所有通道同等重要",
         "· 重要通道由激活幅度识别",
-        "· 等价变换：W·diag(s) 与 diag(s)⁻¹·X",
-        "  显著通道乘 s > 1，步长变小",
+        "· Y = (X·diag(s)⁻¹)(diag(s)·W)",
+        "  有效步长取决于新组峰值",
         "· 不做混合精度（硬件不友好）",
         "· 不做反向传播，不依赖重建",
         "· 论文：保护约 1% 即可大幅降误差",
@@ -620,7 +620,7 @@ def quant_algos_awq_smoothquant():
         "· s_j = max|X_j|^α / max|W_j|^(1−α)",
         "· Y = (X·diag(s)⁻¹)(diag(s)·W)",
         "· α≈0.5：把难度从激活移给权重",
-        "· 免训练；W8A8 INT8 覆盖所有矩阵乘",
+        "· 免训练，目标是 W8A8 INT8",
         "· 论文：最高 1.56× 加速、2× 显存降",
         "· 530B 可在单节点服务",
         "· 落地：llm-compressor SmoothQuant",
@@ -628,9 +628,9 @@ def quant_algos_awq_smoothquant():
     f.add(lines(28, 76, lw, "ts td", "", 20), step=2)
     f.add(lines(382, 76, rw, "ts td", "", 20), step=2)
     body, _ = paras(16, 288, [
-        "AWQ 移动的是通道尺度：s 由离线激活统计（每输入通道的平均幅度）确定，网格搜一个 α；权重乘 s、激活除 s，数学上等价，但显著通道的有效步长变小。",
+        "AWQ 移动的是通道尺度：s 由离线激活统计（每输入通道的平均幅度）确定，网格搜一个 α；权重乘 s、激活除 s 后，只有新步长除以 s 小于旧步长时，网格才更细。",
         "SmoothQuant 移动的是「激活 vs 权重」之间的难度：s_j 由两者逐通道最大值一起定，α 在 0 与 1 之间取舍；目标是让激活与权重都能用 INT8，所以预填充算力才可能受益。",
-        "什么时候别用：激活离群 >100× 时先考虑 FP8/分块格式；group-128 量化已经够准时 AWQ 的搜索收益有限；SmoothQuant 需要校准，对 MoE 专家层与 LayerNorm 折入要单独验证。",
+        "先排除缩放折叠错误，再比较实际舍入误差。共享输入的投影、残差分支和 MoE 专家层都要单独验证。",
     ])
     f.add(body, step=3)
     f.save(OUT, anim=True)
@@ -639,7 +639,7 @@ def quant_algos_awq_smoothquant():
 def quant_algos_fp8_grid():
     name = "quant-algos-fp8-grid"
     f = Fig(name, 720, 440, "FP8 两种格式与硬件前提")
-    f.add(text(20, 26, "E4M3 精度高、范围小；E5M2 范围大、精度低；两者都要 scale", "tb"), step=0)
+    f.add(text(20, 26, "FP8 位布局。S 为符号，E 为指数，M 为尾数", "tb"), step=0)
 
     def bits(y, layout):
         x = 24
@@ -649,19 +649,18 @@ def quant_algos_fp8_grid():
             x += 28
 
     f.add(text(24, 58, "E4M3（1+4+3）", "ts tb"), step=1)
-    bits(66, "SEEEMMMM")
-    f.add(text(280, 76, "范围 ±448；相对步长 2⁻³ = 12.5%（最大舍入 6.25%）", "ts td"), step=2)
+    bits(66, "SEEEEMMM")
+    f.add(text(280, 76, "最大有限值 448，在 [1, 2) 内的间隔为 0.125", "ts td"), step=2)
     f.add(text(24, 130, "E5M2（1+5+2）", "ts tb"), step=1)
-    bits(138, "SEEEEEM")
-    f.add(text(280, 148, "范围 ±57,344；相对步长 2⁻² = 25%（最大舍入 12.5%）", "ts td"), step=2)
+    bits(138, "SEEEEEMM")
+    f.add(text(280, 148, "最大有限值 57,344，在 [1, 2) 内的间隔为 0.25", "ts td"), step=2)
     f.add(box(24, 188, 330, 48, "缩放：per-tensor / per-token\n128×128 分块 / MX 1×32（E8M0）", "cp", size=11), step=3)
     f.add(box(366, 188, 338, 48, "FP8 W8A8 张量核：SM ≥ 8.9\n（Ada、Hopper、Blackwell）", "ca", size=11.5), step=3)
     body, _ = paras(16, 262, [
-        "NVIDIA：FP8 W8A8 需计算能力 ≥ 8.9（Ada、Hopper、Blackwell）；Ampere / Turing 没有 FP8 张量核（docs/features/quantization/llm_compressor/fp8.md:4,16）。",
-        "AMD：MI300 系用 fp8_fnuz 格式，vLLM 把 KV scale 乘 2 换算（kv_cache.py:115）。",
-        "Hopper + FA3 的 FP8 KV：Q 也被量化成 FP8，不止 K/V（docs/features/quantization/quantized_kvcache.md）。",
-        "MXFP8：w8a8 仅 SM100+，其余 GPU 回退到 w8a16（docs/features/quantization/online.md:65）。",
-        "NVFP4 KV：需 FLASHINFER_MLA + SM100/103 + FlashInfer 0.7.4+ 与 CUDA 13.4+（quantized_kvcache.md）。",
+        "在 [1, 2) 内，E4M3 可以表示 1.125，E5M2 相邻的两个刻度为 1 和 1.25。正常范围内，指数每升高一档，绝对步长也翻倍。",
+        "vLLM 的 FP8 文档列出 Ada、Hopper 和 Blackwell 的 W8A8 支持。Turing 和 Ampere 可以经 Marlin 使用 W8A16，仅权重保持 FP8。",
+        "同一份检查点加载成功，不代表激活使用了指定格式。查看启动日志，核对实际选择的后端。线性层与专家层分别验收。",
+        "以上为常用两种编码。非正规数、超界值与格式变体要另行检查。",
     ])
     f.add(body, step=4)
     f.save(OUT, anim=True)
@@ -689,7 +688,7 @@ def quant_algos_selection():
             f.add(box(350, y, 354, 44, mid, c2, size=11.5), step=2)
     f.add(frame(16, 286, 688, 104, "精度验证闭环"), step=3)
     f.add(wrapped(28, 320, "固定 seed / 温度 0；同一套题（数学、代码、长上下文、领域数据）；权重→激活→KV 逐层消融；校准集与评测集分域；看任务准确率与尾延迟，不只看「能跑通」。", 660, "ts td", "", 16), step=3)
-    f.add(wrapped(28, 370, "不过关就回退一层（W8→W4，FP8→BF16，或排除敏感层）；VLLM_STRICT_QUANT_SCHEME=1 禁止静默回退到 16-bit 激活。", 660, "ts td", "", 16), step=4)
+    f.add(wrapped(28, 370, "精度未通过时，可把敏感层从 W4 改成 W8 或保留原精度，再核查实际内核。", 660, "ts td", "", 16), step=4)
     f.save(OUT, anim=True)
 
 

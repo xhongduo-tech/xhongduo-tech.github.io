@@ -101,7 +101,7 @@ def evaluate(model, n):
     return dict(n=n, correct=int(hits.sum()), by_position=hits.tolist(), total=totals.tolist())
 
 
-def run(seed, order):
+def run(seed, order, *, return_model=False):
     torch.manual_seed(seed)
     data = torch.Generator().manual_seed(1000+seed)
     model = Model(order)
@@ -122,8 +122,9 @@ def run(seed, order):
     model.eval()
     results = [evaluate(model, n) for n in (4, 8, 12, 16, 32)]
     print(seed, order, [r["correct"] for r in results], round(elapsed, 2), flush=True)
-    return dict(seed=seed, order=order, parameters=sum(x.numel() for x in model.parameters()),
+    record = dict(seed=seed, order=order, parameters=sum(x.numel() for x in model.parameters()),
                 train_seconds=round(elapsed, 3), loss_every_90=curves, results=results)
+    return (record, model) if return_model else record
 
 
 if __name__ == "__main__":

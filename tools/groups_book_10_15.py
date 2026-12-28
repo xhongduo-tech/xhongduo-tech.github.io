@@ -60,10 +60,29 @@ def report(data):
     print("known key hits",sum(lookup[resolve(r["q"])]==r["gold"] for r in samples))
 
 
+def budget(data):
+    """固定排序，每问至少读一段。只做事后诊断，不用标签选择上线阈值。"""
+    samples=[r for r in data["rows"] if r["group"]=="audit"]
+    fixed=oracle=0
+    for good in GOODS:
+        ranks=sorted(r["rank"] for r in samples if resolve(r["q"])[2]==good)
+        n=len(ranks)
+        needed=(9*n+9)//10
+        depth=ranks[needed-1]
+        cost=depth*n
+        floor=sum(ranks[:needed])+n-needed
+        fixed+=cost
+        oracle+=floor
+        print(good,"目标",needed,"定长",depth,"实际命中",sum(r<=depth for r in ranks),
+              "定长段数",cost,"已知答案时下界",floor)
+    print("五类合计",fixed,oracle)
+
+
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--model",type=Path)
     parser.add_argument("--out",type=Path)
+    parser.add_argument("--budget",action="store_true",help="以每类实测命中九成为目标，比较定长与逐题已知名次的段数")
     args=parser.parse_args()
     if args.model:
         if not args.out or args.out.exists():parser.error("use new --out")
@@ -73,4 +92,8 @@ if __name__=="__main__":
             json.dump(data,f,ensure_ascii=False,separators=(",",":"))
             f.write("\n")
     elif args.out:parser.error("--out requires --model")
-    else:report(json.loads(RECORD.with_name("grouped.json").read_text()))
+    else:
+        data=json.loads(RECORD.with_name("grouped.json").read_text())
+        report(data)
+    if args.budget:
+        budget(data)

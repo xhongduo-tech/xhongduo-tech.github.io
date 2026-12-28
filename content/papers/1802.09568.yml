@@ -30,7 +30,7 @@ notes:
   ref: 算法1
   kind: 方法
   heading: 乘法顺序决定保留哪一轴
-  text: 梯度乘转置保留行，转置乘梯度保留列。每轮把新观察加到旧统计，初值加正对角项以免在零方向上求逆。
+  text: 设梯度有 100 行、200 列。左侧累积 100 阶方阵，右侧积累 200 阶方阵，共 5 万项。若拉直为 2 万维向量，完整预条件矩阵有 4 亿项。两种写法存的相关信息不同，这个比例也没有计入求矩阵幂的工作空间。
 - id: 3
   page: 3
   box:
@@ -74,7 +74,7 @@ notes:
   ref: 表1
   kind: 实验
   heading: 先把速度换成时间
-  text: LM1B 每秒步数由 Adam 的 4.871 变为 3.509。同样步数耗时约为原来的 1.39 倍，各网络上代价比例并不固定。
+  text: 表 1 固定批量为 128。LM1B 每秒可走 3.509 步或 4.871 步，故若 Adam 需要一万步达标，Shampoo 要在约 7204 步内达到相同目标才更快。换到 CIFAR-100 的 ResNet-55，Shampoo 每秒 1.249 步，反而略快于 Adam 的 1.203 步。
 - id: 7
   page: 14
   box:
@@ -112,8 +112,8 @@ diagram: 梯度表~三行四列|行内积~三阶方阵|列内积~四阶方阵|�
 derive: 累计 $L=\epsilon I+\sum GG^\top,R=\epsilon I+\sum G^\top G$。更新方向为 $L^{-1/4}GR^{-1/4}$。看标量特例，两边累计量都等于 $s=\epsilon+\sum g^2$，于是 $s^{-1/4}g s^{-1/4}=g/\sqrt s$。两边若都取逆平方根就变成 $g/s$。矩阵情形需在各自特征基底内做幂运算。
 quiz: 三乘四矩阵的完整二阶表和左右两表分别需要多少个元素？
 answer: 完整表有十二的平方即 144 项，两表合计 9 加 16 等于 25 项。这里未计分解缓存。
-experiment: 选取对角梯度，让矩阵幂能逐项手算。重复同一梯度四次，比较两端各取负四分之一次幂和负二分之一次幂的衰减速度。
+experiment: 在对角梯度上核对矩阵幂。先忽略正则项，连续四步给同一梯度，再比较左右各取负四分之一次幂与各取负二分之一次幂。最后保留正则项，检查小梯度与零梯度。
 bridge: SOAP 在随 Shampoo 更新的基底里运行 Adam。复验时分别改变基底刷新周期与坐标内的缩放方法，才能区分两种贡献。
 related: '1503.05671'
-implementation: "def scale(g, t, power):\n    s = t*g*g\n    return s**power * g * s**power\nfor t in [1, 4]:\n    print(t, [scale(g, t, -.25) for g in (2, -3)])\nassert abs(scale(2, 4, -.25)-.5) < 1e-9\nassert scale(2, 4, -.5) == .125\n"
+implementation: "from math import isclose, sqrt\n\ndef scale(g, t, power, eps=0.0):\n    s = eps + t*g*g\n    return s**power * g * s**power\n\nfor g in (2, -3):\n    correct = scale(g, 4, -.25)\n    doubled = scale(g, 4, -.5)\n    print(g, correct, doubled)\n    assert isclose(correct, g / sqrt(4*g*g))\n    assert isclose(doubled, 1 / (4*g))\n\n# 小梯度与正则项同阶时，不能把分母直接约掉\nassert isclose(scale(.001, 4, -.25, 1e-6), 1/sqrt(5))\nassert scale(0, 4, -.25, 1e-6) == 0\n"
 focus: 看懂两侧小指数

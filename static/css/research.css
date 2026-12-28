@@ -189,6 +189,16 @@
 
 /* Interactive notebooks */
 .bench-lead { color:var(--dim); font-size:.93rem; margin:.7rem 0 1.5rem; }
+.bench-filter { display:flex; align-items:center; gap:.7rem 1rem; margin:0 0 1.45rem; flex-wrap:wrap; }
+.bench-filter select,.bench-filter label:last-child { min-height:44px; color:var(--dim); font:.9rem var(--sans); }
+.bench-filter select { min-width:0; max-width:100%; background:var(--surface); padding:0 .55rem; border:1px solid var(--line-2); border-radius:8px; }
+.bench-filter label:last-child { display:flex; align-items:center; gap:.4rem; cursor:pointer; }
+.bench-filter [type=checkbox] { margin:0; width:1rem; height:1rem; accent-color:var(--acc); }
+@media (max-width:720px) {
+  .bench-filter { gap:.6rem; }
+  .bench-filter .atlas-query { flex:1 0 100%; }
+  .bench-filter select { flex:1; font-size:1rem; text-overflow:ellipsis; }
+}
 .bench-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.15rem; }
 .bench-card { border:1px solid var(--line-2); background:var(--surface); border-radius:12px; overflow:hidden; color:var(--fg); display:grid; grid-template-columns:26% minmax(0,1fr); }
 .bench-art { display:flex; align-items:center; }
@@ -360,7 +370,7 @@ html:has(#rs-drawer[open]) { overflow:hidden; }
 .bench-inputs select { min-height:42px; }
 .experiment .bench-plot > div { display:grid; grid-template-columns:minmax(6em,max-content) minmax(0,1fr) minmax(6.4em,max-content); gap:.18rem .75rem; align-items:center; font-variant-numeric:tabular-nums; }
 .bench-plot span+span { position:relative; height:.54rem; border-radius:4px; background:var(--line); overflow:visible; }
-.bench-plot .bench-mark { position:absolute; width:2px; top:-4px; bottom:-4px; height:auto; background:var(--fg); outline:1px solid var(--bg); }
+.bench-plot .bench-mark { position:absolute; margin-left:-1px; width:2px; top:-4px; bottom:-4px; height:auto; background:var(--fg); outline:1px solid var(--bg); }
 .bench-plot small { grid-column:1/-1; text-align:right; color:var(--dim); font:.79rem/1.65 var(--sans); }
 .experiment .bench-result { line-height:1.8; background:color-mix(in srgb,var(--tone) 3%,var(--bg)); border-radius:0 0 12px 12px; }
 @media(max-width:610px) {
@@ -411,7 +421,7 @@ html:has(#rs-drawer[open]) { overflow:hidden; }
   .rs-page .rs-strip.pinned [data-open-reading],.experiment .rs-strip.pinned [data-open-reading] { min-width:44px; }
   .rs-page [data-rwidget] .w-row input[type=range] { height:44px; margin-block:0; touch-action:pan-y pinch-zoom; }
   .rs-page [data-rwidget] .w-row { margin-block:.25rem; }
-  .rs-page [data-rwidget] .w-row select,.experiment .bench-inputs select {
+  .bench-filter select,.rs-page [data-rwidget] .w-row select,.experiment .bench-inputs select {
     appearance:none; -webkit-appearance:none; height:44px; min-width:0; font-size:16px;
     background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
     background-position:right 16px center,right 11px center; background-size:5px 5px;

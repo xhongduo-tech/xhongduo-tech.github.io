@@ -1,6 +1,16 @@
 {% extends "base.html" %}
 {% set page_kind = "paper" %}
 {% set description = review.sections[0].text if review else source.study.question %}
+{% macro compare_pages(numbers) %}
+  {% if numbers %}
+  <nav class="page-refs" aria-label="对照原文">
+    对照
+    {% for number in numbers %}
+    <a href="#page={{ number }}" data-page="{{ number }}" aria-label="对照原文第 {{ number }} 页">P.{{ number }} ↗</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+{% endmacro %}
 {% block body %}
 <main id="main" class="desk" data-doc="{{ guide.slug }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
   <header class="desk-title">
@@ -37,6 +47,7 @@
           <section{% if part.page not in review.sections[:loop.index0]|map(attribute='page') %} id="page={{ part.page }}"{% endif %}>
             <button type="button" data-page="{{ part.page }}" aria-label="{{ part.label }}，查看原文第 {{ part.page }} 页">{{ '%02d'|format(loop.index) }}　{{ part.label }} <span>原文 P.{{ part.page }} ↗</span></button>
             <p>{{ part.text }}</p>
+            {{ compare_pages(part.refs) }}
             {% if part.matches %}
             <nav class="literal-lookup" aria-label="在原文第 {{ part.page }} 页查找数字">
               <span>页内查找</span>
@@ -45,13 +56,39 @@
               {% endfor %}
             </nav>
             {% endif %}
+            {% if part.label == '证据' %}
+            {% set check = review.check %}
+            <aside class="reading-check" aria-label="证据复核">
+              <div>
+                <b>{{ check.title }}</b>
+                <a href="#page={{ check.page }}" data-box="{{ check.box|join(',') }}"
+                   aria-label="在原文第 {{ check.page }} 页标出 {{ check.cue }}">复核 P.{{ check.page }} ↗</a>
+              </div>
+              <p>{{ check.text }}</p>
+              {{ compare_pages(check.refs) }}
+              {% if review.calculations %}
+              <details class="recompute">
+                <summary>展开复算</summary>
+                <dl>
+                  {% for step in review.calculations %}
+                  <dt>{{ step.label }}</dt>
+                  <dd><code>{{ step.formula }}</code> {{ "≈" if step.approx else "=" }} <strong>{{ step.result }}</strong></dd>
+                  {% endfor %}
+                </dl>
+                <small>算式使用 Python 记法{% if "**" in review.calculations|map(attribute='formula')|join(" ") %}，** 表示乘方{% endif %}{% if "log(" in review.calculations|map(attribute='formula')|join(" ") %}，log 表示自然对数{% endif %}。</small>
+              </details>
+              {% endif %}
+            </aside>
+            {% endif %}
           </section>
           {% endfor %}
           <details class="review-quiz">
             <summary><b>自测</b>{{ review.quiz }}</summary>
             <p>{{ review.answer }}</p>
+            {{ compare_pages(review.quiz_refs) }}
           </details>
         </div>
+        {% include "paper_routes.html" %}
           {% else %}
           {% if source.guide %}<p><a class="companion" href="{{ base }}/article/{{ guide.slug }}/">阅读本站{{ source.depth }}精读 →</a></p>{% endif %}
           <h2>{{ source.prompt }}</h2>

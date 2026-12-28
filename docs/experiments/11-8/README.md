@@ -27,6 +27,13 @@ PY
 
 `paired.json` 中 `both_colors` 的键是同一张图、同一起点、同一训练种子下红蓝两条指令共成功了几次，值是对应的配对数。`goal_by_distance` 统计成功路线的初始距离。只在成功且原本需要移动的路线上模拟第一次移动失效，`open_loop` 仍按原位置计划执行，`feedback` 每次根据实际位置重新查表。
 
+把首次移动失效延长到前两次或三次，参加重放的路线与五步限额不变。只改变开头连续无位移的次数，不写入原记录。查看 `new feedback`，169 条新摆法路线里分别有 133 条和 76 条成功。
+
+```sh
+python3.12 -B tools/replay_book_11_8.py --misses 2
+python3.12 -B tools/replay_book_11_8.py --misses 3
+```
+
 ## 重新提取图文表示并训练
 
 本机使用 Python 3.12.16、NumPy 2.5.5、PyTorch 2.16.0、Transformers 5.23.0。模型来自 [SmolVLM-256M-Instruct 固定版本](https://huggingface.co/HuggingFaceTB/SmolVLM-256M-Instruct/tree/d039ab0d4b9311b617e8ffec1d06c8464364aeb3)，权重约 513 MB，由脚本校验 SHA-256。保留原作者的模型许可与使用条件。使用 Transformers 内置的 Idefics3 类和自定义的固定输入模板，直接读取 tokenizer.json，未启用远程代码。

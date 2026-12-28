@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+thresholds = {}
 for fname in ("results", "shift-1", "shift-2"):
     raw = json.loads((ROOT / f"docs/experiments/13-1/{fname}.json").read_text())
     def read(arm):
@@ -25,3 +26,11 @@ for fname in ("results", "shift-1", "shift-2"):
             by_type = sorted(Counter(r[i]['kind'] for i in ids).items())
             print(key, name, hits, len(ids)-hits, by_type)
         print("overlap", len(set(keep) & set(ranked)))
+
+        # 只在原序定线，轮换时仍用原分数，不让名额反过来决定分数线。
+        if fname == "results":
+            thresholds[key] = conf[ranked[-1]]
+        selected = [i for i in r if conf[i] >= thresholds[key]]
+        hits = sum(best[i] == r[i]['gold'] for i in selected)
+        print(key, "threshold", thresholds[key], "answered", len(selected),
+              "right", hits, "wrong", len(selected)-hits)

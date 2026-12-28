@@ -5,9 +5,9 @@ subtitle: 买卡之前先看懂一台智算服务器：加速卡、互联、内�
 status: done
 order: 1
 started: 2026-12-23
-updated: 2026-12-26
+updated: 2026-12-28
 summary: 推理算法要落在机器上，而机器的形态决定了哪些优化做得成。这个专题把一台智算服务器从芯片到机房拆开讲清楚，是「推理部署实战」的前置。
-tags: [GPU, 昇腾, NVLink, InfiniBand, HBM, 机房, 容量规划, 分布式训练, 检查点]
+tags: [GPU, 昇腾, NVLink, InfiniBand, HBM, 机房, 容量规划, 分布式训练, 检查点, 集合通信, 设备诊断]
 questions:
   - 一台智算服务器由哪些部件组成？每个部件在推理时做什么？
   - 显存、内存、存储三级存储各装什么？带宽差多少？
@@ -16,13 +16,17 @@ questions:
   - 供电与散热为什么会限制单柜算力？
   - 硬件参数怎样换算成推理指标？多少卡能扛多少并发？
   - 训练作业换了节点，参数和样本能否从同一位置继续？
+  - 两个进程都正常退出，为什么下一轮更新的权重却不同？
+  - 拷贝速度掉了一半，怎样核对 PCIe 与 RDMA 端口计数？
+  - 同步梯度已经一致，为什么实际更新仍然和整批参考不同？
+  - CPU 和磁盘都有余量，为什么预热进程仍然打不开文件或建不出线程？
 scope:
   - 讲硬件是为了讲推理：每个部件都落到「它怎样影响延迟、吞吐、显存和可运维性」。
   - 以 2026 年 12 月的公开资料为准；具体型号参数标注出处，不确定的数字不写成定论。
   - 不替代厂商手册：选型与采购前请回到官方规格书核对。
 src: "[NVIDIA 数据中心产品页](https://www.nvidia.com/en-us/data-center/) · [华为昇腾官网](https://www.hiascend.com/) · [NVLink 与 NVSwitch 文档](https://developer.nvidia.com/nvlink) · [InfiniBand 贸易协会](https://www.infinibandta.org/)"
 hero: topic-map
-hero_caption: 九组内容从机箱、互联与集群规划走向硬件验收，最后从主机故障追踪到分布式训练恢复。
+hero_caption: 从机箱与互联走到集群验收。用真实 CPU 双进程和可复算的设备计数，分清训练分歧、主机压力与存档发布。
 
 groups:
   - id: anatomy
@@ -324,3 +328,135 @@ groups:
           - 两档通信与两档写入
           - 公开二十次观测和复算
           - 跨节点重测的对照条件
+
+  - id: ddp-diagnosis
+    title: 分布式训练排障
+    blurb: 从一次静默的通信错配开始，分别在取数、更新与恢复边界做双进程对照。
+    pages:
+      - id: collective-order
+        title: 两次归约都成功，为什么各卡读到不同的损失
+        minutes: 25
+        points:
+          - 复现静默错配与显式报错
+          - 按组对齐调用的业务含义
+          - 区分没到场、已提交与已完成
+      - id: worker-shards
+        title: 训练一轮读了四十六条，源数据为何只有二十三条
+        minutes: 25
+        points:
+          - 复现迭代式数据集的双重复制
+          - 逐工作进程核算尾批
+          - 验证异构节点上的分片与负载
+      - id: uneven-join
+        title: DDP 的最后一批只剩一张卡，下一轮还会走在一起吗
+        minutes: 25
+        points:
+          - 比较两种尾批分母
+          - 验证模型广播与动量差异
+          - 设计下一轮的恢复检查
+      - id: amp-boundary
+        title: 恢复后损失曲线平了，梯度在哪一步被缩小
+        minutes: 30
+        points:
+          - 分解一次有效更新的尺度
+          - 在 Gloo 上复现五组对照
+          - 逐项核验断点续训的缩放器与步数
+
+  - id: device-telemetry
+    title: 服务器诊断与可靠交接
+    blurb: 沿 CPU 加载器、PCIe、RDMA 和文件系统逐层定位异常，让每一处读数对应真实的观测对象。
+    pages:
+      - id: loader-storage
+        title: 交付五批数据只有 160 KiB，为什么共享内存却可能要 80 MiB
+        minutes: 20
+        points:
+          - 测量逻辑张量与底层存储
+          - 计算共享空间和对象数量
+          - 在容器中区分共享区、文件描述符与主机内存
+      - id: pcie-aer
+        title: 同样慢了一半，先看 PCIe 降宽还是纠错计数
+        minutes: 20
+        points:
+          - 定位链路两端与上游瓶颈
+          - 正确解析 AER 消息与分类
+          - 用同工作量对照诊断带宽减半
+      - id: rdma-telemetry
+        title: 同一只 RDMA 端口，为什么能算出四倍带宽差
+        minutes: 25
+        points:
+          - 换算端口传输计数与等待刻度
+          - 区分收到和发出暂停的含义
+          - 用独占负载和错峰对照复核争用
+      - id: checkpoint-publish
+        title: 存档分片都在，进程却死在发布前，应该恢复哪一代
+        minutes: 30
+        points:
+          - 把分片写入与代次发布分开
+          - 本机注入进程退出并检查混代
+          - 保护加载中的旧代与跨机恢复
+
+  - id: training-checks
+    title: 训练梯度与专家路由
+    blurb: 让两进程与整批参考逐项对照，定位分母、未激活参数、交换次序和反向重算的误差。
+    pages:
+      - id: ddp-denominator
+        title: 两卡梯度完全相同，为什么偏离整批训练
+        minutes: 25
+        points:
+          - 识别微批、进程和有效标签三层权重
+          - 处理全忽略微批与全空更新
+          - 用单进程交叉熵校验分布式梯度
+      - id: ddp-unused
+        title: 这一轮没有用到的分支，权重为什么仍然在变
+        minutes: 25
+        points:
+          - 区分本地未用和全局未用
+          - 逐步核对反向与优化器的状态
+          - 用动量和衰减的四组对照缩小范围
+      - id: expert-exchange
+        title: 专家都算对了，为什么词元收到了别人的结果
+        minutes: 25
+        points:
+          - 按发送矩阵的列核对每端接收分段
+          - 复现返回总量正确但原始行错位
+          - 区分一对一路由和多专家累加
+      - id: activation-replay
+        title: 启用激活重算后，损失没变，梯度却对不上
+        minutes: 25
+        points:
+          - 验证随机状态能否在反向时恢复
+          - 复现元数据相同但数值已变的中间结果
+          - 检查重算的副作用与实际节省
+
+  - id: host-resources
+    title: 主机资源与分片装载
+    blurb: 把文件句柄、内存页、实际写入和原生线程分开管理，验证加载和发布期间的资源边界。
+    pages:
+      - id: fd-budget
+        title: 模型加载到一半，为什么连下一只文件都打不开
+        minutes: 20
+        points:
+          - 复现进程级 EMFILE 并区分系统级限制
+          - 按资源存活区间计算同时持有峰值
+          - 核对多进程传递张量的共享方式
+      - id: mapped-weights
+        title: 四个副本映射一份权重，主机内存该算几份
+        minutes: 20
+        points:
+          - 检查原地操作究竟改到了哪一层
+          - 从页映射手算共享分摊
+          - 验证少量散写怎样触及大量页面
+      - id: shard-coverage
+        title: 写入量和文件长度都够了，权重分片怎么还缺一段
+        minutes: 20
+        points:
+          - 区分传输总量、逻辑长度和有效覆盖
+          - 根据已完成写入求缺口
+          - 验证路径变化与打开句柄的不同寿命
+      - id: pid-pressure
+        title: CPU 还空着，为什么数据进程已经建不出新线程
+        minutes: 25
+        points:
+          - 沿控制组层级核算任务名额
+          - 实测线程池重用与多个池的同时驻留
+          - 区分算子并行度与操作系统线程数

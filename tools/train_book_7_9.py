@@ -135,7 +135,9 @@ def restore(path, rank, variant):
     set_state_dict(model, opt, model_state_dict=m, optim_state_dict=o)
     meta = torch.load(path/f"{rank}.pt", weights_only=True)
     assert meta["step"] == PAUSE
-    lr.load_state_dict(meta["schedule"])
+    # StepLR 当前的学习率存在优化器组中，离下一次降速还差几步存在调度器中。
+    if variant != "schedule_reset":
+        lr.load_state_dict(meta["schedule"])
     if variant != "data_reset":
         reader.rng.setstate(meta["mix"])
         reader.cursor = meta["cursor"]
@@ -170,7 +172,8 @@ def worker(rank, root, phase):
         else:
             target = torch.load(p/f"expected{rank}.pt", weights_only=True)
             results = {}
-            for variant in ("restore", "data_reset", "dropout_reset", "adam_reset"):
+            for variant in ("restore", "data_reset", "dropout_reset", "adam_reset",
+                            "schedule_reset"):
                 machine = restore(path, rank, variant)
                 rows = [step(rank, *machine) for _ in range(PAUSE, TOTAL)]
                 diffs = {k: (v.double()-target[k].double()).abs().max().item()
@@ -179,6 +182,11 @@ def worker(rank, root, phase):
                 assert (variant == "restore") == (diffs["weights"] == 0.)
                 if variant == "restore":
                     assert same and max(diffs.values()) == 0.
+                elif variant == "schedule_reset":
+                    ref = target["rows"][PAUSE:]
+                    assert rows[:2] == ref[:2]
+                    assert rows[2]["loss"] == ref[2]["loss"] and rows[2]["lr"] != ref[2]["lr"]
+                    assert rows[3]["loss"] != ref[3]["loss"]
                 results[variant] = dict(rows_identical=same, after_step8=diffs, rows=rows)
             (p/f"report{rank}.json").write_text(json.dumps(dict(continuous=target["rows"], cases=results)))
     finally:

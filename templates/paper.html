@@ -113,21 +113,7 @@
           <a class="companion" href="{{ base }}{{ guide.frontier.study.url }}">工程实践　{{ guide.frontier.study.title }}</a>
           {% endif %}
           <hr>
-          {% if routes %}
-          <h2>沿着问题继续读</h2>
-          {% for step in routes %}
-          <nav class="paper-route" aria-label="{{ step.route.title }}">
-            <a href="{{ base }}/article/#{{ step.route.anchor }}">{{ step.route.title }}　{{ step.position }} / {{ step.route.sequence|length }}</a>
-            {% if step.next %}
-            <a class="companion" href="{{ base }}/article/{{ step.next[0].slug }}/">下一步　{{ step.next[0].name }} →</a>
-            <span>{{ step.next[1] }}</span>
-            {% elif step.route.practice %}<span>读后推演 · 教学示例　{{ step.route.practice.question }}</span>
-            <a class="companion" href="{{ base }}/article/#{{ step.route.anchor }}-practice">核对推理与适用条件 →</a>
-            {% else %}<span>路线回顾　{{ step.why }}</span>{% endif %}
-          </nav>
-          {% endfor %}
-          <hr>
-          {% endif %}
+          {% include "paper_routes.html" %}
           {% for experiment in experiments %}
           <a class="companion" href="{{ base }}/project/{{ experiment.slug }}/">参数实验　{{ experiment.title }} →</a>
           {% endfor %}

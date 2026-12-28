@@ -40,7 +40,7 @@ notes:
   ref: 式9·批均值
   kind: 方法
   heading: 顺序不能颠倒
-  text: 先求未经缩放的分差均值，再算逻辑函数。若一半题很容易、另一半题很难，单个批均值可能掩盖两端样本的不同状态。
+  text: 假设两题缩放后的分差为 4 和 −2，均值为 1。对均值算 σ(−1) 得 0.269。若分别算 σ(−4) 和 σ(2) 再平均，却约为 0.449。控制器跟踪的是批均分差对应的信号，不能直接解释成每题学习信号的平均。
 - id: 4
   page: 4
   box:
@@ -62,7 +62,7 @@ notes:
   ref: 式12至15
   kind: 边界
   heading: 平衡点什么时候存在
-  text: 正目标加上正批均分差才产生正的有限平衡值。负分差批次不能套用此处局部稳定推导，复现应记录激活时机和极端批次。
+  text: 固定目标为 1、批均分差为 2，平衡系数是 0.5。若下一批分差变成 0.5，瞬时平衡点就移到 2。若分差为负，正系数永远不能把它缩放成正目标。指数更新保证系数为正，仍不能单靠它证明整个训练过程收敛。
 - id: 6
   page: 5
   box:
@@ -131,10 +131,10 @@ intro: 从一条逻辑损失曲线读出斜率，再看作者如何调整 DPO �
 primer: 模型和参考策略比较两份回答，得到未经缩放的偏好分差 m。DPO 用 $\beta$ 把它变成 z，再把 z 送入逻辑函数。这里根据每批的 m 自动更新 $\beta$。
 diagram: 观察~求批均分差|测量~换算损失斜率|反馈~指数调节缩放系数|学习~用新系数更新策略
 derive: 将正分差 m 暂时固定，记 $x=\log\beta$。更新为 $F(x)=x-\eta(me^x-z^*)$。令 $F(x)=x$ 得 $x^*=\log(z^*/m)$，再求导得 $F'(x^*)=1-\eta z^*$。局部误差缩小要求其绝对值小于一，即 $0<\eta z^*<2$。若每批分差都在变，跟踪目标也随之移动。
-quiz: 目标分差 0.4，当前平均分差 2，平衡时的缩放系数和逻辑斜率绝对值是多少？
-answer: 缩放系数为 0.2，斜率绝对值是 $1/(1+e^{0.4})\approx0.4013$。两者数值不同。
-experiment: 固定分差迭代控制器，检验平衡值，再比较先取均值与先算逻辑函数的差异。
+quiz: 若原始分差 $m=2$，目标缩放后分差为 0.4，平衡时 $\beta$ 取多少？把它视为常数，逻辑损失对缩放后分差和原始分差的导数绝对值相同吗？
+answer: 由 $z=\beta m=0.4$ 得 $\beta=0.2$。损失对 $z$ 的斜率绝对值为 $1/(1+e^{0.4})\approx0.4013$。对 $m$ 求导还要乘 $\beta$，约为 0.0803。若继续对网络参数求导，还要乘分差相对参数的导数。
+experiment: 按式 11 固定原始分差，分别试两个控制步长，观察同一个微小扰动经一次更新后是否缩小。用中心差分核验对原始分差求导时的系数。再把批均值和逐样本信号放在一起比较。
 bridge: 对读 DPO 时分别画逻辑斜率、缩放系数和实际参数梯度。前者稳定并不意味着每条样本获得相同更新，更不意味着偏好标签本身可靠。
 related: '2404.04475'
-implementation: "from math import exp, isclose\ndef signal(z):\n    return 1/(1+exp(z))\nbeta = 0.5\nfor _ in range(50):\n    beta *= exp(-(beta*2-0.4))\nassert isclose(beta,0.2,abs_tol=1e-8)\nassert signal(2) < (signal(0)+signal(4))/2\nprint(beta,signal(beta*2))\n"
+implementation: "from math import exp, log, log1p, isclose\n\ndef signal(z):\n    return 1 / (1 + exp(z))\n\ndef update(x, eta):\n    # x 是系数的自然对数，原始分差固定为 2\n    return x - eta*(2*exp(x) - .4)\n\nstar = log(.2)\nfor eta in (1., 6.):\n    h = 1e-6\n    slope = (update(star+h, eta) - star) / h\n    print(eta, slope)\n    assert isclose(slope, 1 - eta*.4, abs_tol=2e-6)\n    assert (abs(slope) < 1) == (eta == 1.)\n\ndef loss(m):\n    return log1p(exp(-.2*m))\n\nderivative = (loss(2+h) - loss(2-h)) / (2*h)\nassert isclose(derivative, -.2*signal(.4), abs_tol=1e-9)\n\nbatch = signal((4-2)/2)\nmean_signal = (signal(4) + signal(-2)) / 2\nprint(derivative, batch, mean_signal)\nassert round(batch, 3) == .269 and round(mean_signal, 3) == .449\n"
 focus: 为什么用乘法

@@ -188,6 +188,41 @@ def check(page, base):
     screen(page, 320, 568)
     inspect_media(page, ".math-display.is-wide", "math")
 
+    # 在同一帧内重排和跳转，旋转前的阅读位置不能覆盖新选择的批注。
+    page.goto(base + "/article/D14-1162/#note-2")
+    screen(page, 390, 844)
+    expect(page.locator('.annotation[data-id="2"]')).to_be_in_viewport()
+    page.evaluate("""async () => {
+      const pane = document.querySelector('.annotation-scroll');
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      await frame();
+      await frame();
+      pane.style.width = '320px';
+      document.querySelector('.annotation[data-id="8"] .pin').click();
+      await frame();
+      await frame();
+    }""")
+    expect(page.locator('.annotation[data-id="8"][aria-current=true]')).to_be_in_viewport()
+    expect(page.locator("#page-num")).to_have_value("9")
+
+    # 使用随站点发布的原文验证复核、算式和跨页引用，离线也能复查。
+    page.goto(base + "/article/W05-0909/")
+    screen(page, 320, 568)
+    page.locator(".recompute summary").tap()
+    expect(page.locator(".recompute dd strong")).to_have_text(["0.004", "0.012"])
+    assert page.locator(".recompute").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    page.locator(".reading-check a[data-box]").tap()
+    expect(page.locator("#sheet .literal-hit")).to_be_in_viewport()
+    expect(page.locator("#page-num")).to_have_value("5")
+    page.goto(base + "/article/P18-1128/")
+    page.locator(".reading-check a[data-box]").tap()
+    expect(page.locator("#sheet .literal-hit")).to_be_in_viewport()
+    screen(page, 568, 320)
+    page.locator(".page-refs a").tap()
+    expect(page.locator("#page-num")).to_have_value("3")
+    expect(page.locator("#sheet .literal-hit")).to_have_count(0)
+    expect(page.locator("#zoom")).to_have_value("1")
+
     # 站内 ACL 原文，覆盖 Retina 画布和横屏切回对照。
     page.goto(base + "/article/W15-3049/")
     screen(page, 390, 844)

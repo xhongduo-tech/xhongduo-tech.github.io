@@ -340,6 +340,40 @@
         "n": 250
       }
     ],
+    "transitions": {
+      "both": {
+        "sum": 0,
+        "figures": 16,
+        "exercises": 4,
+        "compare": 41,
+        "delete": 50,
+        "count": 111
+      },
+      "lost": {
+        "sum": 50,
+        "figures": 34,
+        "exercises": 46,
+        "compare": 5,
+        "delete": 0,
+        "count": 135
+      },
+      "gained": {
+        "sum": 0,
+        "figures": 0,
+        "exercises": 0,
+        "compare": 2,
+        "delete": 0,
+        "count": 2
+      },
+      "neither": {
+        "sum": 0,
+        "figures": 0,
+        "exercises": 0,
+        "compare": 2,
+        "delete": 0,
+        "count": 2
+      }
+    },
     "ledger": 62,
     "sample": {
       "n": 1,
@@ -420,6 +454,40 @@
         "n": 250
       }
     ],
+    "transitions": {
+      "both": {
+        "sum": 0,
+        "figures": 24,
+        "exercises": 2,
+        "compare": 21,
+        "delete": 0,
+        "count": 47
+      },
+      "lost": {
+        "sum": 42,
+        "figures": 5,
+        "exercises": 27,
+        "compare": 11,
+        "delete": 50,
+        "count": 135
+      },
+      "gained": {
+        "sum": 0,
+        "figures": 3,
+        "exercises": 1,
+        "compare": 7,
+        "delete": 0,
+        "count": 11
+      },
+      "neither": {
+        "sum": 8,
+        "figures": 18,
+        "exercises": 20,
+        "compare": 11,
+        "delete": 0,
+        "count": 57
+      }
+    },
     "ledger": 8,
     "sample": {
       "n": 1,
@@ -500,6 +568,40 @@
         "n": 250
       }
     ],
+    "transitions": {
+      "both": {
+        "sum": 0,
+        "figures": 0,
+        "exercises": 0,
+        "compare": 0,
+        "delete": 50,
+        "count": 50
+      },
+      "lost": {
+        "sum": 6,
+        "figures": 0,
+        "exercises": 8,
+        "compare": 0,
+        "delete": 0,
+        "count": 14
+      },
+      "gained": {
+        "sum": 0,
+        "figures": 0,
+        "exercises": 1,
+        "compare": 0,
+        "delete": 0,
+        "count": 1
+      },
+      "neither": {
+        "sum": 44,
+        "figures": 50,
+        "exercises": 41,
+        "compare": 50,
+        "delete": 0,
+        "count": 185
+      }
+    },
     "ledger": 39,
     "sample": {
       "n": 1,

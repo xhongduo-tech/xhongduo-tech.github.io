@@ -17,7 +17,8 @@ book-count --log -k 2 -- "$source_file" |
     jq -sce 'if length == 1 then .[0] else error("expected one report") end |
           if type == "array" and length <= 2 and
           all(.[]; type == "array" and length == 2 and
-          (.[0] | type == "string") and
+          (.[0] | type == "string" and length > 0) and
           (.[1] | type == "number" and . > 0 and floor == .))
+          and (length < 2 or (.[0][0] != .[1][0] and .[0][1] >= .[1][1]))
           then . else error("unexpected report") end' > "$tmp"
 mv -f -- "$tmp" "$out/report.json"

@@ -30,7 +30,7 @@ notes:
   ref: 清单1
   kind: 方法
   heading: 最高票不需要过半
-  text: 伪代码取计数最大的一个答案，平票时可能依赖出现顺序。分数和小数等价写法是否合并、抽取失败能否参与投票，都应先定规则，否则格式会改变训练信号。
+  text: 从抽取器输出开始检查。假设五份写成 0.5、1/2、50%、2、2，按不同字符串计票会让 2 得两票胜出。若题意允许把前三项统一成同一个数，票王变为 0.5，五份回答的奖励全部翻转。哪怕所有抽样结果都没变，答案规范化也能改变学习方向。
 - id: 3
   page: 5
   box:
@@ -96,7 +96,7 @@ notes:
   ref: 图10
   kind: 图解
   heading: 正确的零奖从哪里来
-  text: 八份回答里，2 得三票，真值 3 没有出现。把每条回答的伪奖励与真奖励并排，三条本该得零却得一，五条两边都得零。奖励命中率是 5/8，全部来自两边都给零，八份输出仍然没有一份答对。
+  text: 图中真值 3 没出现，票王 2 占三份，其余五份都正确地拿了零奖，故奖励命中率为 5/8。做个反事实检查，把最后一份 6 换成正确的 3，票王不变，真答案却被误罚，命中率反降至 4/8。只盯奖励一致率会把这次生成进步看反。
 - id: 9
   page: 12
   box:
@@ -134,10 +134,10 @@ intro: 先拆开两个常混淆的量，投票得到的答案是否正确，以�
 primer: 常规多数投票在选完答案后结束。TTRL 把票数最多的答案当作暂用标签，据此给整组回答打分，并通过强化学习改变之后的生成分布。训练时用到了题面，没用到标准答案。
 diagram: 多次作答~同一题采一组解答|计票~抽取并归并相同答案|赋奖~与票王一致记一分|更新~用组内相对好坏调整模型|再采样~新模型重新投票
 derive: 设共 N 条回答，票王和标准答案各出现 m 和 c 次。若两者相同，所有奖惩都正确。若不同，两组互斥，m 条收到错误的正奖，c 条收到错误的零奖，其余都正确收到零奖，故奖励命中率 $H=1-(m+c)/N$。若 $c=0$，高 H 可完全来自正确拒绝，不能证明强化方向有益。
-quiz: 把图 10 最后一个答案 6 换成正确答案 3，票王不变。奖励命中率如何变化？唯一正确的回答会得到多少奖励？
-answer: m 仍是 3，c 从 0 变成 1，命中率从 5/8 降至 4/8。正确的 3 被判零，模型第一次探索成功反而多出一条错误监督。
-experiment: 用图 10 的八个输出逐条对账，再改动末项检验奖励命中率与真实答对率能否反向变化。
+quiz: 一题采八份答案，错误答案甲得四票，正确答案乙得三票，另一个错误答案丙得一票。按票王发奖励时，逐条奖惩有几条正确？若一条甲改成乙呢？
+answer: 起初甲的四份都被误奖，乙的三份都被误罚，只有丙的零奖正确，命中率为 $1/8$。改动一条后乙以四票胜出，八份的奖惩全部正确。单条回答的变化可以翻转其他回答的训练信号。
+experiment: 复查图 10 的奖励命中率。只替换一项，让正确答案首次出现，观察奖励命中率与真实答对率的变动方向。随后试试改一票让票王易主。若出现并列第一，程序显式停止计分，避免让输入顺序替我们决定奖励。
 bridge: 与 Self-Refine 一起读，先辨认上下文更新和参数更新。后续多奖励研究又引入模型自身的确定度。若所有候选都偏向同一个错解，哪种信号还能提供纠偏依据？可在有标注的独立审计集上分别统计错发正奖和漏发正奖。
 related: '2310.01798'
-implementation: "from collections import Counter\ndef audit(xs,truth):\n    vote,m = Counter(xs).most_common(1)[0]\n    c = xs.count(truth)\n    hit = sum((x==vote)==(x==truth) for x in xs)\n    assert hit==(len(xs) if vote==truth else len(xs)-m-c)\n    return hit/len(xs),c/len(xs)\nxs = [1,1,2,2,2,4,5,6]\na,b = audit(xs,3),audit(xs[:-1]+[3],3)\nassert a==(5/8,0) and b==(4/8,1/8)\nprint(a,b)\n"
+implementation: "from collections import Counter\n\ndef audit(xs, truth):\n    top = Counter(xs).most_common(2)\n    vote, m = top[0]\n    if len(top) == 2 and m == top[1][1]:\n        return None\n    c = xs.count(truth)\n    hit = sum((x == vote) == (x == truth) for x in xs)\n    assert hit == (len(xs) if vote == truth else len(xs)-m-c)\n    return hit / len(xs), c / len(xs)\n\nxs = [1, 1, 2, 2, 2, 4, 5, 6]\na, b = audit(xs, 3), audit(xs[:-1]+[3], 3)\nassert a == (5/8, 0) and b == (4/8, 1/8)\nprint(a, b)\n\nassert audit('甲甲甲甲乙乙乙丙', '乙') == (1/8, 3/8)\nassert audit('甲甲甲乙乙乙乙丙', '乙') == (1, 4/8)\nassert audit('甲甲甲乙乙乙丙丁', '乙') is None\n"
 focus: 正确的零奖从哪里来

@@ -125,9 +125,9 @@ def moe_inference_imbalance():
         return "".join(out)
 
     f.add(panel(40, [10, 9, 5, 3], "复制前：4 张卡的负载", lambda i, v: "cw" if v == 10 else "cb"), step=1)
-    f.add(text(262, 133, "平均 6.75", "ts td"), step=1)
-    f.add(arrow(300, 152, 358, 152, name, "a"), step=2)
-    f.add(text(330, 138, "复制 + 重排", "ts td", "m"), step=2)
+    f.add(text(230, 106, "平均 6.75", "ts td"), step=1)
+    f.add(arrow(274, 152, 358, 152, name, "a"), step=2)
+    f.add(text(316, 138, "复制 + 重排", "ts td", "m"), step=2)
     f.add(panel(382, [7, 7, 7, 6], "重排后：热点被摊到多个槽位", lambda i, v: "ca"), step=3)
     f.add(text(604, 133, "平均 6.75", "ts td"), step=3)
     y = add_notes(f, 20, 276, [
