@@ -1,0 +1,134 @@
+{# A schematic of the path through a decoder. Each layer links to a worked example. #}
+<svg class="model" viewBox="0 0 680 410" xmlns="http://www.w3.org/2000/svg"
+     aria-label="解码器示意图，选择一层阅读对应章节" role="group">
+  <defs>
+    <linearGradient id="plate" x2="1" y2=".4">
+      <stop stop-color="var(--plate-a)"/><stop offset="1" stop-color="var(--plate-b)"/>
+    </linearGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#80adff"/><stop offset=".49" stop-color="#467dff"/>
+      <stop offset=".5" stop-color="#1547db"/><stop offset="1" stop-color="#73a4ff"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#4285ff" stop-opacity="0"/><stop offset="1" stop-color="#397bff" stop-opacity=".5"/>
+    </linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="currentColor"/>
+    </pattern>
+    <radialGradient id="fade"><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <mask id="mesh"><rect width="680" height="410" fill="url(#fade)"/></mask>
+    <path id="surface" d="M0-79 178 0 0 79-178 0Z"/>
+    <g id="board" stroke-linejoin="round">
+      <path d="M-178 0v8L0 87 178 8V0" fill="url(#rim)" stroke="var(--edge)"/>
+      <path d="M-178 4 0 83 178 4M0 79v8" fill="none" stroke="#fff" stroke-opacity=".75"/>
+      <use href="#surface" fill="url(#plate)" stroke="var(--edge)" stroke-width="1.5"/>
+      <use href="#surface" transform="scale(.95)" fill="none" stroke="var(--edge)" stroke-opacity=".52"/>
+    </g>
+    <path id="tile" d="M0-6.45 14.6 0 0 6.45-14.6 0Z"/>
+    <g id="matrix">
+      {% for i in range(10) %}
+      <g transform="translate({{ i*16 }} {{ i*7-63 }})">
+        {% for j in range(10) %}
+        <use href="#tile" x="{{ -16*j }}" y="{{ j*7 }}" opacity="{{ (0.1 + ((i*7+j*13+i*j*3)%17)*0.04)|round(2) }}"/>
+        {% endfor %}
+      </g>
+      {% endfor %}
+    </g>
+    <g id="via"><circle r="4" fill="var(--surface)" stroke="currentColor" stroke-width="1.4"/><circle r="1.6" fill="currentColor"/></g>
+    <path id="plus" d="M-5 0H5M0-5V5" stroke="currentColor"/>
+  </defs>
+  <g aria-hidden="true">
+    <rect width="680" height="410" fill="url(#dots)" mask="url(#mesh)" opacity=".26"/>
+    <g fill="none" stroke="currentColor" stroke-width=".85" opacity=".42">
+      <path d="M20 259 395 92 655 207M50 193 483 385M167 387 638 178M106 277 340 381 575 277" stroke-dasharray="3 5"/>
+      <path d="M340 398 595 285 340 172 85 285Z" stroke-dasharray="3 4"/>
+      <path d="M162 114V307M518 114V307M340 24V390" stroke-dasharray="4 5"/>
+      {% for i in range(4) %}
+      <path d="M{{ 21+i*13 }} {{ 333+i*6 }}h65l145-65M{{ 660-i*12 }} {{ 147-i*6 }}h-51l-116 52"/>
+      {% endfor %}
+    </g>
+    {% for x,y in [(90,96),(642,45),(593,285),(18,260),(639,179),(85,285),(184,380),(340,398),(494,380)] %}
+    <use href="#plus" x="{{ x }}" y="{{ y }}" opacity=".52"/>
+    {% endfor %}
+    {% for x,y in [(21,333),(60,351),(660,147),(624,129),(574,277),(505,325),(138,206)] %}
+    <use href="#via" x="{{ x }}" y="{{ y }}"/>
+    {% endfor %}
+    <g opacity=".35" fill="currentColor">
+      <use href="#surface" transform="translate(340 314) scale(1.02)" opacity=".14"/>
+      <use href="#surface" transform="translate(340 311)" opacity=".3"/>
+    </g>
+  </g>
+  {% macro bus(y) %}
+  <g transform="translate(340 {{ y }})" aria-hidden="true">
+    {% for side in [-1,1] %}
+    <g transform="scale({{ side }} 1)">
+      <path d="M0 79 178 0V91L0 170Z" fill="url(#beam)" opacity=".26"/>
+      {% for i in range(1,16) %}
+      <path d="M{{ i*11 }} {{ 79-i*4.9 }}v91" stroke="currentColor" stroke-width=".8" opacity=".38" stroke-dasharray="{{ '2 4' if i%4 else '50 6' }}"/>
+      {% if i%3 == 1 %}<circle cx="{{ i*11 }}" cy="{{ 89-i*4.9+(i*13)%54 }}" r="2" fill="currentColor"/>{% endif %}
+      {% endfor %}
+    </g>
+    {% endfor %}
+  </g>
+  {% endmacro %}
+  <a href="{{ base }}/book/4-2/s2/" aria-label="输入层，阅读分词器的训练过程">
+    <g transform="translate(340 302)">
+      <use href="#board"/>
+      <use href="#matrix" fill="var(--edge)" opacity=".8"/>
+      <path d="M-115 25-3 75 109 25" fill="none" stroke="currentColor"/>
+    </g>
+    <path class="leader" d="M458 340h45l28-28h38"/>
+    <use href="#via" x="458" y="340"/>
+    <rect x="564" y="286" width="110" height="52" fill="transparent"/>
+    <text x="579" y="317">Input</text>
+  </a>
+  {{ bus(211) }}
+  <a href="{{ base }}/book/5-2/s3/" aria-label="注意力层，阅读多头注意力怎样分工与合并">
+    <g transform="translate(340 211)">
+      <use href="#board"/>
+      <use href="#matrix" fill="var(--edge)" opacity=".5"/>
+      <g fill="none" stroke-linecap="round">
+        {% for i in range(8) %}
+        <path d="M{{ -112+i*16 }} {{ 7*i }} Q0 {{ -95+i*9 }} {{ 96-i*12 }} {{ 21+i*5 }}" stroke="var(--edge)" stroke-width="1.7"/>
+        <circle cx="{{ -112+i*16 }}" cy="{{ 7*i }}" r="3.8" fill="var(--edge)" stroke="white"/>
+        <circle cx="{{ 96-i*12 }}" cy="{{ 21+i*5 }}" r="3.8" fill="white" stroke="var(--edge)"/>
+        {% endfor %}
+      </g>
+      <path d="M-162 0 0 72 162 0 0-72Z" fill="none" stroke="currentColor"/>
+    </g>
+    <path class="leader" d="M196 229h-53l-27-27H31"/>
+    <use href="#via" x="196" y="229"/>
+    <rect x="12" y="159" width="135" height="52" fill="transparent"/>
+    <text x="29" y="192">Attention</text>
+  </a>
+  {{ bus(120) }}
+  <a href="{{ base }}/book/5-6/s1/" aria-label="输出层，阅读从输入编号到五万多个候选">
+    <g transform="translate(340 120)" stroke-linejoin="round">
+      <use href="#board"/>
+      {# Each entry is the height of one column in the illustrative output grid. #}
+      {% set peaks = [
+        [3,6,4,5,12,10,4,3,3,2],
+        [5,11,9,16,25,21,11,6,3,2],
+        [10,18,17,28,44,33,15,8,6,3],
+        [16,28,24,45,69,46,26,15,8,4],
+        [14,22,29,58,91,64,38,21,12,6],
+        [8,14,24,34,66,49,25,21,19,9],
+        [5,9,17,21,35,30,19,30,24,13],
+        [4,8,16,14,16,14,24,42,28,11],
+        [4,10,11,7,6,10,18,28,13,8],
+        [3,6,5,3,4,6,8,11,8,3]] %}
+      {% for row in peaks %}{% set i=loop.index0 %}
+      {% for h in row %}{% set j=loop.index0 %}
+      <g transform="translate({{ (i-j)*16 }} {{ (i+j-9)*7 }})" class="column level-{{ (h>10)|int + (h>25)|int + (h>46)|int }}">
+        <path d="M-14.6 -{{ h }}v{{ h }}L0 6.45 14.6 0v-{{ h }}Z"/>
+        <path d="M0 6.45 14.6 0v-{{ h }}L0 {{ 6.45-h }}Z" fill="#143cc6" opacity=".6"/>
+        <use href="#tile" y="-{{ h }}" stroke="#e9f5ff" stroke-width=".7"/>
+      </g>
+      {% endfor %}{% endfor %}
+    </g>
+    <path class="leader" d="M426 103h49l32-32h46"/>
+    <use href="#via" x="426" y="103"/>
+    <rect x="546" y="45" width="122" height="52" fill="transparent"/>
+    <text x="563" y="76">Output</text>
+  </a>
+</svg>

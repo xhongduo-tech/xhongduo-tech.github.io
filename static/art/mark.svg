@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="#275dee">
-<path d="M18 1 35 9.5 18 18 1 9.5Z"/>
-<path d="m1 14 17 8.5L35 14v5l-17 8.5L1 19Z"/>
-<path d="m1 23 17 8.5L35 23v4.5L18 36 1 27.5Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <title>xuhongduo</title>
+  <path fill="#1742c8" d="M2 12 12 6l26 16v7l-10 6L2 19z"/>
+  <path fill="#2b60fa" d="M2 12 12 6l26 16-10 6z"/>
+  <path fill="#1542c8" d="m2 22 26-16 10 6v7L12 35 2 29z"/>
+  <path fill="#508cff" d="M2 22 28 6l10 6-26 16z"/>
+  <path fill="#275efe" d="m2 22 10 6v7L2 29z"/>
+  <path fill="#96c0ff" d="m12 28 26-16v1L12 29 2 23v-1z"/>
 </svg>

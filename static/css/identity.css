@@ -1,0 +1,50 @@
+/* Shared masthead. Reader pages keep their compact controls and safe areas. */
+.topbar .brand {
+  gap:.48em;
+  letter-spacing:-.048em;
+  word-spacing:.04em;
+  font-weight:735;
+  line-height:1.15;
+  font-kerning:normal;
+}
+.brand img { flex:none; height:auto; }
+.brand span span { font-weight:520; letter-spacing:-.042em; }
+.topbar .nav a { position:relative; font-weight:550; border:0; letter-spacing:-.02em; }
+.topbar .nav a[aria-current] { font-weight:660; }
+.topbar .nav a::after {
+  content:""; position:absolute; inset:auto 0 0; height:3px; border-radius:2px 2px 0 0;
+  background:currentColor; transform:scaleX(0); transition:transform .17s;
+}
+.topbar .nav a[aria-current]::after { transform:scaleX(1); }
+.topbar .nav a:not([aria-current]):hover::after { transform:scaleX(.45); opacity:.42; }
+.topbar .tools { gap:.35rem; }
+.topbar .tools :where(.repo-link,#toggle-theme,#open-reading) {
+  display:grid; place-items:center; color:var(--fg); width:36px; height:36px; border-radius:8px;
+}
+.topbar .tools :where(.repo-link,#toggle-theme,#open-reading):hover {
+  background:var(--bg-2); color:var(--acc); text-decoration:none;
+}
+@media (min-width:961px) {
+  .topbar .nav { gap:clamp(1.6rem,3.1vw,2.9rem); }
+  .topbar .nav a { font-size:1rem; }
+  .topbar #open-search { padding:.4rem .6rem .4rem .72rem; background:var(--bg-2); margin-right:.55rem; }
+  .topbar #open-search:is(:focus-visible,:hover) { border-color:var(--acc); }
+  .topbar #open-search kbd { margin-left:2rem; background:var(--surface); padding:.1rem .35rem; }
+  .topbar #open-search .magnifier { width:16px; }
+}
+@media (max-width:960px) {
+  .topbar .tools .repo-link { display:none; }
+  .topbar .tools { gap:0; }
+  .topbar .brand img { width:1.55em; min-width:24px; }
+}
+@media (max-width:680px) {
+  .topbar .brand { font-weight:715; }
+  .topbar .brand img { min-width:22px; }
+  .topbar .nav a { min-height:44px; }
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:480px) {
+  .topbar .tools .repo-link { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .topbar .nav a::after { transition:none; }
+}
