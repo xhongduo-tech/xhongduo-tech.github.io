@@ -13,26 +13,10 @@
 {% endmacro %}
 {% block body %}
 <main id="main" class="desk" data-doc="{{ guide.slug }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
-  <header class="desk-title">
-    {% if review %}
-    <a href="{{ base }}/article/?depth=专题">‹ 专题精读</a>
-    <h1>{{ review.question }}</h1>
-    {% else %}
-    <a href="{{ base }}/article/?source-q={{ guide.slug|urlencode }}#sources">‹ 来源索引</a>
-    <h1>原文自读 <span>· {{ source.topic }}</span></h1>
-    {% endif %}
-    {% include "paper_views.html" %}
-    <a href="{{ source.url }}" target="_blank" rel="noopener">出版信息 ↗</a>
-  </header>
+  {% include "_paper_bar.html" %}
   <div class="panes">
     {% include "pdf_panel.html" %}
     <section aria-label="{{ '专题精读' if review else '自读问题' }}与逐页笔记">
-      <div class="desk-tools">
-        <span id="source-position"></span>
-        <button id="write-memo">记一笔</button>
-        <button type="button" data-blur="page-memo">收起键盘</button>
-        <button id="export" disabled>导出笔记</button>
-      </div>
       <div class="annotation-scroll prose source-reader">
         <header class="foreword">
           <div>{{ source.priority }}　·　{{ source.study.kind }}　·　{{ source.first_author }}</div>
@@ -116,6 +100,7 @@
             <button type="button" data-prompt="{{ prompt }}" title="{{ prompt }}" aria-label="插入{{ label }}提示">{{ label }}</button>
             {% endfor %}
           </div>
+          <button type="button" data-blur="page-memo">收起键盘</button>
           <textarea id="page-memo" rows="6" placeholder="直接记录，或点上方主题插入一个问题。"></textarea>
           <small role="status" id="saved">笔记仅保存在此浏览器，可导出 Markdown 文件。</small>
           <nav class="jump" id="memo-pages" aria-label="写过笔记的页"></nav>
@@ -139,4 +124,4 @@
   </div>
 </main>
 {% endblock %}
-{% block scripts %}<script type="module" src="{{ base }}/static/js/source.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ atlas_assets['js/source.js'] }}"></script>{% endblock %}

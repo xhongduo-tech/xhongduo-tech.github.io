@@ -1,23 +1,13 @@
+    <script type="importmap">{"imports":{"{{ base }}/static/js/paper-viewer.js":{{ atlas_assets['js/paper-viewer.js']|tojson }}}}</script>
     <section class="original" aria-label="论文原文">
-      <div class="desk-tools">
-        <button id="page-back" aria-label="上一页">‹</button>
-        <label><input type="number" inputmode="numeric" id="page-num" min="1" max="{{ guide.pages }}" value="1" aria-label="原文页码"> / {{ guide.pages }}</label>
-        <button id="page-next" aria-label="下一页">›</button>
-        <select id="zoom" aria-label="缩放原文">
-          <option value="1">适宽</option>
-          {% if not self_read %}<option value="area">选区</option>{% endif %}
-          <option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option>
-        </select>
-        {% if not self_read %}<button id="marks" title="显示或隐藏页边角标和选中区域" aria-pressed="true">标注</button>{% endif %}
-        <a href="{% if guide.acl %}{{ base }}/static/acl/{{ guide.slug }}.pdf{% else %}{{ guide.pdf }}{% endif %}" id="pdf-link" target="_blank" rel="noopener">原文 ↗</a>
-        <button id="local" aria-label="打开本地 PDF" title="从本机打开同一版 PDF，文件不会上传">本地<span> PDF</span></button>
-        <input type="file" accept="application/pdf" hidden id="file">
-      </div>
-      <div id="viewer" tabindex="0" aria-label="原文画布，可滚动查看">
+      <div id="viewer" tabindex="0" aria-label="原文，可上下连续滚动">
         <div id="paper-status" role="status">正在读取论文原文…</div>
-        <div id="sheet"></div>
+        <div id="pdf-pages"></div>
       </div>
       {% if not self_read %}
       <button id="paper-caption" type="button" hidden><b></b><span></span></button>
       {% endif %}
     </section>
+    <div id="paper-divider" role="separator" tabindex="0" aria-orientation="vertical"
+         aria-label="调整原文栏宽度" aria-controls="viewer" aria-valuenow="58"
+         title="左右拖动调整栏宽，双击恢复默认比例"></div>

@@ -29,7 +29,7 @@ class Page(HTMLParser):
             self.pdf_pages = int(attrs["data-pages"])
         # source.js accepts a physical page even when no review points to it.
         # Annotated editions use #note-N instead, so only register source.js pages.
-        if tag == "script" and (attrs.get("src") or "").endswith("/static/js/source.js"):
+        if tag == "script" and urlsplit(attrs.get("src") or "").path.endswith("/static/js/source.js"):
             self.ids.update(f"page={i}" for i in range(1, self.pdf_pages + 1))
         if attrs.get("id"):
             self.ids.add(attrs["id"])

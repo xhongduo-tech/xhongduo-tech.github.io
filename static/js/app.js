@@ -238,7 +238,7 @@
     addEventListener('resize',scheduleFit);
     overlay.showModal(); setScope('all');
   }
-  $('#open-search').onclick = openSearch;
+  $('#open-search')?.addEventListener('click',openSearch);
   $('#hide-keyboard')?.addEventListener('click', () => input.blur());
   $('#search-close').onclick = () => overlay.close();
   overlay.onclick = e => {

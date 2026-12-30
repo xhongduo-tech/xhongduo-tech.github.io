@@ -1,0 +1,27 @@
+<figure class="wv-print wv-architecture">
+  <svg viewBox="0 0 620 219" role="img" aria-label="图 1 左侧为 CBOW，将四个上下文向量平均后预测中心词。右侧为 Skip-gram，由中心词分别预测四个上下文词。">
+    <defs>
+      <marker id="wv-arrow-print" viewBox="0 0 8 8" markerWidth="6" markerHeight="6" refX="7" refY="4" orient="auto">
+        <path d="M0 0L8 4L0 8Z" fill="currentColor"/>
+      </marker>
+    </defs>
+    <path d="M310 4V217" stroke="var(--line-2)"/>
+    {% for skip in [false,true] %}
+    <g transform="translate({{ 322 if skip else 12 }},0)">
+      <text x="143" y="20" font-weight="bold">{{ 'Skip-gram' if skip else 'CBOW' }}</text>
+      {% for label in ['输入','投影','输出'] %}<text x="{{ 34+loop.index0*109 }}" y="47" fill="var(--dim)" font-size="13">{{ label }}</text>{% endfor %}
+      {% for offset in ['−2','−1','+1','+2'] %}
+        {% set y = 73+41*loop.index0 %}
+        <rect x="{{ 219 if skip else 0 }}" y="{{ y-14 }}" width="67" height="28" rx="3" fill="none" stroke="currentColor"/>
+        <text x="{{ 252 if skip else 34 }}" y="{{ y+5 }}">w(t{{ offset }})</text>
+        <path d="{{ 'M174 135L216 ' ~ y if skip else 'M67 ' ~ y ~ 'L112 135' }}" fill="none" stroke="currentColor" marker-end="url(#wv-arrow-print)"/>
+      {% endfor %}
+      <rect x="114" y="117" width="59" height="36" rx="3" fill="var(--acc-bg)" stroke="var(--acc)"/>
+      <text x="143" y="140" fill="var(--acc)">{{ '查表' if skip else '平均' }}</text>
+      <rect x="{{ 0 if skip else 219 }}" y="121" width="67" height="28" rx="3" fill="none" stroke="currentColor"/>
+      <text x="{{ 34 if skip else 252 }}" y="140">w(t)</text>
+      <path d="{{ 'M67 135H112' if skip else 'M173 135H216' }}" stroke="currentColor" marker-end="url(#wv-arrow-print)"/>
+    </g>
+    {% endfor %}
+  </svg>
+</figure>

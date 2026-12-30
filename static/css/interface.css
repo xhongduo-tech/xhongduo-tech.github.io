@@ -282,3 +282,20 @@ html:has(#search[open]) { overflow:hidden; }
   .series a span { padding-right:.5rem; font-size:.79rem; }
   .study-series { margin-bottom:1.65rem; }
 }
+
+/* 论文与推导笔记共用的阅读工具 */
+.paper-controls { display:flex; flex:none; align-items:center; gap:.2rem; }
+.paper-controls button,.desk .paper-controls button {
+  display:grid; place-items:center; min-width:2.2rem; height:2.2rem;
+  border:0; border-radius:6px; background:none; padding:.25rem; color:var(--dim);
+}
+.paper-controls button:hover,.desk .paper-controls button:hover { color:var(--acc); background:var(--acc-bg); }
+#paper-fullscreen[aria-pressed=true] .expand,#paper-fullscreen[aria-pressed=false] .collapse { display:none; }
+body[data-page=post] { --bar:calc(3.2rem + var(--safe-top)); }
+.note-bar { display:flex; align-items:center; justify-content:space-between; height:var(--bar); padding-inline:1rem; }
+.note-bar a { display:flex; align-items:center; gap:.3rem; font-size:.9rem; }
+@media(max-width:420px) {
+  .desk .paper-controls { gap:0; }
+  .desk .paper-controls button { min-width:2rem; }
+  .desk .paper-views button { padding-inline:.4rem; }
+}

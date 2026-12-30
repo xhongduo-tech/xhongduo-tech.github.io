@@ -1,0 +1,44 @@
+{% if part.section %}<div class="wv-section" role="heading" aria-level="{{ 3 if '.' in part.section else 2 }}">{{ part.section }}</div>{% endif %}
+<div class="wv-line">
+  <button type="button" class="pin" data-summary="{{ part.summary }}" data-start="{{ part.start }}" data-left="{{ part.start_x or 17.647 }}"
+    aria-label="定位第 {{ n.page }} 页 · {{ n.ref }}">P.{{ n.page }}　{{ n.ref }} <span aria-hidden="true">↗</span></button>
+  {% if n.id == 1 %}<button class="pin-table" data-jump="{{ bilingual.notes[12].index }}">表 5 ↗</button>{% endif %}
+</div>
+<h2 class="wv-insight-title">{{ part.insight or n.ref }}</h2>
+{% if part.insight %}<p class="wv-insight-text">{{ part.comment }}</p>{% endif %}
+{% if n.id == 1 %}
+{% set rows = bilingual.notes[12].table.rows %}
+<div class="wv-evidence">
+  <div><span>模型</span><span>训练时长</span><span>准确率</span></div>
+  {% for row in [rows[3],rows[6]] %}
+  <div><b lang="en">{{ row[0].split()[-1] }}</b><span>{{ '%g'|format(row[6]|float * 24) }} 小时</span><strong>{{ row[5] }}%</strong>
+    <i style="--hours:{{ row[6]|float / (rows[6][6]|float) * 100 }}%"></i>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% if part.lab == 'predict' %}{% include "_wordvec_figure.html" %}{% endif %}
+<p class="wv-translation">{{ part.zh }}</p>{% if part.tail %}<span class="wv-print wv-tail">{{ part.tail }}</span>{% endif %}
+{% if part.eq %}
+<div class="wv-print wv-display"><span>{{ bilingual.equations[part.eq - 1] }}</span><span>({{ part.eq }})</span></div>
+{% endif %}
+<div hidden>
+  {% for mark in part.marks %}
+  <span data-context="{{ mark.context }}" data-gloss="{{ mark.zh }}" data-boxes="{{ mark.boxes|tojson|forceescape }}" data-ink="{{ 'math' if mark.math else 'data' if part.table or n.kind == '实验' else 'limit' if n.kind == '边界' or mark.en == 'closest to' else 'term' }}"><span lang="en">{{ mark.en }}</span> {{ mark.zh }}</span>
+  {% endfor %}
+</div>
+{% if part.eq or part.lab %}
+<div class="wv-lab" data-lab="{{ part.lab or 'cost' }}"{% if part.eq %} data-equation="{{ part.eq }}"{% endif %}></div>
+{% endif %}
+{% if part.table %}
+{% set table = part.table %}
+<div class="wv-table" data-table="{{ table.num }}">
+  <div class="wv-table-label">表 {{ table.num }}{% if table.num not in [1,8] %}　准确率（%）{% endif %}{% if table.num in [2,4,5,6] %}　M = 百万 · B = 十亿{% endif %}</div>
+  <div class="wv-overflow" tabindex="0" aria-label="表 {{ table.num }}，可左右滚动">
+    <table>
+      <thead><tr>{% for name in table.headers %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in table.rows %}<tr>{% for cell in row %}{% if loop.first %}<th scope="row">{{ cell }}</th>{% else %}<td>{{ cell }}</td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endif %}

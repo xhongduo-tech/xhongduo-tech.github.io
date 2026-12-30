@@ -1,8 +1,10 @@
-import {alignNote, createViewer, revealPane, rememberURL} from './paper-viewer.js';
+import {alignNote, createViewer, revealPane, rememberURL, scrollNotes} from './paper-viewer.js';
 const $ = id => document.getElementById(id);
 const notes = [...document.querySelectorAll('.annotation')];
 const pane = document.querySelector('.annotation-scroll');
-const viewer = $('viewer'), sheet = $('sheet'), status = $('paper-status');
+const viewer = $('viewer');
+const bilingual = $('main').classList.contains('wordvec');
+const chinese = () => bilingual && $('main').dataset.view==='notes';
 const doc = $('main').dataset.doc, count = Number($('main').dataset.pages);
 const url = $('pdf-link').href, key = 'xhd.paper.' + doc;
 const pageOf = i => Number(notes[i].dataset.page);
@@ -78,7 +80,7 @@ if (copy) {
     expand.textContent = '放大';
     expand.setAttribute('aria-haspopup', 'dialog');
     expand.focus({preventScroll:true});
-    pane.scrollTop = position[0];
+    scrollNotes(position[0]);
     pre.scrollTo(position[1],position[2]);
   };
 }
@@ -95,15 +97,15 @@ try { memo = JSON.parse(localStorage.getItem(key+'.notes')) || {}; } catch {}
 function save(id, value) {
   try { localStorage.setItem(key+id, JSON.stringify(value)); return true; } catch { return false; }
 }
-function focusArea() {
+function focusArea(sheet,readingLine) {
   if (page !== pageOf(current)) {
-    viewer.scrollTo(0,0);
+    viewer.scrollTo(0,sheet.offsetTop);
     return;
   }
   const [x,y,w,h] = boxOf(current);
-  const axis = (start,size,total,visible) =>
-    start*total/100 - Math.max(14,(visible - size*total/100)/2);
-  let top = axis(y,h,sheet.clientHeight,viewer.clientHeight);
+  const axis = (start,size,total,visible,line=.5) =>
+    start*total/100 - Math.max(14,visible*line - size*total/200);
+  let top = axis(y,h,sheet.clientHeight,viewer.clientHeight,readingLine);
   // A table label can sit above the box, a figure caption below its first screen.
   const mark = sheet.querySelector('.highlight[aria-current=true][data-localized]');
   if (mark && $('zoom').value === 'area') {
@@ -111,11 +113,13 @@ function focusArea() {
     const badgeTop = mark.offsetTop + offset;
     top = Math.min(badgeTop - 6,Math.max(top,badgeTop + 42 - viewer.clientHeight));
   }
-  viewer.scrollTo(axis(x,w,sheet.clientWidth,viewer.clientWidth),top);
+  // A paragraph at the top of the next page can sit level with its note.
+  // Explicit jumps still start no earlier than the requested page.
+  viewer.scrollTo(axis(x,w,sheet.clientWidth,viewer.clientWidth),sheet.offsetTop + (readingLine ? top : Math.max(0,top)));
 }
 // A PDF label is a better anchor than an arbitrary corner of a large diagram.
 // Only use a detected caption when its number, column and neighbourhood agree.
-function captionPositions() {
+function captionPositions(sheet) {
   const sheetRect = sheet.getBoundingClientRect();
   const positions = new Map();
   for (const span of sheet.querySelectorAll('.original-text span')) {
@@ -132,6 +136,7 @@ const caption = $('paper-caption');
 const hover = matchMedia('(hover:hover)');
 const touch = matchMedia('(pointer:coarse)');
 function showCaption(i) {
+  if (bilingual) return;
   const visible = $('marks').getAttribute('aria-pressed') === 'true' && pageOf(i)===page;
   caption.hidden = !visible;
   if (!visible) return;
@@ -145,14 +150,17 @@ function readNote(i) {
   revealPane('notes',notes[i].querySelector('.pin'));
   choose(i);
 }
-function markPage() {
+function refreshMarks() {
+  for (const sheet of viewer.querySelectorAll('.pdf-sheet[data-stamp]')) markPage(sheet,Number(sheet.dataset.page));
+  showCaption(current);
+}
+function markPage(sheet,number) {
   const hadFocus = sheet.contains(document.activeElement);
   sheet.querySelectorAll('.highlight').forEach(b => b.remove());
-  showCaption(current);
   if ($('marks').getAttribute('aria-pressed') === 'false') return;
   const width = sheet.clientWidth, height = sheet.clientHeight;
-  const indices = (byPage.get(page) || []).filter(i => !notes[i].hidden);
-  const positions = captionPositions();
+  const indices = (byPage.get(number) || []).filter(i => !notes[i].hidden);
+  const positions = captionPositions(sheet);
   const occupied = {left:[], right:[]};
   const fragment = document.createDocumentFragment();
   // All markers use the outside margins, including the right column on two-column pages.
@@ -198,7 +206,40 @@ function markPage() {
       b.onmouseenter = b.onfocus;
       b.onmouseleave = b.onblur;
     }
-    b.onclick = () => readNote(i);
+    if (!bilingual) b.onclick = () => readNote(i);
+    else {
+      const open = n.querySelector('.pin');
+      b.removeAttribute('title');
+      b.setAttribute('aria-label','第 '+(i+1)+' 段，中文提要 · '+open.dataset.summary);
+      b.onclick = () => {
+        document.querySelector('[data-pane="notes"]').click();
+        choose(i);
+      };
+      const marker = document.createElement('span');
+      marker.className = 'wv-marker';
+      marker.textContent = '译';
+      // Align with the first line of prose, excluding any preceding section title.
+      const start = Number(open.dataset.start);
+      const next = notes[i+1];
+      const gap = next?.dataset.page === n.dataset.page
+        ? (Number(next.querySelector('.pin').dataset.start)-start)*height/100 : Infinity;
+      const size = Math.max(14,Math.min(touch.matches ? 23 : 21, Math.floor(width*.04),Math.floor(gap)-2));
+      marker.style.setProperty('--size',size+'px');
+      marker.style.top = (start-y)*100/h+'%';
+      marker.style.left = (Math.max(1,width*Number(open.dataset.left)/100-size-4)-x0)+'px';
+      b.append(marker);
+      // Store each line fragment separately so native PDF selection remains intact.
+      for (const [j,term] of [...n.querySelectorAll('[data-boxes]')].entries()) {
+        for (const [l,t,r,d] of JSON.parse(term.dataset.boxes)) {
+          const ink = document.createElement('span');
+          ink.dataset.ink = term.dataset.ink;
+          ink.dataset.term = j;
+          ink.dataset.gloss = term.dataset.gloss;
+          ink.style.cssText = 'left:'+(l-x)*100/w+'%;top:'+(t-y)*100/h+'%;width:'+r*100/w+'%;height:'+d*100/h+'%';
+          b.append(ink);
+        }
+      }
+    }
     fragment.append(b);
   }
   sheet.append(fragment);
@@ -206,12 +247,15 @@ function markPage() {
 }
 // The badge is clickable; the transparent annotation region leaves PDF text
 // selection intact. A simple click selects the tightest matching region.
-sheet.addEventListener('click', e => {
+viewer.addEventListener('click', e => {
+  if (bilingual) return; // Word2Vec handles phrase lookups without moving the page.
+  const sheet = e.target.closest('.pdf-sheet');
+  if (!sheet) return;
   if (e.target.closest('button') || !getSelection()?.isCollapsed || $('marks').getAttribute('aria-pressed') !== 'true') return;
   const r = sheet.getBoundingClientRect();
   const x = (e.clientX-r.left)*100/r.width, y = (e.clientY-r.top)*100/r.height;
   let hit, area=Infinity;
-  for (const i of byPage.get(page) || []) {
+  for (const i of byPage.get(Number(sheet.dataset.page)) || []) {
     if (notes[i].hidden) continue;
     const [l,t,w,h] = boxOf(i);
     if (x>=l && x<=l+w && y>=t && y<=t+h && w*h < area) { hit=i; area=w*h; }
@@ -219,9 +263,33 @@ sheet.addEventListener('click', e => {
   if (hit !== undefined) readNote(hit);
 });
 
+if (bilingual) {
+  pane.addEventListener('click', e => {
+    const ref = e.target.closest('[data-refpage]');
+    if (!ref) return;
+    revealPane('pdf',viewer);
+    turn(Number(ref.dataset.refpage),true);
+  });
+}
 const allNotes = notes.map((_,i) => i);
 const keyNotes = allNotes.filter(i => notes[i].hasAttribute('data-key'));
-let route;
+const insights = allNotes.filter(i => notes[i].hasAttribute('data-insight'));
+let route, navigation;
+function updateNavigation() {
+  // A sparse sidebar needs its own navigation without filtering PDF markers.
+  navigation = bilingual && $('main').dataset.view==='both' ? insights : route;
+  $('note-num').replaceChildren(...navigation.map((i, pos) =>
+    new Option((pos+1)+' / '+navigation.length+'　'+notes[i].querySelector('h2').textContent,i)));
+  updatePosition();
+}
+function updatePosition() {
+  let position = navigation.length-1;
+  while (position>0 && navigation[position]>current) position--;
+  $('note-num').value = navigation[position];
+  $('note-num').parentElement.style.setProperty('--position', (position + 1) / navigation.length * 100 + '%');
+  $('note-back').disabled = !position;
+  $('note-next').disabled = position===navigation.length-1;
+}
 function setRoute(short) {
   route = short ? keyNotes : allNotes;
   for (const n of notes) n.hidden = short && !n.hasAttribute('data-key');
@@ -230,18 +298,18 @@ function setRoute(short) {
   $('note-mode').setAttribute('aria-label', short ? '当前只看重点，切换到全部批注' : '当前显示全部，切换到重点');
   $('show-all-notes').hidden = !short;
   document.querySelectorAll('[data-route]').forEach(b => b.setAttribute('aria-pressed',short === (b.dataset.route==='key')));
-  $('note-num').replaceChildren(...route.map((i, pos) =>
-    new Option((pos+1)+' / '+route.length+'　'+notes[i].querySelector('h2').textContent,i)));
+  updateNavigation();
 }
 function switchRoute(short, fromHeader=false) {
   if ((route===keyNotes) === short) return;
   const inIntro = fromHeader || pane.scrollTop < pane.querySelector('.foreword').offsetHeight-16;
   setRoute(short);
+  save('.keyOnly',short);
   // Keep the current selection when expanding, or the nearest key passage when filtering.
   const nearest = route.reduce((a,b) => Math.abs(b-current)<Math.abs(a-current) ? b : a);
   choose(inIntro ? route[0] : nearest,!inIntro);
   if (inIntro) {
-    pane.scrollTop=0;
+    scrollNotes(0);
     try { localStorage.removeItem(key+'.cursor'); } catch {}
     rememberURL(location.pathname+location.search);
   }
@@ -249,27 +317,89 @@ function switchRoute(short, fromHeader=false) {
 $('note-mode').onclick = () => switchRoute(route !== keyNotes);
 $('show-all-notes').onclick = () => switchRoute(false);
 document.querySelectorAll('[data-route]').forEach(b => b.onclick = () => switchRoute(b.dataset.route==='key',true));
-let start = -1;
-const turn = createViewer({onBrowse:browse, onPage:p => {page=p; showCaption(current);}, markPage, focusArea});
-function choose(i, scroll=true) {
+let start = -1, keyOnly = false;
+const turn = createViewer({onBrowse:browse, onPage:p => {page=p; showCaption(current);},
+  onScroll:follow, onReading:followNotes, markPage, focusArea});
+function followNotes(block,top) {
+  if (bilingual && !chinese()) return;
+  if (top) {
+    choose(route[0],false,'notes');
+    try { localStorage.removeItem(key+'.cursor'); } catch {}
+    rememberURL(location.pathname+location.search);
+    return;
+  }
+  const i = notes.indexOf(block);
+  if (i<0 || (current===i && pageOf(i)===page)) return;
+  choose(i,true,'notes');
+}
+function follow({number,x,y,top}) {
+  if (top) {
+    choose(route[0],false,'pdf');
+    scrollNotes(0);
+    try { localStorage.removeItem(key+'.cursor'); } catch {}
+    rememberURL(location.pathname+location.search);
+    return;
+  }
+  const candidates = (byPage.get(number) || []).filter(i => !notes[i].hidden);
+  if (!candidates.length) return;
+  // Prefer the column under the reading position. Keep the current note
+  // through small reversals around the boundary between paragraphs.
+  function score(i) {
+    const [left,start,w,h] = boxOf(i);
+    const dx = Math.max(0,left-x*100,x*100-left-w);
+    const dy = Math.max(0,start-y*100,y*100-start-h);
+    return dy + Math.min(6,dx*.6) + Math.abs(start+h/2-y*100)*.12 - (i===current ? .65 : 0);
+  }
+  const nearest = candidates.reduce((a,b) => score(b)<score(a) ? b : a);
+  if (nearest !== current || (pane.scrollTop < 1 && viewer.scrollTop > viewer.clientHeight*.12))
+    choose(nearest,true,'pdf');
+}
+
+function alignReading(i,following=false) {
+  let note = notes[i];
+  if (chinese() && note.dataset.continuation) note = notes[indexOf(note.dataset.continuation)];
+  if (bilingual && $('main').dataset.view==='both') {
+    // Let ordinary prose pass without interrupting a diagram. On a direct
+    // jump or view change, pick the most recent explanation in reading order.
+    if (following && !note.hasAttribute('data-insight')) return;
+    note = notes[Number($('note-num').value)];
+  }
+  alignNote(note,following);
+}
+if (bilingual) {
+  $('main').addEventListener('paperlayout', () => {
+    updateNavigation();
+    if (current===0) scrollNotes(0);
+    else alignReading(current);
+  });
+  $('wv-start').onclick = () => {
+    choose(0,false);
+    scrollNotes(0);
+    try { localStorage.removeItem(key+'.cursor'); } catch {}
+    rememberURL(location.pathname+location.search);
+  };
+}
+function choose(i, scroll=true, origin='jump') {
   if (!notes[i]) return;
   if (notes[i].hidden) setRoute(false);
-  const position = route.indexOf(i);
   if (current !== i) notes[current].setAttribute('aria-current','false');
   current = i;
   notes[i].setAttribute('aria-current','true');
-  $('note-num').value = i;
-  $('note-num').parentElement.style.setProperty('--position', (position + 1) / route.length * 100 + '%');
-  $('note-back').disabled = !position;
-  $('note-next').disabled = position===route.length-1;
-  if (scroll) alignNote(notes[i]);
-  turn(pageOf(i));
+  updatePosition();
+  if (scroll && origin !== 'notes') alignReading(i,origin==='pdf');
+  if (origin !== 'pdf') turn(scroll ? pageOf(i) : 1,!scroll,origin==='notes');
+  if (origin !== 'jump') {
+    showCaption(current);
+    for (const mark of viewer.querySelectorAll('.highlight'))
+      mark.setAttribute('aria-current',String(Number(mark.dataset.num)===i+1));
+  } else refreshMarks();
   if (scroll) {
     save('.cursor',pinOf(i)-1);
     rememberURL('#note-'+pinOf(i));
   }
 }
 notes.forEach((n,i) => n.onclick = e => {
+  if (bilingual && !e.target.closest('.pin')) return;
   if (e.target.closest('.paper-lab')) return;
   if (!getSelection()?.isCollapsed && !e.target.closest('button')) return;
   if (current === i && pageOf(i) === page && !e.target.closest('button')) return;
@@ -289,7 +419,7 @@ document.querySelectorAll('[data-jump]').forEach(button => button.onclick = even
     }
     to.tabIndex = -1;
     to.focus({preventScroll:true});
-    pane.scrollTop = to.offsetTop;
+    scrollNotes(to.offsetTop);
     return;
   }
   const i = Number(id);
@@ -297,11 +427,11 @@ document.querySelectorAll('[data-jump]').forEach(button => button.onclick = even
   notes[i].querySelector('.pin').focus({preventScroll:true});
   if (button.matches('a')) revealPane('pdf',viewer);
   if (button.hasAttribute('data-example') && notes[i].querySelector('.worked')) {
-    pane.scrollTop = notes[i].querySelector('.worked').offsetTop - 10;
+    scrollNotes(notes[i].querySelector('.worked').offsetTop - 10);
   }
 });
-$('note-back').onclick = () => choose(route[route.indexOf(current)-1]);
-$('note-next').onclick = () => choose(route[route.indexOf(current)+1]);
+$('note-back').onclick = () => choose(navigation[$('note-num').selectedIndex-1]);
+$('note-next').onclick = () => choose(navigation[$('note-num').selectedIndex+1]);
 $('note-num').onchange = e => choose(Number(e.target.value));
 function browse(p) {
   const target = Math.max(1, Math.min(count, Math.round(Number(p)) || page));
@@ -312,17 +442,17 @@ function browse(p) {
 $('marks').onclick = e => {
   const b = e.currentTarget;
   b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
-  if (sheet.dataset.stamp) markPage();
-  else showCaption(current);
+  refreshMarks();
 };
 try {
+  keyOnly = !bilingual && localStorage.getItem(key+'.keyOnly') === 'true';
   const cursor = localStorage.getItem(key+'.cursor');
   if (cursor !== null) start = indexOf(Number(cursor)+1);
 } catch {}
 if (location.hash.startsWith('#note-')) start = indexOf(location.hash.slice(6));
-setRoute(!notes[start] || keyNotes.includes(start));
-const direct = location.hash.startsWith('#note-') && notes[start];
-choose(notes[start] ? start : route[0], Boolean(direct || (notes[start] && start!==route[0])));
+setRoute(keyOnly && (!notes[start] || keyNotes.includes(start)));
+if (notes[start]) choose(start);
+else choose(route[0],false);
 // The interactive worked example and web fonts can shift a deep link after
 // the initial layout. Do not pull a reader back once they have scrolled.
 if (pane.scrollTop) {
@@ -330,7 +460,7 @@ if (pane.scrollTop) {
   window.addEventListener('load',async () => {
     await document.fonts.ready;
     if (current === target && pane.scrollTop === initial)
-      alignNote(notes[target]);
+      alignReading(target);
   },{once:true});
 }
 window.addEventListener('hashchange', () => {

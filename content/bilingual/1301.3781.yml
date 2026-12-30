@@ -1,0 +1,2069 @@
+# 以批注固定 ID 为键。sentence 是从 1 开始的中文句序号。boxes 为 PDF 左上角起算的百分比 [x, y, 宽, 高]，跨行分别记录。
+version: 3
+refs: [神经概率语言模型, 将学习算法扩展到人工智能的规模, 机器翻译中的大规模语言模型, 自然语言处理的统一架构与多任务深度学习, 从零开始做自然语言处理, 大规模分布式深度网络, 在线学习和随机优化中的自适应次梯度方法, 在时间序列中发现结构, 用全局上下文与多个词原型改进词表示,
+  分布式表示, SemEval 2012 任务 2，衡量关系的相似程度, 为情感分析学习词向量, 捷克语语音识别中的语言建模, 面向高度屈折语言的神经网络语言模型, 循环神经网络语言模型, 循环神经网络语言模型的扩展, 大规模语言建模新技术的实证评估与组合, 训练大规模神经网络语言模型的策略,
+  基于神经网络的统计语言模型, 连续空间词表示中的语言规律, 词与短语的分布式表示及其组合性, 统计语言建模的三种新图模型, 可扩展的分层分布式语言模型, 训练神经概率语言模型的简便快速算法, 分层概率神经网络语言模型, 通过误差反向传播学习内部表示, 连续空间语言模型,
+  用于复述检测的动态池化与展开式递归自编码器, 词表示，半监督学习的一种简单通用方法, 通过潜在关系分析衡量语义相似性, 组合异构模型衡量关系相似性, 微软研究院句子补全挑战]
+notes:
+  1:
+    zh: 我们提出两种新模型，从大规模数据中学习词的连续向量表示。我们用词语相似性任务衡量向量质量，并与此前表现最好的几种神经网络方法比较。结果显示，准确率明显提高，计算成本却大幅降低。在含 16 亿个词的数据集上，不到一天就能学到高质量词向量。在我们用来衡量句法和语义相似性的测试集上，这些向量也达到了当时最好的成绩。
+    marks:
+    - en: two novel model architectures
+      zh: 两种新模型结构
+      boxes:
+      - [31.468, 43.365, 19.396, 1.258]
+      sentence: 1
+    - en: continuous vector representations
+      zh: 连续向量表示
+      boxes:
+      - [60.742, 43.365, 15.751, 1.258]
+      - [23.507, 44.749, 6.512, 1.258]
+      sentence: 1
+    - en: word similarity task
+      zh: 词语相似性任务
+      boxes:
+      - [34.806, 46.133, 13.593, 1.258]
+      sentence: 2
+    - en: lower computational cost
+      zh: 更低的计算成本
+      boxes:
+      - [55.788, 48.9, 16.847, 1.258]
+      sentence: 3
+    - en: less than a day
+      zh: 不到一天
+      boxes:
+      - [27.32, 50.284, 9.771, 1.258]
+      sentence: 4
+    - en: state-of-the-art performance
+      zh: 当时最佳的表现
+      boxes:
+      - [61.888, 51.668, 14.605, 1.258]
+      - [23.507, 53.051, 4.249, 1.258]
+      sentence: 5
+    section: 摘要
+    title: 摘要
+    summary: 作者提出两种更省计算的词向量模型，并用句法和语义任务检验质量。
+    start: 43.365
+    start_x: 23.507
+    insight: “不到一天”对应的是 CBOW
+    comment: 用 16 亿词训练一轮，向量都是 300 维。相比 CBOW，Skip-gram 多用 33.6 小时，词类比准确率高出 17.7 个百分点。
+  25:
+    zh: 许多自然语言处理系统把词当作独立的原子，只用词表编号表示，编号本身没有相似性的概念。这样做简单、稳健，而且在海量数据上训练的简单模型，常能胜过用少量数据训练的复杂系统。例如，统计语言建模常用的 N 元语法模型，已经能在几乎所有可用的数据上训练，规模达到数万亿个词
+      [3]。
+    marks:
+    - en: atomic units
+      zh: 不可再分的单元
+      boxes:
+      - [54.916, 60.36, 7.944, 1.258]
+      sentence: 1
+    - en: indices in a vocabulary
+      zh: 词表中的编号
+      boxes:
+      - [47.886, 61.743, 15.263, 1.258]
+      sentence: 1
+    - en: simplicity, robustness
+      zh: 简单且稳健
+      boxes:
+      - [23.936, 63.127, 14.094, 1.258]
+      sentence: 2
+    - en: N-gram model
+      zh: N 元语法模型
+      boxes:
+      - [72.703, 64.511, 9.65, 1.258]
+      sentence: 3
+    - en: trillions of words
+      zh: 数万亿个词
+      boxes:
+      - [20.766, 67.278, 11.74, 1.258]
+      sentence: 3
+    section: 1　引言
+    summary: 词表编号能标明身份，却不能告诉模型哪些词意思相近。
+    start: 60.36
+  26:
+    zh: 但在许多任务中，简单方法已经遇到瓶颈。语音识别能用的领域内数据有限，性能主要取决于高质量语音转写的规模，往往只有几百万个词。机器翻译中，许多语言的现有语料也只有几十亿个词，甚至更少。在这些情况下，单纯扩大原有方法的规模很难带来显著进步，必须寻找更先进的技术。
+    marks:
+    - en: in-domain data
+      zh: 领域内数据
+      boxes:
+      - [23.403, 70.8, 10.0, 1.258]
+      sentence: 2
+    - en: automatic speech recognition
+      zh: 自动语音识别
+      boxes:
+      - [36.49, 70.8, 19.455, 1.258]
+      sentence: 2
+    - en: high quality transcribed speech data
+      zh: 高质量语音转写数据
+      boxes:
+      - [34.981, 72.184, 24.156, 1.258]
+      sentence: 2
+    - en: scaling up
+      zh: 扩大规模
+      boxes:
+      - [49.005, 74.952, 6.681, 1.258]
+      sentence: 4
+    summary: 真正稀缺的是符合领域要求的优质语料，增加普通文本未必能改善效果。
+    start: 69.417
+  27:
+    zh: 近年机器学习的进展让我们能在大得多的数据集上训练更复杂的模型。它们通常优于简单模型。其中最成功的思路或许是用分布式表示来描述词 [10]。例如，基于神经网络的语言模型就显著优于 N 元语法模型 [1, 27, 17]。
+    marks:
+    - en: more complex models
+      zh: 更复杂的模型
+      boxes:
+      - [79.008, 78.474, 3.345, 1.258]
+      - [17.647, 79.857, 10.632, 1.258]
+      sentence: 1
+    - en: distributed representations of words
+      zh: 词的分布式表示
+      boxes:
+      - [41.95, 81.241, 23.336, 1.258]
+      sentence: 3
+    - en: language models
+      zh: 语言模型
+      boxes:
+      - [27.486, 82.625, 10.987, 1.258]
+      sentence: 4
+    - en: outperform N-gram models
+      zh: 优于 N 元语法模型
+      boxes:
+      - [47.336, 82.625, 17.903, 1.258]
+      sentence: 4
+    summary: 更大的训练集让神经网络有机会学到比离散词编号更有用的表示。
+    start: 78.474
+  28:
+    zh: 本文的主要目标，是在含数十亿个词、词表有数百万个词条的数据上学习高质量词向量。据我们所知，以前的模型还没有成功训练到这样的规模。
+    marks:
+    - en: high-quality word vectors
+      zh: 高质量词向量
+      boxes:
+      - [70.737, 88.401, 11.617, 1.258]
+      - [17.647, 89.784, 4.677, 1.258]
+      sentence: 1
+    - en: billions of words
+      zh: 数十亿次词的出现
+      boxes:
+      - [38.992, 89.784, 11.372, 1.258]
+      sentence: 1
+    - en: millions of words in the vocabulary
+      zh: 词表包含数百万词条
+      boxes:
+      - [56.76, 89.784, 23.288, 1.258]
+      sentence: 1
+    - en: previously proposed architectures
+      zh: 已有的模型结构
+      boxes:
+      - [35.633, 91.168, 21.844, 1.258]
+      sentence: 2
+    section: 1.1　研究目标
+    summary: 作者要同时扩大训练词数和词表规模，并保留向量质量。
+    start: 88.401
+  29:
+    zh: 具体来说，此前成功训练所用的语料至多为几亿个词，词向量的维度也较低，通常在 50 到 100 维之间。
+    marks:
+    - en: a few hundred of millions
+      zh: 几亿
+      boxes:
+      - [20.841, 10.608, 16.713, 1.258]
+      sentence: 1
+    - en: modest dimensionality
+      zh: 较低的维度
+      boxes:
+      - [48.853, 10.608, 14.771, 1.258]
+      sentence: 1
+    - en: 50 - 100
+      zh: 50 至 100 维
+      boxes:
+      - [17.647, 11.991, 5.833, 1.258]
+      sentence: 1
+    summary: 原文用当时常见的训练规模和向量维度作比较基准。
+    start: 10.608
+    continuation: 28
+  30:
+    zh: 我们采用近期提出的技术评估向量质量。我们预期，相似的词在空间中会彼此靠近，而且词与词之间可以有多种相似关系 [20]。在有词形变化的语言中，人们早已观察到这一点。例如名词可以有多种词尾，在原向量空间的某个子空间里寻找近邻，就可能找到词尾相似的词 [13,
+      14]。
+    marks:
+    - en: quality of the resulting vector representations
+      zh: 所得向量表示的质量
+      boxes:
+      - [54.927, 14.13, 27.426, 1.258]
+      - [17.647, 15.514, 3.573, 1.258]
+      sentence: 1
+    - en: close to each other
+      zh: 在向量空间中彼此接近
+      boxes:
+      - [64.084, 15.514, 12.767, 1.258]
+      sentence: 2
+    - en: multiple degrees of similarity
+      zh: 多个层面的相似性
+      boxes:
+      - [28.269, 16.889, 20.435, 1.258]
+      sentence: 2
+    - en: inflectional languages
+      zh: 屈折语
+      boxes:
+      - [19.408, 18.281, 14.241, 1.258]
+      sentence: 3
+    - en: word endings
+      zh: 词尾变化
+      boxes:
+      - [59.822, 18.281, 9.206, 1.258]
+      sentence: 4
+    - en: a subspace of the original vector space
+      zh: 原向量空间的一个子空间
+      boxes:
+      - [28.533, 19.665, 25.343, 1.258]
+      sentence: 4
+    summary: 词之间的相似可以来自词义，也可以来自词形。在不同子空间里，近邻会变化。
+    start: 14.13
+  31:
+    zh: 有些出人意料的是，词向量体现出的相似性超出了简单的句法规律。用词向量偏移法做简单的代数运算，例如从 King 的向量中减去 Man 的向量，再加上 Woman 的向量，所得向量最接近 Queen 的词向量 [20]。
+    marks:
+    - en: goes beyond simple syntactic regularities
+      zh: 超出简单的句法规律
+      boxes:
+      - [69.057, 23.187, 13.296, 1.258]
+      - [17.647, 24.571, 14.089, 1.258]
+      sentence: 1
+    - en: word offset technique
+      zh: 词向量偏移
+      boxes:
+      - [38.614, 24.571, 14.517, 1.258]
+      sentence: 2
+    - en: simple algebraic operations
+      zh: 简单的代数运算
+      boxes:
+      - [58.302, 24.571, 18.283, 1.258]
+      sentence: 2
+    - en: v(King) − v(Man) + v(Woman)
+      zh: 向量加减
+      boxes:
+      - [56.303, 25.925, 26.049, 1.258]
+      - [17.647, 27.309, 9.617, 1.258]
+      math: true
+      sentence: 2
+    - en: closest to
+      zh: 最接近
+      boxes:
+      - [43.824, 27.338, 6.092, 1.258]
+      sentence: 2
+    - en: word Queen
+      zh: 单词“女王”
+      boxes:
+      - [70.871, 27.309, 7.97, 1.287]
+      sentence: 2
+    title: 向量偏移与最近邻
+    comment: 把 Woman − Man 这段位移接到 King 上。终点不必与 Queen 重合，只要它在候选词中与查询向量的夹角最小。把偏移量调到零，可以看到排名如何改变。
+    lab: offset
+    summary: 把从 Man 到 Woman 的箭头移到 King 上，终点最接近 Queen。
+    start: 23.187
+    insight: 类比成立，只需排在第一
+  32:
+    zh: 我们尝试设计能保留词间线性规律的新模型，提高这类向量运算的准确率。我们设计了一套综合测试，同时衡量句法与语义规律¹，发现模型能以很高的准确率学到其中许多规律。我们还讨论训练时间和准确率怎样随向量维度与训练数据量而变化。
+    marks:
+    - en: maximize accuracy
+      zh: 尽量提高准确率
+      boxes:
+      - [33.841, 29.476, 12.766, 1.258]
+      sentence: 1
+    - en: linear regularities
+      zh: 线性规律
+      boxes:
+      - [37.333, 30.86, 11.369, 1.258]
+      sentence: 1
+    - en: comprehensive test set
+      zh: 综合测试集
+      boxes:
+      - [69.939, 30.86, 12.414, 1.258]
+      - [17.647, 32.244, 1.809, 1.258]
+      sentence: 2
+    - en: syntactic and semantic
+      zh: 句法与语义
+      boxes:
+      - [33.167, 32.244, 14.993, 1.258]
+      sentence: 2
+    - en: training time and accuracy
+      zh: 训练时间与准确率
+      boxes:
+      - [59.076, 33.628, 17.474, 1.258]
+      sentence: 3
+    - en: dimensionality of the word vectors
+      zh: 词向量的维度
+      boxes:
+      - [22.078, 35.011, 22.657, 1.258]
+      sentence: 3
+    - en: amount of the training data
+      zh: 训练数据量
+      boxes:
+      - [52.331, 35.011, 18.04, 1.258]
+      sentence: 3
+    title: 线性关系的检验
+    comment: 训练时模型只看上下文，测试时才做向量加减。把句法题和语义题分开统计，才能看出一个模型擅长的是词形变化，还是国家与首都这样的关系。
+    summary: 用词向量做加减可以检验模型是否学到了可迁移的词间关系。
+    start: 29.476
+  33:
+    zh: 将词表示为连续向量已有很长历史 [10, 26, 8]。文献 [1] 提出了一种常用的神经网络语言模型（NNLM）。它用带有线性投影层和非线性隐藏层的前馈神经网络，同时学习词向量和统计语言模型。许多后续研究沿用了这种方法。
+    marks:
+    - en: continuous vectors
+      zh: 连续向量
+      boxes:
+      - [35.73, 41.386, 12.232, 1.258]
+      sentence: 1
+    - en: linear projection layer
+      zh: 线性投影层
+      boxes:
+      - [40.584, 44.153, 14.361, 1.258]
+      sentence: 3
+    - en: non-linear hidden layer
+      zh: 非线性隐藏层
+      boxes:
+      - [59.215, 44.153, 15.175, 1.258]
+      sentence: 3
+    - en: learn jointly
+      zh: 联合学习
+      boxes:
+      - [17.647, 45.537, 8.024, 1.258]
+      sentence: 3
+    - en: statistical language model
+      zh: 统计语言模型
+      boxes:
+      - [50.955, 45.537, 17.539, 1.258]
+      sentence: 3
+    section: 1.2　以往工作
+    summary: 早期前馈语言模型把学习词向量和预测后续词放在同一训练过程中。
+    start: 41.386
+  34:
+    zh: 文献 [13, 14] 给出了另一种方案。先用只有一个隐藏层的神经网络学出词向量，再用这些向量训练 NNLM。因此，即使不构建完整的语言模型，也能学到词向量。本文直接扩展这一思路，只研究第一步，即用简单模型学习词向量。
+    marks:
+    - en: single hidden layer
+      zh: 单个隐藏层
+      boxes:
+      - [44.085, 50.443, 12.629, 1.258]
+      sentence: 2
+    - en: without constructing the full NNLM
+      zh: 不必先构建完整语言模型
+      boxes:
+      - [53.027, 51.827, 24.57, 1.258]
+      sentence: 3
+    - en: the first step
+      zh: 第一阶段
+      boxes:
+      - [56.627, 53.21, 7.894, 1.258]
+      sentence: 4
+    - en: simple model
+      zh: 简单模型
+      boxes:
+      - [27.909, 54.594, 9.225, 1.258]
+      sentence: 4
+    summary: 可以先单独学习词向量，之后再用它们训练完整的语言模型。
+    start: 49.059
+  35:
+    zh: 后来人们发现，词向量可以显著改进和简化多种自然语言处理应用 [4, 5, 29]。研究者在不同语料上用不同模型训练词向量 [4, 29, 23, 19, 9]，并公开了其中一部分供研究与比较²。据我们所知，除采用对角权重矩阵的一种对数双线性模型 [23]
+      外，这些模型的训练成本都明显高于文献 [13] 的方法。
+    marks:
+    - en: NLP applications
+      zh: 自然语言处理应用
+      boxes:
+      - [17.647, 58.116, 11.496, 1.258]
+      sentence: 1
+    - en: various corpora
+      zh: 不同语料库
+      boxes:
+      - [40.385, 59.5, 10.094, 1.258]
+      sentence: 2
+    - en: computationally expensive
+      zh: 计算成本高
+      boxes:
+      - [42.251, 62.267, 17.435, 1.258]
+      sentence: 3
+    - en: log-bilinear model
+      zh: 对数双线性模型
+      boxes:
+      - [49.008, 63.651, 12.095, 1.258]
+      sentence: 3
+    - en: diagonal weight matrices
+      zh: 对角权重矩阵
+      boxes:
+      - [65.94, 63.651, 16.414, 1.258]
+      sentence: 3
+    summary: 已有词向量来自不同语料和模型，训练开销也相差很大。
+    start: 56.732
+  36:
+    zh: 学习词的连续表示有许多方法，包括潜在语义分析（LSA）和潜在狄利克雷分配（LDA）。本文聚焦神经网络学到的分布式词表示。已有研究显示，它们在保留词间线性规律上明显优于 LSA [20, 31]，而 LDA 在大规模数据上的计算代价也很高。
+    marks:
+    - en: Latent Semantic Analysis
+      zh: 潜在语义分析
+      boxes:
+      - [34.836, 73.769, 16.79, 1.258]
+      sentence: 1
+    - en: Latent Dirichlet Allocation
+      zh: 潜在狄利克雷分配
+      boxes:
+      - [59.449, 73.769, 17.695, 1.258]
+      sentence: 1
+    - en: preserving linear regularities
+      zh: 保留线性规律
+      boxes:
+      - [63.511, 76.537, 18.843, 1.258]
+      sentence: 3
+    - en: large data sets
+      zh: 大规模数据集
+      boxes:
+      - [72.379, 77.92, 9.6, 1.258]
+      sentence: 3
+    section: 2　模型结构
+    summary: 作者选择神经网络，关注它保留线性规律的能力和大规模训练的成本。
+    start: 72.386
+  37:
+    zh: 与文献 [18] 类似，为了比较模型，我们先把计算复杂度定义为完成整个训练过程需要访问的参数数量。接下来，我们希望在尽量降低计算复杂度的同时提高准确率。
+    marks:
+    - en: computational complexity
+      zh: 计算复杂度
+      boxes:
+      - [66.54, 80.059, 15.813, 1.258]
+      - [17.647, 81.442, 1.719, 1.258]
+      sentence: 1
+    - en: number of parameters
+      zh: 访问参数的数量
+      boxes:
+      - [31.543, 81.442, 14.364, 1.258]
+      sentence: 1
+    - en: fully train the model
+      zh: 完成整个训练过程
+      boxes:
+      - [64.315, 81.442, 13.866, 1.258]
+      sentence: 1
+    - en: maximize the accuracy
+      zh: 尽量提高准确率
+      boxes:
+      - [26.781, 82.826, 15.284, 1.258]
+      sentence: 2
+    summary: 为公平比较模型，本文用整个训练过程中访问的参数量估算成本。
+    start: 80.059
+  38:
+    zh: 脚注 1 给出词关系测试集 word-test.v1.txt 的地址。脚注 2 列出四处当时可下载词向量的站点，分别为 SENNA、MetaOptimize 的词表示项目、布尔诺理工大学的 RNNLM 项目和斯坦福大学的 Huang 项目。网址见原页下方。
+    marks:
+    - en: test set
+      zh: 测试集来源
+      boxes:
+      - [22.929, 86.12, 4.029, 1.132]
+      sentence: 1
+    - en: available at
+      zh: 可以在所列网址获取
+      boxes:
+      - [28.667, 86.12, 6.647, 1.132]
+      sentence: 2
+    summary: 脚注标明了测试集和公开词向量的出处。
+    start: 85.935
+  8:
+    zh: 对下文所有模型，训练复杂度都与式（1）成正比。E 是训练轮数，T 是训练集中的词数，Q 由具体模型决定。常见的设置是训练 3 到 50 轮，语料最多有 10 亿个词。所有模型都使用随机梯度下降与反向传播 [26]。
+    marks:
+    - en: O = E × T × Q
+      zh: 总训练成本
+      boxes:
+      - [44.04, 13.216, 11.649, 1.258]
+      math: true
+      sentence: 1
+    - en: training epochs
+      zh: 训练轮数
+      boxes:
+      - [34.795, 15.879, 10.404, 1.258]
+      sentence: 2
+    - en: words in the training set
+      zh: 训练集中的词
+      boxes:
+      - [60.655, 15.879, 15.74, 1.258]
+      sentence: 2
+    - en: stochastic gradient descent
+      zh: 随机梯度下降
+      boxes:
+      - [36.501, 18.647, 17.451, 1.258]
+      sentence: 4
+    - en: backpropagation
+      zh: 反向传播
+      boxes:
+      - [57.117, 18.647, 10.842, 1.258]
+      sentence: 4
+    eq: 1
+    summary: 一次训练的总成本取决于轮数、每轮词数和单个样本的成本。
+    start: 10.608
+    comment: 这里的成本按参数访问次数估算。同一个参数访问十次就计十次，模型大小不变，训练轮数翻倍也会让总访问量翻倍。
+    insight: 训练成本取决于参数访问次数
+  13:
+    zh: 文献 [1] 提出的概率前馈神经网络语言模型有输入、投影、隐藏和输出四层。输入是前 N 个词，每个词都采用 V 选一编码，V 为词表大小。通过共享的投影矩阵，输入映射到 N × D 维的投影层 P。因为每次只有 N 个输入位置被激活，所以构造投影层相对便宜。
+    marks:
+    - en: 1-of-V coding
+      zh: 独热编码
+      boxes:
+      - [21.788, 27.72, 10.016, 1.286]
+      sentence: 2
+    - en: size of the vocabulary
+      zh: 词表大小
+      boxes:
+      - [40.684, 27.748, 15.185, 1.258]
+      sentence: 2
+    - en: shared projection matrix
+      zh: 共享投影矩阵
+      boxes:
+      - [57.627, 29.132, 16.578, 1.258]
+      sentence: 3
+    - en: N inputs are active
+      zh: 只有 N 个输入被激活
+      boxes:
+      - [80.867, 29.104, 1.308, 1.258]
+      - [17.647, 30.516, 10.422, 1.258]
+      sentence: 4
+    section: 2.1　前馈神经网络语言模型
+    summary: 输入只有少数位置非零，因此共享投影矩阵可以按词查表。
+    start: 24.981
+  9:
+    zh: 投影层是稠密的，从它到隐藏层的计算很昂贵。常见设置为 N = 10，投影层有 500 到 2,000 个单元，隐藏层 H 通常有 500 到 1,000 个单元。隐藏层还要计算词表中每个词的概率，输出层有 V 维。于是每个训练样本的计算量如式（2）所示。
+    marks:
+    - en: values in the projection layer are dense
+      zh: 投影层的值是稠密的
+      boxes:
+      - [23.522, 34.038, 26.066, 1.258]
+      sentence: 1
+    - en: hidden layer size
+      zh: 隐藏层宽度
+      boxes:
+      - [53.032, 35.421, 11.184, 1.258]
+      sentence: 2
+    - en: probability distribution
+      zh: 概率分布
+      boxes:
+      - [51.715, 36.805, 14.955, 1.258]
+      sentence: 3
+    - en: per each training example
+      zh: 每个训练样本
+      boxes:
+      - [17.647, 39.573, 16.837, 1.258]
+      sentence: 4
+    - en: Q = ND + NDH + HV
+      zh: 前馈模型的单样本成本
+      boxes:
+      - [37.057, 42.181, 25.616, 1.258]
+      math: true
+      sentence: 4
+    eq: 2
+    summary: 前馈模型有三笔开销，最重的通常是全词表输出和稠密投影。
+    start: 32.654
+    comment: 两项开销相除，HV ÷ NDH = V ÷ ND。默认参数下，32,768 个词要逐个打分，开销约为投影的 41 倍。切换到分层 softmax 后，只需沿树做 15 次判断。
+    insight: 输出层何时比隐藏层更贵
+  14:
+    zh: 最大的开销来自 H × V。可以用分层 softmax [25, 23, 18]，也可以在训练时不做归一化 [4, 9]。用二叉树表示词表后，需评估的输出单元数能降到约 log₂ V，此时开销主要来自 N × D × H。
+    marks:
+    - en: dominating term
+      zh: 主导开销项
+      boxes:
+      - [24.912, 44.844, 11.05, 1.258]
+      sentence: 1
+    - en: hierarchical versions of the softmax
+      zh: 分层 softmax
+      boxes:
+      - [33.989, 46.228, 23.739, 1.258]
+      sentence: 2
+    - en: binary tree representations
+      zh: 二叉树表示
+      boxes:
+      - [75.332, 47.612, 7.021, 1.258]
+      - [17.647, 48.995, 9.855, 1.258]
+      sentence: 3
+    - en: output units
+      zh: 输出单元
+      boxes:
+      - [49.457, 48.995, 7.731, 1.258]
+      sentence: 3
+    summary: 把词表组织成树可以压低输出开销，主要瓶颈随之转向隐藏层。
+    start: 44.844
+  10:
+    zh: 我们的分层 softmax 用哈夫曼二叉树组织词表。这沿用了按词频分组很有效的经验 [16]。高频词的编码更短，平均要评估的输出单元由平衡树的 log₂ V 降到约 log₂（一元词分布的困惑度）。词表有一百万个词时，输出计算能快约一倍。对受 N
+      × D × H 限制的模型，这点加速并非关键。后文的模型去掉了隐藏层，因而更依赖归一化效率。
+    marks:
+    - en: Huffman binary tree
+      zh: 哈夫曼二叉树
+      boxes:
+      - [72.007, 52.517, 10.347, 1.258]
+      - [17.647, 53.901, 2.847, 1.258]
+      sentence: 1
+    - en: frequency of words
+      zh: 词频
+      boxes:
+      - [48.891, 53.901, 12.466, 1.258]
+      sentence: 2
+    - en: short binary codes
+      zh: 较短的二进制编码
+      boxes:
+      - [55.391, 55.285, 11.932, 1.258]
+      sentence: 3
+    - en: balanced binary tree
+      zh: 平衡二叉树
+      boxes:
+      - [69.184, 56.668, 13.17, 1.258]
+      sentence: 3
+    - en: Unigram perplexity(V)
+      zh: 一元分布困惑度
+      boxes:
+      - [27.904, 59.408, 16.92, 1.258]
+      sentence: 3
+    - en: computational bottleneck
+      zh: 计算瓶颈
+      boxes:
+      - [35.176, 62.203, 16.44, 1.258]
+      sentence: 5
+    summary: 哈夫曼树为高频词安排更短的路径，降低平均预测成本。
+    start: 52.517
+  39:
+    zh: 循环神经网络语言模型试图克服前馈模型必须指定上下文长度 N 等限制。从理论上说，它也能更高效地表示复杂模式 [15, 2]。这里的 RNN 没有投影层，只有输入、隐藏和输出层。循环矩阵通过有时间延迟的连接把隐藏层连回自身。每一步都用当前输入和上一步的状态更新隐藏状态，因而可以保存短期记忆。
+    marks:
+    - en: context length
+      zh: 上下文长度
+      boxes:
+      - [55.285, 72.688, 9.181, 1.258]
+      sentence: 1
+    - en: recurrent matrix
+      zh: 循环权重矩阵
+      boxes:
+      - [57.367, 76.839, 10.698, 1.258]
+      sentence: 4
+    - en: time-delayed connections
+      zh: 有时间延迟的连接
+      boxes:
+      - [31.173, 78.223, 17.133, 1.258]
+      sentence: 4
+    - en: short term memory
+      zh: 短期记忆
+      boxes:
+      - [19.387, 79.607, 12.735, 1.258]
+      sentence: 5
+    - en: previous time step
+      zh: 上一时间步
+      boxes:
+      - [68.826, 80.991, 12.303, 1.258]
+      sentence: 5
+    section: 2.2　循环神经网络语言模型
+    summary: 循环网络把过去的信息压进隐藏状态，逐步更新这份短期记忆。
+    start: 71.305
+  40:
+    zh: 在式（3）中，词表示维度 D 和隐藏层维度 H 相同。使用分层 softmax 后，H × V 同样能降到 H × log₂ V，此时主要成本来自 H × H。
+    marks:
+    - en: Q = H² + HV
+      zh: 循环模型的单样本成本
+      boxes:
+      - [42.177, 85.737, 15.375, 1.258]
+      math: true
+      sentence: 1
+    - en: same dimensionality
+      zh: 维度相同
+      boxes:
+      - [46.306, 88.401, 13.467, 1.258]
+      sentence: 1
+    - en: hierarchical softmax
+      zh: 分层归一化
+      boxes:
+      - [60.499, 89.784, 13.76, 1.258]
+      sentence: 2
+    eq: 3
+    summary: 分层输出降低了词表开销，循环状态更新仍然需要平方量级的计算。
+    start: 83.129
+    comment: 用平衡树近似，输出成本从 HV 降到 H log₂ V。循环矩阵仍有 H² 项，只要隐藏层宽度超过树深，更新状态就比输出更贵。
+    insight: 压缩输出层后，瓶颈转到哪里
+  41:
+    zh: 为处理海量数据，我们在分布式框架 DistBelief [6] 上实现了前馈 NNLM 和本文的新模型等。该框架可以并行运行多个相同模型的副本，每个副本都通过保存全部参数的中央服务器同步梯度更新。我们采用小批量异步梯度下降和自适应学习率算法 Adagrad
+      [7]。这种训练通常会使用至少一百个副本，每个副本占用数据中心不同机器上的多个 CPU 核心。
+    marks:
+    - en: DistBelief
+      zh: 分布式训练框架
+      boxes:
+      - [36.854, 14.583, 6.692, 1.258]
+      sentence: 1
+    - en: multiple replicas
+      zh: 多个模型副本
+      boxes:
+      - [56.277, 15.966, 11.084, 1.258]
+      sentence: 2
+    - en: centralized server
+      zh: 中央参数服务器
+      boxes:
+      - [63.679, 17.35, 11.576, 1.258]
+      sentence: 2
+    - en: mini-batch asynchronous gradient descent
+      zh: 小批量异步梯度下降
+      boxes:
+      - [51.603, 18.734, 27.448, 1.258]
+      sentence: 3
+    - en: adaptive learning rate
+      zh: 自适应学习率
+      boxes:
+      - [19.614, 20.118, 14.086, 1.258]
+      sentence: 3
+    - en: Adagrad
+      zh: 自适应学习率
+      boxes:
+      - [45.384, 20.118, 5.605, 1.258]
+      sentence: 3
+    section: 2.3　并行训练
+    summary: 许多模型副本并行训练，共用参数服务器，用异步梯度更新参数。
+    start: 13.199
+  15:
+    zh: 下面提出两种尽量降低计算复杂度的分布式词表示模型。上一节表明，非线性隐藏层是主要开销。虽然非线性正是神经网络的吸引力所在，我们仍想探索更简单的模型。它们或许无法同样精确地拟合数据，却可能高效利用多得多的数据。
+    marks:
+    - en: distributed representations
+      zh: 分布式表示
+      boxes:
+      - [64.952, 29.448, 17.402, 1.258]
+      sentence: 1
+    - en: minimize computational complexity
+      zh: 尽量降低计算复杂度
+      boxes:
+      - [30.968, 30.832, 24.062, 1.258]
+      sentence: 1
+    - en: non-linear hidden layer
+      zh: 非线性隐藏层
+      boxes:
+      - [54.024, 32.215, 15.079, 1.258]
+      sentence: 2
+    - en: simpler models
+      zh: 更简单的模型
+      boxes:
+      - [65.093, 33.599, 10.064, 1.258]
+      sentence: 3
+    section: 3　新的对数线性模型
+    summary: 作者尝试删去昂贵的隐藏层，用节省的算力训练更多数据。
+    start: 29.448
+  16:
+    zh: 新结构沿用我们早期的方案 [13, 14]。第一步用简单模型学习连续词向量，第二步在这些分布式表示上训练 N 元神经网络语言模型。后来虽有大量研究关注词向量学习，我们仍认为文献 [13] 的方法最简单。更早的研究 [26, 8] 也提出过类似模型。
+    marks:
+    - en: trained in two steps
+      zh: 分两步训练
+      boxes:
+      - [58.35, 39.889, 13.047, 1.258]
+      sentence: 2
+    - en: continuous word vectors
+      zh: 连续词向量
+      boxes:
+      - [75.209, 39.889, 7.145, 1.258]
+      - [17.647, 41.272, 8.392, 1.258]
+      sentence: 2
+    - en: N-gram NNLM
+      zh: N 元神经网络语言模型
+      boxes:
+      - [55.782, 41.272, 10.241, 1.258]
+      sentence: 2
+    - en: simplest one
+      zh: 最简单的方案
+      boxes:
+      - [73.784, 44.04, 8.569, 1.258]
+      sentence: 3
+    summary: 早期的两阶段方案表明，简单模型本身就可以承担词向量学习任务。
+    start: 38.505
+  2:
+    zh: 第一种结构类似前馈 NNLM，但去掉了非线性隐藏层。各个位置的词共享整个投影层，投到同一位置后取平均。词序不影响投影，因此称为词袋模型。我们也使用后文。在下一节的任务中，效果最好的设置是把前后各四个词输入对数线性分类器，训练它正确识别中间的词。
+    marks:
+    - en: projection layer is shared
+      zh: 投影层由各位置共享
+      boxes:
+      - [34.753, 52.519, 16.857, 1.258]
+      sentence: 2
+    - en: their vectors are averaged
+      zh: 对词向量求平均
+      boxes:
+      - [51.505, 53.903, 18.284, 1.258]
+      sentence: 2
+    - en: order of words
+      zh: 词的顺序
+      boxes:
+      - [41.526, 55.287, 9.606, 1.258]
+      sentence: 3
+    - en: log-linear classifier
+      zh: 对数线性分类器
+      boxes:
+      - [47.351, 58.054, 12.66, 1.258]
+      sentence: 5
+    - en: four future and four history words
+      zh: 前后各四个词
+      boxes:
+      - [63.993, 58.054, 18.361, 1.258]
+      - [17.647, 59.438, 3.962, 1.258]
+      sentence: 5
+    - en: current (middle) word
+      zh: 当前的中心词
+      boxes:
+      - [67.309, 59.438, 15.045, 1.258]
+      sentence: 5
+    section: 3.1　连续词袋模型
+    summary: CBOW 把前后词向量取平均，用这个结果预测中心词，忽略词序。
+    start: 51.136
+  17:
+    zh: 采用这种结构后，计算量由上下文投影和一次分层输出构成，见式（4）。
+    marks:
+    - en: Training complexity
+      zh: 训练计算量
+      boxes:
+      - [17.647, 60.822, 13.257, 1.258]
+      sentence: 1
+    - en: Q = ND + D log₂ V
+      zh: CBOW 的单样本成本
+      boxes:
+      - [40.23, 62.178, 18.094, 1.258]
+      math: true
+      sentence: 1
+    eq: 4
+    summary: CBOW 合并上下文之后只需要做一次分层预测。
+    start: 60.822
+    comment: 八个 100 维向量取平均后仍是 100 维。输入要读取 800 个分量，预测中心词只用沿树走一次。把词数翻倍，观察哪一项保持不变。
+    insight: 八个词只走一次分类路径
+  18:
+    zh: 下文把这个模型称为 CBOW。它与传统词袋模型的差异在于用连续的分布式表示来描述上下文。图 1 给出了模型结构。如同 NNLM，所有位置都共享输入层与投影层之间的权重矩阵。
+    marks:
+    - en: bag-of-words model
+      zh: 词袋模型
+      boxes:
+      - [56.571, 63.971, 13.653, 1.258]
+      sentence: 2
+    - en: continuous distributed representation
+      zh: 连续分布式表示
+      boxes:
+      - [75.209, 63.971, 7.145, 1.258]
+      - [17.647, 65.355, 16.554, 1.258]
+      sentence: 2
+    - en: weight matrix
+      zh: 权重矩阵
+      boxes:
+      - [17.647, 66.739, 9.058, 1.258]
+      sentence: 4
+    - en: all word positions
+      zh: 所有词位置
+      boxes:
+      - [63.034, 66.739, 11.589, 1.258]
+      sentence: 4
+    summary: CBOW 用连续向量表示上下文，各位置共用同一张词向量表。
+    start: 63.971
+  3:
+    zh: 第二种结构与 CBOW 类似，但任务方向反过来。对句子中的每个当前词，我们把它送入带连续投影层的对数线性分类器，预测前后一定范围内的词。扩大范围能提高词向量质量，也会增加开销。较远的词通常关联较弱，因此我们减少它们被抽进训练样本的机会。
+    marks:
+    - en: same sentence
+      zh: 同一句子
+      boxes:
+      - [72.493, 75.218, 9.86, 1.258]
+      sentence: 2
+    - en: predict words within a certain range
+      zh: 预测一定范围内的词
+      boxes:
+      - [31.904, 77.986, 24.197, 1.258]
+      sentence: 2
+    - en: before and after the current word
+      zh: 当前词的前后
+      boxes:
+      - [56.657, 77.986, 22.611, 1.258]
+      sentence: 2
+    - en: more distant words
+      zh: 更远的词
+      boxes:
+      - [44.87, 80.753, 12.629, 1.258]
+      sentence: 4
+    - en: sampling less
+      zh: 降低抽样频率
+      boxes:
+      - [65.762, 82.137, 8.937, 1.258]
+      sentence: 4
+    section: 3.2　连续 Skip-gram 模型
+    summary: Skip-gram 用一个中心词预测多个邻居，距离越远的词越少入选。
+    start: 73.835
+  19:
+    zh: 这种结构的训练复杂度与式（5）成正比。C 表示词与词之间允许的最大距离。
+    marks:
+    - en: training complexity
+      zh: 训练复杂度
+      boxes:
+      - [20.585, 85.659, 12.772, 1.258]
+      sentence: 1
+    - en: proportional to
+      zh: 与之成正比
+      boxes:
+      - [47.87, 85.659, 9.722, 1.258]
+      sentence: 1
+    - en: Q = C(D + D log₂ V)
+      zh: Skip-gram 的训练成本
+      boxes:
+      - [39.564, 87.694, 18.521, 1.258]
+      math: true
+      sentence: 1
+    eq: 5
+    summary: Skip-gram 需要分别预测周围词，窗口越大，训练开销通常越高。
+    start: 85.659
+    comment: 式（5）用 C 表示开销随窗口增长的量级。若半径 R 在 1 到 C 之间均匀抽取，两侧都够长时，平均目标数是 2 × (1 + C) / 2 = C + 1。
+    insight: 最大窗口不等于训练样本数
+  20:
+    zh: C 表示可选的最大距离。例如，把最大距离 C 设为 5，每遇到一个训练词，就在 1 到 C 之间随机选取整数 R，向前取 R 个词作标签。
+    marks:
+    - en: maximum distance
+      zh: 最大距离
+      boxes:
+      - [27.725, 89.784, 12.373, 1.258]
+      sentence: 1
+    - en: select randomly
+      zh: 随机选取
+      boxes:
+      - [23.117, 91.168, 10.466, 1.258]
+      sentence: 2
+    - en: number R
+      zh: 随机半径 R
+      boxes:
+      - [35.342, 91.14, 6.729, 1.286]
+      sentence: 2
+    - en: words from history
+      zh: 前文的词
+      boxes:
+      - [66.796, 91.168, 12.688, 1.258]
+      sentence: 2
+    lab: window
+    summary: 每个中心词抽一次半径，左右两侧共享这个半径。
+    start: 89.784
+    insight: 相隔五个词，入选概率只有两成
+    comment: 最大半径为 5 时，距离为 1 的词每次都入选，距离为 5 的词只有抽到 5 才入选。把中心词移到句首，还会少掉整侧的训练样本。
+  4:
+    zh: 图 1 展示两种新结构。CBOW 根据上下文预测当前词，Skip-gram 则给定当前词，分别预测周围的词。
+    marks:
+    - en: PROJECTION
+      zh: 投影层
+      boxes:
+      - [30.922, 13.691, 7.614, 0.912]
+      sentence: 1
+    - en: CBOW
+      zh: 多词预测中心词
+      boxes:
+      - [32.094, 39.47, 5.603, 1.369]
+      sentence: 2
+    - en: Skip-gram
+      zh: 中心词预测周围词
+      boxes:
+      - [62.893, 39.47, 8.653, 1.369]
+      sentence: 2
+    - en: predicts the current word
+      zh: 预测当前词
+      boxes:
+      - [57.497, 44.836, 16.306, 1.258]
+      sentence: 2
+    - en: surrounding words
+      zh: 周围的词
+      boxes:
+      - [41.224, 46.219, 12.237, 1.258]
+      sentence: 2
+    lab: predict
+    summary: 看箭头的方向就能区分两种结构，CBOW 多对一，Skip-gram 一对多。
+    start: 13.691
+    insight: 把预测方向倒过来，损失也变了
+    comment: CBOW 先合并上下文，再对中心词算一次损失。Skip-gram 让每个邻词各贡献一次损失。两者即便使用相同的词，更新向量的方式也不同。
+  21:
+    zh: 向后再取 R 个词作为正确标签。当前词作为输入，两侧的 R + R 个词分别作输出，因此需要进行 2R 次词分类。后续实验使用 C = 10。
+    marks:
+    - en: correct labels
+      zh: 正确标签
+      boxes:
+      - [50.116, 50.598, 9.281, 1.258]
+      sentence: 1
+    - en: R × 2
+      zh: 两侧共 2R 个目标
+      boxes:
+      - [78.078, 50.571, 4.275, 1.258]
+      sentence: 2
+    - en: word classifications
+      zh: 词分类任务
+      boxes:
+      - [17.647, 51.982, 13.3, 1.258]
+      sentence: 2
+    - en: C = 10
+      zh: 最大距离设为 10
+      boxes:
+      - [37.973, 53.338, 5.485, 1.286]
+      sentence: 3
+    summary: 左右各取 R 个邻居，一共形成 2R 个预测目标。
+    start: 50.571
+    continuation: 20
+  22:
+    zh: 以往论文常列出若干示例词和最相似的词，靠直觉评价词向量。展示 France 接近 Italy 等国家名很容易，但更复杂的相似性测试要难得多。比如 big 和 bigger 的关系与 small 和 smaller 相同，而 big 和 biggest、small
+      和 smallest 体现的是另一种关系 [20]。把关系相同的两对词合在一起就构成一道题。big 对应 biggest，那么 small 应当对应什么？
+    marks:
+    - en: most similar words
+      zh: 最相似的词
+      boxes:
+      - [40.498, 61.985, 13.093, 1.258]
+      sentence: 1
+    - en: different types of similarities
+      zh: 不同类型的相似性
+      boxes:
+      - [50.918, 66.136, 18.664, 1.258]
+      sentence: 2
+    - en: small is similar to smaller
+      zh: small 与其比较级的关系
+      boxes:
+      - [58.289, 67.49, 17.578, 1.287]
+      sentence: 3
+    - en: same relationship
+      zh: 相同的关系
+      boxes:
+      - [41.593, 70.287, 11.577, 1.258]
+      sentence: 4
+    section: 4　实验结果
+    summary: 类比题检验两对词是否具有同一种关系，比列出相似词更严格。
+    start: 60.601
+  5:
+    zh: 令人意外的是，简单的向量代数就能回答这类问题。先用 biggest 的向量减去 big 的向量，再加上 small 的向量得到 X。在向量空间里按余弦距离找出最接近 X 的词，把它作为答案。搜索时排除题目给出的词。词向量训练得好，就可能找到正确答案
+      smallest。
+    marks:
+    - en: vector X
+      zh: 查询向量 X
+      boxes:
+      - [49.222, 76.549, 5.763, 1.286]
+      sentence: 2
+    - en: word closest to X
+      zh: 最接近 X 的词
+      boxes:
+      - [57.738, 77.932, 11.419, 1.286]
+      sentence: 3
+    - en: cosine distance
+      zh: 余弦距离
+      boxes:
+      - [78.194, 77.96, 4.159, 1.258]
+      - [17.647, 79.344, 5.742, 1.258]
+      sentence: 3
+    - en: discard the input question words
+      zh: 排除题面中的词
+      boxes:
+      - [53.328, 79.344, 21.454, 1.258]
+      sentence: 4
+    - en: correct answer
+      zh: 正确答案
+      boxes:
+      - [68.18, 80.727, 9.715, 1.258]
+      sentence: 5
+    lab: cosine
+    summary: 将一组词的差向量加到新词上，按余弦距离寻找答案，并排除题面词。
+    start: 73.809
+    insight: 去掉题面词，再按角度排序
+    comment: 向量加减得到的点可能仍紧挨着输入词。论文先排除三个已知词，再对剩余候选按余弦相似度排序。只给第一名计分，近义词也可能得零分。
+  42:
+    zh: 我们发现，用大量数据训练高维词向量后，它们甚至可以回答细微的语义关系问题。例如城市与所属国家的关系，法国之于巴黎，正如德国之于柏林。这样的表示有望改进机器翻译、信息检索和问答系统，也可能催生新的应用。
+    marks:
+    - en: high dimensional word vectors
+      zh: 高维词向量
+      boxes:
+      - [42.182, 84.25, 20.173, 1.258]
+      sentence: 1
+    - en: semantic relationships
+      zh: 语义关系
+      boxes:
+      - [51.717, 85.633, 14.583, 1.258]
+      sentence: 1
+    - en: France is to Paris as Germany is to Berlin
+      zh: 国家与首都的类比
+      boxes:
+      - [44.761, 87.017, 28.113, 1.258]
+      sentence: 2
+    - en: information retrieval
+      zh: 信息检索
+      boxes:
+      - [32.964, 89.784, 13.417, 1.258]
+      sentence: 3
+    - en: question answering systems
+      zh: 问答系统
+      boxes:
+      - [49.506, 89.784, 18.545, 1.258]
+      sentence: 3
+    summary: 国家与首都的例子说明，向量偏移还能表示一些语义关系。
+    start: 84.25
+  43:
+    zh: 表 1 列出5 类语义和 9 类句法词关系测试集的示例。每行给出两对词，同一行的变化方向一致。英文词形按原表保留。
+    marks:
+    - en: five types
+      zh: 5 类语义关系
+      boxes:
+      - [32.661, 11.44, 6.061, 1.258]
+      sentence: 1
+    - en: nine types
+      zh: 9 类句法关系
+      boxes:
+      - [50.042, 11.44, 6.604, 1.258]
+      sentence: 1
+    - en: Type of relationship
+      zh: 关系类型
+      boxes:
+      - [23.319, 15.263, 13.072, 1.258]
+      sentence: 2
+    - en: Comparative
+      zh: 比较级
+      boxes:
+      - [23.319, 29.754, 8.344, 1.258]
+      sentence: 2
+    - en: Superlative
+      zh: 最高级
+      boxes:
+      - [23.319, 31.553, 7.35, 1.258]
+      sentence: 2
+    - en: Plural nouns
+      zh: 名词复数
+      boxes:
+      - [23.319, 38.749, 8.185, 1.258]
+      sentence: 2
+    table:
+      num: 1
+      headers: [关系, 第一对, 第二对]
+      rows:
+      - [常见首都, Athens → Greece, Oslo → Norway]
+      - [所有首都, Astana → Kazakhstan, Harare → Zimbabwe]
+      - [货币, Angola → kwanza, Iran → rial]
+      - [城市与州, Chicago → Illinois, Stockton → California]
+      - [男性与女性, brother → sister, grandson → granddaughter]
+      - [形容词变副词, apparent → apparently, rapid → rapidly]
+      - [反义词, possibly → impossibly, ethical → unethical]
+      - [比较级, great → greater, tough → tougher]
+      - [最高级, easy → easiest, lucky → luckiest]
+      - [现在分词, think → thinking, read → reading]
+      - [国籍形容词, Switzerland → Swiss, Cambodia → Cambodian]
+      - [过去式, walking → walked, swimming → swam]
+      - [名词复数, mouse → mice, dollar → dollars]
+      - [动词变形, work → works, speak → speaks]
+    summary: 表 1 的每一行都给出两组有相同关系的词对。
+    start: 11.469
+  44:
+    zh: 为了衡量词向量的质量，我们设计了包含 5 类语义题和 9 类句法题的综合测试集。表 1 给出每类的两组词对。全套共有 8,869 道语义题和 10,675 道句法题。先手工列出关系相同的词对，再把两对词组合为一道题。例如，列出 68 座美国大城市及其所在州，随机配对后生成约
+      2,500 道题。只收录单个词元，因此没有 New York 这样的多词实体。
+    marks:
+    - en: '8869'
+      zh: 语义题数
+      boxes:
+      - [42.156, 50.477, 3.256, 1.258]
+      sentence: 3
+    - en: '10675'
+      zh: 句法题数
+      boxes:
+      - [55.025, 50.477, 4.07, 1.258]
+      sentence: 3
+    - en: created manually
+      zh: 手工建立
+      boxes:
+      - [70.831, 51.86, 11.522, 1.258]
+      sentence: 4
+    - en: connecting two word pairs
+      zh: 组合两组词对
+      boxes:
+      - [47.025, 53.244, 18.048, 1.258]
+      sentence: 4
+    - en: single token words
+      zh: 单个词元
+      boxes:
+      - [66.288, 56.011, 12.841, 1.258]
+      sentence: 6
+    - en: multi-word entities
+      zh: 多词实体
+      boxes:
+      - [17.647, 57.395, 12.419, 1.258]
+      sentence: 6
+    section: 4.1　任务设计
+    summary: 题库先手工收集同类词对，再组合出近两万道题，暂不包含多词实体。
+    start: 47.709
+  11:
+    zh: 我们同时计算整体准确率、语义题准确率和句法题准确率。只有查询向量的最近邻恰好就是标准答案，才算正确，同义词也算错。由于当前模型没有接收词形构造信息，达到 100% 可能并不现实。我们仍认为，这项准确率应当与词向量在某些应用中的效用正相关。加入单词结构信息或许能继续改善结果，特别是在句法题上。
+    marks:
+    - en: overall accuracy
+      zh: 总体准确率
+      boxes:
+      - [28.611, 59.534, 10.733, 1.258]
+      sentence: 1
+    - en: exactly the same
+      zh: 完全一致
+      boxes:
+      - [47.149, 62.301, 11.073, 1.258]
+      sentence: 2
+    - en: synonyms are thus counted as mistakes
+      zh: 同义词也判错
+      boxes:
+      - [17.647, 63.685, 26.842, 1.258]
+      sentence: 2
+    - en: word morphology
+      zh: 构词和词形信息
+      boxes:
+      - [70.332, 65.068, 12.022, 1.258]
+      sentence: 3
+    - en: positively correlated
+      zh: 正相关
+      boxes:
+      - [75.997, 66.452, 6.357, 1.258]
+      - [17.647, 67.836, 6.508, 1.258]
+      sentence: 4
+    summary: 只有最近邻与标准答案完全一致才算答对，因此同义词也可能失分。
+    start: 59.534
+  23:
+    zh: 我们在约含 60 亿个词元的 Google News 语料上训练，词表取频率最高的 100 万个词。更多数据和更高维度预计都能提高准确率，问题是如何在有限时间里作出选择。为了迅速比较方案，我们先用部分语料训练，词表缩至最常见的 3 万词。表 2 给出了不同向量维度和数据量下的
+      CBOW 实验结果。
+    marks:
+    - en: Google News corpus
+      zh: 谷歌新闻语料库
+      boxes:
+      - [28.883, 75.193, 13.99, 1.258]
+      sentence: 1
+    - en: 6B tokens
+      zh: 60 亿个词元
+      boxes:
+      - [17.647, 76.576, 7.063, 1.258]
+      sentence: 1
+    - en: time constrained optimization problem
+      zh: 有时间限制的优化问题
+      boxes:
+      - [24.679, 77.96, 25.95, 1.258]
+      sentence: 2
+    - en: most frequent 30k words
+      zh: 频率最高的三万个词
+      boxes:
+      - [65.446, 82.111, 16.907, 1.258]
+      sentence: 3
+    section: 4.2　提高准确率
+    summary: 作者先用较小的词表和数据子集，比较训练量与向量维度的取舍。
+    start: 75.193
+  45:
+    zh: 超过某个规模后，单独增加维度或训练数据，收益都会逐渐减小。因此，需要让向量维度和数据量一起增长。这看起来很直接，但当时人们常用相当大的语料训练维度偏低的词向量。
+    marks:
+    - en: adding more dimensions
+      zh: 增加向量维度
+      boxes:
+      - [41.308, 87.017, 16.033, 1.258]
+      sentence: 1
+    - en: diminishing improvements
+      zh: 收益递减
+      boxes:
+      - [17.647, 88.401, 18.055, 1.258]
+      sentence: 1
+    - en: training data together
+      zh: 同步增加训练数据
+      boxes:
+      - [22.011, 89.784, 14.447, 1.258]
+      sentence: 2
+    summary: 提高维度和增加数据需要配合，单独扩大其中一项会遇到收益递减。
+    start: 87.017
+  24:
+    zh: 表 2 给出 CBOW 在语义与句法测试子集上的准确率。只有题中所有词都在最常用的 3 万词之内，这道题才参与测试。列表示训练词数，行表示向量维度。
+    marks:
+    - en: subset
+      zh: 测试子集
+      boxes:
+      - [33.974, 11.44, 4.07, 1.258]
+      sentence: 1
+    - en: CBOW architecture
+      zh: 连续词袋结构
+      boxes:
+      - [28.43, 12.824, 12.712, 1.258]
+      sentence: 1
+    - en: limited vocabulary
+      zh: 受限词表
+      boxes:
+      - [44.684, 12.824, 12.5, 1.258]
+      sentence: 2
+    - en: most frequent 30k words
+      zh: 最高频的三万个词
+      boxes:
+      - [20.043, 14.207, 15.932, 1.258]
+      sentence: 2
+    table:
+      num: 2
+      headers: [维度, 24M, 49M, 98M, 196M, 391M, 783M]
+      rows:
+      - ['50', '13.4', '15.7', '18.6', '19.1', '22.5', '23.2']
+      - ['100', '19.4', '23.1', '27.8', '28.7', '33.4', '32.2']
+      - ['300', '23.2', '29.2', '35.3', '38.6', '43.7', '45.9']
+      - ['600', '24.0', '30.1', '36.5', '40.8', '46.6', '50.4']
+    summary: 表 2 只统计所有词都在三万词表内的问题，不能直接当作全题库成绩。
+    start: 11.469
+    comment: 固定 100 维，从 3.91 亿词增加到 7.83 亿词，准确率从 33.4% 降至 32.2%。固定 600 维做相同比较，却提高了 3.8 个百分点。表里没有重复试验的误差范围，单次下降不能说明更多数据有害。
+    insight: 语料翻倍，收益取决于维度
+  6:
+    zh: 表 3 在相同训练数据、相同的 640 维词向量条件下比较四种结构。前两列是本文的语义和句法准确率，最后一列是文献 [20] 的微软研究院（MSR）句法测试成绩。
+    marks:
+    - en: same data
+      zh: 相同训练数据
+      boxes:
+      - [60.765, 28.347, 7.044, 1.258]
+      sentence: 1
+    - en: 640-dimensional
+      zh: 固定为 640 维
+      boxes:
+      - [71.41, 28.347, 10.943, 1.258]
+      sentence: 1
+    - en: MSR Word Relatedness
+      zh: 微软词关系测试
+      boxes:
+      - [65.25, 33.554, 15.605, 1.258]
+      sentence: 2
+    - en: Semantic Accuracy
+      zh: 语义准确率
+      boxes:
+      - [29.967, 35.353, 12.678, 1.258]
+      sentence: 2
+    - en: Syntactic Accuracy
+      zh: 句法准确率
+      boxes:
+      - [47.446, 35.353, 12.678, 1.258]
+      sentence: 2
+    table:
+      num: 3
+      headers: [模型, 语义, 句法, MSR]
+      rows:
+      - [RNNLM, '9', '36', '35']
+      - [NNLM, '23', '53', '47']
+      - [CBOW, '24', '64', '61']
+      - [Skip-gram, '55', '59', '56']
+    summary: 相同训练条件下，Skip-gram 在语义题领先，CBOW 在两项句法测试上领先。
+    start: 28.376
+    comment: 在同一批 3.2 亿词、640 维的设置下，Skip-gram 在语义题上领先 CBOW 31 个百分点，句法题却落后 5 个百分点。MSR 是另一套句法测试，不能把三列直接平均当作总分。
+    insight: 语义和句法给出相反的排名
+  46:
+    zh: 例如只用 50 到 100 维。根据式（4），训练数据量翻倍与向量维度翻倍，计算复杂度增加的幅度大致相同。
+    marks:
+    - en: Equation 4
+      zh: 第 4 个公式
+      boxes:
+      - [34.907, 47.228, 7.552, 1.258]
+      sentence: 2
+    - en: training data twice
+      zh: 训练数据翻倍
+      boxes:
+      - [57.213, 47.228, 12.207, 1.258]
+      sentence: 2
+    - en: increasing vector size twice
+      zh: 向量维度翻倍
+      boxes:
+      - [48.095, 48.611, 18.419, 1.258]
+      sentence: 2
+    summary: 固定其他条件后，CBOW 的数据量或维度翻倍，计算量都会近似翻倍。
+    start: 47.228
+    continuation: 45
+  47:
+    zh: 表 2 和表 4 所报告的实验中，我们采用随机梯度下降和反向传播，共训练三轮。初始学习率设为 0.025，随后线性降低，在最后一轮结束时接近零。
+    marks:
+    - en: three training epochs
+      zh: 三轮训练
+      boxes:
+      - [54.331, 50.75, 13.632, 1.258]
+      sentence: 1
+    - en: starting learning rate
+      zh: 初始学习率
+      boxes:
+      - [46.447, 52.133, 13.456, 1.258]
+      sentence: 2
+    - en: '0.025'
+      zh: 起始学习率
+      boxes:
+      - [60.302, 52.133, 3.663, 1.258]
+      sentence: 2
+    - en: linearly
+      zh: 线性衰减
+      boxes:
+      - [75.232, 52.133, 5.274, 1.258]
+      sentence: 2
+    - en: last training epoch
+      zh: 最后一轮训练
+      boxes:
+      - [43.641, 53.517, 12.434, 1.258]
+      sentence: 2
+    summary: 这组实验共训练三轮，学习率从初始值一路下降，到最后一轮末接近零。
+    start: 50.75
+  48:
+    zh: 首先，我们在同一训练数据上比较结构，固定词向量为 640 维。此后的实验使用新测试集的全部题目，不再限制在 3 万词以内。我们还报告了文献 [20] 中侧重句法相似性的测试成绩。脚注 3 感谢 Geoff Zweig 提供这套试题。
+    marks:
+    - en: same dimensionality
+      zh: 相同向量维度
+      boxes:
+      - [30.058, 61.067, 13.48, 1.258]
+      sentence: 1
+    - en: full set of questions
+      zh: 使用完整题集
+      boxes:
+      - [20.149, 62.451, 12.574, 1.258]
+      sentence: 2
+    - en: unrestricted
+      zh: 不再受限
+      boxes:
+      - [73.068, 62.451, 7.685, 1.258]
+      sentence: 2
+    - en: syntactic similarity
+      zh: 句法相似性
+      boxes:
+      - [76.566, 63.834, 5.787, 1.258]
+      - [17.647, 65.218, 6.241, 1.258]
+      sentence: 3
+    section: 4.3　模型结构比较
+    summary: 表 3 开始使用完整题集，并增加独立的微软句法测试。
+    start: 59.683
+  49:
+    zh: 训练数据来自几个 LDC 语料库，共 3.2 亿个词，词表有 8.2 万个词条，详见文献 [18]。选用这批数据是为了与此前在单个 CPU 上训练了约八周的循环语言模型对照。我们用 DistBelief 并行训练一个同样有 640 个隐藏单元的前馈模型，输入前八个词。它的投影层大小为
+      640 × 8，因此参数比循环模型更多。
+    marks:
+    - en: LDC corpora
+      zh: LDC 语料库
+      boxes:
+      - [41.928, 67.356, 8.712, 1.258]
+      sentence: 1
+    - en: 320M words
+      zh: 3.2 亿个词
+      boxes:
+      - [73.066, 67.356, 9.287, 1.258]
+      sentence: 1
+    - en: 82K vocabulary
+      zh: 8.2 万词条
+      boxes:
+      - [17.647, 68.74, 11.519, 1.258]
+      sentence: 1
+    - en: 8 weeks
+      zh: 八周
+      boxes:
+      - [48.562, 70.124, 5.256, 1.258]
+      sentence: 2
+    - en: 640 hidden units
+      zh: 640 个隐藏单元
+      boxes:
+      - [44.803, 71.508, 10.801, 1.258]
+      sentence: 3
+    - en: 8 previous words
+      zh: 前八个词
+      boxes:
+      - [29.355, 72.891, 11.131, 1.258]
+      sentence: 3
+    summary: 即使隐藏层宽度相同，输入历史长度仍会让两种模型的参数量不同。
+    start: 67.356
+  50:
+    zh: 表 3 显示，文献 [20] 所用的 RNN 向量主要在句法题上表现较好。NNLM 明显超过 RNN，考虑到 RNNLM 的词向量直接连到非线性隐藏层，这并不意外。CBOW 在句法题上优于 NNLM，语义成绩相近。Skip-gram 的句法成绩略低于
+      CBOW，仍高于 NNLM，而它在语义题上大幅领先所有其他模型。
+    marks:
+    - en: syntactic questions
+      zh: 句法题
+      boxes:
+      - [22.234, 77.797, 12.829, 1.258]
+      sentence: 1
+    - en: significantly better
+      zh: 明显更好
+      boxes:
+      - [54.991, 77.797, 12.242, 1.258]
+      sentence: 2
+    - en: slightly worse
+      zh: 略逊一筹
+      boxes:
+      - [62.619, 81.948, 9.15, 1.258]
+      sentence: 3
+    - en: semantic part of the test
+      zh: 测试中的语义题
+      boxes:
+      - [73.592, 83.332, 8.761, 1.258]
+      - [17.647, 84.716, 6.42, 1.258]
+      sentence: 4
+    summary: 模型的排名随任务变化，所以语义题和句法题要分开看。
+    start: 76.413
+  51:
+    zh: 接下来我们在单个 CPU 上训练模型，与公开可得的词向量比较，结果见表 4。CBOW 使用 Google News 语料的一个子集。
+    marks:
+    - en: one CPU only
+      zh: 仅用一个 CPU
+      boxes:
+      - [46.43, 86.854, 9.053, 1.258]
+      sentence: 1
+    - en: publicly available word vectors
+      zh: 公开可得的词向量
+      boxes:
+      - [77.017, 86.854, 5.336, 1.258]
+      - [17.647, 88.238, 14.866, 1.258]
+      sentence: 1
+    - en: subset
+      zh: 数据子集
+      boxes:
+      - [78.284, 88.238, 4.07, 1.258]
+      sentence: 2
+    summary: 下一组实验把单 CPU 训练出的模型和公开向量放在一起比较。
+    start: 86.854
+  52:
+    zh: 表 4 比较公开词向量和本文模型在语义与句法词关系测试集上的成绩。各模型均使用自己的完整词表。
+    marks:
+    - en: publicly available word vectors
+      zh: 公开的词向量
+      boxes:
+      - [34.141, 11.44, 20.542, 1.258]
+      sentence: 1
+    - en: Full vocabularies
+      zh: 使用完整词表
+      boxes:
+      - [49.293, 12.824, 11.498, 1.258]
+      sentence: 2
+    - en: Vector Dimensionality
+      zh: 向量维度
+      boxes:
+      - [43.029, 15.263, 4.249, 1.258]
+      - [40.134, 17.062, 10.039, 1.258]
+      sentence: 1
+    - en: Total
+      zh: 总体成绩
+      boxes:
+      - [75.98, 18.911, 3.306, 1.258]
+      sentence: 1
+    table:
+      num: 4
+      headers: [模型, 维度, 词数, 语义, 句法, 总分]
+      rows:
+      - [Collobert-Weston NNLM, '50', 660M, '9.3', '12.3', '11.0']
+      - [Turian NNLM, '50', 37M, '1.4', '2.6', '2.1']
+      - [Turian NNLM, '200', 37M, '1.4', '2.2', '1.8']
+      - [Mnih NNLM, '50', 37M, '1.8', '9.1', '5.8']
+      - [Mnih NNLM, '100', 37M, '3.3', '13.2', '8.8']
+      - [Mikolov RNNLM, '80', 320M, '4.9', '18.4', '12.7']
+      - [Mikolov RNNLM, '640', 320M, '8.6', '36.5', '24.6']
+      - [Huang NNLM, '50', 990M, '13.3', '11.6', '12.3']
+      - [本文 NNLM, '20', 6B, '12.9', '26.4', '20.3']
+      - [本文 NNLM, '50', 6B, '27.9', '55.8', '43.2']
+      - [本文 NNLM, '100', 6B, '34.2', '64.5', '50.8']
+      - [CBOW, '300', 783M, '15.5', '53.1', '36.1']
+      - [Skip-gram, '300', 783M, '50.0', '55.9', '53.3']
+    summary: 表 4 同时改变了训练数据和向量维度，分数差异不能全归因于结构。
+    start: 11.469
+  12:
+    zh: 表 5 比较在同一批数据上训练三轮与训练一轮的模型。准确率来自完整的语义与句法测试集，同时列出训练时长。
+    marks:
+    - en: three epochs
+      zh: 训练三轮
+      boxes:
+      - [46.959, 46.763, 8.24, 1.258]
+      sentence: 1
+    - en: same data
+      zh: 同一批数据
+      boxes:
+      - [60.19, 46.763, 6.699, 1.258]
+      sentence: 1
+    - en: one epoch
+      zh: 训练一轮
+      boxes:
+      - [17.647, 48.147, 7.028, 1.258]
+      sentence: 1
+    - en: full Semantic-Syntactic data set
+      zh: 完整的语义句法测试集
+      boxes:
+      - [43.586, 48.147, 20.98, 1.258]
+      sentence: 2
+    - en: Training time
+      zh: 训练时长
+      boxes:
+      - [73.827, 50.586, 8.851, 1.258]
+      sentence: 2
+    table:
+      num: 5
+      headers: [模型, 维度, 词数, 语义, 句法, 总分, 天数]
+      rows:
+      - [3 轮 CBOW, '300', 783M, '15.5', '53.1', '36.1', '1']
+      - [3 轮 Skip-gram, '300', 783M, '50.0', '55.9', '53.3', '3']
+      - [1 轮 CBOW, '300', 783M, '13.8', '49.9', '33.6', '0.3']
+      - [1 轮 CBOW, '300', 1.6B, '16.1', '52.6', '36.1', '0.6']
+      - [1 轮 CBOW, '600', 783M, '15.4', '53.3', '36.2', '0.7']
+      - [1 轮 Skip-gram, '300', 783M, '45.6', '52.2', '49.2', '1']
+      - [1 轮 Skip-gram, '300', 1.6B, '52.2', '55.1', '53.8', '2']
+      - [1 轮 Skip-gram, '600', 783M, '56.7', '54.5', '55.5', '2.5']
+    summary: 表 5 把训练轮数、语料量、维度和耗时放在一起比较。
+    start: 46.792
+    comment: 看同为 300 维的 CBOW。7.83 亿词读三轮与 16 亿词读一轮，总分都是 36.1%。后者耗时从 1 天降到 0.6 天。两行同时改变了语料量和轮数，无法单独归因于其中一项。
+    insight: 同样的总分，少用四成时间
+  53:
+    zh: 在Google News 新闻语料的该子集上，CBOW 的训练用时约一天，Skip-gram 则需要约三天。
+    marks:
+    - en: Google News data
+      zh: 新闻训练语料
+      boxes:
+      - [21.673, 73.316, 11.851, 1.258]
+      sentence: 1
+    - en: about a day
+      zh: 约一天
+      boxes:
+      - [35.472, 73.316, 7.672, 1.258]
+      sentence: 1
+    - en: about three days
+      zh: 约三天
+      boxes:
+      - [75.142, 73.316, 7.211, 1.258]
+      - [17.647, 74.7, 3.391, 1.258]
+      sentence: 1
+    summary: 在这次单机实验中，CBOW 用了约一天，Skip-gram 用了约三天。
+    start: 73.316
+    continuation: 51
+  54:
+    zh: 此后的实验只训练一轮，仍把学习率线性降到接近零。表 5 显示，将训练数据量加倍、只读一遍，与在相同数据上训练三轮相比，效果相当或更好，还能稍微缩短训练时间。
+    marks:
+    - en: one training epoch
+      zh: 只训练一轮
+      boxes:
+      - [48.502, 76.839, 12.229, 1.258]
+      sentence: 1
+    - en: twice as much data
+      zh: 两倍的数据量
+      boxes:
+      - [72.881, 78.222, 9.473, 1.258]
+      - [17.647, 79.606, 2.712, 1.258]
+      sentence: 2
+    - en: comparable or better results
+      zh: 相当或更好的效果
+      boxes:
+      - [35.896, 79.606, 18.346, 1.258]
+      sentence: 2
+    - en: additional small speedup
+      zh: 额外的小幅加速
+      boxes:
+      - [46.885, 80.99, 16.595, 1.258]
+      sentence: 2
+    summary: 这组结果中，多读新数据一遍，比重复读旧数据三遍更省时间。
+    start: 76.839
+  55:
+    zh: 如前所述，我们在 DistBelief 上实现了多种模型。下文汇报的是在 60 亿词的 Google News 语料上，使用小批量异步梯度下降和 Adagrad [7] 的结果。训练时用了 50 到 100 个模型副本。
+    marks:
+    - en: distributed framework
+      zh: 分布式框架
+      boxes:
+      - [60.275, 87.017, 14.473, 1.258]
+      sentence: 1
+    - en: Google News 6B data set
+      zh: 60 亿词的新闻语料
+      boxes:
+      - [64.774, 88.401, 17.579, 1.258]
+      sentence: 2
+    - en: mini-batch asynchronous gradient descent
+      zh: 小批量异步梯度下降
+      boxes:
+      - [20.906, 89.784, 27.316, 1.258]
+      sentence: 2
+    - en: 50 to 100 model replicas
+      zh: 50 至 100 个模型副本
+      boxes:
+      - [30.395, 91.168, 16.572, 1.258]
+      sentence: 3
+    section: 4.4　大规模并行训练
+    summary: 大规模实验在共享集群上并行训练，副本数与 CPU 核数不同。
+    start: 87.017
+  56:
+    zh: 表 6 比较用 DistBelief 训练的模型。若 NNLM 也使用 1,000 维向量，训练耗时过长，因此该行只报告 100 维的结果。末列记录天数与 CPU 核数。
+    marks:
+    - en: DistBelief
+      zh: 分布式训练框架
+      boxes:
+      - [52.802, 11.44, 6.512, 1.258]
+      sentence: 1
+    - en: 1000-dimensional vectors
+      zh: 千维向量
+      boxes:
+      - [33.001, 12.824, 16.849, 1.258]
+      sentence: 2
+    - en: too long to complete
+      zh: 耗时过长
+      boxes:
+      - [57.747, 12.824, 13.721, 1.258]
+      sentence: 2
+    - en: Training time
+      zh: 训练时间
+      boxes:
+      - [71.069, 15.263, 8.851, 1.258]
+      sentence: 3
+    - en: CPU cores
+      zh: 处理器核心数
+      boxes:
+      - [74.297, 17.062, 7.55, 1.258]
+      sentence: 3
+    table:
+      num: 6
+      headers: [模型, 维度, 词数, 语义, 句法, 总分, 天 × 核]
+      rows:
+      - [NNLM, '100', 6B, '34.2', '64.5', '50.8', 14 × 180]
+      - [CBOW, '1000', 6B, '57.3', '68.9', '63.7', 2 × 140]
+      - [Skip-gram, '1000', 6B, '66.1', '65.1', '65.6', 2.5 × 125]
+    summary: 表 6 的训练时间要结合核心数一起读，各模型的向量维度也不同。
+    start: 11.469
+    comment: 把训练天数乘以估计核数，CBOW 约用 280 核天，Skip-gram 约用 312.5 核天。后者总分高 1.9 个百分点。共享集群的核数会波动，核天也不能直接折算为今天的硬件成本。
+    insight: 并行训练要同时看时间和核数
+  7:
+    zh: 表 7 比较各模型及其组合在微软句子补全挑战上的准确率。
+    marks:
+    - en: Sentence Completion Challenge
+      zh: 句子补全挑战
+      boxes:
+      - [61.07, 28.657, 21.255, 1.258]
+      sentence: 1
+    - en: Average LSA similarity
+      zh: 平均潜在语义相似度
+      boxes:
+      - [35.225, 34.745, 15.499, 1.258]
+      sentence: 1
+    - en: RNNLMs
+      zh: 循环神经网络语言模型组合
+      boxes:
+      - [35.225, 38.342, 6.512, 1.258]
+      sentence: 1
+    - en: '58.9'
+      zh: 组合模型的准确率
+      boxes:
+      - [59.228, 41.982, 2.849, 1.258]
+      sentence: 1
+    table:
+      num: 7
+      headers: [模型, 准确率]
+      rows:
+      - ['4-gram [32]', '39']
+      - ['LSA 平均相似度 [32]', '49']
+      - ['对数双线性模型 [24]', '54.8']
+      - ['RNNLMs [19]', '55.4']
+      - [Skip-gram, '48.0']
+      - [Skip-gram + RNNLMs, '58.9']
+    summary: Skip-gram 单独做句子补全时表现一般，与循环模型组合却取得最高分。
+    start: 28.686
+    comment: Skip-gram 单用只有 48.0%，低于循环模型的 55.4%。合用达到 58.9%，比单用循环模型高 3.5 个百分点。两种模型能互补，不能由此推断单用词向量就足以给整句打分。
+  57:
+    zh: 数据中心的机器还承担其他生产任务，使用量波动较大，因此核心数只是估计值。由于分布式框架本身有开销，CBOW 和 Skip-gram 在这里的 CPU 用量比单机实现更为接近，结果见表 6。
+    marks:
+    - en: shared with other production tasks
+      zh: 与其他生产任务共享
+      boxes:
+      - [46.771, 46.464, 23.228, 1.258]
+      sentence: 1
+    - en: usage can fluctuate
+      zh: 使用量存在波动
+      boxes:
+      - [75.881, 46.464, 6.472, 1.258]
+      - [17.647, 47.847, 5.606, 1.258]
+      sentence: 1
+    - en: overhead
+      zh: 框架额外开销
+      boxes:
+      - [44.824, 47.847, 5.917, 1.258]
+      sentence: 2
+    - en: single-machine implementations
+      zh: 单机实现
+      boxes:
+      - [72.407, 49.231, 9.946, 1.258]
+      - [17.647, 50.615, 11.26, 1.258]
+      sentence: 2
+    summary: 集群资源被共享，论文给出的 CPU 用量是估算值。
+    start: 46.464
+    continuation: 55
+  58:
+    zh: 微软句子补全挑战 [32] 旨在推动语言建模及其他自然语言处理技术。测试共含 1,040 个句子，每个句子缺一个词，需要从五个看似合理的候选中选出最符合其余上下文的一个。已有结果包括 N 元语法、LSA [32]、对数双线性模型 [24]，以及当时以
+      55.4% 的准确率领先的循环神经网络组合 [19]。
+    marks:
+    - en: 1040 sentences
+      zh: 1,040 个句子
+      boxes:
+      - [64.952, 57.919, 10.291, 1.258]
+      sentence: 2
+    - en: one word is missing
+      zh: 缺少一个词
+      boxes:
+      - [80.003, 57.919, 2.351, 1.258]
+      - [17.647, 59.303, 10.498, 1.258]
+      sentence: 2
+    - en: most coherent
+      zh: 与上下文最连贯
+      boxes:
+      - [67.172, 59.303, 9.279, 1.258]
+      sentence: 2
+    - en: five reasonable choices
+      zh: 五个候选词
+      boxes:
+      - [40.805, 60.687, 15.579, 1.258]
+      sentence: 2
+    - en: 55.4% accuracy
+      zh: 当时的准确率基准
+      boxes:
+      - [28.043, 64.838, 10.371, 1.258]
+      sentence: 3
+    section: 4.5　微软句子补全挑战
+    summary: 句子补全需要在五个合理选项中选择与整句最协调的词。
+    start: 56.536
+  59:
+    zh: 我们先在文献 [32] 提供的 5,000 万个词上训练 640 维 Skip-gram。给测试句评分时，把待填位置的候选词作为输入，预测句中所有周围词，再把各次预测的得分相加，选出分数最高的句子。
+    marks:
+    - en: 640-dimensional model
+      zh: 640 维模型
+      boxes:
+      - [79.37, 66.976, 2.984, 1.258]
+      - [17.647, 68.36, 12.538, 1.258]
+      sentence: 1
+    - en: 50M words
+      zh: 五千万个词
+      boxes:
+      - [32.83, 68.36, 7.547, 1.258]
+      sentence: 1
+    - en: unknown word
+      zh: 待填入的词
+      boxes:
+      - [33.151, 69.744, 9.731, 1.258]
+      sentence: 2
+    - en: sum of these individual predictions
+      zh: 将各项预测分数加总
+      boxes:
+      - [41.08, 71.127, 23.383, 1.258]
+      sentence: 2
+    - en: most likely sentence
+      zh: 最可能的句子
+      boxes:
+      - [27.276, 72.511, 13.684, 1.258]
+      sentence: 2
+    summary: 把候选词放在中心，累加它预测句子中其他词的得分来选答案。
+    start: 66.976
+  60:
+    zh: 表 7 汇总了新旧结果。单独使用 Skip-gram 没有超过 LSA 相似性，但它的分数和 RNNLM 的分数可以互补。加权组合后，整体准确率达到当时最好的 58.9%，其中开发部分为 59.2%，测试部分为 58.7%。
+    marks:
+    - en: complementary
+      zh: 互为补充
+      boxes:
+      - [30.781, 77.417, 10.127, 1.258]
+      sentence: 2
+    - en: weighted combination
+      zh: 加权组合
+      boxes:
+      - [67.856, 77.417, 14.498, 1.258]
+      sentence: 3
+    - en: 58.9% accuracy
+      zh: 总体准确率为 58.9%
+      boxes:
+      - [41.261, 78.801, 10.402, 1.258]
+      sentence: 3
+    - en: development part
+      zh: 开发集部分
+      boxes:
+      - [61.78, 78.801, 11.315, 1.258]
+      sentence: 3
+    - en: test part
+      zh: 测试集部分
+      boxes:
+      - [26.69, 80.184, 5.199, 1.258]
+      sentence: 3
+    summary: 两类模型给出的分数能互相补充，组合后的准确率达到 58.9%。
+    start: 74.65
+  61:
+    zh: 表 8 列出遵循不同关系的词。我们沿用前面的方法，用两个词向量的差表示关系，再将其加到第三个词的向量上。例如，巴黎减法国加意大利，得到的近邻是罗马。结果相当不错，但仍有很大的改进空间。
+    marks:
+    - en: subtracting two word vectors
+      zh: 两词向量相减
+      boxes:
+      - [34.141, 88.401, 19.048, 1.258]
+      sentence: 2
+    - en: Paris − France + Italy = Rome
+      zh: 国家到首都
+      boxes:
+      - [26.517, 89.755, 20.956, 1.287]
+      sentence: 3
+    - en: room for further improvements
+      zh: 仍有提升空间
+      boxes:
+      - [33.688, 91.168, 20.767, 1.258]
+      sentence: 4
+    section: 5　模型学到的关系
+    summary: 用巴黎与法国的关系去查询意大利，对应的近邻是罗马。
+    start: 87.017
+  62:
+    zh: 表 8 使用表 4 中表现最好的词向量，来自在 7.83 亿个词上训练的 300 维 Skip-gram。第一列提供参考关系，其余三列展示模型给出的对应词，包括预测错误的例子。
+    marks:
+    - en: best word vectors
+      zh: 表现最佳的词向量
+      boxes:
+      - [57.762, 11.44, 11.506, 1.258]
+      sentence: 1
+    - en: 783M words
+      zh: 7.83 亿个训练词
+      boxes:
+      - [32.972, 12.824, 8.125, 1.258]
+      sentence: 1
+    - en: 300 dimensionality
+      zh: 300 维
+      boxes:
+      - [44.715, 12.824, 13.384, 1.258]
+      sentence: 1
+    - en: Relationship
+      zh: 关系示例
+      boxes:
+      - [23.697, 15.263, 8.231, 1.258]
+      sentence: 2
+    table:
+      num: 8
+      headers: [参考关系, 预测 1, 预测 2, 预测 3]
+      rows:
+      - [France → Paris, Italy → Rome, Japan → Tokyo, Florida → Tallahassee]
+      - [big → bigger, small → larger, cold → colder, quick → quicker]
+      - [Miami → Florida, Baltimore → Maryland, Dallas → Texas, Kona → Hawaii]
+      - [Einstein → scientist, Messi → midfielder, Mozart → violinist, Picasso → painter]
+      - [Sarkozy → France, Berlusconi → Italy, Merkel → Germany, Koizumi → Japan]
+      - [copper → Cu, zinc → Zn, gold → Au, uranium → plutonium]
+      - [Berlusconi → Silvio, Sarkozy → Nicolas, Putin → Medvedev, Obama → Barack]
+      - [Microsoft → Windows, Google → Android, IBM → Linux, Apple → iPhone]
+      - [Microsoft → Ballmer, Google → Yahoo, IBM → McNealy, Apple → Jobs]
+      - [Japan → sushi, Germany → bratwurst, France → tapas, USA → pizza]
+    summary: 表 8 展示实际近邻，包含模型给出的错误答案。
+    start: 11.469
+  63:
+    zh: 按严格匹配的标准，表 8 的例子只有约 60% 能得分。我们认为，在更大的数据集上训练更高维的向量会有明显改善，并能带来新应用。另一种办法是用多个示例定义一种关系。用十组词对各自的差向量取平均，代替单个示例，最佳模型在语义与句法测试上的准确率约提高了十个百分点。
+    marks:
+    - en: exact match
+      zh: 严格匹配
+      boxes:
+      - [23.616, 39.264, 8.341, 1.258]
+      sentence: 1
+    - en: about 60%
+      zh: 约六成
+      boxes:
+      - [59.171, 39.264, 8.095, 1.258]
+      sentence: 1
+    - en: ten examples
+      zh: 十个关系样例
+      boxes:
+      - [59.138, 43.415, 8.506, 1.258]
+      sentence: 4
+    - en: relationship vector
+      zh: 关系向量
+      boxes:
+      - [20.022, 44.799, 12.116, 1.258]
+      sentence: 4
+    - en: average the individual vectors
+      zh: 对各向量取平均
+      boxes:
+      - [35.349, 44.799, 19.39, 1.258]
+      sentence: 4
+    - en: 10% absolutely
+      zh: 约十个百分点
+      boxes:
+      - [44.115, 46.182, 10.083, 1.258]
+      sentence: 4
+    summary: 用多组词对的平均位移表示同一种关系，可以减少单个例子的偶然性。
+    start: 39.264
+    continuation: 61
+    insight: 用十组词对估计同一种关系
+    comment: 先分别求出十个差向量，再取平均。若各组词特有的偏差方向不同，平均后就能抵消一部分。作者报告约 10 个百分点的提升，但这里多用了九组示例，不能和单例成绩直接比较。
+  64:
+    zh: 向量运算还能解决其他任务。例如把一组词向量取平均，再寻找离均值最远的那个词，就能以较高准确率挑出异类。这种题在一些人类智力测验中很常见。这些技术显然还有许多值得探索的用途。
+    marks:
+    - en: average vector
+      zh: 平均向量
+      boxes:
+      - [65.507, 49.705, 9.414, 1.258]
+      sentence: 2
+    - en: most distant word vector
+      zh: 距离最远的词向量
+      boxes:
+      - [32.397, 51.088, 16.259, 1.258]
+      sentence: 2
+    - en: human intelligence tests
+      zh: 人类智力测验
+      boxes:
+      - [77.922, 51.088, 4.431, 1.258]
+      - [17.647, 52.472, 11.304, 1.258]
+      sentence: 3
+    summary: 对一组词向量取均值，距离均值最远的词可作为异类候选。
+    start: 48.321
+  65:
+    zh: 本文在一组句法和语义任务上比较了不同模型学到的词向量。与流行的前馈和循环神经网络相比，结构很简单的模型也能学到高质量词向量。计算复杂度的大幅降低，使我们能在大得多的数据上训练高维向量。借助 DistBelief，CBOW 和 Skip-gram 应当可以扩展到万亿词规模，词表大小也几乎不受限制。这一设想比此前公开的同类结果高出几个数量级。
+    marks:
+    - en: syntactic and semantic
+      zh: 句法与语义
+      boxes:
+      - [27.574, 63.368, 14.876, 1.258]
+      sentence: 1
+    - en: lower computational complexity
+      zh: 更低的计算复杂度
+      boxes:
+      - [59.508, 66.136, 21.48, 1.258]
+      sentence: 3
+    - en: one trillion words
+      zh: 一万亿个词
+      boxes:
+      - [36.848, 70.287, 11.952, 1.258]
+      sentence: 4
+    - en: unlimited size
+      zh: 规模几乎不受限制
+      boxes:
+      - [57.683, 70.287, 9.173, 1.258]
+      sentence: 4
+    section: 6　结论
+    summary: 简单结构节省的计算预算可以用来增加数据和维度，万亿词是作者的展望。
+    start: 61.985
+  66:
+    zh: 在 SemEval 2012 任务 2 [11] 中，已有研究把公开的 RNN 词向量与其他技术结合，使斯皮尔曼秩相关比此前最佳结果提高了 50% 以上 [31]。神经网络词向量还用于情感分析 [12]、复述检测 [28] 等任务。我们预计这些应用也能从本文的模型中受益。
+    marks:
+    - en: SemEval-2012 Task 2
+      zh: 语义评测任务二
+      boxes:
+      - [37.12, 75.193, 14.278, 1.258]
+      sentence: 1
+    - en: Spearman’s rank correlation
+      zh: 斯皮尔曼秩相关
+      boxes:
+      - [63.729, 76.576, 18.625, 1.258]
+      sentence: 1
+    - en: sentiment analysis
+      zh: 情感分析
+      boxes:
+      - [42.887, 79.344, 11.991, 1.258]
+      sentence: 2
+    - en: paraphrase detection
+      zh: 复述检测
+      boxes:
+      - [61.186, 79.344, 13.433, 1.258]
+      sentence: 2
+    summary: 作者举出其他任务的收益，其中秩相关的相对增长与准确率的百分点不同。
+    start: 73.809
+  67:
+    zh: 我们正在开展的研究表明，词向量可用于自动扩充知识库中的事实，也能辅助核验已有事实。机器翻译实验的结果同样令人期待。今后还可以将本文的方法与潜在关系分析 [30] 等方法比较。我们希望这套综合测试集能帮助研究者继续改进词向量，并相信高质量词向量会成为未来自然语言处理应用的重要基础。
+    marks:
+    - en: Knowledge Bases
+      zh: 知识库
+      boxes:
+      - [25.264, 84.25, 12.313, 1.258]
+      sentence: 1
+    - en: verification of correctness
+      zh: 核验正确性
+      boxes:
+      - [47.09, 84.25, 17.36, 1.258]
+      sentence: 1
+    - en: machine translation
+      zh: 机器翻译
+      boxes:
+      - [21.42, 85.633, 12.995, 1.258]
+      sentence: 2
+    - en: building block
+      zh: 基础组成部分
+      boxes:
+      - [17.647, 91.168, 9.419, 1.258]
+      sentence: 4
+    summary: 作者设想用词向量辅助扩充和核查知识库，并继续探索机器翻译。
+    start: 82.866
+  68:
+    zh: 初稿写成后，我们公开了用于训练 CBOW 和 Skip-gram 的单机多线程 C++ 代码⁴。在典型的超参数设置下，处理速度达到每小时数十亿个词，显著快于本文早先报告的速度。我们还公开了在超过 1,000 亿个词上训练的 140 多万个命名实体向量。部分后续成果将在
+      NIPS 2013 发表 [21]。脚注 4 给出了当时的 word2vec 代码地址。
+    marks:
+    - en: multi-threaded C++
+      zh: 多线程 C++ 实现
+      boxes:
+      - [69.448, 13.624, 12.906, 1.258]
+      sentence: 1
+    - en: billions of words per hour
+      zh: 每小时数十亿个词
+      boxes:
+      - [23.167, 17.776, 16.723, 1.258]
+      sentence: 2
+    - en: 1.4 million vectors
+      zh: 140 多万个向量
+      boxes:
+      - [17.647, 19.159, 12.323, 1.258]
+      sentence: 3
+    - en: named entities
+      zh: 命名实体
+      boxes:
+      - [39.739, 19.159, 9.904, 1.258]
+      sentence: 3
+    - en: 100 billion words
+      zh: 一千亿个词
+      boxes:
+      - [64.221, 19.159, 11.97, 1.258]
+      sentence: 3
+    section: 7　后续工作
+    summary: 后续的多线程实现训练更快，并发布了大规模命名实体向量。
+    start: 13.624
+citations: [Bengio 等，2003, Bengio 与 LeCun，2007, Brants 等，2007, Collobert 与 Weston，2008, Collobert 等，2011, Dean 等，2012, Duchi 等，2011,
+  Elman，1990, Huang 等，2012, Hinton 等，1986, Jurgens 等，2012, Maas 等，2011, Mikolov，2007, Mikolov 等，2009, Mikolov 等，2010, Mikolov 等，2011,
+  Mikolov 等，2011, Mikolov 等，2011, Mikolov，2012, Mikolov 等，2013, Mikolov 等，2013, Mnih 与 Hinton，2007, Mnih 与 Hinton，2009, Mnih 与 Teh，2012,
+  Morin 与 Bengio，2005, Rumelhart 等，1986, Schwenk，2007, Socher 等，2011, Turian 等，2010, Turney，2005, Zhila 等，2013, Zweig 与 Burges，2011]
+equations: [O = E × T × Q, Q = N × D + N × D × H + H × V, Q = H × H + H × V, Q = N × D + D × log₂(V), Q = C × (D + D × log₂(V))]

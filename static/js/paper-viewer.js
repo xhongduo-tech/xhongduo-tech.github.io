@@ -3,11 +3,30 @@ const compact = matchMedia('(max-width:900px), (max-width:1100px) and (max-heigh
 const desk = document.getElementById('main');
 const views = document.querySelectorAll('.paper-views button');
 function layout(mode) {
+  const previous = desk.dataset.view;
   desk.dataset.view = mode;
+  if (previous && previous !== mode) desk.dispatchEvent(new Event('paperlayout'));
   for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.pane === mode));
 }
 for (const b of views) b.onclick = () => layout(b.dataset.pane);
 layout('both');
+
+// The referrer omits fragments. Returning through history also restores the
+// route, search, page number and scroll position of the originating shelf.
+const catalog = new URL(document.body.dataset.base + '/article/', location.origin);
+const frame = window.frameElement?.id === 'paper-frame' ? window.frameElement : null;
+const from = new URL(frame?.dataset.from || document.referrer || location.href);
+if (frame || (from.origin === catalog.origin && from.pathname === catalog.pathname && history.length > 1)) {
+  const back = desk.querySelector('.desk-title > a');
+  back.textContent = '‹ 返回';
+  back.href = from.href;
+  back.addEventListener('click', event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    (frame ? parent : window).history.back();
+  });
+}
+
 // WebKit limits History API writes. Coalesce rapid paging without delaying
 // navigation itself or overwriting an unrelated back/forward navigation.
 // A short burst of normal page turns must reach history before the reader
@@ -28,7 +47,10 @@ export function rememberURL(url) {
       return;
     }
     credits--;
-    try { history.replaceState(null,'',url); }
+    try {
+      history.replaceState(null,'',url);
+      if (frame?.isConnected) parent.history.replaceState(parent.history.state,'',location.href);
+    }
     catch (error) { if (error.name !== 'SecurityError') throw error; }
   }
   queueMicrotask(write);
@@ -36,10 +58,22 @@ export function rememberURL(url) {
 
 // Rotation reflows every earlier note. Keep the paragraph at the top in place
 // instead of restoring a pixel offset that now belongs to a different note.
+const readingLine = .36;
 const reading = desk.querySelector('.annotation-scroll');
+const panes = desk.querySelector('.panes');
+const reducedMotion = matchMedia('(prefers-reduced-motion:reduce)');
+// Ignore scroll events produced by navigation, layout and PDF-to-note alignment.
+// A new gesture can interrupt a smooth alignment immediately.
+let alignedTop = 0, aligning = false;
+export function scrollNotes(top, smooth=false) {
+  const target = Math.max(0,Math.min(top,reading.scrollHeight-reading.clientHeight));
+  aligning = smooth && Math.abs(reading.scrollTop-target)>1;
+  reading.scrollTo({top:target,behavior:aligning?'smooth':'instant'});
+  alignedTop = aligning ? target : reading.scrollTop;
+}
 let readingWidth = reading.clientWidth, passage, offset;
 function recordPassage() {
-  if (readingWidth !== reading.clientWidth || desk.dataset.editing) return;
+  if (readingWidth !== reading.clientWidth || desk.dataset.editing || panes.classList.contains('resizing')) return;
   const r = reading.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width/2,r.top + 24);
   if (!reading.contains(hit)) return;
@@ -50,20 +84,28 @@ function recordPassage() {
 reading.addEventListener('scroll',recordPassage,{passive:true});
 // A note link can arrive between reflow and ResizeObserver. The reader chose a
 // new passage, so discard the pre-rotation position before scrolling to it.
-export function alignNote(note) {
+export function alignNote(note,following=false) {
   passage = null;
   readingWidth = reading.clientWidth;
-  reading.scrollTop += note.getBoundingClientRect().top - reading.getBoundingClientRect().top - 10;
+  const rect = note.getBoundingClientRect();
+  const top = rect.top - reading.getBoundingClientRect().top;
+  // Keep both passages at a similar eye level. For a long explanation
+  // leave the heading visible, and for a direct jump show it at the top.
+  const height = reading.clientHeight;
+  const inset = following ? Math.max(10, height * readingLine - rect.height/2) : 10;
+  const distance = top - inset;
+  if (following && top >= 0 && Math.abs(distance) < Math.min(60,height*.08)) return;
+  scrollNotes(reading.scrollTop+distance,following && Math.abs(distance)<height && !reducedMotion.matches);
 }
 new ResizeObserver(() => {
   if (readingWidth !== reading.clientWidth && !desk.dataset.editing && passage?.offsetHeight) {
-    reading.scrollTop += passage.getBoundingClientRect().top - reading.getBoundingClientRect().top - offset;
+    scrollNotes(reading.scrollTop + passage.getBoundingClientRect().top - reading.getBoundingClientRect().top - offset);
   }
   readingWidth = reading.clientWidth;
   recordPassage();
 }).observe(reading);
 export function revealPane(mode, target) {
-  if (compact.matches && desk.dataset.view !== 'both' && desk.dataset.view !== mode) {
+  if (desk.dataset.view !== 'both' && desk.dataset.view !== mode) {
     layout(mode);
     target?.focus({preventScroll:true});
   }
@@ -100,76 +142,251 @@ if (visual) {
   desk.addEventListener('focusout',schedule);
 }
 
-// One rendering and version-checking path for annotated and independent reading.
-export function createViewer({onBrowse, onPage, markPage, focusArea}) {
-  const $ = id => document.getElementById(id);
-  const viewer = $('viewer'), sheet = $('sheet'), status = $('paper-status');
-  const doc = $('main').dataset.doc, count = Number($('main').dataset.pages);
-  const url = $('pdf-link').href;
-  let pdf, TextLayer, task, textTask, displayed, revision = 0, loadId = 0, page = 1;
-  let deferred = false;
-  function clearPage() {
-    textTask?.cancel();
-    textTask = null;
-    // PDF.js retains each visited page's decoded images and operator list.
-    // Keep only the displayed page warm for zoom and rotation.
-    if (displayed && (!pdf || displayed.pageNumber !== page)) {
-      displayed.cleanup();
-      displayed = null;
+function setupDivider(begin, finish) {
+  const divider = document.getElementById('paper-divider');
+  const original = panes.querySelector('.original');
+  const key = desk.classList.contains('wordvec') ? 'xhd.wordvec.split' : 'xhd.paper.split';
+  let drag;
+  function limits() {
+    const width = panes.clientWidth;
+    const minimum = parseFloat(getComputedStyle(panes).getPropertyValue('--pane-min-px')) || 320;
+    const min = Math.min(minimum / width, .4) * 100;
+    return [min, 100 - min - 100 / width];
+  }
+  function setWidth(percent) {
+    const [min,max] = limits();
+    const value = Math.max(min, Math.min(percent,max));
+    panes.style.setProperty('--paper-width',value+'%');
+  }
+  function save() {
+    const value = panes.style.getPropertyValue('--paper-width');
+    try {
+      if (value) localStorage.setItem(key,value);
+      else localStorage.removeItem(key);
+    } catch {}
+  }
+  function reset() {
+    panes.style.removeProperty('--paper-width');
+    save();
+  }
+  try {
+    const value = parseFloat(localStorage.getItem(key));
+    if (value > 0 && value < 100) panes.style.setProperty('--paper-width',value+'%');
+  } catch {}
+  const observer = new ResizeObserver(() => {
+    if (!divider.offsetWidth) return;
+    const percent = Math.round(original.offsetWidth/panes.clientWidth*100);
+    const [min,max] = limits();
+    divider.setAttribute('aria-valuemin',Math.round(min));
+    divider.setAttribute('aria-valuemax',Math.round(max));
+    divider.setAttribute('aria-valuenow',percent);
+    divider.setAttribute('aria-valuetext','原文 '+percent+'%');
+  });
+  observer.observe(original);
+  observer.observe(panes);
+  divider.onpointerdown = event => {
+    if (event.button !== 0 || !event.isPrimary || drag) return;
+    divider.setPointerCapture(event.pointerId);
+    drag = {id:event.pointerId, x:event.clientX, width:original.getBoundingClientRect().width};
+  };
+  divider.onpointermove = event => {
+    if (drag?.id !== event.pointerId) return;
+    const delta = event.clientX - drag.x;
+    if (!panes.classList.contains('resizing')) {
+      if (Math.abs(delta) < 2) return;
+      recordPassage();
+      begin();
+      panes.classList.add('resizing');
     }
-    const canvas = sheet.querySelector('canvas');
-    if (canvas) canvas.width = canvas.height = 0;
+    setWidth((drag.width+delta)/panes.clientWidth*100);
+  };
+  // Captured pointers also finish on cancellation or outside the divider.
+  divider.onlostpointercapture = event => {
+    if (drag?.id !== event.pointerId) return;
+    drag = null;
+    if (!panes.classList.contains('resizing')) return;
+    panes.classList.remove('resizing');
+    finish();
+    save();
+  };
+  divider.ondblclick = reset;
+  divider.onkeydown = event => {
+    if (event.key === 'Enter') return reset();
+    const step = event.shiftKey ? 5 : 1;
+    const percent = original.getBoundingClientRect().width/panes.clientWidth*100;
+    const choices = {ArrowLeft:percent-step,ArrowRight:percent+step,Home:0,End:100};
+    if (!Object.hasOwn(choices,event.key)) return;
+    event.preventDefault();
+    setWidth(choices[event.key]);
+    save();
+  };
+}
+
+// One rendering and version-checking path for annotated and independent reading.
+export function createViewer({onBrowse, onPage, onScroll, onReading, markPage, focusArea}) {
+  const $ = id => document.getElementById(id);
+  const viewer = $('viewer'), stack = $('pdf-pages'), status = $('paper-status');
+  const doc = desk.dataset.doc, count = Number(desk.dataset.pages);
+  const url = $('pdf-link').href;
+  const sheets = [], active = new Map();
+  let pdf, TextLayer, loadId = 0, page = 1, width = 0;
+  let pendingTurn = true, startAtTop = false, lastY = 0, scrollFrame, followTimer;
+  let viewerWidth = 0, viewerHeight = 0, readingAt = null;
+  const sync = $('paper-sync');
+  let leader = viewer, animation;
+  function stopFollowing() {
+    clearTimeout(followTimer);
+    followTimer = null;
+    cancelAnimationFrame(animation);
+  }
+  function follow() {
+    followTimer = null;
+    if (document.hidden || desk.dataset.editing || panes.classList.contains('resizing') ||
+        sync?.getAttribute('aria-pressed') !== 'true') return;
+    if (leader === viewer) {
+      if (readingAt) onScroll(readingAt);
+      return;
+    }
+    const r = reading.getBoundingClientRect();
+    // The settings popover may still cover the reading line when sync resumes.
+    const block = document.elementsFromPoint(r.left + r.width/2, r.top + r.height*readingLine)
+      .find(el => el.matches('.annotation,.close-read > section,.foreword') && reading.contains(el));
+    if (block) onReading(block,reading.scrollTop<=1);
+  }
+  function scheduleFollow(sender) {
+    if (!sync) return;
+    if (leader !== sender) stopFollowing();
+    leader = sender;
+    followTimer ??= setTimeout(follow,90);
+  }
+  for (const type of ['wheel','pointerdown','touchstart','keydown']) {
+    reading.addEventListener(type,() => {
+      aligning = false;
+      if (leader !== reading) stopFollowing();
+    },{passive:true});
+    viewer.addEventListener(type,() => {
+      if (leader !== viewer) stopFollowing();
+    },{passive:true});
+  }
+  reading.addEventListener('scroll',() => {
+    if (Math.abs(reading.scrollTop-alignedTop)<1) { aligning = false; return; }
+    if (aligning || readingWidth !== reading.clientWidth || panes.classList.contains('resizing')) return;
+    alignedTop = reading.scrollTop;
+    scheduleFollow(reading);
+  },{passive:true});
+  if (sync) sync.onclick = () => {
+    stopFollowing();
+    const enabled = sync.getAttribute('aria-pressed') !== 'true';
+    sync.setAttribute('aria-pressed',String(enabled));
+    if (enabled) follow();
+  };
+  function message(text) {
+    status.textContent = text;
+    status.hidden = !text;
+  }
+  // Only the paper geometry lives for the whole document. The canvas, text
+  // layer, pins and PDF.js resources live just around the visible pages.
+  function release(number) {
+    const job = active.get(number);
+    if (!job) return;
+    active.delete(number);
+    job.task?.cancel();
+    job.text?.cancel();
+    job.pg?.cleanup();
+    if (job.canvas) job.canvas.width = job.canvas.height = 0;
+    const sheet = sheets[number];
     sheet.replaceChildren();
     delete sheet.dataset.stamp;
   }
-  function message(s) {
-    status.textContent = s;
-    status.hidden = !s;
+  function reset() {
+    stopFollowing();
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+    for (const n of active.keys()) release(n);
+    stack.replaceChildren();
+    sheets.length = 0;
+    width = 0;
+    pendingTurn = true;
+    readingAt = null;
   }
-  function center(width = viewer.clientWidth, height = viewer.clientHeight) {
-    if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/') || !sheet.clientHeight) return;
-    return [width >= sheet.clientWidth ? .5 : (viewer.scrollLeft+width/2)/sheet.clientWidth,
-            height >= sheet.clientHeight ? .5 : (viewer.scrollTop+height/2)/sheet.clientHeight];
+  function makeSheets() {
+    const fragment = document.createDocumentFragment();
+    for (let n = 1; n <= count; n++) {
+      const sheet = document.createElement('div');
+      sheet.className = 'pdf-sheet';
+      sheet.dataset.page = n;
+      sheet.setAttribute('aria-label','原文第 '+n+' 页');
+      sheets[n] = sheet;
+      fragment.append(sheet);
+    }
+    stack.replaceChildren(fragment);
+    message('');
   }
-  async function render(anchor) {
-    if (!pdf) return;
-    // Safari 在后台可能暂停 PDF.js 所用的动画帧。只保留最后一次翻页请求。
-    if (document.hidden) { deferred = true; return; }
+  function pageAt(y) {
+    let lo = 1, hi = count;
+    while (lo < hi) {
+      const mid = (lo+hi) >> 1;
+      if (sheets[mid].offsetTop + sheets[mid].offsetHeight < y) lo = mid+1;
+      else hi = mid;
+    }
+    return lo;
+  }
+  function scrollToPoint(x,y) {
+    viewer.scrollTo({left:x,top:y,behavior:'instant'});
+    lastY = viewer.scrollTop;
+  }
+  function pageWidth() {
     let zoom = Number($('zoom').value);
     if ($('zoom').value === 'area') {
       const note = desk.querySelector('.annotation[aria-current=true]');
       const w = Number(note?.dataset.box?.split(',')[2]);
-      // 居中时两边各留出一个页边角标，窄屏下也能点回中文解读。
-      const gutter = Math.max(26, (note?.dataset.id?.length || 0) * 7 + 6) + 5;
-      const available = 100 * (1 - 2 * gutter / Math.max(1, viewer.clientWidth));
-      zoom = w && Number(note.dataset.page) === page ? Math.min(4, Math.max(1, available / w)) : 1;
+      const gutter = Math.max(26,(note?.dataset.id?.length || 0)*7+6)+5;
+      const available = 100 * (1-2*gutter/Math.max(1,viewer.clientWidth));
+      zoom = w && Number(note.dataset.page) === page ? Math.min(4,Math.max(1,available/w)) : 1;
     }
-    const width = Math.floor(viewer.clientWidth * zoom);
-    if (!width) { deferred = true; return; }
-    deferred = false;
-    const id = ++revision;
-    task?.cancel();
-    const stamp = [loadId,page,width].join('/');
-    if (sheet.dataset.stamp === stamp) { task = null; markPage(); if (!anchor) focusArea(); return; }
-    // Keep the current page visible during a resize. Never retain another page's pins.
-    if (!sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/')) {
-      clearPage();
+    return Math.floor(viewer.clientWidth*zoom);
+  }
+  function targetSheet() {
+    const sheet = sheets[page];
+    if (startAtTop && $('zoom').value !== 'area') {
+      scrollToPoint(0,sheet.offsetTop);
     }
-    let canvas, pg;
+    else {
+      focusArea(sheet,leader === reading ? readingLine : undefined);
+      lastY = viewer.scrollTop;
+    }
+  }
+  async function paint(number) {
+    const sheet = sheets[number];
+    const job = {};
+    const live = () => active.get(number) === job;
+    active.set(number,job);
     try {
-      pg = await pdf.getPage(page);
-      if (id !== revision) return;
-      const scale = width/pg.getViewport({scale:1}).width;
+      const pg = await pdf.getPage(number);
+      if (!live()) {
+        if (!active.has(number)) pg.cleanup();
+        return;
+      }
+      job.pg = pg;
+      const size = pg.getViewport({scale:1});
+      const scale = width/size.width;
       const viewport = pg.getViewport({scale});
-      // Match a Retina display at normal zoom, but cap the backing store for
-      // high zoom and immediately release discarded canvases on page changes.
-      const ratio = Math.min(Math.max(1.5,devicePixelRatio),3,4096/Math.max(width,viewport.height),
-                             Math.sqrt(12000000/(width*viewport.height)));
-      canvas = document.createElement('canvas');
-      canvas.width = Math.ceil(width*ratio);
-      canvas.height = Math.ceil(viewport.height*ratio);
-      canvas.style.height = viewport.height+'px';
-      canvas.setAttribute('aria-label','原文第 '+page+' 页');
+      // Infer the other pages' size from the first one rendered. Correct
+      // mixed page formats without shifting the passage being read.
+      const ratio = size.width+' / '+size.height;
+      const top = sheets[page].offsetTop;
+      if (!stack.style.getPropertyValue('--page-ratio')) stack.style.setProperty('--page-ratio',ratio);
+      sheet.style.aspectRatio = ratio;
+      const delta = sheets[page].offsetTop-top;
+      if (delta) scrollToPoint(viewer.scrollLeft,viewer.scrollTop+delta);
+      if (number === page && pendingTurn) targetSheet();
+      queueWindow();
+      const density = Math.min(Math.max(1.5,devicePixelRatio),3,4096/Math.max(width,viewport.height),
+                               Math.sqrt(8000000/(width*viewport.height)));
+      const canvas = job.canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(width*density);
+      canvas.height = Math.ceil(viewport.height*density);
+      canvas.setAttribute('aria-label',sheet.getAttribute('aria-label'));
       let context = canvas.getContext('2d',{alpha:false});
       if (!context) {
         canvas.width = Math.ceil(canvas.width/2);
@@ -177,99 +394,168 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
         context = canvas.getContext('2d',{alpha:false});
       }
       if (!context) throw Error('canvas');
-      task = pg.render({canvasContext:context, viewport,
-                        transform:[canvas.width/width,0,0,canvas.height/viewport.height,0,0]});
-      await task.promise;
-      if (id !== revision) return;
-      task = null;
-      message('');
-      clearPage();
-      displayed = pg;
-      sheet.style.width = width+'px';
-      sheet.dataset.stamp = stamp;
+      job.task = pg.render({canvasContext:context, viewport,
+        transform:[canvas.width/width,0,0,canvas.height/viewport.height,0,0]});
+      await job.task.promise;
+      if (!live()) return;
+      job.task = null;
       const layer = document.createElement('div');
       layer.className = 'original-text';
       layer.style.setProperty('--total-scale-factor',scale);
+      sheet.dataset.stamp = [loadId,number,width].join('/');
       sheet.replaceChildren(canvas,layer);
-      markPage();
-      if (anchor) viewer.scrollTo(anchor[0]*sheet.clientWidth-viewer.clientWidth/2,
-                                  anchor[1]*sheet.clientHeight-viewer.clientHeight/2);
-      else focusArea();
-      // Keep the canvas and annotations usable even on scanned or malformed pages.
+      markPage(sheet,number);
+      if (number === page && pendingTurn) {
+        targetSheet();
+        pendingTurn = false;
+      }
       try {
-        const initialY = viewer.scrollTop;
-        textTask = new TextLayer({textContentSource:pg.streamTextContent(),container:layer,viewport});
-        await textTask.render();
-        if (id === revision) {
-          textTask = null;
-          markPage();
-          if (!anchor && $('zoom').value === 'area' && viewer.scrollTop === initialY) focusArea();
-        }
+        job.text = new TextLayer({textContentSource:pg.streamTextContent(),container:layer,viewport});
+        await job.text.render();
+        if (!live()) return;
+        job.text = null;
+        markPage(sheet,number);
+        if (number === page && !readingAt && $('zoom').value === 'area') targetSheet();
       } catch { layer.remove(); }
     } catch (e) {
-      if (id === revision) {
-        task = null;
-        message('本页显示失败，请点「原文」对照本页。');
+      if (live()) {
+        sheet.textContent = '第 '+number+' 页显示失败，可从「更多」打开原文 PDF。';
+        if (number === page) pendingTurn = false;
       }
-    } finally {
-      if (canvas && !canvas.isConnected) canvas.width = canvas.height = 0;
-      if (pg && pg !== displayed && pg.pageNumber !== page) pg.cleanup();
     }
   }
-  function resume() {
-    if (!pdf || document.hidden || !deferred) return;
-    const samePage = sheet.dataset.stamp?.startsWith(loadId+'/'+page+'/');
-    render(samePage && $('zoom').value !== 'area' ? center() : undefined);
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) return resume();
-    if (task) {
-      ++revision;
-      task.cancel();
-      task = null;
-      deferred = true;
+  function renderWindow() {
+    if (!pdf || !width || document.hidden || panes.classList.contains('resizing')) return;
+    const first = Math.max(1,pageAt(viewer.scrollTop)-1);
+    const last = Math.min(count,pageAt(viewer.scrollTop+viewer.clientHeight)+1);
+    for (const n of active.keys()) {
+      if (n !== page && (n < first || n > last)) release(n);
     }
-  });
-  window.addEventListener('pageshow', resume);
-  function turn(p) {
-    page = Math.max(1,Math.min(count,Math.round(Number(p)) || page));
+    if (!active.has(page)) paint(page);
+    for (let n = first; n <= last; n++) if (!active.has(n)) paint(n);
+  }
+  function queueWindow() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      renderWindow();
+    });
+  }
+  function selectSheet() {
+    const old = $('sheet');
+    if (old !== sheets[page]) {
+      old?.removeAttribute('id');
+      sheets[page].id = 'sheet';
+    }
+  }
+  let dragAnchor;
+  function reflow() {
+    if (!pdf || document.hidden || !viewer.clientWidth) return;
+    if (!sheets.length) makeSheets();
+    const next = pageWidth();
+    const sheet = sheets[page];
+    // During startup the reader can briefly be a tiny frame. Until the
+    // reader scrolls, the requested page or note is the only valid anchor.
+    const preview = panes.classList.contains('resizing');
+    const anchor = dragAnchor || (readingAt && width && sheet.offsetHeight
+      ? [(viewer.scrollLeft+viewerWidth/2)/width,
+         Math.max(0,Math.min(1,(lastY+viewerHeight*readingLine-sheet.offsetTop)/sheet.offsetHeight))] : null);
+    // Stretch the existing canvases while dragging. Render once at the
+    // final resolution, using the original passage as a stable anchor.
+    dragAnchor = preview ? anchor : null;
+    if (!preview && next !== width) {
+      for (const n of active.keys()) release(n);
+      width = next;
+    }
+    stack.style.width = next+'px';
+    viewerWidth = viewer.clientWidth;
+    viewerHeight = viewer.clientHeight;
+    selectSheet();
+    if (anchor) scrollToPoint(anchor[0]*next-viewerWidth/2,sheet.offsetTop+anchor[1]*sheet.offsetHeight-viewerHeight*readingLine);
+    else {
+      if (!preview && sheet.dataset.stamp) markPage(sheet,page);
+      targetSheet();
+      pendingTurn = !sheet.dataset.stamp;
+    }
+    renderWindow();
+  }
+  function changePage(number) {
+    page = number;
     $('page-num').value = page;
     $('page-back').disabled = page===1;
     $('page-next').disabled = page===count;
     $('pdf-link').href = url+'#page='+page;
     onPage(page);
-    render();
   }
+  function turn(p, top = false, fromNotes = false) {
+    stopFollowing();
+    const previous = viewer.scrollTop, oldWidth = width;
+    if (!fromNotes) leader = viewer;
+    readingAt = null;
+    startAtTop = top;
+    pendingTurn = true;
+    changePage(Math.max(1,Math.min(count,Math.round(Number(p)) || page)));
+    reflow();
+    // Only ease short moves on already rendered pages. Record every frame
+    // as programmatic so it never moves the notes the reader is scrolling.
+    const delta = viewer.scrollTop-previous;
+    if (desk.dataset.view==='notes' || !fromNotes || top || pendingTurn || width !== oldWidth || reducedMotion.matches ||
+        Math.abs(delta)<2 || Math.abs(delta)>viewer.clientHeight) return;
+    const start = performance.now(), x = viewer.scrollLeft;
+    function step(now) {
+      const t = Math.min(1,Math.max(0,(now-start)/160));
+      scrollToPoint(x,previous+delta*(1-(1-t)**3));
+      if (t<1) animation = requestAnimationFrame(step);
+    }
+    step(start);
+  }
+  // Never call turn() in response to scrolling. Only explicit navigation
+  // positions the PDF; the wheel and touchpad retain native momentum.
+  let pointerX;
+  viewer.addEventListener('pointermove',event => {
+    if (event.pointerType === 'mouse') pointerX = event.clientX;
+  });
+  viewer.addEventListener('pointerleave',() => { pointerX = undefined; });
+  viewer.addEventListener('scroll',() => {
+    if (!pdf || !width || document.hidden || viewer.scrollTop === lastY) return;
+    lastY = viewer.scrollTop;
+    pendingTurn = false;
+    const atEnd = lastY + viewer.clientHeight >= viewer.scrollHeight - 1;
+    const y = atEnd ? viewer.scrollHeight - 1 : lastY + viewerHeight*readingLine;
+    const number = pageAt(y);
+    const sheet = sheets[number];
+    if (number !== page) {
+      changePage(number);
+      selectSheet();
+    }
+    readingAt = {number, y:(y-sheet.offsetTop)/sheet.offsetHeight,
+      x:pointerX === undefined ? (viewer.scrollLeft+viewer.clientWidth/2)/width : (pointerX-sheet.getBoundingClientRect().left)/width, top:lastY<=1};
+    queueWindow();
+    scheduleFollow(viewer);
+  },{passive:true});
+  document.addEventListener('visibilitychange',() => {
+    if (!document.hidden) return reflow();
+    for (const [number,job] of active) if (!job.canvas || job.task) release(number);
+  });
+  window.addEventListener('pageshow',reflow);
   $('page-back').onclick = () => onBrowse(page-1);
   $('page-next').onclick = () => onBrowse(page+1);
   $('page-num').onchange = e => onBrowse(e.target.value);
   $('page-num').onkeydown = e => { if (e.key==='Enter' && !e.isComposing && e.keyCode!==229) e.target.blur(); };
-  $('zoom').onchange = () => render($('zoom').value === 'area' ? undefined : center());
-  let viewerWidth = 0, viewerHeight = 0;
+  $('zoom').onchange = reflow;
+  setupDivider(stopFollowing,reflow);
   new ResizeObserver(() => {
-    const width = viewer.clientWidth, height = viewer.clientHeight;
-    if (width !== viewerWidth) {
-      render($('zoom').value === 'area' ? undefined : center(viewerWidth,viewerHeight));
-    } else if (height < viewerHeight && viewerHeight-height > 90 && sheet.dataset.stamp) {
-      // Returning from the full page to a split view can hide the active mark.
-      const mark = sheet.querySelector('.highlight[aria-current=true]');
-      const offset = parseFloat(mark?.style.getPropertyValue('--badge-offset')) || 0;
-      const y = mark && mark.offsetTop + offset - viewer.scrollTop;
-      if (mark && y + 25 >= height && y < viewerHeight) focusArea();
-    }
-    viewerWidth = width;
-    viewerHeight = height;
+    if (viewer.clientWidth !== viewerWidth) reflow();
+    else viewerHeight = viewer.clientHeight;
   }).observe(viewer);
   async function openPaper(file) {
     const id = ++loadId;
-    ++revision;
-    task?.cancel();
+    reset();
+    stack.style.removeProperty("--page-ratio");
     const old = pdf;
     pdf = null;
-    clearPage();
     message(file ? '正在打开本地文件…' : '正在读取论文原文…');
     const timer = setTimeout(() => {
-      if (id===loadId) message('加载较慢，可点「原文」下载 '+doc+'，再用「本地 PDF」打开。');
+      if (id===loadId) message('加载较慢，可从顶部「更多」下载 '+doc+'，再用「打开本地 PDF」打开。');
     },12000);
     try {
       const root = new URL('../vendor/pdfjs/',import.meta.url);
@@ -295,12 +581,12 @@ export function createViewer({onBrowse, onPage, markPage, focusArea}) {
       if (next.numPages!==count) { next.destroy(); throw Error('pages'); }
       pdf = next;
       message('正在排版原文…');
-      render();
+      reflow();
     } catch (error) {
       if (id!==loadId) return;
       console.warn('PDF',error);
-      if (old) { pdf = old; render(); alert('打开失败，请核对原文版本 '+doc+'，应有 '+count+' 页。'); return; }
-      message((['pages','version'].includes(error.message)?'原文与批注版本不符。':'无法读取原文。')+'请点「原文」下载 '+doc+'，用「本地 PDF」打开同一版本。文件仅在浏览器内读取。');
+      if (old) { pdf = old; reflow(); alert('打开失败，请核对原文版本 '+doc+'，应有 '+count+' 页。'); return; }
+      message((['pages','version'].includes(error.message)?'原文与批注版本不符。':'无法读取原文。')+'请从顶部「更多」下载 '+doc+'，用「打开本地 PDF」打开同一版本。文件仅在浏览器内读取。');
     } finally {
       clearTimeout(timer);
       if (old && pdf!==old) old.destroy();

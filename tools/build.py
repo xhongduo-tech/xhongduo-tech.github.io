@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import gzip
+import hashlib
 import html
 import json
 import re
@@ -248,6 +249,12 @@ class Site:
         self.env.filters["roman"] = roman
         self.env.globals.update(
             site=self.cfg, base=self.base, book=self.bk, parts=self.parts, volumes=self.volumes,
+            atlas_assets={
+                name: f"{self.base}/static/{name}?v=" + hashlib.sha256((ROOT / "static" / name).read_bytes()).hexdigest()[:12]
+                for name in ("css/papers.css",
+                             "js/paper-open.js", "js/reading-settings.js", "js/paper-bar.js",
+                             "js/paper.js", "js/wordvec.js", "css/wordvec.css", "js/source.js", "js/paper-viewer.js")
+            },
             now=dt.datetime.now(dt.timezone.utc), build_year=dt.date.today().year,
         )
         self.guides = load_guides(self.chapters)
@@ -283,6 +290,7 @@ class Site:
         if missing:
             raise ValueError(f"精读稿尚未编入阅读路线 {sorted(missing)}")
         self.articles = self.load_essays("articles")
+        self.env.globals["essay_slugs"] = " ".join(post["slug"] for post in self.articles)
         self.projects = self.load_essays("projects")
         self.projects.sort(key=lambda p: (p["lab"] or {}).get("order", 999))
         self.sections = [s for c in self.chapters for s in c.sections]
@@ -585,8 +593,32 @@ class Site:
                           title=review["question"], review=review,
                           routes=self.routes_by_paper.get(review["slug"], []), **context)
         for i, g in enumerate(self.guides):
+            bilingual = None
+            if g["slug"] == "1301.3781":
+                bilingual = yaml.safe_load((CONTENT / "bilingual/1301.3781.yml").read_text(encoding="utf-8"))
+                translations = bilingual["notes"]
+                if bilingual["version"] != g["version"] or set(translations) != {n["id"] for n in g["notes"]}:
+                    raise ValueError("word2vec 译文与 PDF 版本或批注编号不一致")
+                for j, note in enumerate(g["notes"]):
+                    entry = translations[note["id"]]
+                    entry["index"] = j
+                    if not entry["summary"] or not entry["zh"] or not entry["marks"]:
+                        raise ValueError(f"缺少提要、译文或标注 {note['id']}")
+                    if not 0 <= entry["start"] < 100 or entry.get("continuation", note["id"]) not in translations:
+                        raise ValueError(f"段首或续段定位有误 {note['id']}")
+                    if "continuation" in entry:
+                        translations[entry["continuation"]]["tail"] = entry["zh"]
+                    sentences = re.findall(r"[^。！？]+[。！？]?", entry["zh"])
+                    for mark in entry["marks"]:
+                        number = mark.get("sentence")
+                        if not isinstance(number, int) or not 1 <= number <= len(sentences):
+                            raise ValueError(f"词组缺少对应译句 {note['id']} · {mark['en']}")
+                        mark["context"] = sentences[number-1].strip()
+                        for x, y, w, h in mark["boxes"]:
+                            if not (0 <= x < x+w <= 100 and 0 <= y < y+h <= 100 and h < 4):
+                                raise ValueError(f"原文短语标注范围异常 {note['id']}")
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
-                      path=f"/article/{g['slug']}/", guide=g, math=True,
+                      path=f"/article/{g['slug']}/", guide=g, math=True, bilingual=bilingual,
                       routes=self.routes_by_paper.get(g['slug'], []),
                       experiments=[p for p in self.projects if p.get("paper") is g],
                       companion=self.guides_by_id.get(g.get('related')),

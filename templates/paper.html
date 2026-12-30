@@ -1,37 +1,35 @@
 {% extends "base.html" %}
 {% set page_kind = "paper" %}
 {% set description = guide.intro %}
+{% block head %}{% if bilingual %}<link rel="stylesheet" href="{{ atlas_assets['css/wordvec.css'] }}">{% endif %}{% endblock %}
 {% block body %}
-<main id="main" class="desk" data-doc="{{ guide.slug }}v{{ guide.version }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
-  <header class="desk-title">
-    <a lang="en" href="{{ base }}/article/">‹ {{ site.navigation.article.label }}</a>
-    <h1>{{ guide.name }} <span>· {{ guide.question }}</span></h1>
-    {% include "paper_views.html" %}
-    <a href="{{ guide.source }}" target="_blank" rel="noopener">{% if guide.acl %}ACL {{ guide.slug }}{% elif guide.proceedings %}PMLR {{ guide.slug }}{% else %}arXiv {{ guide.slug }}v{{ guide.version }}{% endif %} ↗</a>
-  </header>
+<main id="main" class="desk{% if bilingual %} wordvec{% endif %}" data-doc="{{ guide.slug }}v{{ guide.version }}" data-pages="{{ guide.pages }}" data-hash="{{ guide.sha256 }}">
+  {% include "_paper_bar.html" %}
   <div class="panes">
     {% include "pdf_panel.html" %}
-    <section class="margins" aria-label="中文批注">
-      <div class="desk-tools">
-        <button id="note-mode" aria-pressed="true" title="在重点和全部批注之间切换">重点</button>
-        <button id="note-back" aria-label="上一条批注">↑</button>
-        <select id="note-num" aria-label="选择批注">
-          {% for n in guide.notes %}<option value="{{ loop.index0 }}">{{ loop.index }} / {{ loop.length }}　{{ n.heading }}</option>{% endfor %}
-        </select>
-        <button id="note-next" aria-label="下一条批注">↓</button>
-        <button id="find-note" aria-haspopup="dialog">查找</button>
-        <button id="memo-open">笔记</button>
-      </div>
+    <section class="margins" aria-label="{{ '中文译文与精读' if bilingual else '中文批注' }}">
       <div class="annotation-scroll prose">
+        {% if bilingual %}
+        <header class="wv-print wv-title-page">
+          <div class="wv-running"><span>arXiv:1301.3781v3</span><span>计算语言学　·　中文译本</span></div>
+          <h1>在向量空间中高效估计词表示</h1>
+          <div lang="en">{{ guide.title }}</div>
+          <div class="wv-authors" lang="en">{% for name in ['Tomas Mikolov','Kai Chen','Greg Corrado','Jeffrey Dean'] %}<span>{{ name }}</span>{% endfor %}</div>
+          <div class="wv-affiliation">Google Inc.　美国加利福尼亚州山景城　·　2013</div>
+        </header>
+        {% endif %}
         <header class="foreword">
+          {% if bilingual %}
+          <h2 class="wv-title">在向量空间中高效估计词表示</h2>
+          {% else %}
           <div>{{ guide.track }}　·　{{ guide.level }}　·　{{ guide.authors }}　{{ guide.year }}</div>
           <strong lang="en">{{ guide.title }}</strong>
           {% if guide.acl %}<small><a href="{{ guide.source }}/">ACL Anthology 原文</a> © {{ guide.year }} ACL · <a href="https://creativecommons.org/licenses/{{ guide.license }}/">CC {{ guide.license|replace('/', ' ')|upper }}</a> · 原文件未修改</small>{% endif %}
           {% if guide.edition %}<small><a href="{{ guide.edition }}" target="_blank" rel="noopener">会议版 ↗</a>　这里按 arXiv v{{ guide.version }} 标注</small>{% endif %}
           <p class="paper-claims">{% for text,i in guide.overview %}{{ text }}{% if i is not none %}<sup><a href="#note-{{ guide.notes[i].id }}" data-jump="{{ i }}" aria-label="原文第 {{ guide.notes[i].page }} 页，{{ guide.notes[i].heading }}" title="{{ guide.notes[i].ref }} · {{ guide.notes[i].heading }}">{{ i+1 }}</a></sup>{% endif %}{% endfor %}</p>
           <div class="reading-switch" role="group" aria-label="批注范围">
-            <button data-route="key" aria-pressed="true">重点 {{ guide.landmarks|length }}</button>
-            <button data-route="all" aria-pressed="false">全部批注 {{ guide.notes|length }}</button>
+            <button data-route="key" aria-pressed="false">重点 {{ guide.landmarks|length }}</button>
+            <button data-route="all" aria-pressed="true">全部批注 {{ guide.notes|length }}</button>
           </div>
           <details class="primer"><summary>读前准备与标注说明</summary>
             <nav class="evidence" aria-label="导读原文页码">原文对照
@@ -39,7 +37,7 @@
             </nav>
             <p>{{ guide.intro }}</p>
             <p>{{ guide.primer }}</p>
-            <p class="scope">导读角标对应全文批注编号，页码按 PDF 文件顺序计算。点页边角标查看解读，点「标注」可切回干净原文。</p>
+            <p class="scope">导读角标对应全文批注编号，页码按 PDF 文件顺序计算。点页边角标查看解读。可在「更多」中关闭原文标注或双向同步。</p>
             {% if guide.scope %}<p class="scope"><b>逐段精读</b>　{{ guide.scope }}</p>{% endif %}
           </details>
           <nav class="jump" aria-label="阅读捷径">
@@ -47,14 +45,20 @@
             {% if guide.implementation %}<button data-jump="code">动手验证</button>{% endif %}
             <button data-jump="compare">对读与自测</button>
           </nav>
+          {% endif %}
         </header>
         {% for n in guide.notes %}
+        {% if bilingual %}{% set part = bilingual.notes[n.id] %}{% endif %}
         <span hidden id="note-{{ n.id or loop.index }}"></span>
-        <article class="annotation" data-id="{{ n.id or loop.index }}" data-page="{{ n.page }}" data-kind="{{ n.kind }}" data-ref="{{ n.ref }}"{% if n.key %} data-key{% endif %}{% if n.caption %} data-caption="{{ n.caption }}"{% endif %} data-box="{{ n.box|join(',') }}">
+        <article class="annotation"{% if bilingual and part.insight %} data-insight{% endif %}{% if bilingual and part.continuation %} data-continuation="{{ part.continuation }}"{% endif %} data-id="{{ n.id or loop.index }}" data-page="{{ n.page }}" data-kind="{{ n.kind }}" data-ref="{{ n.ref }}"{% if n.key %} data-key{% endif %}{% if n.caption %} data-caption="{{ n.caption }}"{% endif %} data-box="{{ n.box|join(',') }}">
+          {% if bilingual %}
+          {% include "_wordvec.html" %}
+          {% else %}
           <button class="pin" aria-label="定位第 {{ n.page }} 页 · {{ n.heading }}"><b>{{ '%02d'|format(loop.index) }}</b> {{ n.kind }}　·　P.{{ n.page }}　{{ n.ref }}</button>
           <h2>{{ n.heading }}</h2>
           <p>{{ n.text }}</p>
-          {% if guide.focus == n.heading %}
+          {% endif %}
+          {% if not bilingual and guide.focus == n.heading %}
           <section class="worked">
             <h3>图解 · {{ n.ref }}</h3>
             <ol class="trace">
@@ -69,6 +73,12 @@
           {% endif %}
         </article>
         {% endfor %}
+        {% if bilingual %}
+        <section class="wv-print wv-bibliography">
+          <h2>参考文献</h2>
+          <ol>{% for title in bilingual.refs %}<li><button data-refpage="{{ 11 if loop.index <= 17 else 12 }}">[{{ loop.index }}]</button>{{ bilingual.citations[loop.index0] }}。{{ title }}。</li>{% endfor %}</ol>
+        </section>
+        {% endif %}
         <button id="show-all-notes" type="button" hidden>查看全部 {{ guide.notes|length }} 条批注</button>
         {% if guide.implementation %}
         <section class="implementation">
@@ -94,7 +104,7 @@
         </section>
         {% endif %}
         <section class="afterword">
-          {% if guide.study %}
+          {% if guide.study and not bilingual %}
           <p>{{ guide.study.kind }}　{{ guide.study.question }}</p>
           <a class="companion" href="{{ base }}/article/?group={{ guide.study.group|urlencode }}#sources">查看本组 {{ guide.study.size }} 条来源 →</a>
           {% endif %}
@@ -104,8 +114,10 @@
           <a class="companion" href="{{ base }}/article/{{ companion.slug }}/">对读　{{ companion.name }} · {{ companion.year }} →</a>
           <hr>
           {% endif %}
+          {% if not bilingual %}
           <b>合上论文，试着自己回答</b><p>{{ guide.quiz }}</p>
           <details><summary>核对推理过程</summary><p>{{ guide.answer }}</p></details>
+          {% endif %}
           {% if guide.frontier %}
           <hr>
           <h2>把结论带到实验里</h2>
@@ -124,7 +136,7 @@
           {% if following %}<a href="{{ base }}/article/{{ following.slug }}/">下一篇　{{ following.name }} →</a>{% endif %}
           {% if previous %}<a href="{{ base }}/article/{{ previous.slug }}/">上一篇　{{ previous.name }}</a>{% endif %}
           <a href="{{ base }}/article/">全部论文</a>
-          <button data-jump="intro">回到导读 ↑</button>
+          <button data-jump="intro">{{ '回到篇首' if bilingual else '回到导读' }} ↑</button>
         </section>
       </div>
     </section>
@@ -153,5 +165,6 @@
   <noscript>请启用 JavaScript 查看页内高亮，也可以打开原文，按批注页码对读。</noscript>
 </main>
 {% endblock %}
-{% block scripts %}<script type="module" src="{{ base }}/static/js/paper.js"></script>
+{% block scripts %}{% if bilingual %}<script type="module" src="{{ atlas_assets['js/wordvec.js'] }}"></script>{% endif %}
+<script type="module" src="{{ atlas_assets['js/paper.js'] }}"></script>
 <script type="module" src="{{ base }}/static/js/paper-labs.js"></script>{% endblock %}

@@ -1,5 +1,6 @@
 <!doctype html>
 {% set book_reader = page_kind in ("book", "chapter") %}
+{% set paper_reader = page_kind in ("paper", "post") %}
 {% set long_read = page_kind in ("paper", "post", "experiment", "research-page") %}
 <html lang="{{ site.lang }}">
 <head>
@@ -32,7 +33,7 @@
 {% if book_reader %}<link rel="stylesheet" href="{{ base }}/static/css/reader.css">{% endif %}
 {% if page_kind in ("book", "chapter", "pdf") %}<link rel="stylesheet" href="{{ base }}/static/css/annotations.css">
 <link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
-{% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ base }}/static/css/papers.css">{% endif %}
+{% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ atlas_assets['css/papers.css'] }}">{% endif %}
 {% if page_kind in ("research", "research-page", "project", "experiment") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
 {% if page_kind in ("article", "project", "book") %}
 <link rel="stylesheet" href="{{ base }}/static/css/atlas.css">
@@ -49,6 +50,12 @@
 <body data-base="{{ base }}" data-total="{{ stats.points }}" data-page="{{ page_kind or '' }}">
 <a class="skip" href="#main">跳到正文</a>
 {% from "_icons.html" import icon %}
+{% if page_kind == "post" %}
+<header class="topbar note-bar">
+  <a href="{{ base }}/article/#notes">{{ icon("left",16) }}推导笔记</a>
+  {% include "_paper_controls.html" %}
+</header>
+{% elif not paper_reader %}
 <header class="topbar">
   <div class="wrap-wide topbar-inner">
     <a class="brand" href="{{ base }}/" aria-label="{{ site.title }} 首页">
@@ -73,16 +80,19 @@
     </div>
   </div>
 </header>
+{% endif %}
 {% block body %}
 <main id="main" class="wrap">{% block main %}{% endblock %}</main>
 {% endblock %}
 
+{% if not paper_reader %}
 <footer class="footer">
   <div class="wrap-wide footer-in">
     <span>© {{ build_year }} {{ site.author }} · {{ book.subtitle }}</span>
     <span><a href="{{ site.repo }}">GitHub</a> · <a href="{{ base }}/feed.xml">RSS</a></span>
   </div>
 </footer>
+{% endif %}
 
 <dialog id="search" class="search" aria-label="全站搜索">
   <div class="search-box">
@@ -125,13 +135,15 @@
 {% endif %}
 {% if book_reader or long_read %}
 {% include "_reading_settings.html" %}
-<script src="{{ base }}/static/js/reading-settings.js" defer></script>
+<script src="{{ atlas_assets['js/reading-settings.js'] }}" defer></script>
 {% endif %}
 {% if book_reader %}
 {% include "_reader_ui.html" %}
 <script src="{{ base }}/static/js/reader.js" defer></script>
 <script src="{{ base }}/static/js/annotations.js" defer></script>
 {% endif %}
+<script src="{{ atlas_assets['js/paper-open.js'] }}" data-essays="{{ essay_slugs }}" defer></script>
+{% if page_kind == 'paper' %}<script type="module" src="{{ atlas_assets['js/paper-bar.js'] }}"></script>{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

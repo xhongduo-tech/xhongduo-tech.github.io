@@ -113,3 +113,46 @@ const xhdReading = (() => {
   apply();
   return api;
 })();
+
+// In the embedded reader the enclosing page owns native fullscreen.
+(() => {
+  const button = document.getElementById('paper-fullscreen');
+  if (!button) return;
+  const frame = window.frameElement;
+  const root = frame?.id === 'paper-frame' ? frame.parentElement : document.documentElement;
+  const owner = root.ownerDocument;
+  if (!owner.fullscreenEnabled) return;
+  function update() {
+    const active = Boolean(owner.fullscreenElement);
+    button.title = active ? '退出全屏' : '进入全屏';
+    button.setAttribute('aria-label',button.title);
+    button.setAttribute('aria-pressed',String(active));
+  }
+  // A catalog click already requests fullscreen on the containing stage.
+  // A standalone deep link needs a fresh gesture; never re-enter after Escape.
+  if (!frame && document.querySelector('.wordvec') && !owner.fullscreenElement) {
+    const modes = document.querySelector('.paper-views');
+    const enter = event => {
+      if (!event.target.closest('button')) return;
+      disarm();
+      if (!owner.fullscreenElement) root.requestFullscreen({navigationUI:'hide'}).catch(() => {});
+    };
+    function disarm() {
+      modes.removeEventListener('click',enter);
+      owner.removeEventListener('fullscreenchange',disarm);
+    }
+    modes.addEventListener('click',enter);
+    owner.addEventListener('fullscreenchange',disarm);
+    button.addEventListener('click',disarm,{once:true});
+  }
+  button.hidden = false;
+  button.onclick = async () => {
+    try {
+      if (owner.fullscreenElement) await owner.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch { /* The viewport remains available. */ }
+  };
+  owner.addEventListener('fullscreenchange',update);
+  window.addEventListener('pagehide',() => owner.removeEventListener('fullscreenchange',update),{once:true});
+  update();
+})();

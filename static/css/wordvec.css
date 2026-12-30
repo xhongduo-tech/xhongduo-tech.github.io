@@ -1,0 +1,225 @@
+/* Word2vec parallel edition. Share the reader’s floating toolbar. */
+#main.wordvec {
+  --wv-green:#087c72; --wv-tint:color-mix(in srgb,var(--acc) 4%,var(--bg));
+}
+[data-theme=dark] #main.wordvec { --wv-green:#55d8bf }
+.wordvec #paper-bar h1 span { display:none }
+.wordvec .paper-views button { padding-inline:.85rem }
+.wordvec .paper-views button[aria-pressed=true] { background:var(--acc); color:white }
+.wordvec .panes {
+  --paper-width:64%;
+  --pane-min-px:288;
+  --split-min:min(calc(var(--pane-min-px) * 1px),40%);
+}
+/* Keep the PDF beside the translation on tablets and narrow desktop windows. */
+@media(min-width:760px) {
+  .wordvec[data-view=both]:not([data-editing]) .panes {
+    grid-template:minmax(0,1fr) / var(--split-columns); gap:1px; background:var(--line-2);
+  }
+  .wordvec[data-view=both]:not([data-editing]) #paper-divider { display:block }
+}
+@media(max-width:759px) and (max-height:540px) and (min-width:550px) {
+  .wordvec[data-view=both] .panes { --paper-width:58% }
+}
+.wordvec #viewer { overflow-x:hidden; touch-action:pan-y pinch-zoom }
+.wordvec #pdf-pages { max-width:100% }
+.wordvec .margins { container-type:inline-size }
+.wordvec #note-mode,
+.wordvec[data-view=both] .annotation-scroll > :not(.annotation[data-insight]),
+.wordvec[data-view=both] .annotation :is(.wv-section,.wv-translation,.worked),
+.wordvec[data-view=both] .wv-table:not([data-table="3"]),
+.wordvec[data-view=both] .wv-table > :not(.wv-comparison) { display:none }
+.wordvec[data-view=both] .annotation[data-id="1"] { border-top:0 }
+.wordvec .wv-line .pin-table { font:550 .8rem var(--sans); border:0; background:none; color:var(--acc); padding:0 }
+.wordvec .wv-line button:hover { text-decoration:underline; text-underline-offset:3px }
+.wordvec .annotation .wv-insight-title { font:680 1.1em/1.5 var(--sans); letter-spacing:-.015em; text-wrap:pretty }
+.wordvec .annotation .wv-insight-text { margin:0; font-size:.95em; line-height:1.82; text-wrap:pretty }
+.wv-evidence { margin-top:1.1rem; font:500 .82rem/1.6 var(--sans); font-variant-numeric:tabular-nums }
+.wv-evidence>div { display:grid; grid-template-columns:1fr 1fr auto; align-items:baseline; gap:.36rem; margin-top:.66rem }
+.wv-evidence>div:first-child { color:var(--dim); font-size:.76rem; margin:0 }
+.wv-evidence>div:nth-child(2) { color:var(--acc) }
+.wv-evidence>div:nth-child(3) { color:var(--wv-green) }
+.wv-evidence i { grid-column:1/-1; height:5px; border-radius:3px; background:linear-gradient(to right,currentColor var(--hours),var(--line) var(--hours)) }
+.wordvec .annotation { padding:1.4rem .42rem; cursor:auto }
+.wordvec .annotation[aria-current=true] { background:none; border-radius:0; border-color:var(--line); box-shadow:none }
+.wv-line,.wv-head { display:flex; align-items:center; gap:.55rem; font:550 .79rem/1.6 var(--sans); color:var(--dim) }
+.wv-line { justify-content:space-between; margin-bottom:.65rem }
+.wordvec .annotation .pin { color:var(--dim); font-weight:550; text-decoration:none }
+.wordvec .annotation .pin:hover,.wordvec .annotation[aria-current=true] .pin { color:var(--acc) }
+.wv-section { font:680 1.2em/1.5 var(--sans); margin:0 0 1.15rem; color:var(--fg) }
+.wordvec .annotation .wv-translation { font-size:1em; line-height:1.92; margin:0; color:var(--fg); text-align:start }
+/* Only the actual word runs receive ink. The PDF text layer keeps its selection behaviour. */
+.wordvec .highlight::after { display:none }
+.wordvec .highlight [data-ink] { position:absolute; border-bottom:1.4px solid var(--ink-color,#2b68e6); opacity:.22; border-radius:1px; pointer-events:none }
+.wordvec .highlight [data-ink=limit] { --ink-color:#c46d14; border-bottom-style:dashed }
+.wordvec .highlight [data-ink=math] { --ink-color:#7754cb }
+.wordvec .highlight [data-ink=data] { --ink-color:#008a75 }
+.wordvec .highlight:is(:focus-visible,[aria-current=true]) [data-ink] { opacity:.86; border-bottom-width:1.6px }
+.wordvec .wv-lab {
+  margin:1rem 0 1.3rem; padding:1rem; border:1px solid var(--line-2); border-radius:13px;
+  background:var(--wv-tint); color:var(--fg); font:400 .9rem/1.6 var(--sans); font-variant-numeric:tabular-nums;
+}
+.wv-head { justify-content:space-between }
+.wordvec .wv-head strong { color:var(--fg); font:650 .98rem/1.5 var(--sans) }
+.wv-head small { font:inherit }
+.wv-choices { display:flex; gap:4px; padding:3px; margin:12px 0; border-radius:8px; background:var(--bg-3) }
+.wordvec .wv-choices button { flex:1; min-height:32px; background:none; font:550 .83rem var(--sans); border:0; padding:.4rem; color:var(--dim); cursor:pointer }
+.wordvec .wv-choices button[aria-pressed=true] { color:var(--acc); background:var(--bg); box-shadow:0 1px 4px #12276918 }
+.wv-equation { font:500 1.18rem/1.6 Georgia,serif; color:var(--fg); text-align:center; margin:.65rem 0; overflow-wrap:anywhere }
+.wv-equation b { color:var(--acc); font-weight:500 }
+.wordvec .wv-plot { display:block; width:100%; max-width:29rem; margin:.5rem auto; background:radial-gradient(circle at center,color-mix(in srgb,var(--acc) 14%,transparent) .75px,transparent 1px) center/15px 15px; overflow:visible }
+.wv-plot text { font:600 12.5px var(--sans); fill:var(--fg); text-anchor:middle }
+.wv-plot .wv-candidate { font:550 11px var(--sans); fill:var(--dim) }
+.wv-plot .wv-blue,.wv-plot .wv-dot { fill:var(--acc) }
+.wv-vector,.wv-guide { fill:none; stroke:var(--acc); stroke-linecap:round; stroke-width:2.1 }
+.wv-guide { stroke:var(--line-2); stroke-dasharray:4 4; stroke-width:1.4 }
+.wordvec .wv-range,.wv-parts>div { display:grid; grid-template-columns:auto minmax(3rem,1fr) auto; align-items:center; gap:.7rem; font:520 .82rem/1.6 var(--sans); min-height:2.15rem }
+.wordvec .wv-range input[type=range] { appearance:auto; accent-color:var(--acc); min-width:0; width:100%; height:1.9rem; cursor:pointer; margin:0; padding:0; background:none; border:none }
+.wv-range output { color:var(--acc); font:600 .84rem var(--mono); min-width:3rem; text-align:right }
+.wv-result { font:400 .86rem/1.75 var(--sans); color:var(--dim); margin:.6rem 0 }
+.wv-result:last-child { margin-bottom:0 }
+.wv-result b { color:var(--wv-green); font-weight:650 }
+.wv-parts { padding-top:.55rem; border-top:1px solid var(--line-2); margin-top:.7rem }
+.wv-parts>div { grid-template-columns:7.6rem minmax(1rem,1fr) auto; min-height:1.7rem }
+.wv-parts i { border-radius:1rem; height:6px; background:linear-gradient(to right,var(--wv-green) var(--amount),var(--line) 0) }
+.wv-table { margin:.95rem 0 1.35rem; font:400 .82rem/1.6 var(--sans); color:var(--dim) }
+.wv-table-label { margin-bottom:.5rem }
+.wv-overflow { overflow-x:auto; border-radius:8px; border:1px solid var(--line-2); scrollbar-width:thin }
+.wordvec .wv-table table { margin:0; border:0; display:table; font:inherit; font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--fg); width:100% }
+.wordvec .wv-table :is(th,td) { text-align:right; padding:.42rem .55rem; border:0; border-bottom:1px solid var(--line); background:var(--bg) }
+.wordvec .wv-table th:first-child { text-align:left; position:sticky; left:0; font-weight:550 }
+.wordvec .wv-table thead th { background:var(--bg-3); color:var(--dim) }
+.wordvec .wv-table button { font:600 .8rem var(--sans); padding:3px; color:var(--acc); border:none; background:none; cursor:pointer }
+.wordvec .wv-table button[aria-pressed=true] { text-decoration:underline; text-underline-offset:4px }
+.wordvec .wv-table td.wv-chosen { background:linear-gradient(to right,var(--acc-bg) var(--amount),transparent 0) }
+.wordvec .wv-table td.wv-best.wv-chosen { color:var(--wv-green); font-weight:bold }
+@container (max-width:410px) {
+  .wordvec .wv-lab { padding:.75rem }
+  .wordvec .annotation { padding-inline:.2rem }
+  .wordvec .wv-equation { font-size:1.02rem }
+  .wordvec .wv-table :is(th,td) { padding:.38rem }
+}
+@media(max-width:660px) {
+  .wordvec .paper-views button { padding-inline:.44rem }
+  .wordvec .annotation-scroll { padding-inline:.8rem }
+  .wordvec .wv-title { font-size:1.2rem }
+  .wordvec .desk-tools #note-num { max-width:100% }
+}
+.wordvec .highlight [data-ink].wv-linked { opacity:1; background:#ffdb614a }
+.wordvec .wv-gloss[hidden] { display:none }
+[data-theme=dark] .wordvec .paper-views button[data-pane=both][aria-pressed=true] { color:#102041 }
+
+/* Keep the translation control in the PDF gutter, outside the selectable type. */
+.wordvec .highlight::before { display:none }
+.wordvec .wv-marker {
+  position:absolute; pointer-events:auto; display:grid; place-items:center; cursor:pointer;
+  width:var(--size); height:var(--size); border-radius:5px; transform:translateY(-8%);
+  font:600 calc(var(--size) * .59)/1 var(--sans); color:#3765b7;
+  background:#f3f7ff; border:1px solid #bed1f4; user-select:none;
+}
+.wordvec .highlight:is([aria-current=true],:focus-visible) .wv-marker,
+.wordvec .wv-marker:hover { color:white; background:#235be6; border-color:#235be6; box-shadow:0 2px 5px #2253bb29 }
+.wordvec .wv-gloss {
+  position:fixed; z-index:25; pointer-events:none; background:var(--bg); color:var(--dim);
+  border:1px solid var(--line-2); box-shadow:0 5px 24px #0c234225; border-radius:10px;
+  font:400 .88rem/1.73 var(--sans); padding:.75rem 1rem;
+}
+.wordvec .wv-gloss strong { display:block; font:600 .92rem/1.55 var(--sans); color:var(--fg); margin-bottom:.25rem }
+.wordvec .wv-gloss strong [lang=en] {
+  display:block; margin-bottom:.2rem; font:normal 1.12rem/1.42 Georgia,"Times New Roman",serif;
+  color:var(--fg); letter-spacing:.005em;
+}
+.wordvec .wv-gloss strong:has([lang=en]) { color:var(--acc) }
+@container (max-width:410px) {
+  .wordvec[data-view=both] .annotation-scroll { padding-inline:.82rem }
+  .wordvec .annotation { padding-block:1.08rem }
+  .wordvec .wv-line { gap:.22rem; flex-wrap:wrap }
+  .wordvec .annotation .pin { font-size:.75rem }
+  .wordvec .wv-section { font-size:1.1em; margin-bottom:.7rem }
+  .wordvec .wv-parts>div { grid-template-columns:auto minmax(.75rem,1fr) auto; gap:.4rem; font-size:.75rem }
+  .wordvec .wv-head { flex-wrap:wrap; gap:.2rem }
+  .wordvec .wv-comparison>div { grid-template-columns:2rem 1fr 5.85rem; gap:.3rem }
+  .wordvec .wv-comparison b { font-size:.73rem }
+}
+
+/* Chinese manuscript. Keep the same anchors for PDF sync and personal notes. */
+.wordvec:not([data-view=notes]) :is(.wv-print,#wv-start),
+.wordvec[data-view=notes] :is(.foreword,.afterword,.implementation,.mark-options,#paper-sync),
+.wordvec[data-view=notes] .annotation[data-continuation],
+.wordvec[data-view=notes] .annotation :is(.wv-line,.wv-insight-title,.wv-insight-text,.wv-evidence,.wv-lab,.worked,.wv-table-label,.wv-result) { display:none }
+#paper-bar #wv-start { padding:.32rem .42rem; font-size:.8rem; color:var(--acc); background:none; border:0 }
+.wordvec[data-view=notes] .panes { background:color-mix(in srgb,var(--bg-3) 75%,var(--bg)) }
+.wordvec[data-view=notes] .panes>.margins { background:var(--bg); box-shadow:0 0 0 1px var(--line),0 0 24px #172c5710 }
+.wordvec[data-view=notes] .annotation-scroll { padding:clamp(1.5rem,4vw,3rem) clamp(1.4rem,6.8vw,4.8rem) 5rem; color:var(--text-ink) }
+.wv-title-page { text-align:center; margin-bottom:2em }
+.wv-running { display:flex; justify-content:space-between; gap:.45rem; border-bottom:1px solid var(--line-2); padding:0 0 .5rem; color:var(--dim); font:.76rem/1.6 var(--mono) }
+.desk .wv-title-page h1 { font:720 1.86em/1.45 var(--reading-font); letter-spacing:.035em; color:var(--fg); margin:1.05em 0 .28em; text-wrap:balance }
+.wv-title-page>div[lang] { color:var(--dim); font:1em/1.4 Georgia,serif; text-wrap:balance }
+.wv-authors { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:.2em 1.65em; margin:1.45em 0 .45em }
+.wv-title-page .wv-authors span { font-weight:bold; color:var(--fg) }
+.wv-affiliation { font:.82em/1.65 var(--reading-font); color:var(--dim) }
+.wordvec[data-view=notes] .annotation {
+  border:none; padding:0; margin:.46em 0 0; position:relative; cursor:text;
+  color:var(--text-ink); text-indent:2em; text-align:justify; line-height:var(--book-leading);
+}
+.wordvec[data-view=notes] .annotation .wv-translation {
+  display:inline; color:inherit; text-align:inherit; line-height:inherit; font-family:inherit;
+}
+.wordvec[data-view=notes] .wv-section,.wordvec .wv-bibliography h2 {
+  font:700 1.27em/1.5 var(--reading-font); margin:1.35em 0 .56em; padding:0;
+  border:none; text-align:left; text-indent:0; color:var(--fg);
+}
+.wordvec .wv-bibliography h2::before { display:none }
+.wordvec[data-view=notes] .wv-section[aria-level="3"] { font-size:1.08em; margin-top:1.25em }
+.wordvec[data-view=notes] .annotation:has(.wv-section) { text-indent:0 }
+.wordvec[data-view=notes] .annotation[data-id="1"] { margin:0 6% 1.55em; font-size:.94em }
+.wordvec[data-view=notes] [data-id="1"] .wv-section { text-align:center; letter-spacing:.35em; font-size:1.12em }
+.wordvec[data-view=notes] [data-id="38"] { margin:1.4em 0; text-indent:0; font-size:.82em; color:var(--dim); border-top:1px solid var(--line-2); padding-top:.65em }
+.wv-display { display:grid; grid-template-columns:1fr auto; align-items:center; gap:1rem; text-align:center; text-indent:0; margin:1rem 0; font:italic 1.07em/1.6 Georgia,serif }
+.wv-display span:last-child { font:normal .92em Georgia,serif }
+.wordvec[data-view=notes] .annotation:has(.wv-table,.wv-architecture) { text-indent:0; font-size:.89em; text-align:center; text-wrap:balance; margin:1.75em 0 1.55em }
+.wordvec[data-view=notes] .wv-table { margin:.6rem 0 0; font-size:1em; font-family:var(--reading-font) }
+.wordvec[data-view=notes] .wv-overflow { border:0; border-block:1.6px solid var(--fg); border-radius:0 }
+.wordvec[data-view=notes] .wv-table table :is(th,td) { background:none; color:var(--fg); padding:.36em .48em; border:none; font-variant-numeric:tabular-nums }
+.wordvec[data-view=notes] .wv-table thead th { border-bottom:1px solid var(--fg); font-weight:bold }
+.wordvec[data-view=notes] .wv-table button { color:inherit; font:inherit; padding:0; text-decoration:none }
+.wordvec[data-view=notes] .wv-table button:hover { text-decoration:underline }
+.wordvec[data-view=notes] .wv-table td.wv-best.wv-chosen { color:var(--fg) }
+.wv-architecture { margin:1em auto .7em; max-width:38rem; text-align:center }
+.wv-architecture svg { display:block; width:100%; font:15px Georgia,var(--reading-font); text-anchor:middle; fill:currentColor }
+.wordvec .wv-bibliography ol { list-style:none; margin:0; padding:0; font-size:.9em }
+.wordvec .wv-bibliography li { margin:.46em 0; padding-left:2.65rem; text-indent:-2.65rem }
+.wordvec .wv-bibliography button { padding:0; border:none; font:inherit; background:none; width:2.65rem; text-align:left; color:var(--dim); cursor:pointer }
+.wordvec .wv-bibliography button:hover { color:var(--acc) }
+@media(max-width:600px) {
+  .wordvec[data-view=notes] .annotation-scroll { padding:1.55rem 1.24rem 3rem }
+  .wordvec[data-view=notes] .annotation[data-id="1"] { margin-inline:.3rem }
+  .desk .wv-title-page h1 { font-size:clamp(1.14rem,5.4vw,1.58rem); letter-spacing:0 }
+  .wv-running { font-size:.68rem }
+  .wv-authors { display:grid; grid-template-columns:1fr 1fr; gap:.32em }
+  .wv-affiliation { font-size:.75em }
+  .wv-display { font-size:.96em; gap:.35rem }
+  #paper-bar #wv-start { padding-inline:.18rem }
+}
+
+.wordvec .wv-sentence { display:flex; flex-wrap:wrap; gap:.25rem; margin:1rem 0 }
+.wordvec .wv-sentence button { padding:.35rem .5rem; cursor:pointer; font:500 .86rem/1.45 var(--sans); color:var(--dim); border-color:var(--line) }
+.wordvec .wv-sentence .included { color:var(--acc); background:var(--acc-bg); border-color:var(--acc-bg) }
+.wordvec .wv-sentence button[aria-pressed=true] { background:var(--acc); color:var(--bg); border-color:var(--acc) }
+.wv-ranks { display:flex; align-items:center; justify-content:space-around; padding:.55rem 0; margin-top:.55rem; border-block:1px solid var(--line) }
+.wv-ranks div { display:grid; text-align:center; color:var(--dim); font-size:.8rem }
+.wv-ranks div:first-child { color:var(--wv-green) }
+.wv-ranks b { font:600 .9rem/1.6 var(--mono) }
+.wordvec[data-view=notes] .annotation .wv-comparison { display:none }
+.wordvec[data-view=notes] .annotation .wv-table td.wv-chosen { background:none }
+.wv-comparison { margin-top:1rem }
+.wv-comparison>div { display:grid; align-items:center; grid-template-columns:2.4rem 1fr 7rem; gap:.6rem; margin-bottom:.65rem }
+.wv-comparison b { font:550 .8rem var(--sans); color:var(--fg); text-align:right }
+.wv-comparison small { font:400 .76rem/1.6 var(--sans) }
+.wv-pair { display:grid; gap:3px }
+.wv-pair i { display:block; border-right:2px solid; text-align:right; background:var(--acc-bg); color:var(--acc); font:600 .75rem/1.45 var(--mono); padding-right:4px; min-width:1.5rem }
+.wv-pair i+i { color:var(--wv-green); background:color-mix(in srgb,var(--wv-green) 14%,transparent) }
+@media(max-width:360px) {
+  .wordvec #paper-bar .paper-views button { padding-inline:.25rem }
+  .wordvec[data-view=notes] #paper-bar>a { max-width:2.95rem }
+}

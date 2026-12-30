@@ -1,5 +1,5 @@
     <div class="paper-views" role="group" aria-label="阅读布局">
-      <button type="button" data-pane="notes" aria-pressed="false">{{ '笔记' if self_read and not review else '解读' }}</button>
-      <button type="button" data-pane="both" aria-pressed="true">对照</button>
+      <button type="button" data-pane="notes" aria-pressed="false">{{ '中文' if bilingual else ('笔记' if self_read and not review else '解读') }}</button>
+      <button type="button" data-pane="both" aria-pressed="true">{{ '双语' if bilingual else '对照' }}</button>
       <button type="button" data-pane="pdf" aria-pressed="false">原文</button>
     </div>

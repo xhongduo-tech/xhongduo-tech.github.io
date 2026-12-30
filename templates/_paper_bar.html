@@ -1,0 +1,67 @@
+{% from "_icons.html" import icon %}
+<button type="button" id="paper-handle" aria-label="显示阅读工具栏" aria-controls="paper-bar" aria-expanded="false"></button>
+<header id="paper-bar" class="desk-title" aria-label="论文阅读工具栏">
+  {% if review %}
+  <a tabindex="0" href="{{ base }}/article/?depth=专题">‹ 专题精读</a>
+  <h1>{{ review.question }}</h1>
+  {% elif self_read %}
+  <a tabindex="0" href="{{ base }}/article/?source-q={{ guide.slug|urlencode }}#sources">‹ 来源索引</a>
+  <h1>原文自读 · {{ source.topic }}</h1>
+  {% else %}
+  <a tabindex="0" href="{{ base }}/article/">‹ 论文库</a>
+  <h1>{{ guide.name }} <span>· {{ guide.question }}</span></h1>
+  {% endif %}
+  {% include "paper_views.html" %}
+  {% if bilingual %}<button type="button" id="wv-start" title="回到中文论文篇首">篇首</button>{% endif %}
+  <div class="desk-tools page-tools" role="group" aria-label="原文翻页">
+    <button id="page-back" aria-label="上一页" title="上一页">{{ icon('left',16) }}</button>
+    <label><input type="number" inputmode="numeric" id="page-num" min="1" max="{{ guide.pages }}" value="1" aria-label="原文页码"> / {{ guide.pages }}</label>
+    <button id="page-next" aria-label="下一页" title="下一页">{{ icon('right',16) }}</button>
+  </div>
+  <div class="desk-tools note-tools" role="group" aria-label="{{ '逐页笔记' if self_read else '批注导航' }}">
+    {% if self_read %}
+    <span id="source-position"></span>
+    <button id="write-memo">记一笔</button>
+    {% else %}
+    <button id="note-back" aria-label="上一条批注" title="上一条批注">↑</button>
+    <select id="note-num" aria-label="选择批注">
+      {% for n in guide.notes %}<option value="{{ loop.index0 }}">{{ loop.index }} / {{ loop.length }}　{{ n.heading }}</option>{% endfor %}
+    </select>
+    <button id="note-next" aria-label="下一条批注" title="下一条批注">↓</button>
+    <button id="find-note" aria-haspopup="dialog" aria-label="查找批注" title="查找批注">{{ icon('search',17) }}</button>
+    <button id="memo-open" aria-label="笔记" title="笔记">{{ icon('file',17) }}</button>
+    {% endif %}
+  </div>
+  {% include "_paper_controls.html" %}
+  <button id="paper-more" type="button" aria-label="更多阅读工具" title="更多阅读工具" aria-controls="paper-menu" aria-expanded="false">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>
+  </button>
+  <div id="paper-menu" hidden>
+    <div id="compact-tools"></div>
+    {% if not self_read or review %}<button id="paper-sync" aria-pressed="true" {% if bilingual %}title="读到难点时定位右栏讲解">讲解跟随原文{% else %}title="滚动任一栏，另一栏自动跟随">原文与解读双向同步{% endif %}</button>{% endif %}
+    {% if bilingual %}
+    <input type="hidden" id="zoom" value="1">
+    {% else %}
+    <label>原文缩放
+      <select id="zoom" aria-label="缩放原文">
+        <option value="1">适宽</option>
+        {% if not self_read %}<option value="area">选区</option>{% endif %}
+        <option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option>
+      </select>
+    </label>
+    {% endif %}
+    {% if self_read %}
+    <button id="export" disabled>导出笔记</button>
+    <a href="{{ source.url }}" target="_blank" rel="noopener">出版信息 ↗</a>
+    {% else %}
+    <div class="mark-options">
+      <button id="marks" title="显示或隐藏页边角标和选中区域" aria-pressed="true">原文标注</button>
+      <button id="note-mode" aria-pressed="false" title="在重点和全部批注之间切换">全部</button>
+    </div>
+    <a href="{{ guide.source }}" target="_blank" rel="noopener">{% if guide.acl %}ACL {{ guide.slug }}{% elif guide.proceedings %}PMLR {{ guide.slug }}{% else %}arXiv {{ guide.slug }}v{{ guide.version }}{% endif %} ↗</a>
+    {% endif %}
+    <a href="{% if guide.acl %}{{ base }}/static/acl/{{ guide.slug }}.pdf{% else %}{{ guide.pdf }}{% endif %}" id="pdf-link" target="_blank" rel="noopener">打开原文 PDF ↗</a>
+    <button id="local" title="从本机打开同一版 PDF，文件不会上传">打开本地 PDF</button>
+    <input type="file" accept="application/pdf" hidden id="file">
+  </div>
+</header>
