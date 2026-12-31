@@ -8,6 +8,11 @@ tags: [INT8, 量化, 离群值, 误差]
 chapters: ["7.2", "9.3"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "将 0.44 和 0.46 单独分组，用最大值定尺度。位宽从 8 降到 4，还能分出大小吗？"
+    choices: ["能", "不能"]
+    answer: 1
+    explain: "4 位有符号对称量化的正上限是 7。两项都舍入到 7，分组也没能保住这次排序。"
   order: 5
   topic: llm-inference
   related: quantization

@@ -8,6 +8,11 @@ tags: [连续批处理, 调度, 延迟, 吞吐]
 chapters: ["9.4", "9.8", "15.2"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "固定批次跑 10 轮，每轮 10 ms。连续补位只跑 8 轮，但每轮多花 2.5 ms。谁先完成？"
+    choices: ["连续补位更快", "同时完成"]
+    answer: 1
+    explain: "两者都是 100 ms。即便最后一条请求的完成时间相同，排在后面的短请求仍可能更早拿到结果。"
   order: 6
   topic: inference-deployment
   related: nvidia-tuning

@@ -34,18 +34,20 @@ function bindAtlasFilter(field, filter, remember) {
 // Section links also work without JavaScript and preserve inbound anchors.
 (() => {
   const nav = document.querySelector('.atlas-nav');
-  const links = [...nav.querySelectorAll('a')];
-  const panels = links.map(a => document.getElementById(a.hash.slice(1)));
+  const links = [...document.querySelectorAll('.atlas-nav a')];
+  // Some views are only reached through contextual links or old bookmarks.
+  const panels = document.querySelectorAll('.atlas-view');
+  const first = nav ? document.getElementById(links[0].hash.slice(1)) : panels[0];
   function display() {
     const target = document.getElementById(location.hash.slice(1));
-    const current = target?.closest('.atlas-view') || panels[0];
-    panels.forEach((panel, i) => {
-      panel.hidden = panel !== current;
-      if (panel === current) links[i].setAttribute('aria-current', 'location');
-      else links[i].removeAttribute('aria-current');
-    });
+    const current = target?.closest('.atlas-view') || first;
+    for (const panel of panels) panel.hidden = panel !== current;
+    for (const link of links) {
+      if (link.hash === '#' + current.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
   }
-  nav.addEventListener('click', event => {
+  nav?.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -54,6 +56,6 @@ function bindAtlasFilter(field, filter, remember) {
     if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView();
   });
   window.addEventListener('hashchange', display);
-  window.addEventListener('popstate', display);
+  if (nav) window.addEventListener('popstate', display);
   display();
 })();

@@ -8,6 +8,11 @@ tags: [长期评测, 会话关联, 风险上界, 智能体]
 chapters: ["10.13","12.5","12.7"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "每天有 1% 的用户失败。如果连续 30 天都是同一批人失败，累计受影响的用户占多少？"
+    choices: ["1%", "30%"]
+    answer: 0
+    explain: "按用户去重后仍是原来那 1%。只有每天失败的人都不同，30 天的覆盖率才会达到 30%。"
   order: 24
   topic: inference-deployment
   related: agent-coverage

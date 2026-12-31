@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% set page_kind = "research-page" %}
+{% set description = group.intro %}
+{% block body %}
+<div id="read-bar" aria-hidden="true"><i></i></div>
+<div class="layout rs-page engineering" data-track="{{ topic.slug }}" data-rs-topic="{{ topic.slug }}" data-book-chapter="{{ group.index }}">
+  <aside class="sidebar" aria-label="本书目录">
+    <div class="sidebar-in" id="rs-toc">
+      <div class="rs-find" hidden>
+        <input type="search" aria-label="搜索本书" placeholder="查找本书 {{ topic.written }} 节" enterkeyhint="search" autocomplete="off">
+        <output></output>
+      </div>
+      <a class="rs-back" href="{{ base }}{{ topic.url }}">← {{ topic.title }}</a>
+      {% for g in topic.groups %}
+      <details {% if g is sameas group %}open{% endif %}>
+        <summary><span class="idx">{{ '%02d'|format(g.index) }}</span> {{ g.name }}</summary>
+        <ul>
+          <li><a href="{{ base }}{{ g.url }}" {% if g is sameas group %}aria-current="page"{% endif %}>章首</a></li>
+          {% for p in g.pages %}
+          <li><a href="{{ base }}{{ p.lesson_url }}"><span class="cid">{{ p.no }}</span>{{ p.heading }}</a></li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+    </div>
+  </aside>
+  <main id="main" class="article">
+    {% include "_project_reader.html" %}
+    <article class="prose book-text">
+      <header class="rs-pagehead">
+        <div class="chapter-number">第 {{ group.index }} 章</div>
+        <h1 class="post-title">{{ group.name }}</h1>
+      </header>
+      {% if group.index == 1 %}<section class="book-preface" id="preface"><h2>前言</h2>{{ topic.foreword|safe }}</section>{% endif %}
+      <p class="chapter-lead">{{ group.intro }}</p>
+      {% for p in group.pages %}
+      <section class="lesson" id="{{ p.anchor }}">
+        <h2><span>{{ p.no }}</span>{{ p.heading }}</h2>
+        {{ p.lesson|safe }}
+        <a class="lesson-more" href="{{ base }}{{ p.url }}"><span>深入阅读</span>{{ p.title }} →</a>
+        {% for lab in topic.labs if lab.lab.related == p.id %}
+        <a class="lesson-more" href="{{ base }}{{ lab.url }}"><span>动手实验</span>{{ lab.title }} →</a>
+        {% endfor %}
+      </section>
+      {% endfor %}
+      <section id="exercise">
+        <h2>本章小结</h2>
+        <p>{{ group.review }}</p>
+        <div class="book-question">
+          <h3>章末练习</h3>
+          <p>{{ group.question }}</p>
+          <details><summary>查看解答</summary><p>{{ group.solution }}</p></details>
+        </div>
+      </section>
+    </article>
+    <nav class="pager" aria-label="连续阅读">
+      {% if prev %}<a href="{{ base }}{{ prev.url }}" rel="prev"><small>← 第 {{ prev.index }} 章</small>{{ prev.name }}</a>
+      {% else %}<a href="{{ base }}{{ topic.url }}"><small>← 返回</small>本书目录</a>{% endif %}
+      {% if next %}<a href="{{ base }}{{ next.url }}" rel="next"><small>第 {{ next.index }} 章 →</small>{{ next.name }}</a>
+      {% else %}<a href="{{ base }}/book/"><small>全书完</small>返回书架 →</a>{% endif %}
+    </nav>
+  </main>
+  <aside class="rail" aria-label="本章目录">
+    <div class="rail-in">
+      <div class="rail-title">本章目录 <span id="read-pct" class="muted">0%</span></div>
+      <ul>
+        {% if group.index == 1 %}<li><a href="#preface">前言</a></li>{% endif %}
+        {% for p in group.pages %}<li><a href="#{{ p.anchor }}">{{ p.no }}　{{ p.heading }}</a></li>{% endfor %}
+        <li><a href="#exercise">小结与练习</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ base }}/static/js/project-reader.js" defer></script>
+<script src="{{ base }}/static/js/research.js" defer></script>
+<script src="{{ base }}/static/js/engineering.js" defer></script>
+{% endblock %}

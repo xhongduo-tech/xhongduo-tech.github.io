@@ -1,0 +1,58 @@
+<svg class="schematic paper-art" viewBox="0 0 520 250" role="img" aria-label="论文插图，Attention Is All You Need" fill="none" stroke="currentColor">
+  <defs>
+    <linearGradient id="paper-edge" x2=".82" y2="1">
+      <stop stop-color="var(--surface)"/><stop offset="1" stop-color="var(--ice)"/>
+    </linearGradient>
+    <g id="manuscript">
+      <rect width="186" height="198" rx="2" fill="url(#paper-edge)"/>
+      <path d="M16 19H170M16 42H170" stroke-width="1.5"/>
+      <path d="M51 30H135" stroke-width="5" opacity=".45"/>
+      {% for x in [16,99] %}{% for y in range(56,183,7) %}
+      <path d="M{{ x }} {{ y }}h{{ [70,65,70,69,48][loop.index0%5] }}" opacity=".35" stroke-width="2"/>
+      {% endfor %}{% endfor %}
+    </g>
+  </defs>
+  <g stroke-dasharray="3 5" opacity=".38">
+    <path d="M26 128H502M262 4V245M86 21H448M86 227H448M105 5V242M422 5V242"/>
+    <ellipse cx="262" cy="127" rx="241" ry="85" transform="rotate(-12 262 127)"/>
+  </g>
+  <g class="paper-stack">
+  <use href="#manuscript" transform="translate(124 42) rotate(-12 93 99)" opacity=".72"/>
+  <use href="#manuscript" transform="translate(217 32) rotate(12 93 99)" opacity=".86"/>
+  <g transform="translate(156 12)">
+    <rect width="212" height="222" x="4" y="5" fill="currentColor" opacity=".14" stroke="none"/>
+    <rect width="212" height="222" fill="var(--surface)" stroke-width="1.4"/>
+    <path d="M14 17H198" stroke-width="3"/>
+    <path class="paper-rule" d="M14 47H198M14 206H198"/>
+    <g fill="var(--fg)" stroke="none" font-family="Georgia,serif" text-anchor="middle">
+      <text x="106" y="38" font-size="15" font-weight="bold">Attention Is All You Need</text>
+      <text class="short-title" font-weight="bold" font-size="26">
+        <tspan x="106" y="50">Attention Is</tspan><tspan x="106" y="79">All You Need</tspan>
+      </text>
+      <text x="106" y="61" font-size="9">Vaswani et al.　·　2017</text>
+      <text x="106" y="80" font-size="10" font-weight="bold">Abstract</text>
+    </g>
+    <path d="M32 89H180M32 95H180M32 101H167" opacity=".5" stroke-width="2"/>
+    <path d="M15 117H66" stroke-width="4"/>
+    {% for y in range(126,195,6) %}
+    <path d="M15 {{ y }}h{{ [81,77,80,82,60][loop.index0%5] }}" opacity=".44" stroke-width="2"/>
+    {% endfor %}
+    <path d="M15 144H79" opacity=".22" stroke-width="6"/>
+    <g transform="translate(114 113)">
+      <rect width="84" height="72" rx="2" fill="var(--acc-bg)" stroke="var(--acc-dim)"/>
+      <path d="M19 66V9M64 66V6M19 24H41V42H64"/>
+      {% for x,y in [(6,50),(6,32),(6,14),(51,50),(51,32),(51,14)] %}
+      <rect x="{{ x }}" y="{{ y }}" width="26" height="10" rx="2" fill="{{ 'currentColor' if y == 32 else 'var(--ice)' }}"/>
+      {% endfor %}
+      <text x="42" y="82" fill="currentColor" stroke="none" text-anchor="middle" font-family="Georgia,serif" font-size="8">Fig. 1　Transformer</text>
+    </g>
+  </g>
+  </g>
+  <g class="paper-labels">
+  <path d="M328 102H417L441 78H507M185 156H107L76 187H12"/>
+  <circle cx="328" cy="102" r="3" fill="currentColor"/><circle cx="185" cy="156" r="3" fill="currentColor"/>
+  <g font-family="var(--mono)" font-size="10" fill="currentColor" stroke="none" letter-spacing=".9">
+    <text x="444" y="71">ABSTRACT</text><text x="14" y="180">NOTES</text>
+  </g>
+  </g>
+</svg>

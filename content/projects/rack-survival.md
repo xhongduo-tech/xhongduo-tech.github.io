@@ -8,6 +8,11 @@ tags: [故障域, 分片, 容灾, 可靠性]
 chapters: ["7.9", "7.11", "9.8"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "若机柜不会整体失效，主机仍各自有 10% 故障概率。允许拼接时，跨柜放副本还会提高恢复率吗？"
+    choices: ["不会", "会"]
+    answer: 0
+    explain: "这个模型只剩相互独立的主机故障。两种摆法下，每个分片的两份副本同时失效的概率都为 1%。"
   order: 12
   topic: ai-servers
   related: failure-domain

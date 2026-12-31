@@ -180,12 +180,12 @@ def history_timeline():
 
 
 def topic_landscape():
-    f = Fig("topic-landscape", 720, 340, "三个专题的依赖关系，以及贯穿它们的四本账")
-    f.add(text(20, 26, "三个专题，一条依赖链", "tb"), step=0)
+    f = Fig("topic-landscape", 720, 340, "服务器、推理引擎与部署验收")
+    f.add(text(20, 26, "从服务器到推理服务", "tb"), step=0)
     cards = [
         ("算力服务器", "前置", ["GPU / NPU · 显存 · 互联", "供电散热 · 存储 · 集群", "容量规划"], "cb"),
-        ("大模型推理部署算法", "本专题", ["vLLM · vLLM-Ascend", "llama.cpp · DeepInfer", "MTP / DSpark / PD 分离"], "ca"),
-        ("推理算法部署实战", "后续", ["NVIDIA · 昇腾 · 端侧", "云与 K8s", "验收与运维"], "cp"),
+        ("推理算法与引擎", "第 1–15 组", ["vLLM · vLLM-Ascend", "llama.cpp · DeepInfer", "MTP / DSpark / PD 分离"], "ca"),
+        ("部署与验收", "第 16–29 组", ["NVIDIA · 昇腾 · 端侧", "云与 K8s", "验收与运维"], "cp"),
     ]
     for i, (name, tag, rows, cls) in enumerate(cards):
         x = 20 + i * 235
@@ -193,9 +193,9 @@ def topic_landscape():
         f.add(lines(x + 10, 112, rows, "ts td", ""), step=1 + i)
         if i:
             f.add(arrow(x - 22, 63, x - 4, 63, "topic-landscape", "i"), step=1 + i)
-    f.add(text(20, 190, "四本账贯穿三个专题", "tb"), step=4)
+    f.add(text(20, 190, "核算四项指标", "tb"), step=4)
     ledgers = [("显存", "权重 + KV cache + 激活 + 预留", "cb"), ("时间", "排队 + 预填充 + 解码步数 × 每步", "cw"),
-               ("互联", "机内 NVLink / HCCS · 机间 IB / RoCE", "cp"), ("成本", "卡时 × 单价 ÷ 有效吞吐", "ca")]
+               ("互联", "机内 NVLink / HCCS · 机间 IB / RoCE", "cp"), ("成本", "每次达标请求成本 = 总卡时 × 每卡时单价 ÷ 达标请求数", "ca")]
     for i, (name, body, cls) in enumerate(ledgers):
         y = 206 + i * 30
         f.add(box(20, y, 62, 24, name, cls), step=5 + i)

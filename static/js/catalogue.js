@@ -1,11 +1,11 @@
 // Keep ordinary anchors for volumes, parts and sections. History state belongs
-// to this visit, so a shared /book/ link always opens the complete catalogue.
+// to this visit, so a shared /book/ link always opens the shelf.
 (() => {
   const $ = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const query = $('#toc-search'), part = $('#toc-part'), toggle = $('#written-only');
   const result = $('.index-count'), clear = $('button', result);
-  const tabs = all('.volume-list a');
+  const tabs = all('.volume-list a[data-volume]');
   const groups = all('.book-part').map(node => ({
     node, volume: node.closest('[data-vol]'),
     rows: all('li[data-chapter]', node).map(row => ({
@@ -62,7 +62,7 @@
       count += found;
     }
     $('span', result).textContent = count ? '共 '+count+' 章　·　'+total+' 节' : '没有匹配的章节，试试其他关键词。';
-    clear.hidden = !selected && !part.value && !query.value;
+    clear.hidden = !part.value && !query.value;
   }
   function update() { overrides = {}; apply(); remember(); }
   for (const {row,button,list} of rows) button.onclick = () => {
@@ -89,7 +89,7 @@
     event.preventDefault();
     select(tab.dataset.volume, false);
   };
-  clear.onclick = () => { select('',true); query.focus({ preventScroll:true }); };
+  clear.onclick = () => { select(selected,true); query.focus({ preventScroll:true }); };
   function restore() {
     const state = history.state?.catalogue;
     const hash = location.hash;
@@ -101,8 +101,8 @@
     expanded = state?.expanded || false;
     overrides = state?.overrides || {};
     apply();
-    if (!state && target) target.node.scrollIntoView();
-    else if (!state && fromHash != null) $('#toc').scrollIntoView();
+    if (!state && target) target.node.scrollIntoView({behavior:'instant'});
+    else if (!state && (fromHash != null || hash === '#shelf')) window.scrollTo({top:0,behavior:'instant'});
   }
   window.addEventListener('hashchange', restore);
   restore();

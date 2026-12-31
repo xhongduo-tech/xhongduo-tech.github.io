@@ -304,6 +304,17 @@
       }
     }
   };
+  // One controlled change from each example's defaults.
+  const contrasts = {
+    'weight-stream':[0,16], 'batch-roof':[0,64], 'attention-shards':[0,2],
+    'kv-blocks':[1,16], 'scale-error':[0,4], 'batch-queue':[1,2.5],
+    'deadline-audit':[0,2500], 'restart-drill':[1,50], 'voice-replay':[2,80],
+    'judge-panel':[0,4], 'gradient-buckets':[1,18], 'rack-survival':[0,0],
+    'residual-sampling':[0,60], 'frame-backlog':[0,40], 'agent-bounds':[0,10],
+    'replay-key':[2,640], 'link-overlap':[0,80], 'snapshot-queue':[0,4],
+    'arena-gaps':[2,1], 'prefill-turn':[0,1536], 'ring-commit':[2,2],
+    'canary-clusters':[1,1], 'window-risk':[0,1], 'case-weight':[1,15]
+  };
   function element(tag, text, className) {
     const el = document.createElement(tag);
     if (text) el.textContent = text;
@@ -360,16 +371,34 @@
         chart.append(row);
       });
       result.textContent = caption;
+      box.dispatchEvent(new CustomEvent('labchange',{detail:selection()}));
       pin.setAttribute('aria-pressed', !!reference);
       pin.textContent = reference ? '取消对照' : '设为基线';
       legend.textContent = reference ? model.controls.map(([name],i)=>name+' '+reference.inputs[i]).join(' · ') : '保存当前数值，调参后查看变化';
     }
+    const contrast = contrasts[box.dataset.bench];
+    if (contrast) {
+      const [index,value] = contrast;
+      const [name,,initial,unit] = model.controls[index];
+      const compare = element('button','示例对照 · '+name+' '+initial+' → '+value+(unit?' '+unit:''),'bench-compare');
+      compare.type = 'button';
+      compare.onclick = () => {
+        controls.forEach((el,i)=>el.value=model.controls[i][2]);
+        saveBaseline();
+        controls[index].value = value;
+        render();
+      };
+      baseline.insertBefore(compare,legend);
+    }
+    function saveBaseline() {
+      reference = {
+        rows:model.run(...selection())[1],
+        inputs:controls.map(el => el.selectedOptions[0].textContent)
+      };
+    }
     pin.onclick = () => {
       if (reference) reference = null;
-      else {
-        reference = { rows:model.run(...selection())[1] };
-        reference.inputs = controls.map(el => el.selectedOptions[0].textContent);
-      }
+      else saveBaseline();
       render();
     };
     reset.onclick = () => {
@@ -383,6 +412,27 @@
     box.append(head,form,baseline,chart,result);
     render();
   }
+})();
+(() => {
+  const quiz = document.querySelector('.prediction');
+  if (!quiz) return;
+  const choices = quiz.querySelectorAll('button');
+  const answer = choices[Number(quiz.dataset.answer)];
+  const feedback = quiz.querySelector('p');
+  const jump = quiz.querySelector('a');
+  for (const choice of choices) {
+    choice.onclick = () => {
+      for (const item of choices) {
+        item.setAttribute('aria-pressed',item===choice);
+        item.classList.toggle('correct',item===answer);
+      }
+      feedback.querySelector('strong').textContent = choice===answer ? '判断正确。' : '答案是「'+answer.textContent+'」。';
+      feedback.hidden = jump.hidden = false;
+    };
+  }
+  // Apply the same inputs as the worked example before following its anchor.
+  jump.onclick = () => document.querySelector('.bench-compare')?.click();
+  quiz.hidden = false;
 })();
 (() => {
   const finish = document.querySelector('[data-finish]');

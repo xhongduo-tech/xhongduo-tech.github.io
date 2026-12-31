@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""专题研究（做项目模块）：content/projects/topics/<专题>/ → /project/<专题>/…
+"""Books 专题阅读，content/projects/topics/<专题>/ → /book/<专题>/…
 
 目录结构：
     content/projects/topics/<slug>/topic.yml     专题元信息 + 研究地图（分组与页面顺序）
@@ -7,7 +7,7 @@
     content/projects/topics/<slug>/figs/*.svg     专题插图（由 tools/make_figs_*.py 生成）
 
 topic.yml 里列出、但还没有 .md 的页面会生成「大纲占位页」：研究计划先公开，正文写好自动替换。
-本模块只写 /project/ 下的页面与索引，不触碰书（book）与论文（articles）模块。
+以原专题标识解析稿件和阅读进度，构建时合并目录并生成 Books 下的专题页面。
 """
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ def load_topic(tdir: Path, base: str, render_markdown, annotate_code) -> dict:
             seen.add(pid)
             page = {
                 "id": pid, "no": f"{gi}.{pi}", "url": f"/project/{slug}/{pid}/", "group": group,
-                "title": entry.get("title", pid), "points": entry.get("points", []),
+                "title": entry.get("title", pid), "points": entry.get("points", []), "figdir": figdir,
                 "plan_minutes": entry.get("minutes"), "written": False, "summary": "",
                 "minutes": entry.get("minutes", 0), "words": 0, "html": "", "toc": [],
                 "sources": [], "verified": "", "updated": "", "math": True, "mermaid": False,
@@ -157,13 +157,19 @@ def load_topic(tdir: Path, base: str, render_markdown, annotate_code) -> dict:
 
 
 def search_rows(topic: dict, base: str) -> list[dict]:
-    rows = [{"t": topic["title"], "u": base + topic["url"], "k": "专题",
+    rows = [{"t": topic["title"], "u": base + topic["url"], "k": "图书",
              "s": topic["subtitle"], "x": topic["summary"]}]
+    for g in topic["groups"]:
+        rows.append({"t": g["name"], "u": base + g["url"], "k": "章",
+                     "s": f"{topic['title']} · 第 {g['index']} 章", "x": g["intro"]})
+        for p in g["pages"]:
+            rows.append({"t": p["heading"], "u": base + p["lesson_url"], "k": "节",
+                         "s": f"{topic['title']} · {p['no']}", "x": p["lesson_text"]})
     for p in topic["pages"]:
         if not p["written"]:
             continue
         rows.append({"t": p["title"], "u": base + p["url"], "k": "研究",
-                     "s": f"{topic['title']} › {p['group']['title']}",
+                     "s": f"{topic['title']} › {p['group']['name']}",
                      "x": p["summary"] or p["text"][:160]})
         for h in p["toc"]:
             if h["level"] <= 3:
@@ -200,12 +206,68 @@ def load_topics(base, render_markdown, annotate_code) -> list[dict]:
     return topics
 
 
+def organize_topics(topics):
+    """Combine the reading order without changing manuscript IDs or saved progress."""
+    by_slug = {t["slug"]: t for t in topics}
+    book, inference, deploy = (by_slug[k] for k in ("ai-servers", "llm-inference", "inference-deployment"))
+    moved = {}
+    for topic in topics:
+        for p in topic["pages"]:
+            p["read_key"] = topic["slug"] + "/" + p["id"]
+        for lab in topic["labs"]:
+            lab["url"] = f"/project/{lab['slug']}/"
+    def relocate(item, url):
+        moved[item["url"]] = url
+        item["url"] = url
+    for topic in (book, inference):
+        relocate(topic, f"/book/{topic['slug']}/")
+        for p in topic["pages"]:
+            relocate(p, topic["url"] + p["id"] + "/")
+    moved[deploy["url"]] = inference["url"]
+    for p in deploy["pages"]:
+        relocate(p, inference["url"] + p["id"] + "/")
+    for key in ("groups", "pages", "labs", "questions", "sources", "scope"):
+        inference[key].extend(deploy[key])
+    for key in ("groups", "pages"):
+        if len({item["id"] for item in inference[key]}) != len(inference[key]):
+            raise ValueError(f"合并推理与部署遇到重复编号 {key}")
+    for key in ("written", "total", "minutes", "plan_minutes"):
+        inference[key] += deploy[key]
+    for gi, group in enumerate(inference["groups"], 1):
+        group["index"] = gi
+        for pi, p in enumerate(group["pages"], 1):
+            p["no"] = f"{gi}.{pi}"
+    inference.update(title="大模型推理算法与部署实战", title_en="Inference & Deployment",
+                     subtitle="从推理引擎到部署、压测与服务验收",
+                     summary="从一条请求的显存和时间开销出发，理解推理引擎的实现，再把模型部署到服务器、边缘设备或云上，验证交付质量。",
+                     tags=list(dict.fromkeys(inference["tags"] + deploy["tags"])),
+                     updated=max(inference["updated"], deploy["updated"]))
+    topics.remove(deploy)
+    lookup = {p["url"]: (t,p) for t in topics for p in t["pages"]}
+    for topic in topics:
+        for p in topic["pages"]:
+            for link in p["see_also_links"]:
+                target, article = lookup[moved.get(link["url"], link["url"])]
+                link.update(topic=target["title"], url=article["url"], no=article["no"])
+        for lab in topic["labs"]:
+            relocate(lab, topic["url"] + "labs/" + lab["slug"] + "/")
+            ref = lab["research"]
+            ref.update(topic=topic["title"], url=moved.get(ref["url"],ref["url"]))
+    return moved
+
+
 def build_research(site, topics) -> None:
     for t in topics:
-        site.page(f"project/{t['slug']}/index.html", "research.html",
-                  title=t["title_en"], topic=t, path=t["url"])
+        site.page(t["url"].strip("/") + "/index.html", "research.html",
+                  title=t["title"], topic=t, path=t["url"])
+        for i, group in enumerate(t["groups"]):
+            site.page(group["url"].strip("/") + "/index.html", "engineering_chapter.html",
+                      title=f"{group['name']} · {t['title']}", topic=t, group=group,
+                      prev=t["groups"][i-1] if i else None,
+                      next=t["groups"][i+1] if i+1 < len(t["groups"]) else None,
+                      path=group["url"])
         for i, p in enumerate(t["pages"]):
-            site.page(f"project/{t['slug']}/{p['id']}/index.html", "research_page.html",
+            site.page(p["url"].strip("/") + "/index.html", "research_page.html",
                       title=f"{p['no']} {p['title']}", topic=t, page=p,
                       prev=t["pages"][i - 1] if i else None,
                       next=t["pages"][i + 1] if i + 1 < len(t["pages"]) else None,

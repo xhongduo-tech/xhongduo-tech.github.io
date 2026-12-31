@@ -16,6 +16,7 @@
   function initChapter() {
     const root = $('.layout[data-chapter]');
     if (!root) return;
+    try { localStorage.setItem('xhd.book.vol-' + root.dataset.volume, root.dataset.chapter); } catch {}
     try { localStorage.setItem('xhd.last', JSON.stringify({ slug: root.dataset.chapter, t: root.dataset.title || document.title.split(' · ')[0], at: Date.now() })); } catch { /* 本地存储不可用 */ }
     const links = $$('.rail a[href^="#"]');
     const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
@@ -24,6 +25,40 @@
     }), { rootMargin: '-10% 0px -80% 0px' });
     map.forEach((_, id) => { const el = document.getElementById(id); el && io.observe(el); });
   }
+
+  // A cover opens the last location in this title. Its directory link stays fixed.
+  const firstPage = new WeakMap();
+  function refreshCovers() {
+    for (const link of $$('a[data-book-key]')) {
+      const key = link.dataset.bookKey;
+      if (!firstPage.has(link)) firstPage.set(link, link.href);
+      if (link.hasAttribute('data-resume')) {
+        link.href = firstPage.get(link);
+        link.removeAttribute('data-resume');
+        link.removeAttribute('title');
+        if (link.id === 'rs-start') $('span', link).textContent = '开始阅读';
+      }
+      try {
+        let saved = localStorage.getItem('xhd.book.' + key);
+        if (link.dataset.parts) {
+          saved ||= JSON.parse(localStorage.getItem('xhd.last'))?.slug;
+          const match = /^(\d+)-\d+(?:\/s\d+)?$/.exec(saved);
+          if (!match || !link.dataset.parts.split(' ').includes(match[1])) continue;
+          link.href = BASE + '/book/' + saved + '/?resume=1';
+        } else {
+          const match = /^(\d+)(?:#(s-\d+|exercise))?$/.exec(saved);
+          if (!match || +match[1] < 1 || +match[1] > +link.dataset.chapters) continue;
+          link.href = BASE + '/book/' + key + '/chapter-' + match[1] + '/' + (match[2] ? '#' + match[2] : '');
+        }
+        link.dataset.resume = '';
+        link.title = '继续阅读';
+        if (link.id === 'rs-start') $('span',link).textContent = '继续阅读';
+      } catch { /* Reading without persistent storage starts at the first chapter. */ }
+    }
+  }
+  window.addEventListener('pageshow', refreshCovers);
+  window.addEventListener('storage', refreshCovers);
+  document.addEventListener('bookmarkchange', refreshCovers);
 
   /* ── 文章页：目录高亮 ── */
   function initArticleToc() {
@@ -42,15 +77,29 @@
     try {
       const last = JSON.parse(localStorage.getItem('xhd.last'));
       const a = $('#continue');
-      if (!last || !/^[1-9]\d*-\d+(?:\/s\d+)?$/.test(last.slug)) return;
-      start.href = `${BASE}/book/${last.slug}/?resume=1`;
+      if (!firstPage.has(start)) firstPage.set(start, start.href);
+      const book = JSON.parse(localStorage.getItem('xhd.last.engineering'));
+      if (book && book.at > (last?.at || 0) &&
+          /^(ai-servers|llm-inference)\/chapter-[1-9]\d*\/(?:#(?:s-\d+|exercise))?$/.test(book.slug)) {
+        start.href = BASE + '/book/' + book.slug;
+        start.title = book.t;
+      } else if (last && /^[1-9]\d*-\d+(?:\/s\d+)?$/.test(last.slug)) {
+        start.href = BASE + '/book/' + last.slug + '/?resume=1';
+        start.title = last.t;
+      } else {
+        start.href = firstPage.get(start);
+        $('span', start).textContent = '开始阅读';
+        start.removeAttribute('title');
+        if (a) a.hidden = true;
+        return;
+      }
       $('span', start).textContent = '继续阅读';
-      start.title = last.t;
-      if (a) { a.href = start.href; a.textContent = `上次读到　${last.t}`; a.hidden = false; }
+      if (a) { a.href = start.href; a.textContent = '上次读到　' + start.title; a.hidden = false; }
     } catch { /* ignore */ }
   }
 
   window.addEventListener('pageshow', initBookmark);
+  window.addEventListener('storage', initBookmark);
   document.addEventListener('bookmarkchange', initBookmark);
 
   /* ── 论文列表：过滤与 j/k 导航 ── */
@@ -211,7 +260,7 @@
   function setScope(key) {
     scope = key;
     for (const b of $$('[data-scope]',overlay)) b.setAttribute('aria-pressed', b.dataset.scope === scope);
-    input.placeholder = scope === 'notes' ? '搜索论文批注正文…' : '搜索章节、论文、项目…';
+    input.placeholder = scope === 'notes' ? '搜索论文批注正文…' : '搜索章节、论文、实验…';
     input.focus(); search();
   }
   // iOS 软键盘只改变可视视口，100dvh 仍可能包含键盘。页面缩放时保留系统平移。

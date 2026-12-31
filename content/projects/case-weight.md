@@ -8,6 +8,11 @@ tags: [智能体评测, 分层抽样, 分布漂移, 辛普森悖论]
 chapters: ["10.13","12.1","12.4"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "六月两类任务的通过率都是上升的。若跨会话任务占比从 15% 增至 50%，总通过率还会下降吗？"
+    choices: ["可能下降", "一定上升"]
+    answer: 0
+    explain: "六月两类通过率为 95% 和 50%。沿用五月权重可得 88.25%，各占一半只有 72.5%，低于五月的 82.5%。"
   order: 25
   topic: inference-deployment
   related: drift-audit

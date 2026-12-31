@@ -8,6 +8,11 @@ tags: [分布式训练, 恢复, DCP, 故障注入]
 chapters: ["7.3", "7.7", "7.9"]
 ran: Python 3.12.16 · PyTorch 2.8.0 · CPU Gloo
 lab:
+  predict:
+    question: "每步两个进程合计处理 16 条样本。第 60 步故障，从第 50 步存档恢复，要重放多少条？"
+    choices: ["160 条", "320 条"]
+    answer: 0
+    explain: "回退 10 步，合计 160 条。恢复后两个进程分别从编号 800 和 801 开始，不能从故障时的游标继续。"
   order: 8
   topic: ai-servers
   related: elastic-restart

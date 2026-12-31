@@ -8,6 +8,11 @@ tags: [实时推理, 多模态, 队列, 时延, 视频]
 chapters: ["11.7", "11.10", "9.8"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "每 40 ms 到一帧，推理从 60 加速到 40 ms。只取最新帧，还会错过第 2 帧的一次闪光吗？"
+    choices: ["仍会漏掉", "可以看到"]
+    answer: 1
+    explain: "推理刚好赶上到达节拍，每帧都能立即开始处理。原来耗时 60 ms 时，第 2 帧会被更新的一帧覆盖。"
   order: 14
   topic: llm-inference
   related: modality-clock

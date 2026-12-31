@@ -8,6 +8,11 @@ tags: [智能体, 长期评测, 缺失数据, 配对比较]
 chapters: ["10.13", "12.4", "12.7"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "100 项任务已确认成功 64 项，另有 20 项待核。补核 10 项，其中 6 项成功，能确定达到 70% 吗？"
+    choices: ["可以", "还要核完"]
+    answer: 0
+    explain: "已确认成功达到 70 项。即使剩余 10 项全部失败，成功率下界也已达到门槛。"
   order: 15
   topic: inference-deployment
   related: agent-coverage

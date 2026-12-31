@@ -229,23 +229,13 @@
   function initRead() {
     const root = $('[data-rs-topic]'), btn = $('#rs-read');
     if (!root) return;
-    const topic = root.dataset.rsTopic;
-    const paint = () => $$('[data-rs-link]').forEach(a => a.classList.toggle('read', !!st[topic + '/' + a.dataset.rsLink]));
+    const paint = () => $$('[data-rs-link]').forEach(a => a.classList.toggle('read', !!st[a.dataset.rsLink]));
     paint();
-    const start = $('#rs-start');
-    if (start) {
+    const progress = $('#rs-progress');
+    if (progress) {
       const pages = $$('[data-rs-link]');
-      const next = pages.find(a => !a.classList.contains('read'));
       const count = pages.filter(a => a.classList.contains('read')).length;
-      if (!count && pages.length) {
-        $('#rs-progress').textContent = '';
-        start.href = pages[0].href;
-        $('span', start).textContent = '开始阅读';
-      } else if (count) {
-        $('#rs-progress').textContent = '已读 ' + count + ' / ' + pages.length;
-        start.href = (next || pages[0]).href;
-        $('span', start).textContent = next ? '继续阅读' : '重新阅读';
-      }
+      progress.textContent = count ? '深入阅读　已读 ' + count + ' / ' + pages.length : '';
     }
     if (!btn) return;
     const k = btn.dataset.rsKey;
@@ -288,7 +278,7 @@
       let hits = 0;
       const title = group.querySelector('h2').textContent;
       for (const li of group.querySelectorAll('.rs-pages > li')) {
-        const text = (title + ' ' + li.textContent).toLowerCase();
+        const text = (title + ' ' + li.textContent + ' ' + li.querySelector('[data-rs-link]').title).toLowerCase();
         li.hidden = !words.every(w=>text.includes(w));
         if (!li.hidden) hits++;
       }
@@ -296,7 +286,7 @@
       document.querySelector('.rail a[href="#'+group.id+'"]').closest('li').hidden = !hits;
       count += hits;
     }
-    document.querySelector('#group-status').textContent = words.length ? '找到 ' + count + ' 篇研究' : '';
+    document.querySelector('#group-status').textContent = words.length ? '找到 ' + count + ' 节' : '';
   }
   compact.onclick = () => {
     const on = document.querySelector('.rs-topic').classList.toggle('compact');
@@ -306,4 +296,34 @@
   query.oninput = filter;
   document.querySelector('.group-filter').hidden = false;
   addEventListener('pageshow', filter);
+})();
+
+// Keep the source definitions and IDs unique. SVG <use> loses the site’s
+// descendant styles in Chromium, so render a static copy of the visible shapes.
+(() => {
+  const nav = document.querySelector('.figure-index');
+  if (!nav) return;
+  for (const fig of document.querySelectorAll('.rs-page .prose figure.fig[id]')) {
+    const svg = fig.querySelector(':scope > svg');
+    const link = document.createElement('a');
+    link.href = '#'+fig.id;
+    const tile = document.createElement('span');
+    tile.className = 'fig';
+    tile.setAttribute('aria-hidden','true');
+    const label = document.createElement('span');
+    if (svg) {
+      const copy = svg.cloneNode(true);
+      copy.removeAttribute('id');
+      copy.querySelectorAll('defs,style').forEach(el=>el.remove());
+      copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+      tile.append(copy);
+      label.textContent = svg.getAttribute('aria-label') || fig.querySelector('figcaption b')?.textContent || '图解';
+    } else {
+      tile.textContent = '互动演示';
+      label.textContent = fig.querySelector('figcaption')?.lastChild?.textContent || '调整参数';
+    }
+    link.append(tile,label);
+    nav.append(link);
+  }
+  nav.hidden = !nav.childElementCount;
 })();

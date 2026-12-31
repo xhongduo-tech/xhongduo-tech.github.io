@@ -127,7 +127,7 @@
           <hr>
           {% include "paper_routes.html" %}
           {% for experiment in experiments %}
-          <a class="companion" href="{{ base }}/project/{{ experiment.slug }}/">参数实验　{{ experiment.title }} →</a>
+          <a class="companion" href="{{ base }}{{ experiment.url }}">参数实验　{{ experiment.title }} →</a>
           {% endfor %}
           <b>回到全书</b>
           {% for c in related %}<a href="{{ base }}/book/{{ c.slug }}/">{{ c.id }}　{{ c.title }}</a>{% endfor %}

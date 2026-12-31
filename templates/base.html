@@ -34,12 +34,13 @@
 {% if page_kind in ("book", "chapter", "pdf") %}<link rel="stylesheet" href="{{ base }}/static/css/annotations.css">
 <link rel="stylesheet" href="{{ base }}/static/css/study.css">{% endif %}
 {% if page_kind in ("paper", "article") %}<link rel="stylesheet" href="{{ atlas_assets['css/papers.css'] }}">{% endif %}
-{% if page_kind in ("research", "research-page", "project", "experiment") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
+{% if page_kind in ("research", "research-page", "experiment") %}<link rel="stylesheet" href="{{ base }}/static/css/research.css">{% endif %}
 {% if page_kind in ("article", "project", "book") %}
-<link rel="stylesheet" href="{{ base }}/static/css/atlas.css">
-<script src="{{ base }}/static/js/atlas.js" defer></script>
+<link rel="stylesheet" href="{{ atlas_assets['css/atlas.css'] }}">
+{% if page_kind != "project" %}<script src="{{ atlas_assets['js/atlas.js'] }}" defer></script>{% endif %}
 {% endif %}
-{% if book_reader %}<link rel="stylesheet" href="{{ base }}/static/css/reading.css" media="screen">{% endif %}
+{% if page_kind in ("book", "research") %}<link rel="stylesheet" href="{{ atlas_assets['css/jackets.css'] }}">{% endif %}
+{% if book_reader %}<link rel="stylesheet" href="{{ atlas_assets['css/reading.css'] }}" media="screen">{% endif %}
 {% if math %}<link rel="stylesheet" href="{{ base }}/static/vendor/katex/katex.min.css">{% endif %}
 <link rel="stylesheet" href="{{ base }}/static/css/interface.css" media="screen">
 {% set has_media = book_reader or long_read or page_kind == "research" %}
@@ -98,14 +99,14 @@
   <div class="search-box">
     <div class="find-input">
       {{ icon('search',20) }}
-      <input id="search-input" aria-label="关键词" type="text" inputmode="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" placeholder="搜索章节、论文、项目…" autocomplete="off" spellcheck="false" autofocus>
+      <input id="search-input" aria-label="关键词" type="text" inputmode="search" enterkeyhint="search" autocapitalize="none" autocorrect="off" placeholder="搜索章节、论文、实验…" autocomplete="off" spellcheck="false" autofocus>
       <button type="button" aria-label="收起键盘" id="hide-keyboard">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M6 7h.1M10 7h.1M14 7h.1M18 7h.1M7 12h10M9 19l3 2.5 3-2.5"/></svg>
       </button>
       <button type="button" aria-label="关闭搜索" id="search-close">{{ icon('close') }}</button>
     </div>
     <div class="find-scopes" role="group" aria-label="搜索范围">
-      {% for key,label in [('all','综合'),('book','全书'),('paper','论文'),('lab','项目'),('notes','批注全文')] %}
+      {% for key,label in [('all','综合'),('book','全书'),('paper','论文'),('lab','专题与实验'),('notes','批注全文')] %}
       <button type="button" data-scope="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
       {% endfor %}
     </div>

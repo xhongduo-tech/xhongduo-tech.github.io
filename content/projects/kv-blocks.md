@@ -8,6 +8,11 @@ tags: [PagedAttention, KV cache, 分页, GQA]
 chapters: ["5.7", "9.2"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "每块容纳 16 个 token，每个占 128 KiB。请求从 16 长到 17 个 token，要多分配多少显存？"
+    choices: ["128 KiB", "2 MiB"]
+    answer: 1
+    explain: "第 17 个 token 要独占一个新块。分配量增加 16 × 128 KiB，其中 15 个槽暂时空着。"
   order: 4
   topic: llm-inference
   related: paged-attention

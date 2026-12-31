@@ -1,5 +1,13 @@
+{% if main_step %}
+<nav class="reader-path" aria-label="作者推荐阅读路线">
+  <a href="{{ base }}/article/#path-step-{{ main_step.number }}">我的阅读路线 · {{ main_step.number }} / {{ main_count }}</a>
+  {% if main_step.next %}<a href="{{ base }}/article/{{ main_step.next.slug }}/">主线下一篇　{{ main_step.next.name }} →</a>
+  {% else %}<a href="{{ base }}/article/#path-end">读完主线，回到开头的问题 →</a>{% endif %}
+</nav>
+{% endif %}
 {% if routes %}
-<h2>沿着问题继续读</h2>
+<details>
+<summary>专题对读与练习 · {{ routes|length }} 组</summary>
 {% for step in routes %}
 <nav class="paper-route" aria-label="{{ step.route.title }}">
   <a href="{{ base }}/article/#{{ step.route.anchor }}">{{ step.route.title }}　{{ step.position }} / {{ step.route.sequence|length }}</a>
@@ -11,5 +19,6 @@
   {% else %}<span>路线回顾　{{ step.why }}</span>{% endif %}
 </nav>
 {% endfor %}
+</details>
 <hr>
 {% endif %}

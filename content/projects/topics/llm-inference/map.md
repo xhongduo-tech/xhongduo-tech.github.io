@@ -1,10 +1,11 @@
 ---
-title: 专题地图与读法
-summary: 从显存与时间预算出发，按引擎、关键技术和排障问题选读。先核验生成结果，再深入直播画面、语音和字幕的处理细节。
+title: 从一次请求到上线验收
+summary: 用同一批请求比较两种部署方案，区分生成速度与实际交付质量。沿着显存预算、推理引擎、部署和验收读完整本书。
 src: "[vLLM 0.35.0 缓存配置](https://github.com/vllm-project/vllm/blob/v0.35.0/vllm/config/cache.py) · [vLLM-Ascend 源码](https://github.com/vllm-project/vllm-ascend) · [llama.cpp 源码](https://github.com/ggml-org/llama.cpp) · [Mooncake](https://github.com/kvcache-ai/Mooncake) · [DeepInfer](https://openlm.ai/deepinfer/)"
 verified: 2026-12-23
 updated: 2026-12-28
 math: false
+ran: Python 3.9
 see_also: [ai-servers/accelerator-card, inference-deployment/deploy-planning]
 tags: [地图, 读法, 版本基线]
 ---
@@ -21,11 +22,43 @@ tags: [地图, 读法, 版本基线]
 2. **关键技术**——PagedAttention、连续批处理、分块预填充、前缀缓存、量化、投机解码（MTP、DFlash、DSpark）、PD 分离。
 3. **跑在什么机器上**——GPU/NPU、显存、互联、供电散热。这部分在[算力服务器]({{base}}/project/ai-servers/)专题展开，本专题只在需要时链接过去。
 
-## 十五组内容与依赖关系
+## 为什么吞吐更高，交付却更少
 
-专题一共 15 组、94 页。下图给出主线和各组的先修关系。
+两套配置各跑 10 秒，回放相同的 100 条请求，每条都要求生成 100 个词元。为方便手算，假设请求都按要求生成了完整长度，或在生成前就失败了。先规定验收条件，只有结果正确、首个词元在 500 毫秒内返回且全程相邻词元间隔不超过 80 毫秒的请求才算达标。
 
-{{fig:map-groups-deps|十五组内容的依赖关系：第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组用于选型与排障，第 10 组验证生成结果，第 11 组是实时推理入口，第 12、13 组追踪画面和声音，第 14、15 组独立验证推理结果。}}
+下表是一组教学数据。各列互斥，一条请求若同时出现多个问题，只计入从左到右遇到的第一项。
+
+| 配置 | 生成前失败 | 输出错误 | 首词元超时 | 中途停顿超限 |
+| --- | ---: | ---: | ---: | ---: |
+| A | 4 | 1 | 3 | 2 |
+| B | 0 | 2 | 8 | 5 |
+
+```python
+for name, failed, wrong, late, stalled in [
+    ("A", 4, 1, 3, 2),
+    ("B", 0, 2, 8, 5),
+]:
+    completed = 100 - failed
+    passed = completed - wrong - late - stalled
+    print(name, completed * 100 / 10, "token/s", passed / 10, "达标请求/s")
+```
+
+```output
+A 960.0 token/s 9.0 达标请求/s
+B 1000.0 token/s 8.5 达标请求/s
+```
+
+如果只看生成吞吐，B 胜出。用提交的 100 条请求作分母，A 有 90 条达标，B 只有 85 条。接下来应该先查 B 多出来的 5 条首词元超时和 3 条长停顿。表格没有记录每条请求的排队时间、批次和缓存状态，还不能断定是哪项配置造成了差异。
+
+在自己的服务上复现时，先保留每条请求的编号、提交时间、首个词元时间、后续到达时间和最终状态。用同一组编号对齐两次回放，再看哪些请求从达标变成了失败。真实输出通常不等长，计算吞吐时要累加实际生成的词元数，失败或超时的请求也要保留在验收分母里。
+
+## 全书怎么读
+
+全书分为 29 组，共 144 篇。前 15 组的 94 篇解释推理算法与引擎实现，后 14 组的 50 篇讨论部署、故障恢复和上线验收。第一次把模型部署到服务器上，可以先读[部署规划]({{base}}/book/llm-inference/deploy-planning/)，把手上的请求整理成一份可回放的样本，再按遇到的问题回查前半本书。
+
+### 推理算法与引擎实现
+
+{{fig:map-groups-deps|推理部分的依赖关系。第 1 组是公共账本，第 2–5 组是四个引擎实现，第 6–8 组是关键技术，第 9 组用于选型与排障，第 10 组验证生成结果，第 11 组是实时推理入口，第 12、13 组追踪画面和声音，第 14、15 组独立验证推理结果。}}
 
 - **第 1 组 先把账算清楚（6 页）**：所有页面的前提。后面每一条优化都要回答「它省的是显存还是时间、省在哪一段」，答案只能回到这一组。
 - **第 2–5 组 四个引擎（33 页）**：vLLM、vLLM-Ascend、llama.cpp、DeepInfer。彼此是并列的参照关系，不是先后顺序：读完 vLLM 再看 llama.cpp 的取舍，最容易看出「哪些设计是模型决定的、哪些是硬件决定的」。
@@ -38,7 +71,17 @@ tags: [地图, 读法, 版本基线]
 - **第 14 组 注意力与缓存对照实验（4 页）** 从[因果矩阵对齐]({{base}}/project/llm-inference/causal-corner/)进入[样本隔离]({{base}}/project/llm-inference/packed-boundaries/)、[键值分组]({{base}}/project/llm-inference/gqa-map/)与[缓存分支]({{base}}/project/llm-inference/cache-fork/)。每次只改变一个输入约定。
 - **第 15 组 输出、检索与路由验收（4 页）** 逐份检查[终止串]({{base}}/project/llm-inference/stop-window/)、[分片排序]({{base}}/project/llm-inference/vocab-shard/)、[向量池化]({{base}}/project/llm-inference/embedding-pool/)与[专家容量]({{base}}/project/llm-inference/expert-capacity/)。
 
-读法建议：不必按组号顺序读。先在第 1 组把两本账算清，再挑一个与你硬件相同的引擎组，按需要读关键技术，最后用第 9 组做选型，用第 10 组验证优化前后的正确性。
+### 部署、故障恢复与上线验收
+
+| 组别 | 要解决的问题 | 建议先读 |
+| --- | --- | --- |
+| 16–18 | 同一份权重换一台服务器，怎样确认环境和启动参数？ | [部署规划]({{base}}/book/llm-inference/deploy-planning/)、[NVIDIA 单机部署]({{base}}/book/llm-inference/nvidia-single/)、[昇腾环境准备]({{base}}/book/llm-inference/ascend-setup/) |
+| 19–20 | 模型留在端侧还是交给云端，怎样比较每次有效请求的成本？ | [端云协同]({{base}}/book/llm-inference/edge-hybrid/)、[云上成本]({{base}}/book/llm-inference/cloud-cost/) |
+| 21–23 | 请求变慢时，怎样把失败样本、延迟分布和发布批次对齐？ | [验收测试]({{base}}/book/llm-inference/acceptance/)、[超时样本]({{base}}/book/llm-inference/latency-censoring/)、[合并直方图]({{base}}/book/llm-inference/histogram-slo/) |
+| 24–26 | 语音被打断或工具调用中断，怎样确认用户最终收到的结果？ | [语音打断]({{base}}/book/llm-inference/voice-barge/)、[工具执行与恢复]({{base}}/book/llm-inference/tool-outbox/) |
+| 27–29 | 长任务跑完、客户端断开或模型更新后，怎样验证系统状态？ | [长程评测]({{base}}/book/llm-inference/task-horizon/)、[连接回收]({{base}}/book/llm-inference/disconnect-abort/)、[权重匹配]({{base}}/book/llm-inference/weight-match/) |
+
+回到开头的 A、B 两套配置。先在第 21 组写出验收条件，再用第 22、23 组的方法保留超时记录、合并不同副本的数据。如果 B 的慢请求都在长提示词到达时出现，再回看[调度器如何组批]({{base}}/book/llm-inference/scheduler/)。让两套配置只改变一项调度参数，重新回放同一批请求，检查长停顿是否减少，同时记录吞吐变化。
 
 ## 术语与符号约定
 
@@ -46,8 +89,8 @@ tags: [地图, 读法, 版本基线]
 
 | 术语 | 一句话含义 | 在哪一页展开 |
 | --- | --- | --- |
-| 预填充 prefill | 一次前向算完提示词所有 token 的 KV；这一段决定 TTFT | lifecycle、metrics |
-| 解码 decode | 每步前向新增一个 token（投机解码下可多个）；受显存带宽限制 | lifecycle、roofline |
+| 预填充 prefill | 处理提示词并建立缓存，可以分块执行，耗时计入 TTFT | lifecycle、metrics |
+| 解码 decode | 根据已有上下文继续生成，投机解码一次可接受多个词元 | lifecycle、roofline |
 | KV cache | 每个 token 在每层的 K 与 V；字节数与层数、KV 头数、头维、精度、序列长度成正比 | memory-ledger |
 | 块 block | KV 的分配单位。vLLM v0.35.0 的 `CacheConfig.DEFAULT_BLOCK_SIZE` 为 64，实际块长按后端与配置确认 | paged-attention |
 | 块表 block table | 逻辑块到物理块的映射；注意力内核按它寻址 | paged-attention |
@@ -74,7 +117,7 @@ tags: [地图, 读法, 版本基线]
 所有优化最终都要落到两本账上：
 
 - **显存账** = 权重 + KV cache + 激活与临时缓冲 + 预留与碎片。权重固定，KV cache 随并发和序列长度增长。
-- **时间账** = 排队 + 预填充 + 解码步数 × 每步时间。预填充卡算力，解码卡带宽。
+- **时间账** = 排队 + 预填充 + 解码步数 × 每步时间。要用实测时间区分计算、访存和通信开销。
 
 [显存账本]({{base}}/project/llm-inference/memory-ledger/)和 [Roofline]({{base}}/project/llm-inference/roofline/) 两页把这两本账算清楚，之后每一页的优化都能挂回账上：它省的是显存还是时间，省在哪一段。
 
@@ -135,8 +178,8 @@ tags: [地图, 读法, 版本基线]
 {{fig:map-reading-route|30 分钟速读路线：五个台阶，每个台阶只读一篇里的一节，合计 5 + 8 + 5 + 7 + 5 = 30 分钟。}}
 
 - **第 1 步（5 分钟）本页的「术语与符号约定」**：记住 `H_kv`、块、TTFT/TPOT/ITL 的用法，后面读哪一页都不会被叫法卡住。
-- **第 2 步（8 分钟）[显存账本]({{base}}/project/llm-inference/memory-ledger/) 的「从账本反推并发上限」与「预留与碎片」**：记住一个结论——并发上限被 KV 顶住，不是被权重。
-- **第 3 步（5 分钟）[Roofline]({{base}}/project/llm-inference/roofline/) 的拐点**：解码的算术强度是 1 FLOP/byte 量级，H100 SXM 的拐点是 295 FLOP/byte，所以解码始终受带宽限制。
+- **第 2 步（8 分钟）[显存账本]({{base}}/project/llm-inference/memory-ledger/) 的「从账本反推并发上限」与「预留与碎片」**：先扣除权重和运行时开销，再算剩余容量能分给多少条请求。
+- **第 3 步（5 分钟）[Roofline]({{base}}/project/llm-inference/roofline/) 的拐点**：同一组权重可以在批内复用。改变批量后，重新估算每读一字节能完成的运算量，再判断瓶颈。
 - **第 4 步（7 分钟）[选型决策树]({{base}}/project/llm-inference/decision-tree/) 的「五个引擎的量化对照」**：先看硬件，再看场景，最后才看功能。
 - **第 5 步（5 分钟）[部署清单]({{base}}/project/llm-inference/deploy-checklist/) 的「参数速查」**：知道 `max_num_batched_tokens`、`max_num_seqs` 的默认值按卡分档给，不是写死的。
 
@@ -144,18 +187,9 @@ tags: [地图, 读法, 版本基线]
 
 速读路线的边界：它只够建立判断框架，不够改代码。要动内核或调参数，还是得读对应完整页面。
 
-## 与另两个专题的关系
+## 怎样和《算力服务器》一起读
 
-- **前置**：机器长什么样在 [算力服务器]({{base}}/project/ai-servers/)。显存带宽决定解码、互联决定并行规模，这两件事在本专题里只引用结论。
-- **后续**：怎么把引擎装到机器上、怎么验收与上线，在 [推理算法部署实战]({{base}}/project/inference-deployment/deploy-planning/)。
-- 遇到硬件问题（供电、散热、机型、集群运维）跳到前置专题；遇到「参数怎么设」跳到后续专题。
-
-## 每页怎么读
-
-- 页首的**要点**是这一页要回答的问题，写完正文后可以当复习提纲。
-- **图**承担解释工作：结构、时序、账本优先画图，图注写清「这张图让你看到什么」。
-- **可运行代码**用来自证数字：每个 Python 块都能单独跑，输出是实跑结果。
-- **参考资料**在页尾；标了「核对」日期的页面，表示当天对照这些资料整理过。
+如果模型在启动期间就失败，先看[每卡的权重、缓存与工作区]({{base}}/book/ai-servers/server-anatomy/)，再回到[显存预算]({{base}}/book/llm-inference/memory-ledger/)调整并发。若单卡正常，多卡后吞吐几乎没变，先画出[卡间互联]({{base}}/book/ai-servers/nvlink-nvswitch/)，再比较[并行方案]({{base}}/book/llm-inference/parallelism/)需要传输的数据量。
 
 ## 怎么把结论用到你的机器上
 

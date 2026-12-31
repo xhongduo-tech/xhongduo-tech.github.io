@@ -73,7 +73,7 @@
         group.open = words.length ? hits > 0 : saved.has(group);
       }
       if (!words.length) saved = null;
-      form.querySelector('output').textContent = words.length ? count + ' 篇' : '';
+      form.querySelector('output').textContent = words.length ? count + ' 项' : '';
       toc.scrollTop = 0;
     };
     form.hidden = false;

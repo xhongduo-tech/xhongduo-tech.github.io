@@ -8,6 +8,11 @@ tags: [异步存档, 反压, 训练恢复, 主机内存]
 chapters: ["7.3","7.9","7.11"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "每 4 秒提交一份存档，写盘要 7 秒。暂存槽从 2 增至 4，最后一份会更早发布吗？"
+    choices: ["更早发布", "时间不变"]
+    answer: 1
+    explain: "写盘始终串行。第一份在第 4 秒开始写，六份连续写完仍是第 46 秒。增加槽位只减少了训练端的等待。"
   order: 18
   topic: ai-servers
   related: async-checkpoint

@@ -6,7 +6,7 @@
 </ol>
 {% endmacro %}
 {% block body %}
-<div class="layout" data-chapter="{{ chapter.slug }}" data-title="{{ chapter.id }} {{ chapter.title }}">
+<div class="layout" data-volume="{{ chapter.part.volume.id }}" data-chapter="{{ chapter.slug }}" data-title="{{ chapter.id }} {{ chapter.title }}">
   {% include "_sidebar.html" %}
 
   <main id="main" class="chapter">
@@ -54,7 +54,9 @@
         </ol>
       </section>
 
-      {% if chapter.lab %}<div class="callout lab"><b>章末实验</b>{{ chapter.lab }}<a class="to-proj" href="{{ base }}/project/#lab-{{ chapter.slug }}">查看实验进度 →</a></div>{% endif %}
+      {% if chapter.lab %}<div class="callout lab"><b>章末实验</b>{{ chapter.lab }}<a class="to-proj" href="{{ base }}/book/#lab-{{ chapter.slug }}">查看实验进度 →</a></div>{% endif %}
+
+      {% if chapter.id in ("15.4","15.5") %}<a href="{{ base }}/book/#capstones">查看毕业项目与答辩 →</a>{% endif %}
 
       {% if chapter.sources %}
       <section class="refs" id="refs">
@@ -92,14 +94,14 @@
       {% if experiments %}
       <section class="refs">
         <h2>动手实验</h2>
-        {% for p in experiments %}<a href="{{ base }}/project/{{ p.slug }}/">{{ p.title }} →</a>{% endfor %}
+        {% for p in experiments %}<a href="{{ base }}{{ p.url }}">{{ p.title }} →</a>{% endfor %}
       </section>
       {% endif %}
     </article>
 
     <nav class="pager" aria-label="连续阅读">
       {% if prev %}<a href="{{ sec_url(prev.sections[-1]) }}" rel="prev"><small>← 上一章末节</small>{{ prev.sections[-1].label }} {{ prev.sections[-1].title }}</a>
-      {% else %}<a href="{{ base }}/book/"><small>← 返回</small>全书目录</a>{% endif %}
+      {% else %}<a href="{{ base }}/book/#toc"><small>← 返回</small>全书目录</a>{% endif %}
       <a href="{{ sec_url(chapter.sections[0]) }}" rel="next"><small>开始本章 →</small>{{ chapter.sections[0].label }} {{ chapter.sections[0].title }}</a>
     </nav>
   </main>

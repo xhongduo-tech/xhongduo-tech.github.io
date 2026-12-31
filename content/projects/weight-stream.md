@@ -8,6 +8,11 @@ tags: [流水线, 冷启动, PCIe, 带宽]
 chapters: ["7.7", "7.11", "9.4"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "每块调度 25 ms，从 8 块改成 16 块，加载会怎样？"
+    choices: ["快 50 ms", "快一倍"]
+    answer: 0
+    explain: "末块传输少等 250 ms，但多调度 8 次要花 200 ms。两项相抵，总时间从 8.700 秒降到 8.650 秒。"
   order: 1
   topic: ai-servers
   related: checkpoint-loading

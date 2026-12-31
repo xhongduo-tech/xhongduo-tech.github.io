@@ -1,0 +1,38 @@
+<section id="my-path" aria-labelledby="my-title">
+  <header class="path-intro">
+    <div class="serial">我的阅读路线　/　{{ site.author }}　·　{{ main_count }} 篇论文</div>
+    <h2 id="my-title" tabindex="-1">{{ main_path.title }}</h2>
+    <p>{{ main_path.intro }}</p>
+  </header>
+  <nav class="path-stages" aria-label="主线阅读阶段">
+    {% for stage in main_path.stages %}
+    <a href="#path-stage-{{ loop.index }}">
+      {{ icon(stage.icon,19) }}<span>{{ stage.label }}</span>
+    </a>
+    {% endfor %}
+  </nav>
+  {% for stage in main_path.stages %}
+  <section class="path-stage" id="path-stage-{{ loop.index }}" aria-labelledby="stage-title-{{ loop.index }}">
+    <h3 id="stage-title-{{ loop.index }}"><span>{{ '%02d'|format(loop.index) }}</span>{{ stage.title }}</h3>
+    <ol start="{{ stage.steps[0].number }}">
+      {% for step in stage.steps %}
+      <li id="path-step-{{ step.number }}">
+        <a href="{{ base }}/article/{{ step.paper.slug }}/">
+          <span class="step-number" aria-hidden="true">{{ '%02d'|format(step.number) }}</span>
+          <div>
+            <b>{{ step.paper.name }}</b><small>{{ step.paper.year }}</small>
+            <p>{{ step.why }}</p>
+          </div>
+          {{ icon('arrow',18) }}
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+  <footer id="path-end">
+    <h3>回到取书的问题</h3>
+    <p>{{ main_path.outro }}</p>
+    <a href="#paths">回到路线开头 ↑</a>
+  </footer>
+</section>

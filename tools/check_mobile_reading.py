@@ -102,6 +102,55 @@ def keyboard(page):
     page.locator("#search-close").tap()
 
 
+def check_bookshelf(page, base):
+    page.goto(base + "/book/#advanced")
+    screen(page, 390, 844)
+    expect(page.locator(".shelf-books [data-vol] .binding")).to_have_count(5)
+    titles = page.locator(".shelf-books .binding").count()
+    sections = page.locator(".book-volume .written-link").count()
+    engineering = (("ai-servers", 13, 52), ("llm-inference", 29, 144))
+    expect(page.locator(".library-cover li strong")).to_have_text([
+        str(titles), str(page.locator(".shelf-books").count()),
+        f"{sections + sum(n for _, _, n in engineering):,}"
+    ])
+    for volume in range(1, 6):
+        cover = page.locator(f'.open-title[data-book-key="vol-{volume}"]')
+        cover.tap()
+        expect(page.locator(".layout[data-chapter]")).to_have_attribute("data-volume", str(volume))
+        expect(page.locator(".sidebar .volume-head")).to_have_count(1)
+        page.go_back()
+        expect(cover).to_be_visible()
+    for slug, chapters, total in engineering:
+        link = page.locator(f'.shelf-books [data-topic="{slug}"]')
+        expect(link.locator(".shelf-caption")).to_contain_text(f"{chapters} 章")
+        link.locator(".open-title").tap()
+        expect(page.locator(".engineering")).to_have_attribute("data-rs-topic", slug)
+        page.locator(".book-question summary").tap()
+        expect(page.locator(".book-question details p")).to_be_visible()
+        page.go_back()
+        link.locator(".shelf-caption").tap()
+        expect(page.locator(f'.topic-intro [data-design="{slug}"]')).to_be_visible()
+        expect(page.locator(".rs-group")).to_have_count(chapters)
+        expect(page.locator(".rs-row")).to_have_count(total)
+        page.locator(".rs-group").nth(1).locator(".rs-row").nth(1).tap()
+        expect(page.locator(".engineering")).to_have_attribute("data-book-chapter", "2")
+        expect(page.locator("#s-2")).to_be_in_viewport()
+        page.goto(base + "/book/")
+        for target in (link.locator(".open-title"), page.locator("#start")):
+            expect(target).to_have_attribute("href", f"/book/{slug}/chapter-2/#s-2")
+    expect(page.locator(".atlas-nav, #cases, #advanced, #frontiers, #verified")).to_have_count(0)
+    expect(page.locator("#toc")).to_be_hidden()
+    page.locator('.shelf-books a[href="#vol-3"]').tap()
+    expect(page.locator(".book-volume:visible h2")).to_have_text("训练与对齐")
+    expect(page.locator('#vol-3 .directory-cover [data-design="3"]')).to_be_visible()
+    page.locator("#toc-search").fill("8.13")
+    expect(page.locator('[data-chapter="8-13"]')).to_be_visible()
+    page.locator(".back-shelf").tap()
+    expect(page.locator("#shelf")).to_be_visible()
+    page.locator('.shelf-heading a[href="#toc"]').tap()
+    expect(page.locator(".book-volume:visible")).to_have_count(5)
+
+
 def check_editions(page, base):
     """切换导出范围不应开始排版。带分卷的发布版和纯 HTML 预览都要可用。"""
     files = page.request.get(base + "/editions.json").json()
@@ -165,6 +214,14 @@ def check_vector(page):
     expect(vector.locator("input[type=range]").nth(1)).to_have_value("0")
 
 
+def show_paper_bar(page):
+    bar = page.locator("#paper-bar")
+    if not bar.evaluate("el => el.getBoundingClientRect().top >= 0"):
+        page.locator("#paper-handle").tap()
+    expect(bar).to_be_in_viewport(ratio=0.99)
+    assert bar.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+
+
 def check(page, base):
     errors = []
     page.on("pageerror", lambda error: errors.append(f"{page.url} {error}"))
@@ -205,6 +262,27 @@ def check(page, base):
     expect(page.locator('.annotation[data-id="8"][aria-current=true]')).to_be_in_viewport()
     expect(page.locator("#page-num")).to_have_value("9")
 
+    # 原文连续跨页时批注跟随，反向滚动批注时不能把读者拉回去。
+    viewer = page.locator("#viewer")
+    expect(page.locator('#sheet[data-page="9"] canvas')).to_be_visible()
+    viewer.evaluate("v => v.scrollTop = v.querySelector('[data-page=\"2\"]').offsetTop - 60")
+    expect(page.locator('.pdf-sheet[data-page="1"] canvas')).to_be_in_viewport()
+    expect(page.locator('#sheet[data-page="2"] canvas')).to_be_in_viewport()
+    expect(page.locator('.annotation[aria-current=true][data-page="2"]')).to_be_in_viewport()
+    assert page.locator(".pdf-sheet canvas").count() <= 4
+    notes = page.locator(".annotation-scroll")
+    position = notes.evaluate("""v => {
+      const target = v.querySelector('.annotation[data-id="8"]');
+      v.scrollTop += target.getBoundingClientRect().top - v.getBoundingClientRect().top - v.clientHeight*.36 + 32;
+      return v.scrollTop;
+    }""")
+    expect(page.locator('#sheet[data-page="9"] .highlight[aria-current=true]')).to_be_in_viewport()
+    expect(page.locator('.annotation[data-id="8"]')).to_have_attribute("aria-current","true")
+    assert notes.evaluate("v => v.scrollTop") == position
+    viewer.evaluate("v => v.scrollTop = 0")
+    expect(page.locator("#page-num")).to_have_value("1")
+    page.wait_for_function("document.querySelector('.annotation-scroll').scrollTop === 0")
+
     # 使用随站点发布的原文验证复核、算式和跨页引用，离线也能复查。
     page.goto(base + "/article/W05-0909/")
     screen(page, 320, 568)
@@ -226,6 +304,14 @@ def check(page, base):
     # 站内 ACL 原文，覆盖 Retina 画布和横屏切回对照。
     page.goto(base + "/article/W15-3049/")
     screen(page, 390, 844)
+    divider = page.locator("#paper-divider")
+    expect(divider).to_be_hidden()
+    expect(page.locator("#paper-bar")).not_to_be_in_viewport()
+    show_paper_bar(page)
+    page.locator("#paper-more").tap()
+    expect(page.locator("#page-next")).to_be_in_viewport()
+    assert page.locator("#paper-menu").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    page.locator("#paper-more").tap()
     page.locator('[data-pane="pdf"]').tap()
     page.wait_for_function("""() => {
       const c = document.querySelector('#sheet canvas');
@@ -239,6 +325,7 @@ def check(page, base):
     page.wait_for_function("""() => location.hash === '#page=2' &&
         document.querySelector('#sheet').dataset.stamp?.split('/')[1] === '2'""")
     screen(page, 844, 390)
+    show_paper_bar(page)
     page.locator('[data-pane="both"]').tap()
     expect(page.locator("#sheet canvas")).to_be_visible()
     expect(page.locator(".annotation-scroll")).to_be_visible()
@@ -247,6 +334,22 @@ def check(page, base):
       return c && c.parentElement.dataset.stamp?.split('/')[1] === '2' &&
         Math.abs(c.clientWidth-document.getElementById('viewer').clientWidth) <= 2;
     }""")
+
+    # 横屏对照时可直接拖动分界线，松手后仍在原页，双击恢复默认比例。
+    expect(divider).to_be_visible()
+    box = divider.bounding_box()
+    x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+    width = viewer.bounding_box()["width"]
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 56, y, steps=6)
+    expect(page.locator(".panes.resizing")).to_be_visible()
+    page.mouse.up()
+    expect(page.locator(".panes.resizing")).to_have_count(0)
+    expect(page.locator('#sheet[data-page="2"] canvas')).to_be_in_viewport()
+    assert abs(viewer.bounding_box()["width"] - width - 56) < 2
+    divider.dblclick()
+    assert abs(viewer.bounding_box()["width"] - width) < 2
 
     # 在原文核对数字。连续换数只留一个高亮，翻页恢复原倍率。
     screen(page, 390, 844)
@@ -258,6 +361,7 @@ def check(page, base):
     expect(page.locator("#page-num")).to_have_value("3")
     screen(page, 844, 390)
     expect(page.locator("#sheet .literal-hit")).to_be_in_viewport()
+    show_paper_bar(page)
     page.locator("#page-back").tap()
     expect(page.locator("#sheet .literal-hit")).to_have_count(0)
     expect(page.locator("#zoom")).to_have_value("1")
@@ -283,7 +387,7 @@ def check(page, base):
     # 离开前不额外等待写历史，普通翻页的页码应已同步。
     assert page.url.endswith("#page=3"), page.url
 
-    page.goto(base + "/project/llm-inference/memory-ledger/")
+    page.goto(base + "/book/llm-inference/memory-ledger/")
     screen(page, 390, 844)
     page.locator("#rs-toggle").tap()
     expect(page.locator("#rs-drawer")).to_be_visible()
@@ -297,7 +401,17 @@ def check(page, base):
     page.go_back(wait_until="commit")
     expect(page.locator("#page-num")).to_have_value("3")
     page.wait_for_function("""() => location.hash === '#page=3' &&
-        document.querySelector('#sheet').dataset.stamp?.split('/')[1] === '3'""")
+        document.querySelector('#sheet')?.dataset.stamp?.split('/')[1] === '3'""")
+    # 在原文里核对其他页的同时，正在编辑的笔记仍属于原页。
+    memo = page.locator("#page-memo")
+    memo.fill("第 3 页草稿")
+    viewer.evaluate("v => v.scrollTop = 0")
+    expect(page.locator("#page-num")).to_have_value("1")
+    expect(memo).to_have_value("第 3 页草稿")
+    memo.blur()
+    expect(memo).to_have_value("")
+    viewer.evaluate("v => v.scrollTop = v.querySelector('[data-page=\"3\"]').offsetTop")
+    expect(memo).to_have_value("第 3 页草稿")
     page.go_forward(wait_until="commit")
     expect(page.locator("#rs-toggle")).to_be_visible()
     expect(page.locator("#search")).not_to_be_visible()
@@ -312,6 +426,7 @@ def check(page, base):
       const top = document.querySelector(':target').getBoundingClientRect().top;
       return top >= document.querySelector('.topbar').getBoundingClientRect().bottom && top < innerHeight;
     }""")
+    check_bookshelf(page, base)
     check_editions(page, base)
     assert not errors, errors
 

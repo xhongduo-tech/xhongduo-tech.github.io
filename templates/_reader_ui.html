@@ -1,7 +1,7 @@
 {% from "_icons.html" import icon %}
 {% if page_kind == "chapter" %}
 <dialog class="reading-dialog" id="reading-nav" aria-label="阅读目录">
-  <header><a href="{{ base }}/book/">全书目录 {{ icon('arrow',16) }}</a><button type="button" data-dismiss aria-label="关闭">{{ icon("close") }}</button></header>
+  <header><a href="{{ base }}/book/#vol-{{ chapter.part.volume.id }}">本书目录 {{ icon('arrow',16) }}</a><button type="button" data-dismiss aria-label="关闭">{{ icon("close") }}</button></header>
 </dialog>
 {% endif %}
 <template id="rd-toolbar">

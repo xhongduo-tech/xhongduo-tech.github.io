@@ -6,19 +6,20 @@
 {% block body %}
 <div id="read-bar" aria-hidden="true"><i></i></div>
 <div class="layout rs-page" data-track="{{ topic.slug }}" data-rs-topic="{{ topic.slug }}" data-rs-page="{{ page.id }}">
-  <aside class="sidebar" aria-label="专题目录">
+  <aside class="sidebar" aria-label="本书目录">
     <div class="sidebar-in" id="rs-toc">
       <div class="rs-find" hidden>
-        <input type="search" enterkeyhint="search" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="搜索本专题文章" placeholder="查找本专题 {{ topic.written }} 篇文章">
+        <input type="search" enterkeyhint="search" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="搜索本书" placeholder="查找本书 {{ topic.written }} 节">
         <output></output>
       </div>
-      <a class="rs-back" href="{{ base }}/project/{{ topic.slug }}/">← {{ topic.title }}</a>
+      <a class="rs-back" href="{{ base }}{{ topic.url }}">← {{ topic.title }}</a>
       {% for g in topic.groups %}
       <details {% if g.id == page.group.id %}open{% endif %}>
-        <summary><span class="idx">{{ g.index }}</span> {{ g.title }}</summary>
+        <summary><span class="idx">{{ g.index }}</span> {{ g.name }}</summary>
         <ul>
+          <li><a href="{{ base }}{{ g.url }}">第 {{ g.index }} 章正文</a></li>
           {% for p in g.pages %}
-          <li><a href="{{ base }}{{ p.url }}" data-rs-link="{{ p.id }}" {% if p.id == page.id %}aria-current="page"{% endif %}><span class="cid">{{ p.no }}</span>{{ p.title }}{% if not p.written %} <span class="rs-todo">大纲</span>{% endif %}</a></li>
+          <li><a href="{{ base }}{{ p.url }}" data-rs-link="{{ p.read_key }}" {% if p.id == page.id %}aria-current="page"{% endif %}><span class="cid">{{ p.no }}</span>{{ p.title }}{% if not p.written %} <span class="rs-todo">大纲</span>{% endif %}</a></li>
           {% endfor %}
         </ul>
       </details>
@@ -29,7 +30,7 @@
   <main id="main" class="article">
     {% include "_project_reader.html" %}
     <header class="rs-pagehead">
-      <div class="eyebrow">{{ page.no }}　/　{{ page.group.title }}</div>
+      <a class="return-lesson" href="{{ base }}{{ page.lesson_url }}">← 返回正文　{{ page.no }}　{{ page.heading }}</a>
       <h1 class="post-title">{{ page.title }}</h1>
       {% if page.summary %}<p class="tldr">{{ page.summary }}</p>{% endif %}
       <ul class="facts">
@@ -40,9 +41,13 @@
     </header>
 
     {% if page.written %}
+      <nav class="figure-index" aria-label="图解导航" hidden></nav>
+      {% for experiment in topic.labs if experiment.lab.related == page.id %}
+      <a class="try-lab" href="{{ base }}{{ experiment.url }}"><span>动手验证</span>{{ experiment.title }} →</a>
+      {% endfor %}
       {% if page.points %}
       <details class="rs-keypoints">
-        <summary>本篇要点 · {{ page.points|length }}</summary>
+        <summary>本节要点 · {{ page.points|length }}</summary>
         <ul>{% for pt in page.points %}<li>{{ pt }}</li>{% endfor %}</ul>
       </details>
       {% endif %}
@@ -70,28 +75,27 @@
         </ul>
       </section>
       {% endif %}
-      {% for experiment in topic.labs if experiment.lab.related == page.id %}
-      <a class="try-lab" href="{{ base }}/project/{{ experiment.slug }}/"><span>动手验证</span>{{ experiment.title }} →</a>
-      {% endfor %}
+
       <div class="rs-readbar">
-        <button type="button" class="btn-ghost" id="rs-read" data-rs-key="{{ topic.slug }}/{{ page.id }}">标记已读</button>
+        <button type="button" class="btn-ghost" id="rs-read" data-rs-key="{{ page.read_key }}">标记已读</button>
         <span class="muted small" id="rs-read-note">已读状态保存在本机浏览器。</span>
       </div>
     {% else %}
       <section class="prose rs-todo">
         <p class="todo-note"><b>本页目前是研究大纲。</b>正文写好后，这里会换成完整讲解。</p>
         <ol class="outline">{% for pt in page.points %}<li>{{ pt }}</li>{% endfor %}</ol>
-        <p class="muted small">回到 <a href="{{ base }}/project/{{ topic.slug }}/">{{ topic.title }}</a> 看整体研究地图。</p>
+        <p class="muted small">回到 <a href="{{ base }}{{ topic.url }}">{{ topic.title }}</a> 看整体研究地图。</p>
       </section>
     {% endif %}
 
-    <nav class="pager" aria-label="上下页">
-      {% if prev %}<a href="{{ base }}{{ prev.url }}" rel="prev"><small>← 上一页{% if not prev.written %} · 大纲{% endif %}</small>{{ prev.no }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
-      {% if next %}<a href="{{ base }}{{ next.url }}" rel="next"><small>下一页{% if not next.written %} · 大纲{% endif %} →</small>{{ next.no }} {{ next.title }}</a>{% endif %}
+    <a class="return-lesson" href="{{ base }}{{ page.lesson_url }}">回到第 {{ page.group.index }} 章　{{ page.group.name }} →</a>
+    <nav class="pager" aria-label="扩展阅读">
+      {% if prev %}<a href="{{ base }}{{ prev.url }}" rel="prev"><small>← 上一篇扩展阅读{% if not prev.written %} · 大纲{% endif %}</small>{{ prev.no }} {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a href="{{ base }}{{ next.url }}" rel="next"><small>下一篇扩展阅读{% if not next.written %} · 大纲{% endif %} →</small>{{ next.no }} {{ next.title }}</a>{% endif %}
     </nav>
   </main>
 
-  <aside class="rail" aria-label="本篇目录">
+  <aside class="rail" aria-label="本节目录">
     <div class="rail-in">
       <div class="rail-title">本页 <span id="read-pct" class="muted">0%</span></div>
       <ul>{% for h in page.toc %}<li class="lv{{ h.level }}"><a href="#{{ h.id }}">{{ h.name }}</a></li>{% endfor %}

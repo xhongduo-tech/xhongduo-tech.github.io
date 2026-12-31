@@ -8,6 +8,11 @@ tags: [分块注意力, 归一化, 上下文并行, 数值稳定性]
 chapters: ["5.2","7.6","7.8"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "四项分数相同，值为 1、3、7、9。两张卡各分两项，直接平均局部结果会暴露错误吗？"
+    choices: ["不会", "会"]
+    answer: 0
+    explain: "两边的权重总量恰好相等，局部结果 2 和 8 平均后正好是 5。改成一项对三项才看得出差异。"
   order: 20
   topic: llm-inference
   related: online-softmax

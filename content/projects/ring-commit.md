@@ -8,6 +8,11 @@ tags: [KV Cache, 滑动窗口, 并行预填充, 生命周期]
 chapters: ["5.7","9.2","9.4"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "窗口宽 4 格，一次先写 3 个新位置。至少要暂存几格旧值才能算对第一行？"
+    choices: ["2 格", "3 格"]
+    answer: 0
+    explain: "首行已经不需要最早的一格，但还要读位置 1 和 2。先保存这两格，就能防止整批写入提前覆盖历史。"
   order: 22
   topic: llm-inference
   related: rope-window

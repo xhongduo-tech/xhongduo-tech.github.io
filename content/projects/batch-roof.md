@@ -8,6 +8,11 @@ tags: [Roofline, 吞吐, 带宽, 批处理]
 chapters: ["7.1", "7.8", "9.4"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "读权重用 8 ms，每条请求计算用 0.16 ms。批大小从 16 增至 64，单步仍能在 8 ms 内完成吗？"
+    choices: ["可以", "不能"]
+    answer: 1
+    explain: "64 条请求的计算就需要 10.24 ms。即使读权重和计算完全重叠，也要等较慢的一项结束。"
   order: 2
   topic: ai-servers
   related: hw-to-inference

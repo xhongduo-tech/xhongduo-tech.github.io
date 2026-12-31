@@ -8,6 +8,11 @@ tags: [P99, 服务质量, 延迟, SLO, 超时]
 chapters: ["9.8", "12.1", "15.2"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "取消阈值从 500 放宽到 2500 ms，成功请求的 P99 变慢。1 秒内完成的请求会变少吗？"
+    choices: ["反而变多", "会变少"]
+    answer: 0
+    explain: "原先被取消的 3 条 800 ms 请求现在都能按时完成。按时完成率从 96% 升到 99%，成功样本的 P99 却从 120 升到 800 ms。"
   order: 7
   topic: inference-deployment
   related: acceptance

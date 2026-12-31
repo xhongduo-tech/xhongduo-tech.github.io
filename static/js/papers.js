@@ -28,48 +28,66 @@
     url.hash = location.hash;
     history.replaceState(null,'',url);
   }
-  const routes = [...$('paths').querySelectorAll('details[name=path]')].map(node => ({
-    node, text: [node.textContent, ...Array.from(node.querySelectorAll('li'), li => li.dataset.key)].join(' ').toLowerCase()
-  }));
-  function filterRoutes() {
-    const query = $('route-q').value.trim().toLowerCase();
-    for (const {node,text} of routes) node.hidden = !text.includes(query);
-    $('route-empty').hidden = routes.some(({node}) => !node.hidden);
+  const stageNav = document.querySelector('.path-stages');
+  const stages = [...stageNav.querySelectorAll('a')];
+  const sections = stages.map(link => $(link.hash.slice(1)));
+  function highlightStage() {
+    if ($('paths').hidden || $('my-path').hidden) return;
+    const edge = stageNav.getBoundingClientRect().bottom + 32;
+    const current = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+      ? sections.length - 1
+      : sections.reduce((index, section, i) => section.getBoundingClientRect().top <= edge ? i : index, 0);
+    if (stages[current].hasAttribute('aria-current')) return;
+    stages.forEach((link,i) => {
+      if (i === current) link.setAttribute('aria-current','step');
+      else link.removeAttribute('aria-current');
+    });
   }
-  bindAtlasFilter($('route-q'),filterRoutes);
-  // Save only when following a link. Rebuilding the same layout before WebKit
-  // restores scroll keeps an expanded answer in place even after a cache eviction.
+  window.addEventListener('scroll',highlightStage,{passive:true});
+  window.addEventListener('resize',highlightStage);
+  // The old topic anchors are still used by the book and the reader.
+  function openRoute() {
+    if ($('paths').hidden) return;
+    const target = $(location.hash.slice(1));
+    const selected = target?.closest('.route-map');
+    $('my-path').hidden = Boolean(selected);
+    for (const node of document.querySelectorAll('.route-map')) node.hidden = node !== selected;
+    if (!selected) {
+      if (target?.closest('#my-path')) target.scrollIntoView({block:'start',behavior:'instant'});
+      else if (history.state?.readingPath?.route !== 'my-path') {
+        window.scrollTo({top:0,behavior:'instant'});
+        $('my-title').focus({preventScroll:true});
+      }
+      highlightStage();
+      return;
+    }
+    if (history.state?.readingPath?.route === selected.id) {
+      selected.querySelector('details').open = history.state.readingPath.answer;
+      return;
+    }
+    if (target?.classList.contains('route-practice')) {
+      target.querySelector('details').open = true;
+      target.scrollIntoView({block:'start',behavior:'instant'});
+    } else {
+      window.scrollTo({top:0,behavior:'instant'});
+      selected.querySelector('h2').focus({preventScroll:true});
+    }
+  }
   $('paths').addEventListener('click', event => {
     const link = event.target.closest('a[href]');
-    const node = link?.closest('details[name=path]');
-    if (!node || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey ||
+    const node = link?.closest('.route-map, #my-path');
+    if (!node || link.hash || event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey ||
         event.metaKey || event.altKey || link.target) return;
     const readingPath = {
-      route: node.id, answer: node.querySelector('.route-practice details').open,
-      query: $('route-q').value, link: link.getAttribute('href'),
-      y: link.getBoundingClientRect().top, width: innerWidth
+      route: node.id, answer: node.querySelector('.route-practice details')?.open,
+      link: link.getAttribute('href'), y: link.getBoundingClientRect().top, width: innerWidth
     };
     try { history.replaceState({...history.state,readingPath},''); } catch { /* navigation still works */ }
   });
-  function openRoute() {
-    const saved = history.state?.readingPath;
-    const previous = saved && routes.find(({node}) => node.id === saved.route)?.node;
-    if (previous && !$('paths').hidden) {
-      $('route-q').value = saved.query;
-      filterRoutes();
-      previous.open = true;
-      previous.querySelector('.route-practice details').open = saved.answer;
-      return;
-    }
-    const target = document.getElementById(location.hash.slice(1));
-    const selected = target && routes.find(({node}) => node.contains(target));
-    if (!selected) return;
-    $('route-q').value = '';
-    filterRoutes();
-    selected.node.open = true;
-    if (target.classList.contains('route-practice')) target.querySelector('details').open = true;
-    requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
-  }
+  // atlas.js uses pushState for tabs, which doesn't emit hashchange.
+  document.querySelector('.atlas-nav').addEventListener('click', event => {
+    if (event.defaultPrevented && location.hash === '#paths') openRoute();
+  });
   window.addEventListener('hashchange', openRoute);
   openRoute();
   window.addEventListener('pageshow', () => {
@@ -83,7 +101,7 @@
     for (const name of gestures) window.addEventListener(name,cancel,{passive:true});
     const restore = () => {
       if (moved || !target.offsetHeight || history.state?.readingPath?.route !== saved.route) return;
-      const y = saved.width === innerWidth ? saved.y : Math.max(document.querySelector('.topbar').offsetHeight + 12,
+      const y = saved.width === innerWidth ? saved.y : Math.max(document.querySelector('.route-bar').offsetHeight + 12,
                          Math.min(saved.y, innerHeight - target.offsetHeight - 12));
       const delta = target.getBoundingClientRect().top-y;
       if (Math.abs(delta)>2) window.scrollBy({top:delta,behavior:'instant'});
@@ -95,7 +113,8 @@
       restore();
     }, 160);
   });
-  const guides = Array.from(document.querySelectorAll('.guide-list li'));
+  const list = document.querySelector('.guide-list');
+  const guides = Array.from(list.children);
   function refreshPosition(item) {
     if (!item.hasAttribute("data-pins")) return;
     try {
@@ -109,11 +128,11 @@
     } catch {}
   }
   const entries = guides.map(item => ({
-    item, search: (item.textContent+' '+item.dataset.search).toLowerCase()
+    item, search: (item.textContent+' '+item.dataset.track+' '+item.dataset.search).toLowerCase()
   }));
   const pageSize = 20;
   let page = 1, matches = [];
-  const navs = document.querySelectorAll('.guide-nav');
+  const nav = document.querySelector('.guide-nav');
   function renderPage(requested, navigate=false) {
     const total = Math.max(1, Math.ceil(matches.length / pageSize));
     page = Math.min(total, Math.max(1, Math.trunc(requested) || 1));
@@ -121,21 +140,18 @@
     const shown = new Set(matches.slice(start,start+pageSize));
     for (const item of guides) item.hidden = !shown.has(item);
     shown.forEach(refreshPosition);
-    for (const nav of navs) {
-      nav.hidden = total === 1;
-      nav.querySelector('[data-step="-1"]').disabled = page === 1;
-      nav.querySelector('[data-step="1"]').disabled = page === total;
-    }
+    nav.hidden = total === 1;
+    nav.querySelector('[data-step="-1"]').disabled = page === 1;
+    nav.querySelector('[data-step="1"]').disabled = page === total;
     const picker = $('guide-page');
     if (picker.options.length !== total) {
       picker.replaceChildren(...Array.from({length:total}, (_,i) =>
         new Option('第 '+(i+1)+' / '+total+' 页', i+1)));
     }
     picker.value = page;
-    $('guide-range').textContent = (start+1)+'–'+(start+shown.size)+' / '+matches.length;
     if (navigate) {
-      $('guide-count').focus({preventScroll:true});
-      $('guide-count').scrollIntoView({block:'start'});
+      list.focus({preventScroll:true});
+      list.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
   function rememberGuides() {
@@ -149,13 +165,6 @@
     url.hash = '';
     history.replaceState(null,'',url);
   }
-  const tracks = document.querySelectorAll('[data-track-filter]');
-  for (const button of tracks) button.onclick = () => {
-    $('track').value = button.dataset.trackFilter;
-    filter(1);
-    rememberGuides();
-    if ($('guides').getBoundingClientRect().top < 0) $('guides').scrollIntoView();
-  };
   $('clear-guide').onclick = () => {
     for (const id of guideFilters) $(id).value = '';
     filter(1);
@@ -163,7 +172,6 @@
     $('guide-q').focus();
   };
   function filter(requested) {
-    tracks.forEach(b => b.setAttribute('aria-pressed', b.dataset.trackFilter === $('track').value));
     $('clear-guide').hidden = !guideFilters.some(id => $(id).value);
     const query = $('guide-q').value.trim().toLowerCase();
     const level = $('level').value;
@@ -190,10 +198,11 @@
     rememberGuides();
   }
   $('guide-page').onchange = e => changePage(e.target.value);
-  for (const button of document.querySelectorAll('.guide-nav button')) {
+  for (const button of nav.querySelectorAll('button')) {
     button.onclick = () => changePage(page+Number(button.dataset.step));
   }
   filter(url.searchParams.get('page'));
+  window.addEventListener('paperclose', () => renderPage(page));
   window.addEventListener('pageshow', event => {
     if (event.persisted) renderPage(page);
   });
@@ -286,29 +295,36 @@
     $('s-prev').disabled = !offset;
     $('s-next').disabled = offset+size >= found.length;
   }
-  fetch(base+'/papers.json').then(r => r.json()).then(items => {
-    all = items;
-    if (group) {
-      const task = all.find(item => item.study?.group === group)?.study;
-      $('study').value = '';
-      $('study-group').prepend(task ? taskPrompt(task) : '找不到该组来源。');
-    }
-    const rank = ['优先','进阶','专题'];
-    all.sort((a,b) => rank.indexOf(a.priority)-rank.indexOf(b.priority));
-    for (const topic of [...new Set(items.map(i=>i.topic))].sort((a,b)=>a.localeCompare(b,'zh'))) {
-      $('topic').add(new Option(topic,topic));
-    }
-    for (const [key, param] of [['source-q','source-q'],['topic','topic'],['priority','queue'],['guide-status','status']]) {
-      const value = url.searchParams.get(param);
-      if (value && !(key === 'priority' && value === 'priority')) $(key).value = value;
-    }
-    $('s-prev').onclick = () => show(offset-size);
-    $('s-next').onclick = () => show(offset+size);
-    for (const id of ['source-q','guide-status','topic','priority','study']) {
-      if (id === 'source-q') bindAtlasFilter($(id), () => show(0));
-      else $(id).oninput = () => show(0);
-      $(id).addEventListener('change',syncFilter);
-    }
-    show(0);
-  }).catch(() => { results.textContent = '索引加载失败，请刷新页面重试。'; });
+  // Only the source lookup needs the full publication index.
+  function loadSources() {
+    if ($('sources').hidden) return;
+    window.removeEventListener('hashchange',loadSources);
+    fetch(base+'/papers.json').then(r => r.json()).then(items => {
+      all = items;
+      if (group) {
+        const task = all.find(item => item.study?.group === group)?.study;
+        $('study').value = '';
+        $('study-group').prepend(task ? taskPrompt(task) : '找不到该组来源。');
+      }
+      const rank = ['优先','进阶','专题'];
+      all.sort((a,b) => rank.indexOf(a.priority)-rank.indexOf(b.priority));
+      for (const topic of [...new Set(items.map(i=>i.topic))].sort((a,b)=>a.localeCompare(b,'zh'))) {
+        $('topic').add(new Option(topic,topic));
+      }
+      for (const [key, param] of [['source-q','source-q'],['topic','topic'],['priority','queue'],['guide-status','status']]) {
+        const value = url.searchParams.get(param);
+        if (value && !(key === 'priority' && value === 'priority')) $(key).value = value;
+      }
+      $('s-prev').onclick = () => show(offset-size);
+      $('s-next').onclick = () => show(offset+size);
+      for (const id of ['source-q','guide-status','topic','priority','study']) {
+        if (id === 'source-q') bindAtlasFilter($(id), () => show(0));
+        else $(id).oninput = () => show(0);
+        $(id).addEventListener('change',syncFilter);
+      }
+      show(0);
+    }).catch(() => { results.textContent = '索引加载失败，请刷新页面重试。'; });
+  }
+  window.addEventListener('hashchange',loadSources);
+  loadSources();
 })();

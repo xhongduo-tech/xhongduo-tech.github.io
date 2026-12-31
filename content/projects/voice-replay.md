@@ -8,6 +8,11 @@ tags: [实时语音, 打断, 重连, 序列号]
 chapters: ["11.6", "11.7", "9.8"]
 ran: Python 3.12.16
 lab:
+  predict:
+    question: "检测延迟不变，播放缓冲从 40 增至 80 ms，打断后还会多听多久？"
+    choices: ["没有变化", "多听 40 ms"]
+    answer: 1
+    explain: "示例按 20 ms 对齐音频帧。停止信号到达时，缓冲区里还有排队的声音，残余播放由 87 增至 127 ms。"
   order: 9
   topic: inference-deployment
   related: voice-barge

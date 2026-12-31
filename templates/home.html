@@ -18,9 +18,9 @@
 
 <nav class="collections" aria-label="内容导航">
   {% for url, info in [
-    ('book', volumes|length ~ ' 卷 · ' ~ stats.chapters ~ ' 章 · ' ~ stats.sections ~ ' 节'),
+    ('book', shelf.books ~ ' 本书 · ' ~ shelf.series ~ ' 个系列 · ' ~ shelf.articles ~ ' 篇正文'),
     ('article', "{:,}".format(guide_count) ~ ' 篇 · 原文对照与批注'),
-    ('project', topics|sum(attribute='written') ~ ' 篇研究 · ' ~ experiments|length ~ ' 个动手实验')
+    ('project', 'GitHub 公开项目')
   ] %}
   {% set item = site.navigation[url] %}
   <a href="{{ base }}{{ item.path }}">
@@ -73,7 +73,7 @@
         {% for label, symbol, name, link in [
           ('全书','book',path.section.title,sec_url(path.section)),
           ('论文','file',path.paper.name ~ ' · ' ~ path.paper.question,base ~ '/article/' ~ path.paper.slug ~ '/'),
-          ('实验','lab',path.experiment.title,base ~ '/project/' ~ path.experiment.slug ~ '/')
+          ('实验','lab',path.experiment.title,base ~ path.experiment.url)
         ] %}
         <a href="{{ link }}">{{ icon(symbol,16) }}<span>{{ label }}</span>{{ name }}{{ icon("arrow",16) }}</a>
         {% endfor %}
@@ -90,15 +90,10 @@
     </a>
     <section class="pathways">
       <h2>分卷阅读</h2>
+      <a href="{{ base }}/book/ai-servers/"><span>专题</span>算力服务器 {{ icon('arrow',16) }}</a>
+      <a href="{{ base }}/book/llm-inference/"><span>专题</span>推理算法与部署实战 {{ icon('arrow',16) }}</a>
       {% for v in volumes %}
       <a href="{{ base }}/book/#vol-{{ v.id }}"><span>{{ v.label }}</span>{{ v.title }}{{ icon('arrow',16) }}</a>
-      {% endfor %}
-      <a href="{{ base }}/book/#cases"><span>案例</span>小林的选书题 {{ icon('arrow',16) }}</a>
-    </section>
-    <section class="pathways">
-      <h2>工程专题</h2>
-      {% for t in topics %}
-      <a href="{{ base }}{{ t.url }}"><span>{{ t.written }} 篇</span>{{ t.title }}{{ icon('arrow',16) }}</a>
       {% endfor %}
     </section>
   </aside>

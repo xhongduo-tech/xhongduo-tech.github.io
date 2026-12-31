@@ -8,6 +8,11 @@ tags: [DDP, AllReduce, 梯度分桶, 通信重叠]
 chapters: ["7.3", "7.7"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "有效带宽 2 GB/s，通信启动开销从 1 增至 18 ms。哪种分桶能最早开始更新？"
+    choices: ["拆成 4 桶", "合成 2 桶"]
+    answer: 1
+    explain: "拆成 4 桶要启动 4 次，最后一桶到 130 ms 才完成。2 桶能在 109 ms 完成，还能与计算重叠。"
   order: 11
   topic: ai-servers
   related: collective-audit

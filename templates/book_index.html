@@ -2,61 +2,68 @@
 {% set page_kind = "book" %}
 {% from "_icons.html" import icon %}
 {% from "_atlas.html" import heading %}
-{% set description = "LLM 全书，五卷覆盖数学与编程、语言与模型、训练与对齐、推理与应用、评测与实践。" %}
+{% from "_volume_art.html" import cover with context %}
+{% set description = "大模型与工程实践系列图书，涵盖数学与编程、模型训练与评测、算力服务器、推理算法与部署。" %}
 {% block main %}
-{% set fresh = [] %}
-{% for part in parts %}{% for ch in part.chapters %}{% if ch.verified %}{% if fresh.append(ch) %}{% endif %}{% endif %}{% endfor %}{% endfor %}
-
-      {% set advanced = [
-        ('1.8', '低秩压缩与共轭梯度', '1-8/'),
-        ('2.7', '从地址推导访存冲突', '2-7/s2/#stride-banks'),
-        ('3.6', '分布式训练的梯度反转', '3-6/s1/#lab-ddp'),
-        ('4.4', '同一串文字的多条生成路径', '4-4/s1/#lab-paths'),
-        ('5.11', '注意力误差与长程记忆', '5-11/'),
-        ('6.3', '训练配比与需求转移', '6-3/s4/#mixture-control'),
-        ('7.11', '华为与英伟达服务器架构', '7-11/'),
-        ('8.13', '强化学习的偏差与纠正', '8-13/'),
-        ('9.11', 'DeepInfer 源码与性能', '9-11/'),
-        ('10.15', '检索校准与拒答', '10-15/'),
-        ('11.10', '视觉压缩丢了哪些信息', '11-10/s1/#n06'),
-        ('12.7', '序贯评测与上线风险', '12-7/'),
-        ('13.4', '区分干预效果与原始偏差', '13-4/s2/#causal-contrast'),
-        ('14.3', '逐题分配推理预算的上限', '14-3/s2/#oracle-budget'),
-        ('15.2', '并发查询的尾延迟', '15-2/s2/#fanout')
-      ] %}
-
-<header class="atlas-head library-cover">
-  <div>
-    {{ heading(title, site.navigation.book.kicker) }}
-    <p>从四本样书的选择题，读到大模型的训练、推理与评测。</p>
-    <ul>
-      {% for n, label in [(volumes|length,'卷'), (stats.chapters,'章'), (stats.sections,'节'), (stats.points,'个知识点')] %}
-      <li><strong>{{ "{:,}".format(n) }}</strong>{{ label }}</li>
-      {% endfor %}
-    </ul>
-    <div class="cta">
-      <a class="btn" id="start" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/">{{ icon('book') }}<span>开始阅读</span></a>
-      <button type="button" class="btn btn-alt" data-rd-open="" id="open-book">{{ icon('expand',16) }}全屏阅读</button>
-      <details class="pdfm pdfm-cta">
-        <summary class="btn btn-alt">{{ icon('down',16) }}导出 PDF</summary>
-        <div class="pdfm-menu">
-          <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>全书 PDF</a>
-          <a href="{{ base }}/book/pdf/?choose=1" target="_blank" rel="noopener">按卷或章节导出</a>
-        </div>
-      </details>
+<div id="shelf" class="atlas-view bookshelf">
+  <header class="atlas-head library-cover">
+    <div>
+      {{ heading(title, site.navigation.book.kicker) }}
+      <ul>
+        {% for n, label in [(shelf.books,'本书'), (shelf.series,'个系列'), (shelf.articles,'篇正文')] %}
+        <li><strong>{{ "{:,}".format(n) }}</strong>{{ label }}</li>
+        {% endfor %}
+      </ul>
+      <div class="cta">
+        <a class="btn" id="start" href="{{ base }}/book/{{ parts[0].chapters[0].slug }}/">{{ icon('book') }}<span>开始阅读</span></a>
+        <button type="button" class="btn btn-alt" data-rd-open="" id="open-book" title="全屏阅读大模型系列">{{ icon('expand',16) }}全屏阅读</button>
+        <details class="pdfm pdfm-cta">
+          <summary class="btn btn-alt">{{ icon('down',16) }}导出 PDF</summary>
+          <div class="pdfm-menu">
+            <a href="{{ base }}/book/pdf/?all=1" target="_blank" rel="noopener" data-pdf-all>大模型系列 PDF</a>
+            <a href="{{ base }}/book/pdf/?choose=1" target="_blank" rel="noopener">大模型系列分卷或分章导出</a>
+          </div>
+        </details>
+      </div>
+      <a id="continue" hidden></a>
     </div>
-    <a id="continue" hidden></a>
+    <button class="book-plate" type="button" data-rd-open="" aria-label="打开大模型系列全屏阅读器">
+      {% include "_book_art.html" %}
+    </button>
+  </header>
+  <div class="shelf-heading">
+    <h2>大模型系列</h2>
+    <span>{{ stats.chapters }} 章 · {{ stats.written }} 节</span>
+    <a href="#toc">全部章节 {{ icon("arrow",16) }}</a>
   </div>
-  <button class="book-plate" type="button" data-rd-open="" aria-label="打开全屏阅读器">
-    {% include "_book_art.html" %}
-  </button>
-</header>
-{% from "_atlas.html" import navigation %}
-{{ navigation([('toc','book','全书目录',stats.chapters), ('cases','map','贯穿案例',parts|length), ('advanced','branch','进阶选读',advanced|length), ('frontiers','lab','前沿实验',frontiers|map(attribute='cases')|map('length')|sum), ('verified','checklist','核对记录',fresh|length)], '全书分区') }}
+  <nav class="shelf-books" aria-label="大模型系列">
+    {% for v in volumes %}
+    {% set chapters = parts|selectattr('no','in',v.parts)|map(attribute='chapters')|map('length')|sum %}
+    <div class="shelf-item" data-vol="{{ v.id }}">
+      <a class="open-title" href="{{ base }}/book/{{ parts[v.parts[0]-1].chapters[0].slug }}/" data-book-key="vol-{{ v.id }}" data-parts="{{ v.parts|join(' ') }}" aria-label="阅读《{{ v.title }}》">{{ cover(v) }}</a>
+      <a class="shelf-caption" href="#vol-{{ v.id }}" aria-label="《{{ v.title }}》目录">{{ chapters }} 章 <span>目录 {{ icon("arrow",16) }}</span></a>
+    </div>
+    {% endfor %}
+  </nav>
+  {% if topics %}
+  <div class="shelf-heading">
+    <h2>工程实践系列</h2>
+    <span>{{ topics|map(attribute="groups")|map("length")|sum }} 章 · {{ shelf.engineering }} 节</span>
+  </div>
+  <nav class="shelf-books" aria-label="工程实践系列">
+    {% for topic in topics %}
+    <div class="shelf-item" data-topic="{{ topic.slug }}">
+      <a class="open-title" href="{{ base }}{{ topic.groups[0].url }}" data-book-key="{{ topic.slug }}" data-chapters="{{ topic.groups|length }}" aria-label="阅读《{{ topic.title }}》">{{ cover(topic) }}</a>
+      <a class="shelf-caption" href="{{ base }}{{ topic.url }}" aria-label="《{{ topic.title }}》目录">{{ topic.groups|length }} 章 <span>目录 {{ icon("arrow",16) }}</span></a>
+    </div>
+    {% endfor %}
+  </nav>
+  {% endif %}
+</div>
 <section class="atlas-view library-grid" id="toc" aria-label="全书目录">
   <aside>
     <nav class="volume-list" aria-label="按卷浏览">
-      <h2>分卷阅读</h2>
+      <a href="#shelf" class="back-shelf">{{ icon("left",16) }}返回书架</a>
       <a href="#toc" data-volume="">{{ icon("grid",16) }}全部章节 <small>{{ stats.chapters }}</small></a>
       {% for v in volumes %}
       <a href="#vol-{{ v.id }}" data-volume="{{ v.id }}">
@@ -65,13 +72,6 @@
       </a>
       {% endfor %}
     </nav>
-    <nav class="starters" aria-label="推荐起点">
-      <h2>从这里开始</h2>
-      <a href="{{ first_read }}">四本书的选书题 {{ icon("arrow",15) }}</a>
-      <a href="{{ base }}/book/5-2/s1/">从点积到注意力 {{ icon("arrow",15) }}</a>
-      <a href="{{ base }}/book/8-3/s1/">RLHF 六讲 {{ icon("arrow",15) }}</a>
-    </nav>
-    <p class="book-imprint">{{ site.author }} 著<br>{{ book.edition }}</p>
   </aside>
   <div class="book-index">
     <div class="index-controls" hidden>
@@ -86,6 +86,7 @@
     {% for v in volumes %}
     <section class="book-volume" data-vol="{{ v.id }}" id="vol-{{ v.id }}">
       <header>
+        <span class="directory-cover" aria-hidden="true">{{ cover(v) }}</span>
         <div><span>{{ v.label }}</span><h2>{{ v.title }}</h2></div>
         <a data-pdf-volume="{{ v.id }}" href="{{ base }}/book/pdf/?v={{ v.id }}" target="_blank" rel="noopener">{{ icon('down',14) }}本卷 PDF</a>
         <p>{{ v.goal }}</p>
@@ -114,66 +115,6 @@
     {% endfor %}
   </div>
 </section>
-<section class="atlas-view" id="cases" aria-labelledby="case-title">
-  <header>
-    <h2 id="case-title">小林的选书题</h2>
-    <p>一张小票能算出哪本书分数最高，能看出哪本书更适合小林吗？每个部分末尾都有一道接续上文的题。可以从头连读，也可以先试算，再回到对应章节。</p>
-  </header>
-  {% for v in volumes %}
-  <section class="case-volume" data-vol="{{ v.id }}">
-    <header>
-      <h3><span>{{ v.label }}</span>{{ v.title }}</h3>
-      {% set opener = parts[v.parts[0]-1].chapters[0] %}
-      <p>{{ opener.sections[0].note.meta.volume_opening }}</p>
-      <a href="{{ base }}/book/{{ opener.slug }}/">从卷首读起 {{ icon('arrow',15) }}</a>
-    </header>
-    <ol>
-      {% for part in parts if part.no in v.parts %}
-      {% set last = part.chapters[-1].sections[-1] %}
-      {% for t in last.note.toc if t.id == 'bookcase' %}
-      <li>
-        <a href="{{ sec_url(last) }}#bookcase">
-          <span>{{ '%02d'|format(part.no) }}</span>
-          <div>{{ t.name }}<small>{{ last.note.meta.case_topic }}</small></div>
-          {{ icon('arrow',17) }}
-        </a>
-      </li>
-      {% endfor %}
-      {% endfor %}
-    </ol>
-  </section>
-  {% endfor %}
-</section>
-<section class="atlas-view book-extra" id="advanced">
-  <h2>进阶选读</h2>
-  <p>从每个部分各选一篇，深入推导或动手验证。</p>
-  {% for number, label, path in advanced %}
-  <a href="{{ base }}/book/{{ path }}"><span>{{ number }}</span>{{ label }} {{ icon('arrow',17) }}</a>
-  {% endfor %}
-</section>
-<section class="atlas-view" id="frontiers" aria-label="前沿实验">
-  {% for group in frontiers %}
-  <section class="advanced-study">
-    <div class="atlas-row">
-      <h2><span class="serial">0{{ loop.index }}</span>{{ group.title }}</h2>
-      <a href="{{ base }}/project/{{ group.lab }}/" title="{{ group.lab_title }}">{{ icon('lab',16) }} 动手实验 {{ icon('arrow',15) }}</a>
-    </div>
-    {% for number, anchor, title, paper, reading, project, practice in group.cases %}
-    <div class="advanced-lesson">
-      <a href="{{ base }}/book/{{ number.rsplit('.',1)[0]|replace('.', '-') }}/s{{ number.split('.')[-1] }}/#{{ anchor }}"><span>{{ number }}</span>{{ title }}</a>
-      <a href="{{ base }}/article/{{ paper }}/">{{ icon('file',15) }}{{ reading }}</a>
-      <a href="{{ base }}/project/{{ project }}/">{{ icon('processor',15) }}{{ practice }}</a>
-    </div>
-    {% endfor %}
-  </section>
-  {% endfor %}
-</section>
-<section class="atlas-view book-extra" id="verified">
-  <h2>资料核对记录</h2>
-  <p>日期为章节资料最近一次核对时间。打开章节可查阅参考资料。</p>
-  {% for ch in fresh|sort(attribute='verified', reverse=true) %}
-  <a href="{{ base }}/book/{{ ch.slug }}/"><span>{{ ch.id }}</span>{{ ch.title }} <time>{{ ch.verified }}</time></a>
-  {% endfor %}
-</section>
+{% include "_book_practice.html" %}
 {% endblock %}
-{% block scripts %}<script defer src="{{ base }}/static/js/catalogue.js"></script>{% endblock %}
+{% block scripts %}<script defer src="{{ base }}/static/js/book-practice.js"></script><script defer src="{{ atlas_assets['js/catalogue.js'] }}"></script>{% endblock %}

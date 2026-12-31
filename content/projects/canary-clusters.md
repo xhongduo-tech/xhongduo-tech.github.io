@@ -8,6 +8,11 @@ tags: [配对评测, 灰度发布, 伪重复, McNemar]
 chapters: ["10.13","12.4","12.7"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "同一批 80 个会话，每个会话的记录从两份减为一份。按会话去重后的检验结果会变吗？"
+    choices: ["会变", "不变"]
+    answer: 1
+    explain: "独立会话仍为 80 个，分出胜负的仍是 9 对 3。只有误把重复行当成独立样本时，结论才会跟着副本数走。"
   order: 23
   topic: inference-deployment
   related: paired-canary

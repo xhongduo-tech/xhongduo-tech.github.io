@@ -2,30 +2,46 @@
 {% set page_kind = "article" %}
 {% from "_icons.html" import icon %}
 {% from "_atlas.html" import mast, navigation %}
-{% set description = "论文精读。从研究问题出发，沿角标或页码回到原文，核对方法与实验。" %}
+{% set description = "论文库、我的阅读路线和原文批注。" %}
 {% block main %}
 {% set tags = {} %}
 {% for p in items %}{% for t in p.tags %}{% if tags.update({t: tags.get(t, 0) + 1}) %}{% endif %}{% endfor %}{% endfor %}
-{{ mast(title, site.navigation.article.kicker, '从研究问题出发，沿角标或页码回到原文，核对方法与实验。',
-    [(guides|length,'篇精读'), (guides|map(attribute='notes')|map('length')|sum,'处批注'), (paths|length,'条路线')], 'papers') }}
-{{ navigation([('guides','book','论文库',guides|length),('paths','branch','阅读路线',paths|length),
-    ('sources','layers','来源索引',source_count), ('notes','code','推导笔记',items|length)], '论文分区') }}
-<section id="paths" class="reading-paths atlas-view">
-  <h2>按技术演进读</h2>
-  <p class="small muted">沿一个问题对读几篇论文，再用路线末尾的案例检验理解。案例采用教学示例，论文实测数据请回到原文核对。</p>
-  <input type="search" id="route-q" placeholder="搜索路线、论文或问题" aria-label="搜索阅读路线">
-  <p id="route-empty" class="small muted" role="status" hidden>没有匹配的路线，试试简称或论文编号。</p>
-  {% for route in paths %}
-  <details name="path" id="{{ route.anchor }}">
-    <summary><span class="serial">{{ '%02d'|format(loop.index) }}</span>{{ route.title }} <small>{{ route.sequence|length }} 篇</small></summary>
-    <ol>
-    {% for paper, why in route.sequence %}
-      <li data-key="{{ paper.slug }} {{ paper.title }}"><a href="{{ base }}/article/{{ paper.slug }}/"><small>{{ paper.year|default("专题") }}</small> {{ paper.name|default(paper.question) }}</a><span>{{ why }}</span></li>
-    {% endfor %}
-    </ol>
+{{ mast(title, site.navigation.article.kicker, '',
+    [(guides|length,'篇精读'), (guides|map(attribute='notes')|map('length')|sum,'处批注'), (guides|selectattr('level','eq','核心')|list|length,'篇核心')], 'papers') }}
+{{ navigation([('guides','book','论文库',guides|length),('paths','branch','我的阅读路线',main_count)], '论文分区') }}
+<section id="hardware" class="atlas-view book-extra" aria-label="算力服务器论文">
+  <div class="atlas-row"><h2>算力服务器 · 论文对读</h2><a href="{{ base }}/book/ai-servers/">回到算力服务器 {{ icon('arrow',15) }}</a></div>
+  {% for route in hardware_routes %}
+  <a href="#{{ route.anchor }}"><span>{{ route.section }}</span>{{ route.title }} <small>{{ route.sequence|length }} 篇</small></a>
+  {% endfor %}
+</section>
+<section id="paths" class="atlas-view">
+  <header class="route-bar">
+    <a href="#guides">{{ icon('left',16) }}论文库</a>
+    <a href="#paths" class="route-home">我的阅读路线</a>
+  </header>
+  {% include "_my_path.html" %}
+  {# Keep topic and practice permalinks used by the book and individual papers. #}
+  <div class="route-maps">
+    {% for route in paths %}
+    <article id="{{ route.anchor }}" class="route-map">
+      <header>
+        <div class="serial">专题对读　/　{{ route.sequence|length }} 篇</div>
+        <h2 tabindex="-1">{{ route.title }}</h2>
+      </header>
+      <ol>
+      {% for paper, why in route.sequence %}
+        <li>
+          <a class="route-paper" href="{{ base }}/article/{{ paper.slug }}/">
+            <b>{{ paper.name|default(paper.question) }}</b> <small>{{ paper.year|default("专题") }}</small>
+            <span>{{ why }}</span>
+          </a>
+        </li>
+      {% endfor %}
+      </ol>
     {% if route.practice %}
     <div class="route-practice" id="{{ route.anchor }}-practice">
-      <strong>读后推演 · {{ route.title }}</strong>
+      <strong>读后推演 · 教学示例</strong>
       <p>{{ route.practice.question }}</p>
       <details>
         <summary>核对推理与适用条件</summary>
@@ -40,77 +56,82 @@
       {% if route.study %}<a href="{{ base }}{{ route.study.url }}"><b>工程实践</b>{{ route.study.title }}</a>{% endif %}
     </nav>
     {% endif %}
-  </details>
-  {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
 </section>
-<section id="guides" class="atlas-view library-grid" aria-label="论文库">
-  <aside>
-    {% set symbols = {'基础方法':'layers','模型架构':'box','预训练':'branch','对齐与推理':'map','检索与应用':'search','系统工程':'processor','多模态':'grid','评测与安全':'shield'} %}
-    <div class="tracks">
-      <h2>研究方向</h2>
-      <button type="button" data-track-filter="">{{ icon('grid',16) }}全部专题 <small>{{ guides|length }}</small></button>
-      {% for t in guides|map(attribute='track')|unique %}
-      <button type="button" data-track-filter="{{ t }}">{{ icon(symbols.get(t,'file'),16) }}{{ t }} <small>{{ guides|selectattr('track','eq',t)|list|length }}</small></button>
-      {% endfor %}
-    </div>
-    <nav class="starters" aria-label="从一个问题开始">
-      <h2>从这里开始</h2>
-      {% for label,slug in [('词怎样变成向量','1301.3781'), ('注意力怎样计算','1706.03762'), ('人类怎样教模型回答','2203.02155'), ('如何查证回答','2005.11401')] %}
-      <a href="{{ base }}/article/{{ slug }}/">{{ label }}{{ icon('arrow',15) }}</a>
-      {% endfor %}
-      <a href="?depth=专题#guides">专题精读 · {{ review_count }} 篇{{ icon('arrow',15) }}</a>
-    </nav>
-  </aside>
+<section id="guides" class="atlas-view" aria-label="论文库">
   <div class="library-results">
-  <div class="guide-search">
-    <label class="atlas-query">{{ icon('search') }}<input type="search" placeholder="搜索论文、导读、作者或编号" aria-label="搜索精读" id="guide-q"></label>
-    <select aria-label="专题" id="track"><option value="">全部专题</option>{% for t in guides|map(attribute='track')|unique %}<option>{{ t }}</option>{% endfor %}</select>
-    <select aria-label="精读形式" id="depth"><option value="">精读形式</option><option>逐段</option><option>选段</option><option value="专题">专题 · {{ review_count }} 篇</option></select>
-    <select aria-label="阅读层次" id="level"><option value="">全部层次</option><option>核心</option><option value="priority">优先拓展</option><option value="拓展">全部拓展</option></select>
+  <div class="guide-search" role="search" aria-label="筛选论文">
+    <div class="guide-query">
+      <label class="atlas-query">{{ icon('search') }}<input type="search" placeholder="搜索论文、导读、作者或编号" aria-label="搜索精读" id="guide-q"></label>
+      <button id="clear-guide" type="button" hidden>清除筛选</button>
+    </div>
+    <label class="guide-filter">
+      {{ icon('grid',16) }}
+      <select aria-label="研究方向" id="track">
+        <option value="">研究方向</option>
+        {% for t in guides|map(attribute='track')|unique %}<option>{{ t }}</option>{% endfor %}
+      </select>
+      {{ icon('chevron',15) }}
+    </label>
+    <label class="guide-filter">
+      {{ icon('book',17) }}
+      <select aria-label="精读形式" id="depth">
+        <option value="">精读形式</option><option>逐段</option><option>选段</option><option>专题</option>
+      </select>
+      {{ icon('chevron',15) }}
+    </label>
+    <label class="guide-filter">
+      {{ icon('layers',17) }}
+      <select aria-label="阅读层次" id="level">
+        <option value="">阅读层次</option><option>核心</option><option value="priority">优先拓展</option><option value="拓展">全部拓展</option>
+      </select>
+      {{ icon('chevron',15) }}
+    </label>
   </div>
-  <div class="guide-summary"><p class="small muted" id="guide-count" role="status" tabindex="-1"></p><button id="clear-guide" type="button" hidden>清除筛选</button>
-  <nav class="source-nav guide-nav" aria-label="精读列表分页" hidden>
-    <button data-step="-1">上一页</button>
-    <select aria-label="跳到精读列表页" id="guide-page"></select>
-    <button data-step="1">下一页</button>
-  </nav>
-  </div>
-  <ol class="guide-list">
+  <ol class="guide-list" aria-label="精读列表" tabindex="-1">
     {% for g in guides %}
-      {% if g.sections %}
-    <li data-depth="专题" data-track="{{ g.track }}" data-level="{{ g.level }}" data-priority="{{ g.priority }}" data-search="{{ g.slug }} {{ g.chapters|join(' ') }} {{ g.overview_text }}">
+    {% set depth = '专题' if g.sections else ('逐段' if g.scope else '选段') %}
+    <li data-depth="{{ depth }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-priority="{{ g.priority }}"
+        data-search="{{ g.slug }} {{ g.chapters|join(' ') }} {{ g.level }} {{ g.topic|default('') }}"
+        {% if not g.sections %}data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}"{% endif %}>
       <a href="{{ base }}/article/{{ g.slug }}/">
-        <span class="guide-id">{{ '%03d'|format(loop.index) }}</span>
-        <div class="guide-body">
-          <div class="guide-meta"><b>专题精读</b><span>{{ g.track }}</span><span>{{ g.topic }}</span><span>{{ g.authors }}</span></div>
-          <h2>{{ g.question }}</h2>
-          <span lang="en">{{ g.title }}</span>
+        <div class="guide-meta"><b>{{ g.name|default(g.topic) }}</b><span>{{ g.year|default(g.track) }}</span></div>
+        <h2 lang="en">{{ g.title }}</h2>
+        <div class="guide-byline">{{ g.authors }}</div>
+        <strong>{{ g.question }}</strong>
+        <p>{{ g.overview_text }}</p>
+        <div class="guide-foot">
+          <span>{{ depth }}精读</span>
+          {% if g.sections %}
+          <small>{% if g.calculations %}含复算{% else %}原文复核{% endif %} · 1 道自测</small>
+          {% else %}
+          <small data-count="{{ g.notes|length }}" data-key-count="{{ g.landmarks|length }}">{{ g.landmarks|length }} 处重点 · {{ g.notes|length }} 条批注</small>
+          {% endif %}
         </div>
-        <small>{% if g.calculations %}含复算{% else %}原文复核{% endif %} · 1 道自测</small>{{ icon('arrow',16) }}
       </a>
     </li>
-      {% else %}
-      <li data-id="{{ g.slug }}v{{ g.version }}" data-pins="{{ g.notes|map(attribute='id')|join(',') }}" data-depth="{{ '逐段' if g.scope else '选段' }}" data-track="{{ g.track }}" data-level="{{ g.level }}" data-priority="{{ g.priority }}" data-search="{{ g.slug }} {{ g.title }} {{ g.chapters|join(' ') }} {{ g.overview_text }}">
-      <a href="{{ base }}/article/{{ g.slug }}/">
-        <span class="guide-id">{{ '%03d'|format(loop.index) }}</span>
-        <div class="guide-body">
-          <div class="guide-meta"><b>{{ '逐段精读' if g.scope else '选段精读' }}</b><span>{{ g.track }}</span><span>{{ g.level }}</span><span>{{ g.year }}</span><span>{{ g.authors }}</span></div>
-          <h2><strong>{{ g.name }}</strong> {{ g.question }}</h2>
-          <span lang="en">{{ g.title }}</span>
-        </div>
-        <small data-count="{{ g.notes|length }}" data-key-count="{{ g.landmarks|length }}">{{ g.landmarks|length }} 处重点 · {{ g.notes|length }} 条批注</small>{{ icon('arrow',16) }}
-      </a>
-    </li>
-      {% endif %}
     {% endfor %}
   </ol>
-  <nav class="source-nav guide-nav" aria-label="精读列表底部分页" hidden>
-    <button data-step="-1">上一页</button>
-    <span id="guide-range"></span>
-    <button data-step="1">下一页</button>
-  </nav>
-  <p id="guide-empty" hidden>没有符合条件的精读。试试清除筛选，或前往<a href="#sources">来源索引</a>查找原文。</p>
+  <p id="guide-empty" hidden>没有符合条件的精读。请试试其他关键词或清除筛选。</p>
+  <div class="guide-summary">
+    <p class="small muted" id="guide-count" role="status"></p>
+    <nav class="source-nav guide-nav" aria-label="精读列表分页" hidden>
+      <button data-step="-1">上一页</button>
+      <select aria-label="跳到精读列表页" id="guide-page"></select>
+      <button data-step="1">下一页</button>
+    </nav>
   </div>
+  </div>
+    <nav class="source-links paper-starters" aria-label="从一个问题开始">
+      <b>从这里开始</b>
+      <a href="#hardware">算力服务器 · 论文对读 {{ icon('arrow',15) }}</a>
+      {% for label,slug in [('词怎样变成向量','1301.3781'), ('注意力怎样计算','1706.03762'), ('人类怎样教模型回答','2203.02155'), ('如何查证回答','2005.11401')] %}
+      <a href="{{ base }}/article/{{ slug }}/">{{ label }}</a>
+      {% endfor %}
+      <a href="?depth=专题#guides">专题精读 · {{ review_count }} 篇</a>
+    </nav>
 </section>
 <section id="sources" class="atlas-view">
   <h2>论文来源索引</h2>
@@ -160,4 +181,4 @@
 </section>
 {% endblock %}
 
-{% block scripts %}<script src="{{ base }}/static/js/papers.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ atlas_assets['js/papers.js'] }}" defer></script>{% endblock %}

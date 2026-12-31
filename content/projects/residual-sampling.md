@@ -8,6 +8,11 @@ tags: [投机解码, 拒绝采样, 概率分布, 总变差距离]
 chapters: ["9.1", "9.5"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "目标分布是 60%、30%、10%，草稿改为 60%、20%、20%。拒绝草稿后该补哪一项？"
+    choices: ["只补 B", "重新抽完整分布"]
+    answer: 0
+    explain: "已接受部分占 60%、20%、10%，只有 B 还缺 10 个百分点。再按目标分布抽样会多给 A 和 C。"
   order: 13
   topic: llm-inference
   related: spec-basics

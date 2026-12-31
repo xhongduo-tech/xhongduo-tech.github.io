@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set page_kind = "chapter" %}
 {% block body %}
-<div class="layout" data-chapter="{{ sec.slug }}" data-title="{{ sec.label }} {{ sec.title }}">
+<div class="layout" data-volume="{{ chapter.part.volume.id }}" data-chapter="{{ sec.slug }}" data-title="{{ sec.label }} {{ sec.title }}">
   {% include "_sidebar.html" %}
 
   <main id="main" class="chapter">
@@ -58,7 +58,7 @@
         <p>{{ chapter.lab }}</p>
         <nav aria-label="本章复习">
           <a href="{{ base }}/book/{{ chapter.slug }}/#refs">本章参考资料</a>
-          <a href="{{ base }}/project/#lab-{{ chapter.slug }}">查看实验进度 →</a>
+          <a href="{{ base }}/book/#lab-{{ chapter.slug }}">查看实验进度 →</a>
         </nav>
       </section>
       {% endif %}
@@ -67,7 +67,7 @@
     <nav class="pager" aria-label="连续阅读">
       {% if sec.index == 1 %}<a href="{{ base }}/book/{{ chapter.slug }}/" rel="prev"><small>← 章首</small>{{ chapter.id }} {{ chapter.title }}</a>
       {% elif prev_s %}<a href="{{ sec_url(prev_s) }}" rel="prev"><small>← 上一节</small>{{ prev_s.label }} {{ prev_s.title }}</a>{% endif %}
-      {% if not next_s %}<a href="{{ base }}/book/#cases" rel="next"><small>全书回顾 →</small>小林的选书题</a>
+      {% if not next_s %}<a href="{{ base }}/book/" rel="next"><small>返回书架 →</small>大模型系列</a>
       {% elif next_s.index == 1 %}<a href="{{ base }}/book/{{ next_s.chapter.slug }}/" rel="next">
         <small>{{ '下一卷' if next_s.chapter.part.volume.id != chapter.part.volume.id else '下一章' }} →</small>{{ next_s.chapter.id }} {{ next_s.chapter.title }}</a>
       {% else %}<a href="{{ sec_url(next_s) }}" rel="next"><small>下一节 →</small>{{ next_s.label }} {{ next_s.title }}</a>{% endif %}

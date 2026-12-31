@@ -8,6 +8,11 @@ tags: [分块预填充, TTFT, 生成间隔, 调度]
 chapters: ["9.4","9.8","11.7"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "每轮最多 256 个 token，启动用 3 ms。提示增长到 1536 个 token，首词还能在 100 ms 内出来吗？"
+    choices: ["可以", "会超时"]
+    answer: 1
+    explain: "六轮计算需要 96 ms，再加每轮的启动和解码共 5 ms，首词要等 126 ms。字幕间隔仍是 21 ms。"
   order: 21
   topic: llm-inference
   related: scheduler

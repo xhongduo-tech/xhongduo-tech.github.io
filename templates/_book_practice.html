@@ -1,0 +1,37 @@
+<section class="atlas-view" id="capstones" aria-label="毕业项目">
+  <div class="atlas-row"><h2>毕业项目</h2><a href="#toc">返回全书目录</a></div>
+  <ul class="pcards" id="cap-list">
+    {% for c in capstones %}
+    <li class="pcard" data-cap="{{ c.key }}">
+      <div class="phead"><span class="cid">{{ c.key }}</span>
+        <a href="{{ base }}/book/{{ c.sec.slug }}/"><b>{{ c.title }}</b></a>
+        <button type="button" class="status s-todo" data-status-btn title="点击切换：未开始 → 进行中 → 已完成">未开始</button></div>
+      {% if c.goal %}<p class="small">{{ c.goal }}</p>{% endif %}
+      <details><summary>查看任务</summary>
+      <ul class="steps small">{% for p in c.sec.points if not p.text.startswith('目标') %}<li>{{ p.text }}</li>{% endfor %}</ul>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="atlas-view" id="labs" aria-label="章末实验">
+  <div class="atlas-row"><h2>章末实验</h2><a href="#toc">返回全书目录</a></div>
+  {% for g in labs %}
+  {% if g.labs %}
+  <details class="labgroup" {% if loop.first %}open{% endif %}>
+    <summary><span class="idx">{{ '%02d' % g.part.no }}</span> {{ g.part.title }} <span class="muted small">({{ g.labs|length }})</span></summary>
+    <ul class="labs">
+      {% for ch in g.labs %}
+      <li id="lab-{{ ch.slug }}">
+        <input type="checkbox" id="done-{{ ch.slug }}" data-lab="{{ ch.id }}" aria-label="标记 {{ ch.id }} 已完成">
+        <div><a href="{{ base }}/book/{{ ch.slug }}/">{{ ch.id }}　{{ ch.title }}</a>
+          <label for="done-{{ ch.slug }}" class="lab-t">{{ ch.lab }}</label>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% endfor %}
+</section>

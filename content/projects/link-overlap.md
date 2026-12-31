@@ -8,6 +8,11 @@ tags: [AllReduce, 检查点, 带宽共享, 尾延迟]
 chapters: ["7.3","7.7","7.9"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "梯度独占链路要 80 ms，存档要 40 ms。第 80 ms 才开始存档，能赶上 130 ms 期限吗？"
+    choices: ["能", "不能"]
+    answer: 0
+    explain: "两段传输正好错开，存档在 120 ms 完成。此时梯度也能在 90 ms 的计算结束前传完。"
   order: 17
   topic: ai-servers
   related: checkpoint-contention

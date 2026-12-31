@@ -19,16 +19,16 @@ OUT = Path(__file__).resolve().parent.parent / "content" / "projects" / "topics"
 # ---------------------------------------------------------------- server-anatomy
 
 def server_anatomy_blueprint():
-    f = Fig("server-anatomy-blueprint", 720, 432, "一台 4U 8 卡 GPU 服务器里的部件与分工")
-    f.add(text(20, 26, "一台 4U 8-GPU 服务器的部件布局（以 HGX H100/H200 整机为例）", "tb"), step=0)
-    f.add(frame(20, 42, 680, 244, "4U 机箱"), step=0)
+    f = Fig("server-anatomy-blueprint", 720, 432, "DGX H100/H200 的部件与分工")
+    f.add(text(20, 26, "DGX H100/H200 整机部件示意图（不按实物比例）", "tb"), step=0)
+    f.add(frame(20, 42, 680, 244, "8U 机箱"), step=0)
     f.add(frame(34, 58, 374, 216, "8-GPU 基板（SXM）"), step=1)
     for r in range(2):
         for c in range(4):
             i = r * 4 + c
             x = 46 + c * 88
             y = 82 + r * 70
-            f.add(box(x, y, 78, 44, f"GPU {i}", "ca", sub="HBM3e", size=12), step=1)
+            f.add(box(x, y, 78, 44, f"GPU {i}", "ca", sub="HBM", size=12), step=1)
     f.add(box(46, 226, 342, 36, "NVSwitch 基板：卡间数据不走 PCIe", "cp", size=12), step=2)
     f.add(box(424, 64, 130, 52, "CPU 0", "cb", sub="8480C · 56 核"), step=3)
     f.add(box(424, 124, 130, 52, "CPU 1", "cb", sub="8480C · 56 核"), step=3)
@@ -38,10 +38,10 @@ def server_anatomy_blueprint():
     f.add(arrow(562, 120, 556, 120, "server-anatomy-blueprint", "i"), step=4)
     f.add(text(488, 200, "CPU↔GPU：PCIe Gen5 ×16", "ts td", "m"), step=3)
     f.add(box(34, 304, 196, 50, "8×3.84 TB NVMe", "c0", sub="数据盘，RAID 0"), step=5)
-    f.add(box(244, 304, 232, 50, "4×OSFP 集群卡 + 2×双口", "cp", sub="8 路 ConnectX-7，每路 400G", size=12), step=5)
+    f.add(box(244, 304, 232, 50, "4 个 OSFP 端口", "cp", sub="8 路 ConnectX-7，每路 400G", size=12), step=5)
     f.add(box(490, 304, 198, 50, "6×PSU（4+2 冗余）", "c0", sub="风道与风扇墙"), step=5)
     f.add(text(20, 382, "数据通路：NVMe / 对象存储 → 主机内存 → PCIe → 显存；CPU 做分词、调度与内核发射；", "ts td"), step=6)
-    f.add(text(20, 404, "GPU 只做前向计算；NVSwitch 只在张量并行等卡间通信时参与。", "ts td"), step=6)
+    f.add(text(20, 404, "GPU 执行模型计算，NVSwitch 支持卡间通信。", "ts td"), step=6)
     f.save(OUT, anim=True)
 
 
@@ -51,8 +51,8 @@ def server_anatomy_request_path():
     stages = [
         ("请求到达", "网卡 → CPU", "c0", ["收包、排队", "KB 级数据"]),
         ("① 分词", "CPU tokenizer", "cb", ["CPU 单核", "计入首字延迟"]),
-        ("② 预填充", "GPU 一次前向", "ca", ["读全部权重", "算力受限"]),
-        ("③ 解码循环", "GPU 每步 1 token", "ca", ["权重+KV 全读", "带宽受限"]),
+        ("② 预填充", "GPU 处理输入", "ca", ["建立缓存", "采样首词元"]),
+        ("③ 解码循环", "GPU 每步 1 token", "ca", ["按步调度", "更新缓存"]),
         ("④ 去分词", "CPU 增量拼文本", "cb", ["逐 token 拼回", "文本"]),
         ("⑤ 流式返回", "CPU → 网卡", "c0", ["分块回传", "延迟敏感"]),
     ]
@@ -65,10 +65,10 @@ def server_anatomy_request_path():
             f.add(arrow(x - 10, 80, x - 2, 80, "server-anatomy-request-path", "i"), step=i)
         x += w + 12
     f.add(rect(20, 180, 680, 30, "c0", 4), step=6)
-    f.add(text(32, 200, "PCIe 热路径：只上行 token id、下行采样结果（每步几十字节），不是瓶颈", "ts td"), step=6)
+    f.add(text(32, 200, "PCIe 传输量随工作负载变化。启用卸载时，单独测量权重或缓存的搬运时间。", "ts td"), step=6)
     f.add(rect(20, 218, 680, 30, "c0", 4), step=7)
     f.add(text(32, 238, "主机内存：启动时权重加载、运行时分词/去分词、CPU 侧调度器；卸载时还存放权重或 KV", "ts td"), step=7)
-    f.add(text(20, 280, "读法：占住 GPU 时间轴的是预填充与解码；CPU 的工作量极小，但卡在关键路径的起点和终点。", "ts td"), step=8)
+    f.add(text(20, 280, "输出期间，CPU 仍在调度和处理文本。对照每步时间线，检查 GPU 是否在等待。", "ts td"), step=8)
     f.add(text(20, 306, "vLLM 对应：input_processor.py（分词）、output_processor.py 与 detokenizer.py（去分词）。", "ts td"), step=8)
     f.save(OUT, anim=True)
 
@@ -97,7 +97,7 @@ def server_anatomy_memory_ladder():
         else:
             f.add(text(184 + w + 8, y + 15, val, "ts tb"), step=1 + i)
     f.add(text(20, 354, "口径：HBM3e 4.8 TB/s（H200）、Grace LPDDR5X 500 GB/s、EPYC 12 通道 DDR5-4800 460.8 GB/s、", "ts td"), step=9)
-    f.add(text(20, 376, "PCIe 5.0 x16 单向约 63 GB/s、NVMe 单盘约 7 GB/s（量级）。对数刻度：每条长度约差 10 倍。", "ts td"), step=9)
+    f.add(text(20, 376, "PCIe 5.0 x16 单向约 63 GB/s、NVMe 单盘约 7 GB/s（量级）。横轴采用对数刻度。", "ts td"), step=9)
     f.save(OUT, anim=True)
 
 

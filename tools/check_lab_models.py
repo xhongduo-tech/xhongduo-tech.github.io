@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import re
 import runpy
 from contextlib import redirect_stdout
 from math import comb
@@ -14,7 +15,7 @@ from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 
-PROJECTS = Path(__file__).resolve().parents[1] / "dist/project"
+PROJECTS = Path(__file__).resolve().parents[1] / "dist/book"
 
 
 def reference(slug, data, args):
@@ -105,41 +106,52 @@ def reference(slug, data, args):
 
 
 def check_index(page, base):
-    page.goto(f"{base}/project/#mine")
-    query = page.locator("#bench-q")
-    tracks = page.locator("#bench-track")
-    pending = page.locator("#bench-todo")
-    cards = page.locator("[data-experiment]:visible")
-    expect(query).to_be_visible()
-    count = cards.count()
-    assert count == len(list(PROJECTS.glob("*/*.py")))
-    tracks.select_option("llm-inference")
-    query.fill("环形 KV")
-    query.press("Enter")
-    expect(cards).to_have_attribute("data-experiment", "ring-commit")
-    pending.check()
-    cards.tap()
+    page.goto(f"{base}/project/")
+    expect(page.locator(".atlas-nav, [data-experiment], #labs, #capstones")).to_have_count(0)
+    expect(page.locator("main .topic-card, main [download], main [data-experiment]")).to_have_count(0)
+    topics = [f"{base}/book/ai-servers/", f"{base}/book/llm-inference/"]
+    found = {}
+    for url, count, lab_count in zip(topics, (52, 144), (8, 17)):
+        page.goto(url)
+        expect(page.locator("[data-rs-link]")).to_have_count(count)
+        cards = page.locator("[data-experiment]:visible")
+        expect(cards).to_have_count(lab_count)
+        found.update(cards.evaluate_all("cards => cards.map(c => [c.dataset.experiment, c.getAttribute('href')])"))
+    assert sorted(found) == sorted(p.stem for p in PROJECTS.glob("*/labs/*/*.py"))
+    for panel, selector in (("labs", "[data-lab]"), ("capstones", "[data-cap]")):
+        page.goto(f"{base}/book/#{panel}")
+        expect(page.locator(f"#{panel} {selector}").first).to_be_visible()
+    page.goto(f"{base}/book/llm-inference/#bench")
+    card = page.locator('[data-experiment="ring-commit"]')
+    card.tap()
     page.locator("[data-finish]").tap()
     page.go_back()
-    expect(query).to_have_value("环形 KV")
-    expect(tracks).to_have_value("llm-inference")
-    expect(pending).to_be_checked()
-    expect(cards).to_have_count(0)
-    page.locator("#bench-empty button").tap()
-    expect(cards).to_have_count(count)
-    expect(page.locator('[data-experiment="ring-commit"].complete')).to_be_visible()
+    expect(card).to_be_visible()
+    expect(card).to_have_class(re.compile(r"\bcomplete\b"))
+    return found
 
 
 def check(page, base):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    check_index(page, base)
+    links = check_index(page, base)
     totals = {}
-    for path in sorted(PROJECTS.glob("*/*.py")):
+    for path in sorted(PROJECTS.glob("*/labs/*/*.py")):
         slug = path.stem
-        if "data-bench=" not in (path.parent / "index.html").read_text(encoding="utf-8"):
+        page.goto(base + links[slug])
+        quiz = page.locator(".prediction")
+        expect(quiz).to_be_visible()
+        correct = int(quiz.get_attribute("data-answer"))
+        quiz.locator("button").nth(1 - correct).tap()
+        expect(quiz.locator("p")).to_be_visible()
+        quiz.locator("button").nth(correct).tap()
+        expect(quiz.locator("strong")).to_have_text("判断正确。")
+        quiz.locator("a").tap()
+        if not page.locator("[data-bench]").count():
+            expect(page.locator(".fig:target")).to_be_visible()
             continue
-        page.goto(f"{base}/project/{slug}/")
+        expect(page.locator("#lab-run:target .bench-mark").first).to_be_visible()
+        page.locator(".bench-heading button").tap()
         box = page.locator("[data-bench]")
         box.locator(".bench-plot b").first.wait_for()
         download = page.locator(".lab-tools a[download]").get_attribute("href")

@@ -8,6 +8,11 @@ tags: [智能体, 验证器, 覆盖率, Bootstrap]
 chapters: ["10.13", "12.1", "12.6", "12.7"]
 ran: Python 3.12.16
 lab:
+  predict:
+    question: "固定每题的四份答卷，抽两份改成抽四份。“至少一次成功”的比例会怎么变？"
+    choices: ["不会降低", "可能降低"]
+    answer: 0
+    explain: "多抽两份不会丢掉已经命中的答案。换成“每次都成功”后，多抽反而可能暴露失败。"
   order: 10
   topic: inference-deployment
   related: judge-crossover

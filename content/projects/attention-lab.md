@@ -9,6 +9,11 @@ chapters: ["1.1", "5.2", "9.2"]
 math: true
 ran: Python 3.12 · NumPy 2.3.5
 lab:
+  predict:
+    question: "位置 1 对四个位置的打分依次是 1、2、1、3。开启因果掩码后，谁的权重最大？"
+    choices: ["位置 1", "位置 3"]
+    answer: 0
+    explain: "位置从 0 开始编号。查询 1 只能看到前两项，位置 3 的原始分数再高，掩码后权重也为零。"
   order: 3
   topic: llm-inference
   related: attention-kernels

@@ -2,106 +2,94 @@
 {% set page_kind = "research" %}
 {% set description = topic.summary %}
 {% from "_icons.html" import icon %}
-{% from "_atlas.html" import heading %}
+{% from "_volume_art.html" import cover with context %}
 {% block body %}
 <div class="layout no-sidebar rs-topic" data-track="{{ topic.slug }}" data-rs-topic="{{ topic.slug }}">
   <main id="main" class="article">
     {% include "_project_reader.html" %}
     <header class="rs-head">
-      {{ heading(title, 'Engineering / %02d'|format(topic.order)) }}
-      <p class="rs-sub">{{ topic.summary or topic.subtitle }}</p>
-      <ul class="facts">
-        <li>{{ topic.groups|length }} 组 · {{ topic.written }} 篇</li>
-        <li>阅读约 {{ topic.minutes }} 分钟</li>
-        {% if topic.updated %}<li>更新于 {{ topic.updated }}</li>{% endif %}
-      </ul>
+      <div class="topic-intro">
+        <span class="directory-cover" aria-hidden="true">{{ cover(topic) }}</span>
+        <div>
+          <div class="eyebrow">工程实践系列　/　{{ '01' if topic.slug == 'ai-servers' else '02' }}</div>
+          <h1 class="section-title">{{ topic.title }}</h1>
+          <p class="rs-sub">{{ topic.summary or topic.subtitle }}</p>
+          <ul class="facts">
+            <li>{{ topic.groups|length }} 章 · {{ topic.written }} 节</li>
+            <li>{{ topic.labs|length }} 个配套实验</li>
+          </ul>
+        </div>
+      </div>
       {% if topic.pages %}
       <div class="cta">
-        <a class="btn" id="rs-start" href="{{ base }}{{ topic.pages[0].url }}"><span>开始阅读</span> {{ icon('arrow',16) }}</a>
-        <a class="btn btn-alt" href="#g-{{ topic.groups[0].id }}">{{ icon('layers',16) }}专题目录</a>
+        <a class="btn" id="rs-start" href="{{ base }}{{ topic.groups[0].url }}" data-book-key="{{ topic.slug }}" data-chapters="{{ topic.groups|length }}"><span>开始阅读</span> {{ icon('arrow',16) }}</a>
+        <a class="btn btn-alt" href="#directory">{{ icon('layers',16) }}本书目录</a>
+        {% if topic.labs %}<a class="btn btn-alt" href="#bench">{{ icon('lab',16) }}动手实验</a>{% endif %}
         <span id="rs-progress" class="muted small" role="status"></span>
       </div>
       {% endif %}
     </header>
-    {% if topic.prereq_topics %}
-    <section class="panel rs-prereq">
-      <h2>前置专题</h2>
-      <ul>{% for p in topic.prereq_topics %}<li><a href="{{ base }}{{ p.url }}">{{ p.title }}</a></li>{% endfor %}</ul>
-    </section>
-    {% endif %}
-
-    <details class="rs-about">
-      <summary>研究问题、范围与路线图</summary>
-      {% if topic.tags %}<div class="stack">{% for t in topic.tags %}<span class="tg">{{ t }}</span>{% endfor %}</div>{% endif %}
-    {% if topic.hero %}<figure class="fig rs-hero">{{ topic.hero|safe }}<figcaption>{{ topic.hero_caption }}</figcaption></figure>{% endif %}
-
-    {% if topic.questions %}
-    <section class="panel rs-questions">
-      <h2>这个专题要回答的问题</h2>
-      <ol>{% for q in topic.questions %}<li>{{ q }}</li>{% endfor %}</ol>
-    </section>
-    {% endif %}
-
-    {% if topic.scope %}
-    <section class="panel rs-scope">
-      <h2>研究范围</h2>
-      <ul>{% for s in topic.scope %}<li>{{ s }}</li>{% endfor %}</ul>
-    </section>
-    {% endif %}
-
-    </details>
-    {% if topic.labs %}
-    <section class="topic-bench" id="bench">
-      <h2>配套实验</h2>
-      {% for lab in topic.labs %}
-      <a href="{{ base }}/project/{{ lab.slug }}/">{{ icon('lab',16) }}{{ lab.title }}<small>{{ lab.lab.minutes }} 分钟</small>{{ icon('arrow',15) }}</a>
-      {% endfor %}
-    </section>
-    {% endif %}
+    <h2 id="directory">本书目录</h2>
     <div class="group-filter" hidden>
-      <label>{{ icon("search",18) }}<input type="search" enterkeyhint="search" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" id="group-q" placeholder="查找本专题的 {{ topic.written }} 篇研究" aria-label="查找本专题"></label>
+      <label>{{ icon("search",18) }}<input type="search" enterkeyhint="search" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" id="group-q" placeholder="查找本书的 {{ topic.written }} 节" aria-label="查找本书"></label>
       <button type="button" id="rs-compact" aria-pressed="false">收起摘要</button>
     </div>
     <p class="muted small" id="group-status" role="status"></p>
     {% for g in topic.groups %}
     <section class="panel rs-group" id="g-{{ g.id }}">
-      <h2><span class="idx">{{ g.index }}</span> {{ g.title }}</h2>
-      {% if g.blurb %}<p class="small muted">{{ g.blurb }}</p>{% endif %}
+      <h2><span class="idx">第 {{ g.index }} 章</span><a href="{{ base }}{{ g.url }}">{{ g.name }}</a></h2>
+      <p class="small muted">{{ g.intro }}</p>
       <ol class="rs-pages">
         {% for p in g.pages %}
-        <li class="{% if p.written %}written{% else %}todo{% endif %}">
-          <a class="rs-row"{% if p.written %} data-rs-link="{{ p.id }}"{% endif %} href="{{ base }}{{ p.url }}">
+        <li class="written">
+          <a class="rs-row" href="{{ base }}{{ p.lesson_url }}">
             <span class="rs-no">{{ p.no }}</span>
-            <span class="rs-t">{{ p.title }}</span>
-            <span class="rs-m">{% if p.written %}{{ p.minutes }} 分钟{% else %}大纲{% endif %}</span>
+            <span class="rs-t">{{ p.heading }}</span>
           </a>
-          {% if p.summary %}<p class="small">{{ p.summary }}</p>{% endif %}
-          {% if p.points and not p.written %}
-          <ul class="small rs-points">{% for pt in p.points %}<li>{{ pt }}</li>{% endfor %}</ul>
-          {% endif %}
+          <a class="rs-m" data-rs-link="{{ p.read_key }}" href="{{ base }}{{ p.url }}" title="{{ p.title }}" aria-label="深入阅读《{{ p.title }}》">深入阅读 {{ icon('arrow',14) }}</a>
         </li>
         {% endfor %}
       </ol>
     </section>
     {% endfor %}
 
+    {% if topic.labs %}
+    <section class="topic-bench" id="bench">
+      <h2>动手实验</h2>
+      <div class="bench-grid">
+        {% for lab in topic.labs %}
+        <a class="bench-card" data-experiment="{{ lab.slug }}" href="{{ base }}{{ lab.url }}">
+          <div class="bench-art">{% with item={'art':lab.slug} %}{% include "_thumb.html" %}{% endwith %}</div>
+          <div>
+            <h3>{{ lab.title }}</h3>
+            <footer>{{ lab.lab.minutes }} 分钟 {{ icon('arrow',15) }}</footer>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
     {% if topic.sources %}
     <section class="refs" id="refs">
-      <h2>专题资料</h2>
+      <h2>参考资料</h2>
       <ol>{% for s in topic.sources %}<li>{% if s.url %}<a href="{{ s.url }}" rel="noopener">{{ s.text }}</a>{% else %}{{ s.text }}{% endif %}</li>{% endfor %}</ol>
     </section>
     {% endif %}
   </main>
-  <aside class="rail" aria-label="专题目录">
+  <aside class="rail" aria-label="本书目录">
     <div class="rail-in">
-      <div class="rs-plate">{% with t=topic %}{% include "_topic_art.html" %}{% endwith %}</div>
-      <div class="rail-title">专题目录</div>
-      <ul>{% if topic.labs %}<li><a href="#bench">配套实验</a></li>{% endif %}{% for g in topic.groups %}<li><a href="#g-{{ g.id }}">{{ g.index }} {{ g.title }}</a></li>{% endfor %}</ul>
+      <div class="rail-title">本书目录</div>
+      <ul>
+        {% for g in topic.groups %}<li><a href="#g-{{ g.id }}">{{ g.index }}　{{ g.name }}</a></li>{% endfor %}
+        {% if topic.labs %}<li><a href="#bench">动手实验</a></li>{% endif %}
+        {% if topic.sources %}<li><a href="#refs">参考资料</a></li>{% endif %}
+      </ul>
     </div>
   </aside>
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="{{ base }}/static/js/experiment-status.js" defer></script>
 <script src="{{ base }}/static/js/project-reader.js" defer></script>
 <script src="{{ base }}/static/js/research.js" defer></script>
 {% endblock %}

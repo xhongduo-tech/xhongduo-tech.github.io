@@ -8,6 +8,11 @@ tags: [显存管理, 外部碎片, 内存池, 工作区]
 chapters: ["7.1","9.2"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "空闲区分别有 6、4、2 GiB。按首次适配先放入 4 GiB，再申请连续的 5 GiB 能成功吗？"
+    choices: ["能", "不能"]
+    answer: 1
+    explain: "第一笔占用 6 GiB 空闲区的一部分，剩下 2、4、2 GiB。总共还有 8 GiB，但最大的连续空间只有 4 GiB。"
   order: 19
   topic: ai-servers
   related: memory-pressure

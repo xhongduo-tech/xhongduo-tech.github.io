@@ -8,17 +8,17 @@
 <header class="atlas-head">
   <div>
     {{ heading(title, kicker) }}
-    <p>{{ description }}</p>
-    <ul>{% for value,label in stats %}<li><strong>{{ "{:,}".format(value) }}</strong>{{ label }}</li>{% endfor %}</ul>
+    {% if description %}<p>{{ description }}</p>{% endif %}
+    {% if stats %}<ul>{% for value,label in stats %}<li><strong>{{ "{:,}".format(value) }}</strong>{{ label }}</li>{% endfor %}</ul>{% endif %}
   </div>
-  {% include "_schematic.html" %}
+  {% include "_paper_art.html" if mode == "papers" else "_schematic.html" %}
 </header>
 {% endmacro %}
 
 {% macro navigation(items, name) %}
 <nav class="atlas-nav" aria-label="{{ name }}">
   {% for id, symbol, label, count in items %}
-  <a href="#{{ id }}">{{ icon(symbol,17) }}{{ label }}<small>{{ count }}</small></a>
+  <a href="#{{ id }}">{{ icon(symbol,17) }}{{ label }}{% if count is not none %}<small>{{ count }}</small>{% endif %}</a>
   {% endfor %}
 </nav>
 {% endmacro %}

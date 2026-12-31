@@ -1,6 +1,6 @@
-  <aside class="sidebar" aria-label="全书目录">
+  <aside class="sidebar" aria-label="本书目录">
     <div class="sidebar-in">
-      {% for part in parts %}
+      {% for part in parts if part.volume.id == chapter.part.volume.id %}
       {% if loop.changed(part.volume.id) %}
       <a class="volume-head" href="{{ base }}/book/#vol-{{ part.volume.id }}">{{ part.volume.label }}　{{ part.volume.title }}</a>
       {% endif %}

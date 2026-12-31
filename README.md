@@ -12,17 +12,17 @@
 - **随文图练**　3,655 个知识点各有带编号的图解，合计 10,965 道基础、应用和进阶练习。正文默认保留图解，按需展开练习，用「Aa」也可以一次展开所有题目。点开单题查看参考答案。整书打印时展开答案。[编写与校验说明](docs/POINT_STUDIES.md)
 
 - **大纲即数据**：`content/curriculum/*.md` 是唯一事实来源（同一 Part 可拆成 `05-*.md` + `05b-*.md` 多个文件，按文件名合并）。每个 `- 知识点` 自动生成章节页里的一个要点、搜索索引条目，以及学习计划里的时间块。
-- **分卷阅读**　`site.yml` 的 `book.volumes` 定义卷序。`/book/#vol-3` 打开第三卷。可从 [15 个贯穿案例](https://xhongduo-tech.github.io/book/#cases) 连续追踪同一个问题，也可按部分、章号、章节或小节标题筛选。搜索自动展开命中的小节，支持单章或批量展开，返回目录保留筛选。进阶选读和资料核对记录各自成页签。选读与深入推导默认全部展开，目录时长包含这些内容，不含折叠答案和动手练习用时。
+- **分卷阅读**　[Books](https://xhongduo-tech.github.io/book/) 展示大模型系列书架。点封面进入分卷目录，选择「全部章节」可跨卷搜索。卷序沿用 `site.yml` 的 `book.volumes`，例如 `/book/#vol-3` 打开第三卷。
 - **自动排期**：按章节 `pace`（分钟/点）与单点 `~N` 覆盖，把知识点顺序装入「天」（每天 4h 学 + 1h 动手），每 5 天一周。
 - **阅读设置**　书籍、论文解读和项目正文的「Aa」共用字号、宋体或黑体、三档行距和明亮、暖纸、夜读配色。明暗主题跟随全站，暖纸用于阅读区。阅读设置及各章、节的段落位置保存在当前浏览器，点「继续阅读」恢复。正文右侧展示本节提纲和进度，窄屏点菜单打开目录。
 - **全屏阅读**　封面、章首页、小节页均可进入。默认宽屏双页、窄屏单页，支持左右键、空格、点页边或触摸滑动翻页，也可切换成上下滚动。手机翻页模式下可拖动底栏跳到本节任意一页。在图表、公式和代码中横滑只移动该区域。用 `Home/End` 跳到本节首尾，`M` 切换模式，`T` 打开目录，`F` 全屏，`+/-` 调整字号，`Esc` 退出。网址带 `?read=1` 会直接进入阅读器。
 - **图表与代码**　点插图、独立公式或宽表格旁的展开按钮，可单独缩放查看。公式下方可展开和复制 LaTeX。普通阅读页的代码栏可切换换行、放大或复制，复制时保留原始缩进和行尾。
 - **下载 PDF**　[下载全书](https://xhongduo-tech.github.io/llm-book.pdf) 或[选择卷、章](https://xhongduo-tech.github.io/book/pdf/?choose=1)。小节页面也可单独导出。打印版使用 A4 纸张，展开深入讲解和练习答案，互动组件显示为静态示例。部署时由 `python tools/make_pdf.py --with-volumes` 使用无头 Chrome 排版全书和各卷。卷、篇、章、节均有书签。手机从目录下载时只取所选 PDF，分章导出才在浏览器中排版。
-- **首页**　展示全书、精读与工程专题概览，用注意力、缓存、量化、延迟四个问题串起章节、论文和实验。旧开篇材料在 `content/drafts/opening/`，原章、节地址自动跳到第一课。
+- **首页**　展示全书、精读与专题阅读入口，用注意力、缓存、量化、延迟四个问题串起章节、论文和实验。旧开篇材料在 `content/drafts/opening/`，原章、节地址自动跳到第一课。
 - **全站搜索**：`/` 或 `Ctrl/⌘+K`，可检索知识点、案例、论文导读、阅读路线、项目与章末实验。默认加载目录索引，选择「批注全文」后按需加载完整批注。
-- **三个入口**：`book`（读书）、`article`（读论文）、`project`（做项目），首页 `/` 交错展示各类内容。
-- **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 分为论文库、阅读路线、来源索引和推导笔记。可按研究方向、批注范围和阅读层次筛选，分页与筛选条件保存在网址中。桌面左右对照原文和批注。手机可以在解读、对照和原文视图之间切换。查看有定位的批注时，选「选区」可按标注宽度缩放原文。[导读角标](docs/PAPER_ANNOTATIONS.md) 可直达原文图表、公式和段落。个人笔记保存在浏览器，可按篇导出。
-- **做项目**　[项目实验](https://xhongduo-tech.github.io/project/) 支持跨专题搜索标题、分组和摘要。专题首页可继续阅读第一篇未标记已读的文章。[动手实验](https://xhongduo-tech.github.io/project/#mine) 可按方向、关键词与完成状态筛选，支持在线调参和下载 Python 代码。点「设为基线」后再调参，可逐项比较差值。手机阅读工程文章时，点「专题」查找同专题文章，点「目录」跳转到本篇小节。书中章末实验可直接跳转到相应任务，已读标记与练习状态保存在本机浏览器。
+- **三个入口**：`book`（读书）、`article`（读论文）、`project`（GitHub 公开项目），首页 `/` 交错展示各类内容。
+- **读论文**　[论文精读](https://xhongduo-tech.github.io/article/) 以论文首页平铺展示。可按研究方向、批注范围和阅读层次筛选，分页与筛选条件保存在网址中。[我的阅读路线](https://xhongduo-tech.github.io/article/#paths) 用同一个图书馆问答案例串起语言表示、训练与对齐、检索与验证、推理部署。主线选文、顺序和导读在 [reading-main.yml](content/reading-main.yml) 中统一维护。相关论文和书稿里的专题对读保留了原有的推演练习。来源索引保留版本和对读任务，推导笔记收录公式与代码。点击论文会尝试进入浏览器全屏。直接访问链接或浏览器限制全屏时，阅读区仍占满网页。鼠标移到顶部、轻触顶部短横条或按 Tab 可唤出工具栏，切换解读、对照和原文视图。左右对照时，拖动分界线调整栏宽，双击恢复默认比例。浏览器会记住设置。滚动原文或解读，另一栏会自动跟随。逐段精读按批注定位，专题精读按页定位。「更多」中可关闭「原文与解读双向同步」、调整缩放、切换标注或打开本地 PDF。查看有定位的批注时，选「选区」可按标注宽度缩放原文。[导读角标](docs/PAPER_ANNOTATIONS.md) 可直达原文图表、公式和段落。个人笔记保存在浏览器，可按篇导出。
+- **Projects**　[项目页](https://xhongduo-tech.github.io/project/) 仅展示作者选定的公开 GitHub 仓库，目前留空。算力服务器、大模型推理算法与部署实战及其动手实验归入 Books，相关论文路线归入 Papers。从章节页可进入[章末实验](https://xhongduo-tech.github.io/book/#labs)和[毕业项目](https://xhongduo-tech.github.io/book/#capstones)，已读标记与练习状态保存在本机浏览器。
 - **一套内容**：大纲里的每一小节就是书里的一篇文章，写在 `content/book/<章>/<序号>.md`；目录、章节页里的知识点都是链接，直达文章对应位置。文章支持 KaTeX 公式、内联 SVG 图（可逐步动画）、可拖动的小实验、公式分步高亮、可折叠的「深入」块，代码由 `tools/verify_notes.py` 实跑校验。写作规范见 `docs/WRITING_STANDARD.md`。
 - **静态部署**：无框架、无打包器、无第三方统计；明暗主题；RSS、sitemap、404。KaTeX、PDF.js 和字体随站点分发，原文 PDF 按来源加载。
 - **构建与发布**：Python 静态生成器 + GitHub Actions → GitHub Pages。
@@ -35,7 +35,7 @@
 │   ├── curriculum/    # 全书大纲（00-meta.md … 15b-projects-2026.md）
 │   ├── book/          # 书的正文：<章 slug>/<小节序号>.md + figs/*.svg（1-1/1.md = 1.1.1）
 │   ├── articles/      # 读论文：论文笔记 YYYY-MM-DD-slug.md
-│   ├── projects/      # 做项目：项目记录 <slug>.md 与专题 topics/<slug>/
+│   ├── projects/      # Books 的实验 <slug>.md 与专题 topics/<slug>/
 │   ├── drafts/        # 暂不发布的草稿
 │   └── pages/         # 其他独立页面（可选）
 ├── templates/         # Jinja2 模板
@@ -117,8 +117,8 @@ subtitle: 一句话
 ## 写作
 
 - 论文笔记：`content/articles/2026-01-01-title.md`，front matter 含 `title / date / tags / summary / papers`（`title / authors / venue / url`），需要公式加 `math: true`，需要流程图加 `mermaid: true`，`chapters: ["5.10"]` 关联书中章节。
-- 工程专题放在 `content/projects/topics/<slug>/`。用 `topic.yml` 定义分组与顺序，`<页面 id>.md` 编写正文，`figs/` 存放插图。页面会自动加入研究目录、站内搜索和站点地图。
-- 项目记录：`content/projects/<slug>.md`，front matter 含 `title / date / status（idea|doing|done）/ summary / stack / repo / chapters`。动手实验另填 `ran` 和 `lab`，参见 [KV 分块实验](content/projects/kv-blocks.md)。`lab.order` 决定学习顺序，`topic` 和 `related` 指向工程专题及文章，`minutes` 为预计操作时间，`source` 为精读稿编号。构建会按顺序合并 Python 代码块供下载，可用 `python tools/verify_notes.py content/projects/*.md` 核对各段输出。
+- 工程专题放在 `content/projects/topics/<slug>/`。用 `topic.yml` 定义分组与顺序，`<页面 id>.md` 编写正文，`figs/` 存放插图。页面会自动加入专题目录、站内搜索和站点地图。
+- 专题实验：`content/projects/<slug>.md`，front matter 含 `title / date / status（idea|doing|done）/ summary / stack / repo / chapters`。动手实验另填 `ran` 和 `lab`，参见 [KV 分块实验](content/projects/kv-blocks.md)。`lab.predict` 包含预测题、选项、从 0 开始的答案序号和解释，`lab.order` 决定学习顺序，`topic` 和 `related` 指向工程专题及文章，`minutes` 为预计操作时间，`source` 为精读稿编号。构建会按顺序合并 Python 代码块供下载，可用 `python tools/verify_notes.py content/projects/*.md` 核对各段输出。
 - 书的正文：`content/book/<章 id 用 - 连接>/<小节序号>.md`，例如 1.1.1 → `content/book/1-1/1.md`；每个知识点对应一个 `## 标题 {#nNN}`，写完后运行 `python tools/verify_notes.py --write` 填充真实输出。
 - 节奏参数在 `site.yml` 的 `book:` 下修改，重新构建后计划自动重排。
 
@@ -128,7 +128,7 @@ subtitle: 一句话
 
 ## 前沿实验
 
-[全书前沿实验](https://xhongduo-tech.github.io/book/#frontiers)将 11 个书中问题与论文证据、工程文章和动手实验对应起来。分组与目标见 [frontiers.yml](content/frontiers.yml)，各实验的复核记录见[书稿索引](docs/BOOK_FRONTIERS.md)。
+书中的前沿实验将 11 个书中问题与论文证据、工程文章和动手实验对应起来。分组与目标见 [frontiers.yml](content/frontiers.yml)，各实验的复核记录见[书稿索引](docs/BOOK_FRONTIERS.md)。
 
 ## 维护论文精读
 

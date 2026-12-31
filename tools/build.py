@@ -31,7 +31,8 @@ from close_reads import load_close_reads
 from papers import ARXIV, EDITIONS, load_guides, source_index
 from check_links import check_links  # noqa: E402
 from curriculum import load_parts, schedule  # noqa: E402
-from research import load_topics, build_research, search_rows  # noqa: E402
+from engineering import bind_book
+from research import load_topics, build_research, organize_topics, search_rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
@@ -221,7 +222,7 @@ def reading_minutes(text: str) -> int:
 
 REDIRECT = """<!doctype html><meta charset="utf-8"><title>moved</title>
 <meta http-equiv="refresh" content="0; url={base}{to}">
-<script>location.replace("{base}{path}")</script>
+<script>location.replace("{base}{path}"+location.search+location.hash)</script>
 <p>此页面已移动到 <a href="{base}{to}">{to}</a>。</p>
 """
 
@@ -251,7 +252,7 @@ class Site:
             site=self.cfg, base=self.base, book=self.bk, parts=self.parts, volumes=self.volumes,
             atlas_assets={
                 name: f"{self.base}/static/{name}?v=" + hashlib.sha256((ROOT / "static" / name).read_bytes()).hexdigest()[:12]
-                for name in ("css/papers.css",
+                for name in ("js/atlas.js", "js/catalogue.js", "css/reading.css", "css/jackets.css", "js/papers.js", "css/atlas.css", "css/papers.css",
                              "js/paper-open.js", "js/reading-settings.js", "js/paper-bar.js",
                              "js/paper.js", "js/wordvec.js", "css/wordvec.css", "js/source.js", "js/paper-viewer.js")
             },
@@ -275,6 +276,23 @@ class Site:
         for g in self.library:
             for cid in indexed[g['source_id']]['chapters']:
                 self.guides_by_chapter[cid].append(g)
+        self.main_path = yaml.safe_load((ROOT / "content/reading-main.yml").read_text(encoding="utf-8"))
+        self.main_steps = {}
+        previous = None
+        if not self.main_path["stages"]:
+            raise ValueError("阅读主线缺少阶段")
+        for stage in self.main_path["stages"]:
+            if not stage["steps"]:
+                raise ValueError(f"阅读主线「{stage['label']}」缺少选文")
+            for step in stage["steps"]:
+                paper = self.guides_by_id[step["id"]]
+                if paper["slug"] in self.main_steps or not step["why"].strip():
+                    raise ValueError(f"主线论文重复或缺少导读 {paper['slug']}")
+                step.update(paper=paper, number=len(self.main_steps) + 1)
+                self.main_steps[paper["slug"]] = step
+                if previous:
+                    previous["next"] = paper
+                previous = step
         self.paths = yaml.safe_load((ROOT / "content/reading-paths.yml").read_text(encoding="utf-8"))
         readings = {**self.reviews_by_slug, **self.guides_by_id}
         self.routes_by_paper = {}
@@ -340,7 +358,11 @@ class Site:
     def page(self, rel: str, template: str, **ctx) -> None:
         ctx.setdefault("path", "/" + rel.replace("index.html", ""))
         ctx.setdefault("title", None)
-        self.write(rel, self.env.get_template(template).render(**ctx))
+        content = self.env.get_template(template).render(**ctx)
+        # Canonicalize local links embedded in older manuscripts, preserving fragments.
+        if self.moved and "/project/" in content:
+            content = self.old_link.sub(lambda m: m[1] + self.moved.get(m[2], m[2]), content)
+        self.write(rel, content)
 
     # ---- content loaders
     def load_essays(self, kind: str) -> list[dict]:
@@ -485,7 +507,7 @@ class Site:
         self.env.globals["first_read"] = self.sec_url(first)
         known_topics = {topic["slug"] for topic in self.topics}
         for p in self.projects:
-            if p["lab"] and p["lab"].get("topic") not in known_topics:
+            if not p["lab"] or p["lab"].get("topic") not in known_topics:
                 raise ValueError(f"{p['slug']} 的动手实验缺少有效的工程专题")
         for topic in self.topics:
             topic["labs"] = [p for p in self.projects if p["lab"] and p["lab"]["topic"] == topic["slug"]]
@@ -495,6 +517,17 @@ class Site:
                 source = lab["lab"].get("source")
                 if source:
                     lab["paper"] = self.guides_by_id[source]
+        self.moved = organize_topics(self.topics)
+        for topic in self.topics:
+            bind_book(topic, render_markdown)
+        # Count each published section or engineering article once after merging deployment.
+        engineering = sum(t["written"] for t in self.topics)
+        self.env.globals["shelf"] = dict(
+            books=len(self.volumes) + len(self.topics),
+            series=bool(self.volumes) + bool(self.topics),
+            articles=st["written"] + engineering, engineering=engineering,
+        )
+        self.old_link = re.compile(r'(href="' + re.escape(self.base) + r')(/project/[a-z0-9/-]+/)(?=["?#])')
         labs = {p["slug"]:p for p in self.projects}
         routes = [
             dict(label=label, question=question, section=self.by_label[number],
@@ -523,8 +556,9 @@ class Site:
                 reading = self.reviews_by_slug.get(paper) or self.guides_by_id[paper]
                 reading["frontier"] = dict(title=title, url=target, study=study)
         self.frontiers = frontiers
+        self.env.globals["hardware_routes"] = [r for r in self.paths if r.get("research", "").startswith("ai-servers/")]
         self.page("book/index.html", "book_index.html", title=self.nav["book"]["label"], path="/book/",
-                  frontiers=frontiers)
+                  topics=self.topics, capstones=self.capstones(), labs=self.labs_by_part())
         # 保留教材与已发行 PDF 中的计算器链接。
         self.page("static/labs/7-10.html", "moe_step.html", title="MoE Step Time")
         self.page("book/pdf/index.html", "pdf.html", title="Export PDF", path="/book/pdf/", noindex=True)
@@ -573,7 +607,8 @@ class Site:
         # 读论文
         self.write("papers.json", json.dumps(self.paper_sources, ensure_ascii=False, separators=(",", ":")))
         self.page("article/index.html", "articles.html", title=self.nav["article"]["label"], items=self.articles,
-                  guides=self.library, review_count=len(self.reviews), source_count=len(self.paper_sources), paths=self.paths, path="/article/",
+                  guides=self.library, review_count=len(self.reviews), paths=self.paths,
+                  path="/article/", main_path=self.main_path, main_count=len(self.main_steps),
                   studies=[p['study'] for p in self.paper_sources if p.get('study')])
         for source in self.paper_sources:
             if 'reading' not in source:
@@ -620,6 +655,7 @@ class Site:
             self.page(f"article/{g['slug']}/index.html", "paper.html", title=f"{g['name']} · {g['question']}",
                       path=f"/article/{g['slug']}/", guide=g, math=True, bilingual=bilingual,
                       routes=self.routes_by_paper.get(g['slug'], []),
+                      main_step=self.main_steps.get(g['slug']), main_count=len(self.main_steps),
                       experiments=[p for p in self.projects if p.get("paper") is g],
                       companion=self.guides_by_id.get(g.get('related')),
                       previous=self.guides[i-1] if i else None,
@@ -635,16 +671,18 @@ class Site:
                 related=[c for c in self.chapters if c.id in p["chapters"]],
             )
 
-        # 做项目：我的项目 + 毕业项目（取自书中 15.4/15.5）+ 章末实验
+        # 每个专题拥有独立的动手实验顺序。
         build_research(self, self.topics)
-        self.page("project/index.html", "projects.html", title=self.nav["project"]["label"], items=self.projects, topics=self.topics,
-                  capstones=self.capstones(), labs=self.labs_by_part(), path="/project/")
+        for old, target in self.moved.items():
+            self.write(old.strip("/") + "/index.html", REDIRECT.format(base=self.base, to=target, path=target))
+        self.page("project/index.html", "projects.html", title=self.nav["project"]["label"])
+        by_topic = {lab["slug"]: topic for topic in self.topics for lab in topic["labs"]}
         for p in self.projects:
             if p["script"]:
-                self.write(f"project/{p['slug']}/{p['slug']}.py", p["script"] + "\n")
+                self.write(f"{p['url'].strip('/')}/{p['slug']}.py", p["script"] + "\n")
             self.page(
-                f"project/{p['slug']}/index.html", "project.html", title=p["title"], post=p,
-                path=f"/project/{p['slug']}/", experiments=self.projects,
+                p["url"].strip("/") + "/index.html", "project.html", title=p["title"], post=p,
+                path=p["url"], topic=by_topic[p["slug"]],
                 related=[c for c in self.chapters if c.id in p["chapters"]],
             )
 
@@ -677,7 +715,7 @@ class Site:
         self.write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {self.cfg['url']}/sitemap.xml\n")
         self.write(".nojekyll", "")
 
-        print(f"built → {DIST}  | {st} | articles={len(self.articles)} projects={len(self.projects)} written={st['written']}/{st['sections']} sections")
+        print(f"built → {DIST}  | {st} | articles={len(self.articles)} labs={len(self.projects)} written={st['written']}/{st['sections']} sections")
 
     def syntax_css(self) -> str:
         light = HtmlFormatter(style="friendly").get_style_defs(".codehilite")
@@ -724,7 +762,7 @@ class Site:
         idx = []
         for c in self.chapters:
             if c.lab:
-                idx.append({"t":c.lab,"k":"实验","u":self.url(f"/project/#lab-{c.slug}"),
+                idx.append({"t":c.lab,"k":"实验","u":self.url(f"/book/#lab-{c.slug}"),
                             "s":f"章末实验 · {c.id} {c.title}"})
             idx.append({"t": f"{c.id} {c.title}", "u": self.url(f"/book/{c.slug}/"), "k": "章", "s": c.part.title})
             for s in c.sections:
@@ -745,10 +783,13 @@ class Site:
             idx.append({"t": r["question"], "k": "精读", "s": r["topic"] + " · 专题精读",
                         "u": self.url(f"/article/{r['slug']}/"),
                         "x": " ".join([r["title"], r["authors"], r["slug"], r["overview_text"], r["quiz"]])})
+        idx.append({"t": "我的阅读路线 · " + self.main_path["title"], "k": "路线",
+                    "u": self.url("/article/#paths"), "s": f"作者推荐 · {len(self.main_steps)} 篇",
+                    "x": " ".join(step["paper"]["name"] for step in self.main_steps.values())})
         for route in self.paths:
             idx.append({"t": route["title"], "k": "路线",
                         "u": self.url(f"/article/#{route['anchor']}"),
-                        "s": f"论文精读 · {len(route['sequence'])} 篇",
+                        "s": f"专题对读 · {len(route['sequence'])} 篇",
                         "x": " ".join(g.get("name", g["question"]) for g, _ in route["sequence"]) + " " +
                              route.get("practice", {}).get("question", "")})
         for g in self.guides:
@@ -763,10 +804,15 @@ class Site:
             idx.append({"t": p["title"], "u": self.url(f"/article/{p['slug']}/"), "k": "论文",
                         "s": " ".join(p["tags"]), "x": p["summary"]})
         for p in self.projects:
-            idx.append({"t": p["title"], "u": self.url(f"/project/{p['slug']}/"), "k": "项目",
+            idx.append({"t": p["title"], "u": self.url(p["url"]),
+                        "k": "实验",
                         "s": " ".join(p["tags"] + p["stack"]), "x": p["summary"]})
         for topic in self.topics:
-            idx.extend(search_rows(topic, self.base))
+            entries = search_rows(topic, self.base)
+            if topic["slug"] == "ai-servers":
+                for entry in entries:
+                    entry["k"] = "算力"
+            idx.extend(entries)
         return idx
 
     def feed(self) -> str:
@@ -791,10 +837,11 @@ class Site:
         urls += [f"/book/{c.slug}/" for c in self.chapters]
         urls += [f"/book/{s.slug}/" for s in self.sections if s.note]
         urls += [f"/article/{p['slug']}/" for p in self.articles + self.library]
-        urls += [f"/project/{p['slug']}/" for p in self.projects]
+        urls += [p["url"] for p in self.projects]
         urls += [f"/{p.stem}/" for p in (CONTENT / "pages").glob("*.md") if p.stem != "home"]
         for topic in self.topics:
             urls.append(topic["url"])
+            urls.extend(g["url"] for g in topic["groups"])
             urls.extend(p["url"] for p in topic["pages"] if p["written"])
         body = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
         return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'

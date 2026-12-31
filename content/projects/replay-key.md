@@ -8,6 +8,11 @@ tags: [工具调用, 幂等, 退避, 长期评测, 轨迹]
 chapters: ["10.2", "10.13", "9.8"]
 ran: Python 3.12
 lab:
+  predict:
+    question: "第 0 ms 写入，最后一次重试恰在 600 ms 到达。去重记录保留 600 ms 够吗？"
+    choices: ["刚好够", "仍会重复写入"]
+    answer: 1
+    explain: "示例在到期时立即清除记录。第 600 ms 已经查不到原键，延长到 640 ms 才能覆盖这次重试。"
   order: 16
   topic: inference-deployment
   related: agent-traces

@@ -1,6 +1,6 @@
 // A catalogue query can overtake a cold annotation download.
 const indexes = new Map();
-const scopes = { book:['章','节','点','案例'], paper:['精读','论文','路线'], lab:['项目','专题','研究','要点','实验'], notes:['批注'] };
+const scopes = { book:['章','节','点','案例','实验','算力','图书','专题','研究','要点'], paper:['精读','论文','路线'], lab:['实验','图书','专题','研究','要点','算力'], notes:['批注'] };
 let last;
 
 async function load(base, notes) {
@@ -34,7 +34,7 @@ self.onmessage = async ({data:{query, scope, id, base}}) => {
     let total = 0;
     function consider(t,k,s,x='',u,paper='',number='') {
       const title = fold(t), text = fold(x), description = fold(s);
-      let score = ['章','节','精读','研究','项目','专题'].includes(k) ? 2 : 0;
+      let score = ['章','节','精读','研究','实验','图书','专题'].includes(k) ? 2 : 0;
       for (const w of words) {
         if (title.includes(w)) score += title === w ? 12 : title.startsWith(w) ? 7 : 5;
         else if (!text.includes(w) && !description.includes(w) && !fold(paper).includes(w)) return;
